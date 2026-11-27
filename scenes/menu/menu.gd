@@ -5,7 +5,6 @@ extends Control
 ## Nombre de bots lances par le bouton "Essayer en solo".
 @export_range(1, 7) var solo_bot_count: int = 3
 
-@onready var _name_edit: LineEdit = %NameEdit
 @onready var _host_steam: Button = %HostSteamButton
 @onready var _join_friend: Button = %JoinFriendButton
 @onready var _host_local: Button = %HostLocalButton
@@ -19,11 +18,29 @@ extends Control
 @onready var _friends_list: ItemList = %FriendsList
 @onready var _friends_join: Button = %FriendsJoinButton
 @onready var _friends_refresh: Button = %FriendsRefreshButton
+@onready var _island_initial: Label = %IslandInitial
+@onready var _island_picture: TextureRect = %IslandPicture
+@onready var _island_dot: ColorRect = %IslandDot
+@onready var _island_name: Label = %IslandName
+@onready var _island_status: Label = %IslandStatus
+
+const _GREY := Color(0.55, 0.55, 0.62)
+## Etat Steam (SteamService.get_persona_state) -> texte et couleur de la pastille.
+const _PERSONA_STATES := {
+	1: ["Online", Color(0.3, 0.85, 0.45)],
+	2: ["Busy", Color(0.95, 0.3, 0.35)],
+	3: ["Away", Color(1, 0.72, 0.2)],
+	4: ["Away", Color(1, 0.72, 0.2)],
+	5: ["Online", Color(0.3, 0.85, 0.45)],
+	6: ["Online", Color(0.3, 0.85, 0.45)],
+	7: ["Invisible", _GREY],
+}
 
 
 func _ready() -> void:
-	_name_edit.text = Profile.player_name
-	_name_edit.text_changed.connect(func(text: String) -> void: Profile.set_player_name(text))
+	SteamService.avatar_loaded.connect(_on_avatar_loaded)
+	SteamService.request_avatar(SteamService.steam_id)
+	_refresh_island()
 	_host_steam.pressed.connect(_on_host_steam)
 	_join_friend.pressed.connect(_open_friends)
 	_host_local.pressed.connect(_on_host_local)
@@ -53,12 +70,29 @@ func _process(_delta: float) -> void:
 
 
 func _set_status(text: String) -> void:
-	if not text.is_empty():
-		_status.text = text
-	elif SteamService.available:
-		_status.text = tr("Steam: %s") % SteamService.persona_name
+	_status.text = text
+
+
+## Ilot du bas : le compte Steam connecte, ou le pseudo local sans Steam.
+func _refresh_island() -> void:
+	var shown := SteamService.persona_name if SteamService.available else Profile.player_name
+	if shown.strip_edges().is_empty():
+		shown = tr("Player")
+	_island_name.text = shown
+	_island_initial.text = shown.strip_edges().left(1).to_upper()
+	if SteamService.available:
+		var state: Array = _PERSONA_STATES.get(SteamService.get_persona_state(), ["Offline", _GREY])
+		_island_status.text = "%s · Steam" % tr(state[0])
+		_island_dot.color = state[1]
 	else:
-		_status.text = tr("Steam unavailable")
+		_island_status.text = tr("Steam unavailable")
+		_island_dot.color = _GREY
+
+
+func _on_avatar_loaded(user_id: int, texture: Texture2D) -> void:
+	if user_id == SteamService.steam_id:
+		_island_picture.texture = texture
+		_island_picture.show()
 
 
 ## Passe a la langue suivante (anglais, francais).
@@ -68,6 +102,7 @@ func _on_language_pressed() -> void:
 	Profile.set_language(Profile.LANGUAGES[(index + 1) % Profile.LANGUAGES.size()])
 	_language.text = Profile.language.to_upper()
 	_set_status("")
+	_refresh_island()
 
 
 func _on_host_steam() -> void:

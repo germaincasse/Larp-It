@@ -13,6 +13,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/apps/invite.svg" id="11_invite_app"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/log-out.svg" id="12_leave"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/play.svg" id="13_start"]
+[ext_resource type="Texture2D" path="res://assets/ui/logo.svg" id="14_logo"]
 
 [sub_resource type="ButtonGroup" id="role_group"]
 
@@ -27,14 +28,16 @@ mouse_filter = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_script")
 
-[node name="Title" type="Label" parent="."]
+[node name="Title" type="TextureRect" parent="."]
 layout_mode = 0
 offset_left = 54.0
 offset_top = 30.0
-offset_right = 750.0
+offset_right = 606.0
 offset_bottom = 165.0
-theme_type_variation = &"GameTitle"
-text = "LARP IT"
+mouse_filter = 2
+texture = ExtResource("14_logo")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="LobbyWindow" parent="." instance=ExtResource("3_window")]
 layout_mode = 1

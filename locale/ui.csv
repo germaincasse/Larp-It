@@ -75,7 +75,6 @@ LOL,MDR
 Look somewhere else.,Cherche ailleurs.
 Maximize,Agrandir
 Minimize,Réduire
-Name,Pseudo
 Next,Suite
 Next page,Page suivante
 No friends in game,Aucun ami en jeu
@@ -124,7 +123,6 @@ Steam overlay,Overlay Steam
 Steam refused to create the lobby (code %d),Steam a refusé de créer le salon (code %d)
 Steam server unavailable,Serveur Steam indisponible
 Steam unavailable,Steam indisponible
-Steam: %s,Steam : %s
 Submit,Valider
 TALK %d / %d,EXPOSÉ %d / %d
 TALK 1 / 4,EXPOSÉ 1 / 4
@@ -152,7 +150,6 @@ Wikipedia unlocked,Wikipédia débloqué
 Window,Fenêtre
 you,toi
 YOU ARE THE LARPER,TU ES LE LARPEUR
-Your name,Ton pseudo
 Your notes,Tes notes
 Your role when playing with bots,Ton rôle quand tu joues avec des bots
 Your topic,Ton sujet
@@ -173,3 +170,8 @@ Hot,Fiévreux
 Cold,Gelé
 Sick,Nauséeux
 Clown,Clown
+Online,En ligne
+Busy,Occupé
+Away,Absent
+Invisible,Invisible
+Offline,Hors ligne

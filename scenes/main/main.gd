@@ -10,9 +10,21 @@ extends Node
 @export var stage_scene: PackedScene
 ## Duree du fondu au noir entre deux ecrans, en secondes.
 @export var fade_time: float = 0.25
+## Volume des musiques, en dB.
+@export var music_db: float = -14.0
+## Volume de la musique des presentations, en dB : plus bas, pour ne pas couvrir l'orateur.
+@export var talk_music_db: float = -22.0
+
+## Musiques (res://assets/audio/sfx/), une piste au hasard dans la liste du moment.
+## Menu et salle d'attente, recherche (experts et larpeur a part), presentations.
+const MENU_MUSIC: PackedStringArray = ["menu_music"]
+const TALK_MUSIC: PackedStringArray = ["talk_music"]
+const SEARCH_MUSIC: PackedStringArray = ["search_music_1", "search_music_2", "search_music_3"]
+const LARPER_MUSIC: PackedStringArray = ["larper_music_1", "larper_music_2", "larper_music_3"]
 
 var _current_scene: PackedScene
 var _switching := false
+var _music := ""  ## piste en cours, "" si aucune
 
 @onready var _screen: Node = %Screen
 @onready var _fade: ColorRect = %Fade
@@ -27,6 +39,7 @@ func _ready() -> void:
 	Net.session_ended.connect(_on_session_ended)
 	Game.phase_changed.connect(func(_phase: Game.Phase) -> void: _refresh_screen())
 	_show(menu_scene, false)
+	_update_music()
 
 
 func _wanted_scene() -> PackedScene:
@@ -40,9 +53,27 @@ func _wanted_scene() -> PackedScene:
 
 
 func _refresh_screen() -> void:
+	_update_music()
 	var wanted := _wanted_scene()
 	if wanted != _current_scene:
 		_show(wanted, true)
+
+
+## Ici et pas dans les scenes : la musique doit suivre l'etat du jeu meme d'un ecran a l'autre.
+func _update_music() -> void:
+	var tracks := PackedStringArray()
+	if not Net.is_active() or Game.phase == Game.Phase.LOBBY:
+		tracks = MENU_MUSIC
+	elif Game.phase == Game.Phase.RESEARCH:
+		tracks = LARPER_MUSIC if Game.is_larper else SEARCH_MUSIC
+	elif Game.phase in [Game.Phase.TALK_INTRO, Game.Phase.TALK]:
+		tracks = TALK_MUSIC
+	if _music in tracks:
+		return  # la piste en cours convient : elle continue sans couper (menu -> lobby)
+	Sfx.stop_loop(_music)
+	_music = "" if tracks.is_empty() else tracks[randi() % tracks.size()]
+	if not _music.is_empty():
+		Sfx.play_loop(_music, talk_music_db if tracks == TALK_MUSIC else music_db)
 
 
 func _on_session_ended(reason: String) -> void:

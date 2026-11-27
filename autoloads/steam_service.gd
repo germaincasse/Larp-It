@@ -15,6 +15,8 @@ signal lobby_failed(reason: String)
 ## Le joueur a accepte une invitation ou clique "Rejoindre la partie" dans Steam.
 signal join_requested(lobby_id: int)
 signal lobby_members_changed
+## Avatar Steam d'un joueur recu (reponse a request_avatar).
+signal avatar_loaded(user_id: int, texture: Texture2D)
 
 ## 480 = Spacewar, l'appli de test de Valve. A remplacer par l'App ID du jeu
 ## quand la page Steam existe (et dans steam_appid.txt pour les builds).
@@ -25,6 +27,7 @@ const MAX_MEMBERS := 8
 const _LOBBY_TYPE_FRIENDS_ONLY := 1
 const _CHAT_ROOM_ENTER_SUCCESS := 1
 const _FRIEND_FLAG_IMMEDIATE := 0x04
+const _AVATAR_LARGE := 3
 
 var available := false
 var steam_id := 0
@@ -57,6 +60,7 @@ func _ready() -> void:
 	_steam.lobby_joined.connect(_on_lobby_joined)
 	_steam.join_requested.connect(_on_join_requested)
 	_steam.lobby_chat_update.connect(_on_lobby_chat_update)
+	_steam.avatar_loaded.connect(_on_avatar_loaded)
 	_read_launch_arguments()
 	print("Steam pret.")
 
@@ -143,6 +147,27 @@ func create_client_peer(host_steam_id: int) -> MultiplayerPeer:
 	var peer: MultiplayerPeer = ClassDB.instantiate(&"SteamMultiplayerPeer")
 	var err: int = peer.call(&"create_client", host_steam_id, 0)
 	return peer if err == OK else null
+
+
+# --- Profil ------------------------------------------------------------------
+
+## Etat du joueur dans Steam : 0 hors ligne, 1 en ligne, 2 occupe, 3 absent,
+## 4 somnolent, 5 echange, 6 cherche a jouer, 7 invisible.
+func get_persona_state() -> int:
+	return int(_steam.getPersonaState()) if available else 0
+
+
+## Demande l'avatar (184 px) ; il arrive par le signal avatar_loaded.
+func request_avatar(user_id: int) -> void:
+	if available:
+		_steam.getPlayerAvatar(_AVATAR_LARGE, user_id)
+
+
+func _on_avatar_loaded(user_id: int, size: int, data: PackedByteArray) -> void:
+	if size <= 0 or data.size() != size * size * 4:
+		return
+	var image := Image.create_from_data(size, size, false, Image.FORMAT_RGBA8, data)
+	avatar_loaded.emit(user_id, ImageTexture.create_from_image(image))
 
 
 # --- Amis et invitations --------------------------------------------------------

@@ -3,17 +3,17 @@
 [ext_resource type="Script" path="res://scenes/menu/menu.gd" id="1_script"]
 [ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://scenes/desktop/os_window.tscn" id="3_window"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/circle-user.svg" id="4_user"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/radio-tower.svg" id="5_host"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/users.svg" id="6_friends"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/cable.svg" id="7_local"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/power.svg" id="8_quit"]
-[ext_resource type="Texture2D" path="res://assets/icons/apps/larp.svg" id="9_logo"]
+[ext_resource type="Texture2D" path="res://assets/ui/logo.svg" id="9_logo"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/bot.svg" id="10_bot"]
 [ext_resource type="Shader" path="res://assets/shaders/wallpaper_waves.gdshader" id="11_wallpaper"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/languages.svg" id="12_language"]
 [ext_resource type="Texture2D" path="res://assets/icons/apps/friends.svg" id="13_friends_app"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/plug.svg" id="14_join"]
+[ext_resource type="Material" path="res://assets/ui/circle_material.tres" id="15_circle"]
 
 [sub_resource type="ShaderMaterial" id="mat_wallpaper"]
 shader = ExtResource("11_wallpaper")
@@ -39,6 +39,34 @@ corner_detail = 8
 shadow_color = Color(0, 0, 0, 0.3)
 shadow_size = 40
 shadow_offset = Vector2(0, 16)
+
+[sub_resource type="StyleBoxFlat" id="island"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 28.0
+content_margin_bottom = 12.0
+bg_color = Color(0.06, 0.05, 0.14, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.18)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+corner_detail = 12
+shadow_color = Color(0, 0, 0, 0.3)
+shadow_size = 28
+shadow_offset = Vector2(0, 10)
+
+[sub_resource type="Gradient" id="avatar_gradient"]
+colors = PackedColorArray(0.39, 0.36, 0.96, 1, 0.93, 0.33, 0.66, 1)
+
+[sub_resource type="GradientTexture2D" id="avatar_disc"]
+gradient = SubResource("avatar_gradient")
+fill_from = Vector2(0, 0)
+fill_to = Vector2(1, 1)
 
 [node name="Menu" type="Control"]
 layout_mode = 3
@@ -80,18 +108,12 @@ theme_override_constants/separation = 6
 alignment = 1
 
 [node name="Logo" type="TextureRect" parent="Center/Left"]
-custom_minimum_size = Vector2(150, 150)
+custom_minimum_size = Vector2(654, 160)
 layout_mode = 2
 size_flags_horizontal = 0
 texture = ExtResource("9_logo")
 expand_mode = 1
 stretch_mode = 5
-
-[node name="Title" type="Label" parent="Center/Left"]
-layout_mode = 2
-theme_type_variation = &"GameTitle"
-theme_override_font_sizes/font_size = 150
-text = "LARP IT"
 
 [node name="Subtitle" type="Label" parent="Center/Left"]
 custom_minimum_size = Vector2(300, 0)
@@ -110,27 +132,6 @@ theme_override_styles/panel = SubResource("card")
 layout_mode = 2
 theme_override_constants/separation = 14
 alignment = 1
-
-[node name="NameRow" type="HBoxContainer" parent="Center/Card/Right"]
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="NameIcon" type="TextureRect" parent="Center/Card/Right/NameRow"]
-custom_minimum_size = Vector2(52, 52)
-layout_mode = 2
-tooltip_text = "Name"
-texture = ExtResource("4_user")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="NameEdit" type="LineEdit" parent="Center/Card/Right/NameRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(390, 58)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"PillEdit"
-placeholder_text = "Your name"
-max_length = 20
 
 [node name="HostSteamButton" type="Button" parent="Center/Card/Right"]
 unique_name_in_owner = true
@@ -200,22 +201,116 @@ placeholder_text = "IP address"
 [node name="StatusLabel" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 12
+anchors_preset = 3
+anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 420.0
+offset_left = -560.0
 offset_top = -104.0
 offset_right = -48.0
 offset_bottom = -30.0
-grow_horizontal = 2
+grow_horizontal = 0
 grow_vertical = 0
 theme_type_variation = &"HudSmall"
 theme_override_font_sizes/font_size = 22
-text = "Steam"
 horizontal_alignment = 2
 vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="Island" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -118.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("island")
+
+[node name="Row" type="HBoxContainer" parent="Island"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="AvatarBox" type="Control" parent="Island/Row"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="Disc" type="TextureRect" parent="Island/Row/AvatarBox"]
+material = ExtResource("15_circle")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = SubResource("avatar_disc")
+expand_mode = 1
+
+[node name="IslandInitial" type="Label" parent="Island/Row/AvatarBox"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"HudTitle"
+theme_override_font_sizes/font_size = 30
+text = "?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="IslandPicture" type="TextureRect" parent="Island/Row/AvatarBox"]
+unique_name_in_owner = true
+visible = false
+material = ExtResource("15_circle")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+expand_mode = 1
+stretch_mode = 6
+
+[node name="DotRing" type="ColorRect" parent="Island/Row/AvatarBox"]
+material = ExtResource("15_circle")
+layout_mode = 0
+offset_left = 44.0
+offset_top = 44.0
+offset_right = 66.0
+offset_bottom = 66.0
+color = Color(0.09, 0.08, 0.18, 1)
+
+[node name="IslandDot" type="ColorRect" parent="Island/Row/AvatarBox"]
+unique_name_in_owner = true
+material = ExtResource("15_circle")
+layout_mode = 0
+offset_left = 48.0
+offset_top = 48.0
+offset_right = 62.0
+offset_bottom = 62.0
+color = Color(0.55, 0.55, 0.62, 1)
+
+[node name="Text" type="VBoxContainer" parent="Island/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 0
+
+[node name="IslandName" type="Label" parent="Island/Row/Text"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+theme_override_font_sizes/font_size = 26
+text = "Player"
+
+[node name="IslandStatus" type="Label" parent="Island/Row/Text"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+theme_type_variation = &"HudSmall"
+text = "Steam unavailable"
 
 [node name="QuitButton" type="Button" parent="."]
 unique_name_in_owner = true

@@ -59,3 +59,19 @@ Aucune de ces licences n'impose de crédit. Cette liste sert de preuve de proven
 - Wikimedia Commons : fichiers marqués domaine public ou CC0 sur leur page de description (modèles de licence vérifiés, aucun fichier marqué comme généré par IA).
 - `keygen_loop.ogg` est une boucle : la coupe tombe sur des débuts de mesure.
 - `marker_draw_loop.wav` est prévu pour être joué en boucle (coupe entre deux traits de feutre).
+
+## Musiques (crédit obligatoire)
+
+Exception à la règle ci-dessus : ces musiques sont sous licence CC BY 4.0, le crédit doit apparaître dans le jeu ou ses crédits.
+Fichiers copiés tels quels, sans traitement. Provenance exacte du téléchargement non vérifiée ; search_music_3 et larper_music_* viennent de vidéos YouTube (identifiant entre crochets dans le nom d origine).
+
+| Fichier | Titre d'origine | Auteur | Licence | Page source | Crédit à afficher |
+|---|---|---|---|---|---|
+| `search_music_1.mp3` | Backed Vibes | Kevin MacLeod | CC BY 4.0 | https://incompetech.com | "Backed Vibes" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 License |
+| `search_music_2.mp3` | Bass Vibes | Kevin MacLeod | CC BY 4.0 | https://incompetech.com | "Bass Vibes" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 License |
+| `search_music_3.mp3` | Hard Boiled (probablement Kevin MacLeod, à confirmer) | Kevin MacLeod ? | CC BY 4.0 ? | https://incompetech.com | "Hard Boiled" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 License |
+| `larper_music_1.mp3` | Ultralounge (probablement Kevin MacLeod, à confirmer) | Kevin MacLeod ? | CC BY 4.0 ? | https://incompetech.com | "Ultralounge" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 License |
+| `larper_music_2.mp3` | Spy Glass (probablement Kevin MacLeod, à confirmer) | Kevin MacLeod ? | CC BY 4.0 ? | https://incompetech.com | "Spy Glass" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 License |
+| `larper_music_3.mp3` | On the Ground (probablement Kevin MacLeod, à confirmer) | Kevin MacLeod ? | CC BY 4.0 ? | https://incompetech.com | "On the Ground" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 License |
+| `menu_music.mp3` | George Street Shuffle (probablement Kevin MacLeod, à confirmer) | Kevin MacLeod ? | CC BY 4.0 ? | https://incompetech.com | "George Street Shuffle" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 License |
+| `talk_music.mp3` | Mining by Moonlight (probablement Kevin MacLeod, à confirmer) | Kevin MacLeod ? | CC BY 4.0 ? | https://incompetech.com | "Mining by Moonlight" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 License |

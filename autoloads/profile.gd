@@ -38,7 +38,8 @@ func _ready() -> void:
 		emoji = Emojis.random()
 		if player_name.is_empty() or not Args.has("name"):
 			player_name = "Bot %d" % (randi() % 900 + 100)
-	if player_name.is_empty():
+	# Avec Steam, le pseudo est toujours celui du compte (plus de champ dans le menu).
+	if player_name.is_empty() or (SteamService.available and not Args.has("name")):
 		player_name = _default_name()
 
 
