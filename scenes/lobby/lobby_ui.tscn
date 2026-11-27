@@ -291,7 +291,7 @@ layout_mode = 2
 theme_override_constants/separation = 9
 
 [node name="EmojiLabel" type="Label" parent="LobbyWindow/VBox/Content/VBox/EmojiRow"]
-custom_minimum_size = Vector2(165, 0)
+custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 text = "Face"
 
