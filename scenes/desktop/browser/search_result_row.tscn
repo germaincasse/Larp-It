@@ -5,7 +5,7 @@
 [node name="SearchResultRow" type="VBoxContainer"]
 offset_right = 1050.0
 offset_bottom = 120.0
-theme_override_constants/separation = 0
+theme_override_constants/separation = 2
 script = ExtResource("1_script")
 
 [node name="Title" type="LinkButton" parent="."]

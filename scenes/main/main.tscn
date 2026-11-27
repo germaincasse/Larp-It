@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/menu/menu.tscn" id="2_menu"]
 [ext_resource type="PackedScene" path="res://scenes/phases/cdi_phase.tscn" id="3_cdi"]
 [ext_resource type="PackedScene" path="res://scenes/phases/stage_phase.tscn" id="4_stage"]
-[ext_resource type="Theme" path="res://assets/ui/xp_theme.tres" id="5_theme"]
+[ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="5_theme"]
 [ext_resource type="Script" path="res://scripts/dev/dev_tools.gd" id="6_dev"]
 
 [node name="Main" type="Node"]
@@ -44,12 +44,13 @@ grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 theme = ExtResource("5_theme")
-theme_type_variation = &"StickyNote"
+theme_type_variation = &"HudPanel"
 
 [node name="ToastLabel" type="Label" parent="Overlay/Toast"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
+theme_type_variation = &"HudLabel"
 text = "Message"
 horizontal_alignment = 1
 autowrap_mode = 3

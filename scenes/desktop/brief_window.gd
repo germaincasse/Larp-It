@@ -1,5 +1,5 @@
-extends XpWindow
-## "Consigne.txt" : rappelle au joueur le theme et son sujet. Rien d'autre.
+extends OsWindow
+## Fenetre "Brief" : rappelle au joueur le theme et son sujet. Rien d'autre.
 
 @onready var _theme_label: Label = %ThemeLabel
 @onready var _subject_label: Label = %SubjectLabel

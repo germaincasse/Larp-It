@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/talk/chat_message.gd" id="1_script"]
+
+[node name="ChatMessage" type="RichTextLabel"]
+custom_minimum_size = Vector2(200, 0)
+offset_right = 356.0
+offset_bottom = 30.0
+mouse_filter = 2
+theme_override_colors/default_color = Color(1, 1, 1, 0.92)
+theme_override_font_sizes/normal_font_size = 21
+theme_override_font_sizes/bold_font_size = 21
+bbcode_enabled = true
+text = "[b][color=#7cc4ff]Player[/color][/b]  Message"
+fit_content = true
+scroll_active = false
+script = ExtResource("1_script")

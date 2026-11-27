@@ -1,0 +1,220 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/talk/phone.gd" id="1_script"]
+[ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://assets/icons/apps/notes_phone.svg" id="3_notes"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/signal.svg" id="4_signal"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/wifi.svg" id="5_wifi"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/battery-medium.svg" id="6_battery"]
+
+[sub_resource type="StyleBoxFlat" id="body"]
+bg_color = Color(0.05, 0.05, 0.07, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.3, 0.31, 0.36, 1)
+corner_radius_top_left = 58
+corner_radius_top_right = 58
+corner_radius_bottom_right = 58
+corner_radius_bottom_left = 58
+corner_detail = 12
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 36
+shadow_offset = Vector2(0, 14)
+
+[sub_resource type="StyleBoxFlat" id="screen"]
+content_margin_left = 0.0
+content_margin_top = 14.0
+content_margin_right = 0.0
+content_margin_bottom = 12.0
+bg_color = Color(0.99, 0.975, 0.93, 1)
+corner_radius_top_left = 46
+corner_radius_top_right = 46
+corner_radius_bottom_right = 46
+corner_radius_bottom_left = 46
+corner_detail = 12
+
+[sub_resource type="StyleBoxFlat" id="island"]
+bg_color = Color(0.02, 0.02, 0.03, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[sub_resource type="StyleBoxFlat" id="home_bar"]
+bg_color = Color(0.09, 0.1, 0.13, 0.35)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="Phone" type="Control"]
+layout_mode = 3
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -470.0
+offset_top = -836.0
+offset_right = -60.0
+offset_bottom = -26.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="Body" type="Panel" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("body")
+offset_transform_enabled = true
+
+[node name="Screen" type="PanelContainer" parent="Body"]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 13.0
+offset_top = 13.0
+offset_right = -13.0
+offset_bottom = -13.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("screen")
+
+[node name="VBox" type="VBoxContainer" parent="Body/Screen"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="StatusBar" type="MarginContainer" parent="Body/Screen/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 34
+theme_override_constants/margin_right = 30
+
+[node name="HBox" type="HBoxContainer" parent="Body/Screen/VBox/StatusBar"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="PhoneClock" type="Label" parent="Body/Screen/VBox/StatusBar/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Heading2"
+theme_override_font_sizes/font_size = 20
+text = "9:41"
+
+[node name="Signal" type="TextureRect" parent="Body/Screen/VBox/StatusBar/HBox"]
+modulate = Color(0.09, 0.1, 0.13, 1)
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("4_signal")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Wifi" type="TextureRect" parent="Body/Screen/VBox/StatusBar/HBox"]
+modulate = Color(0.09, 0.1, 0.13, 1)
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("5_wifi")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Battery" type="TextureRect" parent="Body/Screen/VBox/StatusBar/HBox"]
+modulate = Color(0.09, 0.1, 0.13, 1)
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("6_battery")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Header" type="MarginContainer" parent="Body/Screen/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 26
+
+[node name="HBox" type="HBoxContainer" parent="Body/Screen/VBox/Header"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="AppIcon" type="TextureRect" parent="Body/Screen/VBox/Header/HBox"]
+custom_minimum_size = Vector2(42, 42)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_notes")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Body/Screen/VBox/Header/HBox"]
+layout_mode = 2
+theme_type_variation = &"Heading1"
+theme_override_font_sizes/font_size = 36
+text = "Notes"
+
+[node name="PhoneScroll" type="ScrollContainer" parent="Body/Screen/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+horizontal_scroll_mode = 0
+
+[node name="Margin" type="MarginContainer" parent="Body/Screen/VBox/PhoneScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 20
+
+[node name="PhoneNotes" type="Label" parent="Body/Screen/VBox/PhoneScroll/Margin"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+theme_override_constants/line_spacing = 6
+theme_override_font_sizes/font_size = 23
+text = "(no notes)"
+autowrap_mode = 3
+
+[node name="HomeBar" type="Panel" parent="Body/Screen/VBox"]
+custom_minimum_size = Vector2(140, 6)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("home_bar")
+
+[node name="Island" type="Panel" parent="Body"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -56.0
+offset_top = 24.0
+offset_right = 56.0
+offset_bottom = 56.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("island")

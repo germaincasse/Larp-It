@@ -379,13 +379,13 @@ func _apply_branding() -> void:
 func _display_address(url: String) -> String:
 	# Lien de resultat Google pas encore suivi : on n'affiche pas son adresse technique.
 	if url.contains("google.com/goto") or url.contains("google.com/url?"):
-		return "http://www.glouglou.fr/lien"
+		return "glouglou.com/link"
 	if url == GLOUGLOU_HOME:
-		return "http://www.glouglou.fr"
+		return "glouglou.com"
 	if url == WIKI_HOME:
 		return "http://fr.wikipedia.org"
 	if url.begins_with(GLOUGLOU_SEARCH):
-		return "http://www.glouglou.fr/recherche?q=" + url.substr(GLOUGLOU_SEARCH.length())
+		return "glouglou.com/search?q=" + url.substr(GLOUGLOU_SEARCH.length())
 	if url.begins_with(WIKI_SEARCH):
 		return "http://fr.wikipedia.org/recherche?q=" + url.substr(WIKI_SEARCH.length())
 	return url

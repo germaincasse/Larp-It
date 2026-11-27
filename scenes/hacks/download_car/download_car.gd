@@ -36,7 +36,7 @@ var _went_back := false
 var _done := false
 var _cancel_count := 0
 
-@onready var _window: XpWindow = %DownloadWindow
+@onready var _window: OsWindow = %DownloadWindow
 @onready var _bar: ProgressBar = _window.get_node("%Bar")
 @onready var _percent: Label = _window.get_node("%Percent")
 @onready var _eta: Label = _window.get_node("%Eta")

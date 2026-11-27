@@ -1,5 +1,5 @@
-extends XpWindow
-## Fausse boite d'erreur facon Windows XP. Le bouton OK et la croix font la meme chose :
+extends OsWindow
+## Fausse boite d'erreur du systeme. Le bouton OK et la croix font la meme chose :
 ## la fermer. Consigne de Germain : une seule phrase courte, l'icone rouge fait le reste.
 
 signal acknowledged

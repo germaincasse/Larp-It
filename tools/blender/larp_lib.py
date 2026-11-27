@@ -152,6 +152,37 @@ def prim_box(size: Vector, bevel: float = 0.0) -> bmesh.types.BMesh:
     return bm
 
 
+def prim_rounded_slab(width: float, height: float, thickness: float, radius: float,
+                      corner_segments: int = 6, flat: bool = False, bevel: float = 0.0) -> bmesh.types.BMesh:
+    """Plaque aux coins arrondis (ecran, telephone, trackpad). Debout par defaut : largeur
+    en X, hauteur en Z Blender, epaisseur en Y Blender. flat=True : couchee, epaisseur en
+    Z Blender et `height` devient la profondeur."""
+    bm = bmesh.new()
+    r = max(min(radius, width / 2.0 - 1e-4, height / 2.0 - 1e-4), 1e-4)
+    outline = []
+    for (cx, cy, start) in ((width / 2.0 - r, height / 2.0 - r, 0.0), (-width / 2.0 + r, height / 2.0 - r, 90.0),
+                            (-width / 2.0 + r, -height / 2.0 + r, 180.0), (width / 2.0 - r, -height / 2.0 + r, 270.0)):
+        for k in range(corner_segments + 1):
+            a = math.radians(start + 90.0 * k / corner_segments)
+            outline.append((cx + math.cos(a) * r, cy + math.sin(a) * r))
+    half = thickness / 2.0
+
+    def place(u, v, w):
+        return (u, v, w) if flat else (u, w, v)
+
+    lo = [bm.verts.new(place(u, v, -half)) for (u, v) in outline]
+    hi = [bm.verts.new(place(u, v, half)) for (u, v) in outline]
+    count = len(outline)
+    bm.faces.new(lo)
+    bm.faces.new(hi)
+    for i in range(count):
+        j = (i + 1) % count
+        bm.faces.new((lo[i], lo[j], hi[j], hi[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    _bevel_sharp(bm, min(bevel, thickness * 0.45))
+    return bm
+
+
 def prim_cylinder(r_top: float, r_bottom: float, height: float, segments: int = 24,
                   bevel: float = 0.0) -> bmesh.types.BMesh:
     bm = bmesh.new()
@@ -369,6 +400,17 @@ class MeshBuilder:
     def box(self, size, pos, bottom, top=None, mat="Matte", rot=(0, 0, 0), bevel=0.01):
         self.add(prim_box(gsize(*size), bevel), gxform(pos, rot), bottom, top, mat)
 
+    def slab(self, size, radius, pos, bottom, top=None, mat="Matte", rot=(0, 0, 0), bevel=0.0, flat=False,
+             corner_segments=6):
+        """Plaque aux coins arrondis. Debout : size = (largeur, hauteur, epaisseur) Godot ;
+        flat=True (couchee) : size = (largeur, epaisseur, profondeur) Godot."""
+        if flat:
+            width, thickness, height = size
+        else:
+            width, height, thickness = size
+        self.add(prim_rounded_slab(width, height, thickness, radius, corner_segments, flat, bevel),
+                 gxform(pos, rot), bottom, top, mat)
+
     def cylinder(self, r_top, r_bottom, height, pos, bottom, top=None, mat="Matte", rot=(0, 0, 0),
                  segments=24, bevel=0.005):
         self.add(prim_cylinder(r_top, r_bottom, height, segments, bevel), gxform(pos, rot), bottom, top, mat)
@@ -434,6 +476,59 @@ def _link(obj, parent, pos, rot) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Accessoires partages entre plusieurs modeles
+# ---------------------------------------------------------------------------
+
+# Smartphone dessine a 0.14 x 0.30 x 0.016 m puis agrandi par PHONE_SCALE (un peu plus
+# de deux fois la taille reelle, comme le laptop du poste) : il doit se lire a quelques
+# metres devant un pion. PHONE_W, PHONE_H et PHONE_T sont les cotes finales.
+PHONE_SCALE = 1.15
+PHONE_W = 0.14 * PHONE_SCALE
+PHONE_H = 0.30 * PHONE_SCALE
+PHONE_T = 0.016 * PHONE_SCALE
+
+
+def build_phone(name: str, parent=None, pos=(0, 0, 0), rot=(0, 0, 0)) -> bpy.types.Object:
+    """Smartphone moderne : coque graphite, dalle noire bord a bord, affichage allume
+    (une page de notes), bloc photo au dos.
+
+    Repere de l'objet : telephone debout, origine en son centre, ecran vers +Z Godot
+    (dos et bloc photo vers -Z). Le meme modele sert au pion (build_avatar.py) et au
+    bureau du poste (build_pc_station.py)."""
+    b = MeshBuilder()
+    w, h, t = 0.14, 0.30, 0.016
+    front = t / 2.0
+    b.slab((w, h, t), 0.026, (0, 0, 0), (0.09, 0.09, 0.12), (0.26, 0.26, 0.32), "Glossy", bevel=0.004)
+    # Dalle de verre noire, puis l'affichage allume un peu en retrait des bords
+    b.slab((w - 0.008, h - 0.008, 0.002), 0.023, (0, 0, front + 0.0004), (0.015, 0.015, 0.02), None, "Glossy")
+    b.slab((w - 0.02, h - 0.02, 0.001), 0.017, (0, 0, front + 0.0017), (0.42, 0.42, 0.62), (0.62, 0.6, 0.72),
+           "EmitSky")
+    # Page de notes : un titre colore et quelques lignes de texte
+    b.box((0.07, 0.016, 0.0006), (-0.018, 0.105, front + 0.0025), (0.75, 0.25, 0.65), None, "Satin", bevel=0.0)
+    for k, width in enumerate((0.094, 0.08, 0.094, 0.06, 0.088, 0.07, 0.04)):
+        b.box((width, 0.008, 0.0006), (-0.053 + width / 2.0, 0.07 - 0.026 * k, front + 0.0025), (0.1, 0.1, 0.16),
+              None, "Matte", bevel=0.0)
+    # Encoche de la camera frontale
+    b.cylinder(0.005, 0.005, 0.0008, (0, h / 2.0 - 0.018, front + 0.0025), (0.01, 0.01, 0.015), None, "Glossy",
+               rot=(90, 0, 0), segments=12, bevel=0.0)
+    # Dos : bloc photo en haut a gauche (vu de dos), deux objectifs et un flash
+    back = -t / 2.0
+    b.slab((0.066, 0.066, 0.004), 0.016, (0.029, 0.107, back - 0.002), (0.16, 0.16, 0.2), (0.34, 0.34, 0.4),
+           "Glossy", bevel=0.0015)
+    for (lx, ly) in ((0.043, 0.121), (0.015, 0.093)):
+        b.cylinder(0.0155, 0.0155, 0.004, (lx, ly, back - 0.005), (0.55, 0.56, 0.62), (0.85, 0.86, 0.92), "Metal",
+                   rot=(90, 0, 0), segments=16, bevel=0.001)
+        b.cylinder(0.011, 0.011, 0.002, (lx, ly, back - 0.0072), (0.01, 0.01, 0.03), (0.08, 0.1, 0.22), "Glossy",
+                   rot=(90, 0, 0), segments=16, bevel=0.0)
+    b.cylinder(0.006, 0.006, 0.002, (0.016, 0.122, back - 0.0045), (1.0, 0.95, 0.75), None, "Satin",
+               rot=(90, 0, 0), segments=10, bevel=0.0)
+    # Boutons de tranche
+    b.box((0.003, 0.03, 0.006), (w / 2.0 + 0.0005, 0.04, 0), (0.2, 0.2, 0.25), None, "Metal", bevel=0.001)
+    b.box((0.003, 0.05, 0.006), (-w / 2.0 - 0.0005, 0.05, 0), (0.2, 0.2, 0.25), None, "Metal", bevel=0.001)
+    return b.to_object(name, parent, pos, rot, scale=PHONE_SCALE)
+
+
+# ---------------------------------------------------------------------------
 # Sauvegarde et export
 # ---------------------------------------------------------------------------
 
@@ -452,16 +547,19 @@ def _descendants(obj) -> list:
     return [obj] + list(obj.children_recursive)
 
 
-def export_roots() -> list:
+def export_roots(only=None) -> list:
     """Exporte chaque objet racine du fichier courant vers assets/models/<racine_en_snake>.glb.
 
     La racine est ramenee temporairement a l'origine : dans le .blend, les objets d'une
     meme famille sont ecartes les uns des autres pour rester lisibles a l'edition.
+    `only` : liste de noms de racines a exporter (toutes par defaut).
     """
     os.makedirs(GLB_DIR, exist_ok=True)
     written = []
     roots = [o for o in bpy.context.scene.objects if o.parent is None]
     for root in roots:
+        if only is not None and root.name not in only:
+            continue
         for o in bpy.context.scene.objects:
             o.select_set(False)
         for o in _descendants(root):

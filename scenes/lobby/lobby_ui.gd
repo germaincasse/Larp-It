@@ -1,22 +1,24 @@
 extends Control
-## Salle d'attente, facon messagerie instantanee des annees 2000.
-## Liste des joueurs, choix de la couleur, du chapeau et de l'emoji, invitations Steam,
-## et pour l'hote : nombre de manches et lancement de la partie.
+## Salle d'attente, facon application de messagerie.
+## Liste des joueurs, choix de la couleur et du chapeau, invitations Steam,
+## et pour l'hote : nombre de manches, role de test (avec des bots) et lancement.
 
 @onready var _count: Label = %CountLabel
 @onready var _players: VBoxContainer = %Players
 @onready var _colors: HBoxContainer = %Colors
 @onready var _hat_option: OptionButton = %HatOption
-@onready var _emoji_option: OptionButton = %EmojiOption
 @onready var _invite: Button = %InviteButton
 @onready var _rounds: SpinBox = %RoundsSpin
 @onready var _start: Button = %StartButton
 @onready var _wait: Label = %WaitLabel
 @onready var _leave: Button = %LeaveButton
-@onready var _invite_window: XpWindow = %InviteWindow
+@onready var _invite_window: OsWindow = %InviteWindow
 @onready var _friends_list: ItemList = %FriendsList
 @onready var _invite_selected: Button = %InviteSelectedButton
 @onready var _overlay_button: Button = %OverlayButton
+@onready var _role_row: Control = %RoleRow
+## Meme ordre que Game.TestRole : hasard, larpeur, normal.
+@onready var _role_buttons: Array[Button] = [%RoleRandom as Button, %RoleLarper as Button, %RoleNormal as Button]
 
 var _hat_ids: Array[String] = []
 
@@ -32,11 +34,8 @@ func _ready() -> void:
 	_leave.pressed.connect(Net.leave)
 	_rounds.value_changed.connect(func(value: float) -> void: Game.set_rounds(int(value)))
 	_hat_option.item_selected.connect(_on_hat_selected)
-	_emoji_option.item_selected.connect(_on_emoji_selected)
-	for emoji_id: String in Emojis.FACES:
-		_emoji_option.add_icon_item(Emojis.texture(emoji_id), tr(Emojis.emoji_name(emoji_id)))
-		_emoji_option.get_popup().set_item_icon_max_width(_emoji_option.item_count - 1, 36)
-	_emoji_option.select(Emojis.FACES.keys().find(Profile.emoji))
+	for role in _role_buttons.size():
+		_role_buttons[role].pressed.connect(_on_role_pressed.bind(role))
 	var buttons := _colors.get_children()
 	for i in buttons.size():
 		var button := buttons[i] as Button
@@ -79,6 +78,10 @@ func _refresh() -> void:
 	_start.visible = is_host
 	_start.disabled = not Game.can_start()
 	_invite.visible = Net.transport == Net.Transport.STEAM
+	# Choisir son role n'a de sens que pour tester : seulement pour l'hote, avec des bots.
+	_role_row.visible = is_host and Net.has_bots()
+	for role in _role_buttons.size():
+		_role_buttons[role].set_pressed_no_signal(role == Game.test_role)
 	var missing := Game.rules.min_players - ids.size()
 	if missing > 0:
 		_wait.text = tr("%d more player%s needed") % [missing, "s" if missing > 1 else ""]
@@ -102,19 +105,18 @@ func _fill_hats() -> void:
 func _on_color_pressed(color_index: int) -> void:
 	Sfx.play("ui_click")
 	Profile.set_look(color_index, Profile.hat)
-	Net.request_look(color_index, Profile.hat, Profile.emoji)
+	Net.request_look(color_index, Profile.hat)
+
+
+func _on_role_pressed(role: int) -> void:
+	Sfx.play("ui_click")
+	Game.set_test_role(role as Game.TestRole)
 
 
 func _on_hat_selected(index: int) -> void:
 	Sfx.play("ui_click")
 	Profile.set_look(Profile.color_index, _hat_ids[index])
-	Net.request_look(-1, Profile.hat, Profile.emoji)
-
-
-func _on_emoji_selected(index: int) -> void:
-	Sfx.play("ui_click")
-	Profile.set_emoji(Emojis.FACES.keys()[index])
-	Net.request_look(-1, Profile.hat, Profile.emoji)
+	Net.request_look(-1, Profile.hat)
 
 
 func _open_invites() -> void:

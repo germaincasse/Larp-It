@@ -13,14 +13,13 @@ text_label = NodePath("Text")
 custom_minimum_size = Vector2(36, 0)
 layout_mode = 2
 size_flags_vertical = 0
-text = "  -"
+text = "  •"
 
 [node name="Text" type="RichTextLabel" parent="."]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_selected_color = Color(1, 1, 1, 1)
-theme_override_colors/selection_color = Color(0.19, 0.42, 0.77, 1)
+theme_override_colors/selection_color = Color(0.39, 0.36, 0.96, 0.35)
 bbcode_enabled = true
 text = "A list item."
 fit_content = true

@@ -8,7 +8,7 @@ const ErrorDialog := preload("res://scenes/hacks/reset_home/error_dialog.gd")
 
 @onready var _dialog: ErrorDialog = %ErrorDialog
 
-var _browser_window: XpWindow
+var _browser_window: OsWindow
 
 
 func _start() -> void:
@@ -33,11 +33,11 @@ func _cleanup() -> void:
 		_browser_window.open()
 
 
-## La fenetre XP qui contient le navigateur (le premier parent de type XpWindow).
-func _find_browser_window() -> XpWindow:
+## La fenetre qui contient le navigateur (le premier parent de type OsWindow).
+func _find_browser_window() -> OsWindow:
 	var node: Node = browser
 	while node != null:
-		if node is XpWindow:
-			return node as XpWindow
+		if node is OsWindow:
+			return node as OsWindow
 		node = node.get_parent()
 	return null

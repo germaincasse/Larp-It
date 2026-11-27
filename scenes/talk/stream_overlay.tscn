@@ -1,0 +1,426 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/talk/stream_overlay.gd" id="1_script"]
+[ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://scenes/talk/chat_message.tscn" id="3_message"]
+[ext_resource type="Material" path="res://assets/ui/circle_material.tres" id="4_circle"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/eye.svg" id="5_eye"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/timer.svg" id="6_timer"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/message-square.svg" id="7_chat"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/party-popper.svg" id="8_clap"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/laugh.svg" id="9_laugh"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/thumbs-down.svg" id="10_boo"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/circle-help.svg" id="11_what"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/smartphone.svg" id="12_phone"]
+
+[sub_resource type="Gradient" id="grad_shade"]
+colors = PackedColorArray(0, 0, 0, 0.55, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="tex_shade_top"]
+gradient = SubResource("grad_shade")
+width = 8
+height = 64
+fill_to = Vector2(0, 1)
+
+[sub_resource type="GradientTexture2D" id="tex_shade_bottom"]
+gradient = SubResource("grad_shade")
+width = 8
+height = 64
+fill_from = Vector2(0, 1)
+fill_to = Vector2(0, 0)
+
+[node name="StreamOverlay" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+message_scene = ExtResource("3_message")
+
+[node name="ShadeTop" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 170.0
+grow_horizontal = 2
+mouse_filter = 2
+texture = SubResource("tex_shade_top")
+expand_mode = 1
+
+[node name="ShadeBottom" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -250.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+texture = SubResource("tex_shade_bottom")
+expand_mode = 1
+
+[node name="TopLeft" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 36.0
+offset_top = 30.0
+offset_right = 520.0
+offset_bottom = 76.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Live" type="PanelContainer" parent="TopLeft"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"LiveBadge"
+
+[node name="HBox" type="HBoxContainer" parent="TopLeft/Live"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 9
+
+[node name="LiveDot" type="ColorRect" parent="TopLeft/Live/HBox"]
+unique_name_in_owner = true
+material = ExtResource("4_circle")
+custom_minimum_size = Vector2(14, 14)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="LiveLabel" type="Label" parent="TopLeft/Live/HBox"]
+layout_mode = 2
+theme_type_variation = &"HudKeyLabel"
+theme_override_font_sizes/font_size = 22
+text = "LIVE"
+
+[node name="Viewers" type="PanelContainer" parent="TopLeft"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="TopLeft/Viewers"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="TopLeft/Viewers/HBox"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("5_eye")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ViewerCount" type="Label" parent="TopLeft/Viewers/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+text = "3"
+
+[node name="Timer" type="PanelContainer" parent="TopLeft"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="TopLeft/Timer"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Icon" type="TextureRect" parent="TopLeft/Timer/HBox"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("6_timer")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StreamTimer" type="Label" parent="TopLeft/Timer/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(58, 0)
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+text = "1:30"
+
+[node name="LowerThird" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = -238.0
+offset_right = 760.0
+offset_bottom = -128.0
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="HBox" type="HBoxContainer" parent="LowerThird"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="SpeakerDisc" type="ColorRect" parent="LowerThird/HBox"]
+unique_name_in_owner = true
+material = ExtResource("4_circle")
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.2, 0.55, 1, 1)
+
+[node name="Texts" type="VBoxContainer" parent="LowerThird/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = -4
+alignment = 1
+
+[node name="SpeakerName" type="Label" parent="LowerThird/HBox/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudTitle"
+text = "Player"
+text_overrun_behavior = 3
+
+[node name="SpeakerSubject" type="Label" parent="LowerThird/HBox/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
+text = "Topic"
+text_overrun_behavior = 3
+
+[node name="Chat" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = 92.0
+offset_right = 426.0
+offset_bottom = -254.0
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="VBox" type="VBoxContainer" parent="Chat"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Chat/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="Chat/VBox/Header"]
+modulate = Color(1, 1, 1, 0.62)
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("7_chat")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="Chat/VBox/Header"]
+layout_mode = 2
+theme_type_variation = &"HudSmall"
+text = "CHAT"
+
+[node name="Line" type="ColorRect" parent="Chat/VBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0.14)
+
+[node name="MessagesClip" type="Control" parent="Chat/VBox"]
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Messages" type="VBoxContainer" parent="Chat/VBox/MessagesClip"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Reactions" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -330.0
+offset_top = -92.0
+offset_right = 330.0
+offset_bottom = -32.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Clap" type="PanelContainer" parent="Reactions"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="Reactions/Clap"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Key" type="PanelContainer" parent="Reactions/Clap/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKey"
+
+[node name="Label" type="Label" parent="Reactions/Clap/HBox/Key"]
+layout_mode = 2
+theme_type_variation = &"HudKeyLabel"
+text = "1"
+
+[node name="Icon" type="TextureRect" parent="Reactions/Clap/HBox"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("8_clap")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Laugh" type="PanelContainer" parent="Reactions"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="Reactions/Laugh"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Key" type="PanelContainer" parent="Reactions/Laugh/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKey"
+
+[node name="Label" type="Label" parent="Reactions/Laugh/HBox/Key"]
+layout_mode = 2
+theme_type_variation = &"HudKeyLabel"
+text = "2"
+
+[node name="Icon" type="TextureRect" parent="Reactions/Laugh/HBox"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("9_laugh")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Boo" type="PanelContainer" parent="Reactions"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="Reactions/Boo"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Key" type="PanelContainer" parent="Reactions/Boo/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKey"
+
+[node name="Label" type="Label" parent="Reactions/Boo/HBox/Key"]
+layout_mode = 2
+theme_type_variation = &"HudKeyLabel"
+text = "3"
+
+[node name="Icon" type="TextureRect" parent="Reactions/Boo/HBox"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("10_boo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="What" type="PanelContainer" parent="Reactions"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="Reactions/What"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Key" type="PanelContainer" parent="Reactions/What/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKey"
+
+[node name="Label" type="Label" parent="Reactions/What/HBox/Key"]
+layout_mode = 2
+theme_type_variation = &"HudKeyLabel"
+text = "4"
+
+[node name="Icon" type="TextureRect" parent="Reactions/What/HBox"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("11_what")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Phone" type="PanelContainer" parent="Reactions"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="Reactions/Phone"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Key" type="PanelContainer" parent="Reactions/Phone/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKey"
+
+[node name="Label" type="Label" parent="Reactions/Phone/HBox/Key"]
+layout_mode = 2
+theme_type_variation = &"HudKeyLabel"
+text = "Tab"
+
+[node name="Icon" type="TextureRect" parent="Reactions/Phone/HBox"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("12_phone")
+expand_mode = 1
+stretch_mode = 5

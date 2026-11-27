@@ -3,13 +3,12 @@
 [ext_resource type="Script" path="res://scenes/desktop/hack_console/hack_button.gd" id="1_script"]
 
 [node name="HackButton" type="Button"]
-custom_minimum_size = Vector2(300, 52)
+custom_minimum_size = Vector2(300, 50)
 offset_right = 470.0
 offset_bottom = 52.0
 size_flags_horizontal = 3
 focus_mode = 0
 theme_type_variation = &"TermButton"
-theme_override_font_sizes/font_size = 28
 text = "Hack name"
 alignment = 0
 text_overrun_behavior = 3

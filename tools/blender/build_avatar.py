@@ -14,6 +14,8 @@ Hierarchie (les noms sont lus par scenes/world/avatar.gd, ne pas les renommer) :
         Hats                             cap, propeller(/Blades), cone, tophat, crown, party, pan, headphones
       LaserPivot (hauteur d'epaule)      tourne avec le regard
         LaserPointer/LaserTip            pointeur qui flotte a droite du corps
+      PhonePivot (hauteur de poitrine)   tourne avec le regard (lacet seulement)
+        Phone                            telephone qui flotte devant le pion, ecran vers la tete
 Les surfaces "BeanBody" sont teintees par joueur dans Godot (bean_body.tres).
 """
 
@@ -28,6 +30,8 @@ import larp_lib as L  # noqa: E402
 HEAD_Y = 0.89       # centre de la tete au-dessus de la base
 HEAD_R = 0.25
 LASER_Y = 0.6       # hauteur d'epaule du pointeur
+PHONE_Y = 0.54      # hauteur de poitrine du telephone
+PHONE_AHEAD = 0.40  # distance du telephone devant l'axe du corps
 S = HEAD_R / 0.27   # les chapeaux ont ete dessines pour un crane de 0.27 m
 
 # Profil de la cloche (rayon, hauteur) de bas en haut : base plate au bord arrondi,
@@ -61,6 +65,12 @@ def build_pawn(root):
     b.sphere((0.024, 0.024, 0.024), (0, 0, -0.11), (1, 0.1, 0.1), None, "EmitRed", segments=12, rings=6)
     laser = b.to_object("LaserPointer", pivot, (0.38, 0, -0.08))
     L.empty("LaserTip", laser, (0, 0, -0.13), size=0.03)
+
+    # Telephone : il flotte devant la poitrine, bascule vers l'arriere pour que son ecran
+    # (+Z de l'objet) regarde le centre de la tete, comme un telephone qu'on lit.
+    phone_pivot = L.empty("PhonePivot", body, (0, PHONE_Y, 0))
+    tilt = math.degrees(math.atan2(HEAD_Y - PHONE_Y, PHONE_AHEAD))
+    L.build_phone("Phone", phone_pivot, (0, 0, -PHONE_AHEAD), (-tilt, 0, 0))
     return body
 
 

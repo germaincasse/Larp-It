@@ -33,8 +33,14 @@ signal look_updated(player_id: int, yaw: float, pitch: float)
 ## Point vise par l'orateur sur l'ecran geant (uv de 0 a 1).
 signal pointer_updated(uv: Vector2, is_visible: bool)
 signal emote_played(player_id: int, emote: StringName)
+## Un message arrive dans le chat du direct (reactions des joueurs, plus tard chat Twitch).
+signal chat_message(author: String, text: String, color: Color)
+## Un joueur sort ou range son telephone pendant un expose.
+signal phone_updated(player_id: int, raised: bool)
 
 enum Phase { LOBBY, INTRO, RESEARCH, TALK_INTRO, TALK, VOTE, RESULTS, FINAL }
+## Role que l'hote s'impose pour tester une partie avec des bots (bouton du lobby).
+enum TestRole { RANDOM, LARPER, NORMAL }
 
 const RULES_PATH := "res://data/game_rules.tres"
 const CATALOG_PATH := "res://data/hack_catalog.tres"
@@ -43,7 +49,7 @@ const TOPICS_PATH := "res://data/topics_%s.json"
 const EMOTES: PackedStringArray = ["clap", "laugh", "boo", "what"]
 const MAX_STROKE_POINTS := 96
 ## Taille maximale d'une image d'ecran envoyee au larpeur, en octets.
-const MAX_SCREEN_BYTES := 160_000
+const MAX_SCREEN_BYTES := 80_000
 
 ## Reglages de la partie (copie locale, l'hote envoie les valeurs utiles aux clients).
 var rules: GameRules
@@ -68,10 +74,6 @@ var results: Dictionary = {}
 
 # --- Etat prive du joueur local ---
 var is_larper := false
-## Bouton "Solo : je suis le larpeur" du menu : l'hote est le larpeur a chaque manche.
-var solo_larper := false
-## (expert) le larpeur regarde notre ecran en grand : on l'envoie plus vite et plus net.
-var watched := false
 var theme := ""
 var subject := ""
 ## (larpeur) vrai quand il a recupere son PC et connait son sujet.
@@ -84,6 +86,8 @@ var hack_ready_at: Dictionary = {}
 var hack_global_ready_at := 0
 
 # --- Etat prive de l'hote ---
+## Role de test choisi dans le lobby. Ne compte que s'il y a des bots dans la partie.
+var test_role := TestRole.RANDOM
 var _themes: Array = []
 var _used_themes: Array[String] = []
 var _larper_id := 0
@@ -95,7 +99,6 @@ var _votes: Dictionary = {}  ## id du votant -> { "ranking": Array[int], "suspec
 var _larper_unlock_sent := false
 var _srv_hack_ready: Dictionary = {}
 var _srv_hack_global_ready := 0
-var _srv_watched_id := 0  ## joueur dont le larpeur regarde l'ecran en grand
 
 @onready var _image_fetcher: SubjectImageFetcher = SubjectImageFetcher.new()
 
@@ -209,6 +212,12 @@ func set_rounds(count: int) -> void:
 		_rpc_config.rpc(clampi(count, 1, 10))
 
 
+## (hote) choisit son role pour les prochaines manches, pour tester avec des bots.
+func set_test_role(role: TestRole) -> void:
+	test_role = role
+	config_changed.emit()
+
+
 func request_hack(target_id: int, hack_id: StringName) -> void:
 	_req_hack.rpc_id(1, target_id, String(hack_id))
 
@@ -217,12 +226,6 @@ func request_hack(target_id: int, hack_id: StringName) -> void:
 func send_screen(jpg: PackedByteArray) -> void:
 	if phase == Phase.RESEARCH and not is_larper and jpg.size() <= MAX_SCREEN_BYTES:
 		_req_screen.rpc_id(1, jpg)
-
-
-## (larpeur) regarde l'ecran d'un joueur en grand (0 : plus personne). Ce joueur
-## envoie alors son ecran plus vite et plus net.
-func watch_screen(player_id: int) -> void:
-	_req_watch.rpc_id(1, player_id)
 
 
 func end_talk() -> void:
@@ -252,6 +255,17 @@ func send_pointer(uv: Vector2, is_visible: bool) -> void:
 
 func send_emote(emote: StringName) -> void:
 	_req_emote.rpc_id(1, String(emote))
+
+
+## Previent les autres que le joueur local sort (ou range) son telephone.
+func send_phone(raised: bool) -> void:
+	_req_phone.rpc_id(1, raised)
+
+
+## Ajoute un message au chat du direct, sur cette machine seulement.
+## C'est le point d'entree a utiliser pour brancher un chat externe (Twitch...).
+func post_chat(author: String, text: String, color: Color = Color.WHITE) -> void:
+	chat_message.emit(author, text, color)
 
 
 # =============================================================================
@@ -313,7 +327,6 @@ func _start_round(index: int) -> void:
 	_srv_hack_ready.clear()
 	_srv_hack_global_ready = 0
 	_larper_unlock_sent = false
-	_srv_watched_id = 0
 
 	# Theme : jamais deux fois le meme dans une partie tant qu'il en reste.
 	var candidates := _themes.filter(func(t: Dictionary) -> bool: return str(t["id"]) not in _used_themes)
@@ -326,10 +339,16 @@ func _start_round(index: int) -> void:
 	# Larpeur : au hasard, mais pas deux manches de suite le meme.
 	var larper_pool := ids.filter(func(id: int) -> bool: return id != _last_larper_id)
 	_larper_id = (larper_pool if not larper_pool.is_empty() else ids).pick_random()
-	if Args.has("larper-host") or solo_larper:
-		_larper_id = 1  # option de test : l'hote est toujours le larpeur
+	# Role de test : choisi dans le lobby (avec des bots) ou force par la ligne de commande.
+	var forced := test_role if Net.has_bots() else TestRole.RANDOM
+	if Args.has("larper-host"):
+		forced = TestRole.LARPER
 	elif Args.has("larper-guest"):
-		# option de test : le larpeur est toujours un invite (l'hote subit les hacks)
+		forced = TestRole.NORMAL
+	if forced == TestRole.LARPER:
+		_larper_id = 1  # l'hote est le larpeur
+	elif forced == TestRole.NORMAL:
+		# le larpeur est un invite : l'hote fait ses recherches et subit les hacks
 		var guests := ids.filter(func(id: int) -> bool: return id != 1)
 		if not guests.is_empty():
 			_larper_id = guests.pick_random()
@@ -533,7 +552,6 @@ func _rpc_brief(larper: bool, theme_name: String, subject_name: String) -> void:
 	theme = theme_name
 	subject = subject_name
 	larper_unlocked = false
-	watched = false
 	notes = ""
 	has_voted = false
 	hack_ready_at.clear()
@@ -595,7 +613,7 @@ func _rpc_hack_ack(hack_id: String, cooldown: float, global_cooldown: float) -> 
 	hack_cooldowns_changed.emit()
 
 
-@rpc("authority", "call_local", "unreliable_ordered", 3)
+@rpc("authority", "call_local", "reliable", 3)
 func _rpc_screen(player_id: int, jpg: PackedByteArray) -> void:
 	var frame := Image.new()
 	if frame.load_jpg_from_buffer(jpg) == OK:
@@ -632,6 +650,11 @@ func _rpc_emote(player_id: int, emote: String) -> void:
 	emote_played.emit(player_id, StringName(emote))
 
 
+@rpc("authority", "call_local", "reliable")
+func _rpc_phone(player_id: int, raised: bool) -> void:
+	phone_updated.emit(player_id, raised)
+
+
 # =============================================================================
 # RPC clients -> hote
 # =============================================================================
@@ -657,7 +680,7 @@ func _req_hack(target_id: int, hack_id: String) -> void:
 	_rpc_hack_ack.rpc_id(sender, hack_id, def.cooldown, rules.hack_global_cooldown)
 
 
-@rpc("any_peer", "call_local", "unreliable_ordered", 3)
+@rpc("any_peer", "call_local", "reliable", 3)
 func _req_screen(jpg: PackedByteArray) -> void:
 	if not multiplayer.is_server():
 		return
@@ -666,26 +689,6 @@ func _req_screen(jpg: PackedByteArray) -> void:
 		return
 	if jpg.size() <= MAX_SCREEN_BYTES and Net.players.has(sender) and Net.players.has(_larper_id):
 		_rpc_screen.rpc_id(_larper_id, sender, jpg)
-
-
-@rpc("any_peer", "call_local", "reliable")
-func _req_watch(player_id: int) -> void:
-	if not multiplayer.is_server() or phase != Phase.RESEARCH or _sender() != _larper_id:
-		return
-	if not Net.players.has(player_id) or player_id == _larper_id:
-		player_id = 0
-	if player_id == _srv_watched_id:
-		return
-	if Net.players.has(_srv_watched_id):
-		_rpc_watched.rpc_id(_srv_watched_id, false)
-	_srv_watched_id = player_id
-	if player_id != 0:
-		_rpc_watched.rpc_id(player_id, true)
-
-
-@rpc("authority", "call_local", "reliable")
-func _rpc_watched(on: bool) -> void:
-	watched = on
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -757,6 +760,15 @@ func _req_emote(emote: String) -> void:
 	var sender := _sender()
 	if emote in EMOTES and Net.players.has(sender):
 		_relay(sender, &"_rpc_emote", [sender, emote])
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _req_phone(raised: bool) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	if Net.players.has(sender):
+		_relay(sender, &"_rpc_phone", [sender, raised])
 
 
 # =============================================================================

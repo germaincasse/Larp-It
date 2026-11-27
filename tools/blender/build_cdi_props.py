@@ -33,8 +33,8 @@ WHITE_LO = (0.82, 0.84, 0.86)
 WHITE_HI = (1.0, 1.0, 1.0)
 METAL_LO = (0.45, 0.47, 0.52)
 METAL_HI = (0.82, 0.84, 0.9)
-BEIGE_LO = (0.80, 0.76, 0.64)
-BEIGE_HI = (0.97, 0.94, 0.84)
+ALU_LO = (0.56, 0.58, 0.63)
+ALU_HI = (0.86, 0.87, 0.91)
 DARK = (0.08, 0.08, 0.1)
 
 BOOK_COLORS = [
@@ -252,10 +252,15 @@ def build_librarian_desk():
         b.box((0.05, 1.05, 0.9), (1.0 * side, 0.525, 0.12), WOOD_LO, WOOD_HI, "Satin", bevel=0.012)
     b.box((2.12, 0.04, 0.42), (0, 1.07, -0.18), WOOD_LIGHT_LO, WOOD_LIGHT_HI, "Satin", bevel=0.012)
     b.box((1.95, 0.04, 0.62), (0, 0.73, 0.22), WOOD_LIGHT_LO, WOOD_LIGHT_HI, "Satin", bevel=0.01)
-    # Petit CRT tourne vers la documentaliste
-    b.box((0.4, 0.36, 0.36), (0.5, 0.93, 0.2), BEIGE_LO, BEIGE_HI, "Satin", bevel=0.03)
-    b.box((0.32, 0.25, 0.01), (0.5, 0.95, 0.385), (0.1, 0.25, 0.6), (0.25, 0.45, 0.9), "Glossy", bevel=0.0)
-    b.box((0.42, 0.025, 0.15), (0.5, 0.762, 0.48), BEIGE_LO, BEIGE_HI, "Satin", bevel=0.006)
+    # Ecran plat tout-en-un tourne vers la documentaliste, clavier fin
+    b.box((0.2, 0.012, 0.14), (0.5, 0.756, 0.16), ALU_LO, ALU_HI, "Metal", bevel=0.005)
+    b.box((0.05, 0.14, 0.016), (0.5, 0.82, 0.14), ALU_LO, ALU_HI, "Metal", bevel=0.004)
+    b.slab((0.5, 0.31, 0.02), 0.018, (0.5, 0.99, 0.16), ALU_LO, ALU_HI, "Metal", bevel=0.004)
+    b.slab((0.49, 0.3, 0.002), 0.015, (0.5, 0.99, 0.171), (0.015, 0.015, 0.02), None, "Glossy")
+    b.box((0.466, 0.276, 0.001), (0.5, 0.99, 0.1725), (0.3, 0.14, 0.52), (0.75, 0.25, 0.65), "Glossy", bevel=0.0)
+    b.slab((0.36, 0.012, 0.12), 0.01, (0.5, 0.756, 0.45), ALU_LO, ALU_HI, "Metal", bevel=0.003, flat=True)
+    for row in range(4):
+        b.box((0.33, 0.003, 0.02), (0.5, 0.7635, 0.411 + 0.026 * row), DARK, (0.16, 0.16, 0.2), "Satin", bevel=0.0)
     # Plante, pile de livres, sonnette, tampon
     b.cylinder(0.09, 0.07, 0.14, (-0.8, 1.16, -0.18), (0.72, 0.32, 0.18), (0.9, 0.5, 0.3), "Satin", segments=16)
     for (lx, ly, lz, r) in ((-0.8, 1.33, -0.18, 0.13), (-0.9, 1.42, -0.12, 0.09), (-0.7, 1.4, -0.24, 0.1)):
@@ -316,11 +321,14 @@ def build_printer():
     for sx in (-1, 1):
         for sz in (-1, 1):
             b.cylinder(0.015, 0.015, 0.69, (0.32 * sx, 0.345, 0.22 * sz), METAL_LO, METAL_HI, "Metal", segments=10)
-    b.box((0.5, 0.22, 0.4), (0, 0.825, 0), BEIGE_LO, BEIGE_HI, "Satin", bevel=0.025)
-    b.box((0.36, 0.02, 0.22), (0, 0.97, 0.14), BEIGE_LO, BEIGE_HI, "Satin", rot=(-25, 0, 0), bevel=0.005)
-    b.box((0.3, 0.012, 0.2), (0, 0.985, 0.13), (0.98, 0.98, 0.98), None, "Matte", rot=(-25, 0, 0), bevel=0.0)
-    b.box((0.22, 0.012, 0.28), (0, 0.722, -0.12), (0.98, 0.98, 0.98), None, "Matte", rot=(0, 7, 0), bevel=0.0)
-    b.box((0.012, 0.012, 0.006), (0.2, 0.9, -0.2), (1, 0.1, 0.1), None, "EmitRed", bevel=0.0)
+    # Multifonction compacte : corps blanc, capot de scanner sombre, ecran tactile, bac de sortie
+    b.box((0.5, 0.2, 0.4), (0, 0.815, 0), WHITE_LO, WHITE_HI, "Satin", bevel=0.03)
+    b.box((0.48, 0.03, 0.38), (0, 0.928, 0), (0.16, 0.16, 0.2), (0.3, 0.3, 0.36), "Satin", bevel=0.012)
+    b.box((0.36, 0.03, 0.008), (0, 0.752, -0.199), DARK, None, "Matte", bevel=0.0)
+    b.box((0.32, 0.01, 0.12), (0, 0.742, -0.25), WHITE_LO, WHITE_HI, "Satin", bevel=0.004)
+    b.box((0.22, 0.004, 0.2), (0.01, 0.749, -0.22), (0.98, 0.98, 0.98), None, "Matte", rot=(0, 5, 0), bevel=0.0)
+    b.box((0.1, 0.045, 0.006), (0.17, 0.875, -0.2), (0.02, 0.02, 0.04), (0.1, 0.1, 0.16), "Glossy", bevel=0.002)
+    b.box((0.012, 0.012, 0.006), (0.17, 0.838, -0.2), (1, 0.1, 0.1), None, "EmitRed", bevel=0.0)
     printer = b.to_object("Printer")
     s = L.MeshBuilder()
     s.box((0.26, 0.12, 0.003), (0, 0, -0.0015), (1.0, 0.95, 0.45), None, "Matte", bevel=0.0)

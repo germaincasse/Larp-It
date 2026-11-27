@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/desktop/xp_window.tscn" id="1_window"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/os_window.tscn" id="1_window"]
 [ext_resource type="Texture2D" path="res://assets/icons/tango/network-receive.svg" id="2_icon"]
 [ext_resource type="Texture2D" path="res://assets/icons/tango/application-x-executable.svg" id="3_exe"]
 [ext_resource type="Texture2D" path="res://assets/icons/tango/go-next.svg" id="4_arrow"]

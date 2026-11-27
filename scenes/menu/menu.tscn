@@ -1,40 +1,44 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/menu/menu.gd" id="1_script"]
-[ext_resource type="Theme" path="res://assets/ui/xp_theme.tres" id="2_theme"]
-[ext_resource type="PackedScene" path="res://scenes/desktop/xp_window.tscn" id="3_window"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/system-users.svg" id="4_users"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/network-server.svg" id="5_server"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/internet-group-chat.svg" id="6_chat"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/network-wired.svg" id="7_wired"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/system-shutdown.svg" id="8_shutdown"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/computer.svg" id="9_computer"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/applications-games.svg" id="10_games"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/face-devilish.svg" id="11_devil"]
+[ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/os_window.tscn" id="3_window"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/circle-user.svg" id="4_user"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/radio-tower.svg" id="5_host"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/users.svg" id="6_friends"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/cable.svg" id="7_local"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/power.svg" id="8_quit"]
+[ext_resource type="Texture2D" path="res://assets/icons/apps/larp.svg" id="9_logo"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/bot.svg" id="10_bot"]
+[ext_resource type="Shader" path="res://assets/shaders/wallpaper_waves.gdshader" id="11_wallpaper"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/languages.svg" id="12_language"]
+[ext_resource type="Texture2D" path="res://assets/icons/apps/friends.svg" id="13_friends_app"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/plug.svg" id="14_join"]
 
-[sub_resource type="Gradient" id="grad_bg"]
-offsets = PackedFloat32Array(0, 0.5, 1)
-colors = PackedColorArray(0.26, 0.42, 0.82, 1, 0.38, 0.55, 0.92, 1, 0.26, 0.42, 0.82, 1)
+[sub_resource type="ShaderMaterial" id="mat_wallpaper"]
+shader = ExtResource("11_wallpaper")
+shader_parameter/speed = 0.08
+shader_parameter/aspect = 1.78
 
-[sub_resource type="GradientTexture2D" id="tex_bg"]
-gradient = SubResource("grad_bg")
-width = 256
-height = 16
-
-[sub_resource type="Gradient" id="grad_line"]
-offsets = PackedFloat32Array(0, 0.5, 1)
-colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.8, 1, 1, 1, 0)
-
-[sub_resource type="GradientTexture2D" id="tex_line_v"]
-gradient = SubResource("grad_line")
-width = 4
-height = 256
-fill_to = Vector2(0, 1)
-
-[sub_resource type="GradientTexture2D" id="tex_line_h"]
-gradient = SubResource("grad_line")
-width = 256
-height = 4
+[sub_resource type="StyleBoxFlat" id="card"]
+content_margin_left = 36.0
+content_margin_top = 34.0
+content_margin_right = 36.0
+content_margin_bottom = 34.0
+bg_color = Color(0.06, 0.05, 0.14, 0.62)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.16)
+corner_radius_top_left = 34
+corner_radius_top_right = 34
+corner_radius_bottom_right = 34
+corner_radius_bottom_left = 34
+corner_detail = 8
+shadow_color = Color(0, 0, 0, 0.3)
+shadow_size = 40
+shadow_offset = Vector2(0, 16)
 
 [node name="Menu" type="Control"]
 layout_mode = 3
@@ -46,210 +50,150 @@ grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_script")
 
-[node name="Background" type="TextureRect" parent="."]
+[node name="Background" type="ColorRect" parent="."]
+material = SubResource("mat_wallpaper")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = SubResource("tex_bg")
-expand_mode = 1
-
-[node name="TopBand" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_bottom = 135.0
-grow_horizontal = 2
-color = Color(0.03, 0.14, 0.52, 1)
-
-[node name="TopLine" type="TextureRect" parent="."]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 135.0
-offset_bottom = 141.0
-grow_horizontal = 2
-texture = SubResource("tex_line_h")
-expand_mode = 1
-
-[node name="BottomBand" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -135.0
-grow_horizontal = 2
-grow_vertical = 0
-color = Color(0.03, 0.14, 0.52, 1)
-
-[node name="BottomLine" type="ColorRect" parent="."]
-layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -141.0
-offset_bottom = -135.0
-grow_horizontal = 2
-grow_vertical = 0
-color = Color(0.95, 0.55, 0.15, 1)
 
 [node name="Center" type="HBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 90.0
-offset_top = 165.0
-offset_right = -90.0
-offset_bottom = -165.0
+offset_left = 110.0
+offset_top = 70.0
+offset_right = -110.0
+offset_bottom = -120.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 60
+theme_override_constants/separation = 90
 alignment = 1
 
 [node name="Left" type="VBoxContainer" parent="Center"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 9
+theme_override_constants/separation = 6
 alignment = 1
 
 [node name="Logo" type="TextureRect" parent="Center/Left"]
-custom_minimum_size = Vector2(180, 180)
+custom_minimum_size = Vector2(150, 150)
 layout_mode = 2
-size_flags_horizontal = 8
-texture = ExtResource("9_computer")
+size_flags_horizontal = 0
+texture = ExtResource("9_logo")
 expand_mode = 1
 stretch_mode = 5
 
 [node name="Title" type="Label" parent="Center/Left"]
 layout_mode = 2
 theme_type_variation = &"GameTitle"
+theme_override_font_sizes/font_size = 150
 text = "LARP IT"
-horizontal_alignment = 2
 
 [node name="Subtitle" type="Label" parent="Center/Left"]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 theme_type_variation = &"MediumWhite"
+theme_override_font_sizes/font_size = 34
 text = "One theme. A few talks. One larper."
-horizontal_alignment = 2
 autowrap_mode = 3
 
-[node name="Separator" type="TextureRect" parent="Center"]
-custom_minimum_size = Vector2(6, 0)
+[node name="Card" type="PanelContainer" parent="Center"]
 layout_mode = 2
-texture = SubResource("tex_line_v")
-expand_mode = 1
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("card")
 
-[node name="Right" type="VBoxContainer" parent="Center"]
+[node name="Right" type="VBoxContainer" parent="Center/Card"]
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 15
+theme_override_constants/separation = 14
 alignment = 1
 
-[node name="NameRow" type="HBoxContainer" parent="Center/Right"]
+[node name="NameRow" type="HBoxContainer" parent="Center/Card/Right"]
 layout_mode = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 14
 
-[node name="NameIcon" type="TextureRect" parent="Center/Right/NameRow"]
-custom_minimum_size = Vector2(66, 66)
+[node name="NameIcon" type="TextureRect" parent="Center/Card/Right/NameRow"]
+custom_minimum_size = Vector2(52, 52)
 layout_mode = 2
-texture = ExtResource("4_users")
+tooltip_text = "Name"
+texture = ExtResource("4_user")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="NameLabel" type="Label" parent="Center/Right/NameRow"]
-layout_mode = 2
-theme_type_variation = &"MediumWhite"
-text = "Name"
-
-[node name="NameEdit" type="LineEdit" parent="Center/Right/NameRow"]
+[node name="NameEdit" type="LineEdit" parent="Center/Card/Right/NameRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(390, 0)
+custom_minimum_size = Vector2(390, 58)
 layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PillEdit"
 placeholder_text = "Your name"
 max_length = 20
 
-[node name="HostSteamButton" type="Button" parent="Center/Right"]
+[node name="HostSteamButton" type="Button" parent="Center/Card/Right"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(690, 87)
+custom_minimum_size = Vector2(640, 84)
 layout_mode = 2
-size_flags_horizontal = 0
 theme_type_variation = &"WelcomeTile"
 text = "Host"
-icon = ExtResource("5_server")
+icon = ExtResource("5_host")
 alignment = 0
 expand_icon = true
 
-[node name="JoinFriendButton" type="Button" parent="Center/Right"]
+[node name="JoinFriendButton" type="Button" parent="Center/Card/Right"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(690, 87)
+custom_minimum_size = Vector2(640, 84)
 layout_mode = 2
-size_flags_horizontal = 0
 theme_type_variation = &"WelcomeTile"
 text = "Join a friend"
-icon = ExtResource("6_chat")
+icon = ExtResource("6_friends")
 alignment = 0
 expand_icon = true
 
-[node name="HostLocalButton" type="Button" parent="Center/Right"]
+[node name="SoloButton" type="Button" parent="Center/Card/Right"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(690, 87)
+custom_minimum_size = Vector2(640, 84)
 layout_mode = 2
-size_flags_horizontal = 0
-theme_type_variation = &"WelcomeTile"
-text = "Local: host"
-icon = ExtResource("7_wired")
-alignment = 0
-expand_icon = true
-
-[node name="SoloButton" type="Button" parent="Center/Right"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(690, 87)
-layout_mode = 2
-size_flags_horizontal = 0
 tooltip_text = "Local game with 3 automatic players"
 theme_type_variation = &"WelcomeTile"
 text = "Solo with bots"
-icon = ExtResource("10_games")
+icon = ExtResource("10_bot")
 alignment = 0
 expand_icon = true
 
-[node name="SoloLarperButton" type="Button" parent="Center/Right"]
+[node name="HostLocalButton" type="Button" parent="Center/Card/Right"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(690, 87)
+custom_minimum_size = Vector2(640, 84)
 layout_mode = 2
-size_flags_horizontal = 0
-tooltip_text = "Local game with 3 automatic players, you are the larper"
 theme_type_variation = &"WelcomeTile"
-text = "Solo: I am the larper"
-icon = ExtResource("11_devil")
+text = "Local: host"
+icon = ExtResource("7_local")
 alignment = 0
 expand_icon = true
 
-[node name="JoinLocalRow" type="HBoxContainer" parent="Center/Right"]
+[node name="JoinLocalRow" type="HBoxContainer" parent="Center/Card/Right"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="JoinLocalButton" type="Button" parent="Center/Right/JoinLocalRow"]
+[node name="JoinLocalButton" type="Button" parent="Center/Card/Right/JoinLocalRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(450, 87)
+custom_minimum_size = Vector2(390, 84)
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"WelcomeTile"
 text = "Local: join"
-icon = ExtResource("7_wired")
+icon = ExtResource("14_join")
 alignment = 0
 expand_icon = true
 
-[node name="AddressEdit" type="LineEdit" parent="Center/Right/JoinLocalRow"]
+[node name="AddressEdit" type="LineEdit" parent="Center/Card/Right/JoinLocalRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(228, 0)
+custom_minimum_size = Vector2(236, 58)
 layout_mode = 2
 size_flags_vertical = 4
+theme_type_variation = &"PillEdit"
 text = "127.0.0.1"
 placeholder_text = "IP address"
 
@@ -260,13 +204,14 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 330.0
-offset_top = -117.0
-offset_right = -45.0
-offset_bottom = -18.0
+offset_left = 420.0
+offset_top = -104.0
+offset_right = -48.0
+offset_bottom = -30.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_type_variation = &"HudSmall"
+theme_override_font_sizes/font_size = 22
 text = "Steam"
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -278,15 +223,15 @@ layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 45.0
-offset_top = -108.0
-offset_right = 315.0
-offset_bottom = -27.0
+offset_left = 48.0
+offset_top = -104.0
+offset_right = 238.0
+offset_bottom = -34.0
 grow_vertical = 0
 theme_type_variation = &"WelcomeTile"
-theme_override_font_sizes/font_size = 27
+theme_override_font_sizes/font_size = 24
 text = "Quit"
-icon = ExtResource("8_shutdown")
+icon = ExtResource("8_quit")
 expand_icon = true
 
 [node name="LanguageButton" type="Button" parent="."]
@@ -295,15 +240,17 @@ layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 336.0
-offset_top = -108.0
-offset_right = 440.0
-offset_bottom = -27.0
+offset_left = 254.0
+offset_top = -104.0
+offset_right = 404.0
+offset_bottom = -34.0
 grow_vertical = 0
 tooltip_text = "English / Français"
 theme_type_variation = &"WelcomeTile"
-theme_override_font_sizes/font_size = 27
+theme_override_font_sizes/font_size = 24
 text = "EN"
+icon = ExtResource("12_language")
+expand_icon = true
 
 [node name="FriendsWindow" parent="." instance=ExtResource("3_window")]
 unique_name_in_owner = true
@@ -313,21 +260,21 @@ offset_top = 240.0
 offset_right = 1290.0
 offset_bottom = 840.0
 title = "Friends in game"
-icon = ExtResource("6_chat")
+icon = ExtResource("13_friends_app")
 resizable = false
 
 [node name="VBox" type="VBoxContainer" parent="FriendsWindow/VBox/Content" index="0"]
 layout_mode = 2
+theme_override_constants/separation = 10
 
 [node name="FriendsList" type="ItemList" parent="FriendsWindow/VBox/Content/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/font_color = Color(0.05, 0.05, 0.1, 1)
-theme_override_colors/font_selected_color = Color(1, 1, 1, 1)
 
 [node name="Buttons" type="HBoxContainer" parent="FriendsWindow/VBox/Content/VBox"]
 layout_mode = 2
+theme_override_constants/separation = 10
 alignment = 2
 
 [node name="FriendsRefreshButton" type="Button" parent="FriendsWindow/VBox/Content/VBox/Buttons"]
@@ -338,4 +285,5 @@ text = "Refresh"
 [node name="FriendsJoinButton" type="Button" parent="FriendsWindow/VBox/Content/VBox/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 text = "Join"

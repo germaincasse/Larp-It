@@ -1,12 +1,10 @@
 keys,fr
- Address, Adresse
 %d more player%s needed,Il manque %d joueur%s
 %dth,%de
 %s wins!,%s gagne !
 (host),(hôte)
 (invited),(invité)
 (no notes),(aucune note)
-1 clap   |   2 laugh   |   3 boo   |   4 huh?,1 applaudir   |   2 rire   |   3 huer   |   4 hein ?
 10 cents,"0,10 €"
 "12,000 results",12 000 résultats
 1st,1er
@@ -18,14 +16,13 @@ Already owned,Déjà possédé
 Back,Retour
 Best talks,Meilleurs exposés
 BOO!,BOUH !
-Brief.txt,Consigne.txt
+Brief,Consigne
 Cancel,Annuler
 Cannot reach the host,Hôte injoignable
 Cap,Casquette
 Caught by,Démasqué par
 Caught by %s,Démasqué par %s
 CLAP CLAP!,CLAP CLAP !
-Click: draw   |   1-4: marker   |   C: clear   |   Enter: done,Clic : dessiner   |   1-4 : feutre   |   C : effacer   |   Entrée : fin
 Close,Fermer
 Color,Couleur
 common,commun
@@ -38,6 +35,7 @@ Could not join the lobby (code %d),Impossible de rejoindre le salon (code %d)
 Creating lobby...,Création du salon...
 Crown,Couronne
 Done,Terminé
+Enter,Entrée
 Error %d,Erreur %d
 EXIT,SORTIE
 Final ranking,Classement
@@ -57,15 +55,16 @@ host,hôte
 HUH?!,HEIN ?!
 I'm Feeling Lucky,J'ai de la chance
 Image caption,Légende de l'image
-Internet Exploder,Internet Exploseur
 Invalid address.,Adresse invalide.
 Invite,Inviter
 IP address,Adresse IP
 Join,Rejoindre
 Join a friend,Rejoindre un ami
+Larper,Larpeur
 Larper?,Larpeur ?
 Leave,Quitter
 legendary,légendaire
+LIVE,DIRECT
 Loading,Chargement
 Loading...,Chargement...
 Local game with 3 automatic players,Partie locale avec 3 joueurs automatiques
@@ -76,7 +75,6 @@ LOL,MDR
 Look somewhere else.,Cherche ailleurs.
 Maximize,Agrandir
 Minimize,Réduire
-My Computer,Poste de travail
 Name,Pseudo
 Next,Suite
 Next page,Page suivante
@@ -86,7 +84,6 @@ No hat,Aucun chapeau
 No image,Pas d'image
 No results,Aucun résultat
 Nobody caught the larper,Personne ne l'a démasqué
-Notepad,Bloc-notes
 One theme. A few talks. One larper.,Un thème. Des exposés. Un larpeur.
 OUT OF ORDER,EN PANNE
 Page not found,Page introuvable
@@ -101,17 +98,19 @@ Port %d already in use,Port %d déjà pris
 Previous page,Page précédente
 Propeller cap,Casquette à hélice
 Quit,Quitter
+Random,Hasard
 READ!,LISEZ !
-Recycle Bin,Corbeille
 Refresh,Actualiser
 Result title,Titre du résultat
 Results,Résultats
 RETURNS,RETOUR
+Role,Rôle
 ROUND %d / %d,MANCHE %d / %d
 ROUND 1 / 3,MANCHE 1 / 3
 Rounds,Manches
 Sabotage the others,Sabote les autres
 Saucepan,Casserole
+Scores,Scores
 Search,Rechercher
 Searching...,Recherche...
 Section title,Titre de section
@@ -122,7 +121,6 @@ Solo with bots,Solo avec bots
 Solo: I am the larper,Solo : je suis le larpeur
 Source: Wikipedia (CC BY-SA 4.0),Source : Wikipédia (CC BY-SA 4.0)
 Start,Lancer
-start,démarrer
 Steam overlay,Overlay Steam
 Steam refused to create the lobby (code %d),Steam a refusé de créer le salon (code %d)
 Steam server unavailable,Serveur Steam indisponible
@@ -134,15 +132,18 @@ TALK 1 / 4,EXPOSÉ 1 / 4
 "Thanks, Kevin.",Merci Kévin.
 The host is not responding,L'hôte ne répond pas
 The host left the game,L'hôte a quitté la partie
+The larper was...,Le larpeur était...
 Theme,Thème
 THEME,THÈME
 Top hat,Haut-de-forme
 Topic,Sujet
 Traffic cone,Cône de chantier
+Trash,Corbeille
 Try another result.,Essaie un autre résultat.
 uncommon,peu commun
 Unreadable page,Page illisible
 Unsupported format,Format non pris en charge
+Vote,Vote
 Waiting for the host,En attente de l'hôte
 Wikipedia,Wikipédia
 Wikipedia is blocked,Wikipédia est bloqué
@@ -153,8 +154,8 @@ Window,Fenêtre
 you,toi
 YOU ARE THE LARPER,TU ES LE LARPEUR
 Your name,Ton pseudo
-YOUR NOTES,TES NOTES
 Your notes,Tes notes
+Your role when playing with bots,Ton rôle quand tu joues avec des bots
 Your topic,Ton sujet
 YOUR TOPIC,TON SUJET
 Your turn,À toi

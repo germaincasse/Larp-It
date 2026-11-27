@@ -17,3 +17,6 @@ Thumbs.db
 
 # Copies temporaires des DLL que Godot cree pendant que le jeu ou l editeur tourne
 ~*.TMP
+
+# Cache des scripts Python (outils Blender)
+__pycache__/

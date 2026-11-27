@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/desktop/browser/page_message.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/image-loading.svg" id="2_loading"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/dialog-error.svg" id="3_error"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/system-lock-screen.svg" id="4_blocked"]
+[ext_resource type="Texture2D" path="res://assets/icons/apps/browser.svg" id="2_loading"]
+[ext_resource type="Texture2D" path="res://assets/icons/apps/error.svg" id="3_error"]
+[ext_resource type="Texture2D" path="res://assets/icons/apps/lock.svg" id="4_blocked"]
 
 [node name="PageMessage" type="VBoxContainer"]
 offset_right = 1140.0
@@ -20,7 +20,7 @@ layout_mode = 2
 
 [node name="Icon" type="TextureRect" parent="."]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(144, 144)
+custom_minimum_size = Vector2(120, 120)
 layout_mode = 2
 size_flags_horizontal = 4
 texture = ExtResource("2_loading")

@@ -99,7 +99,7 @@ layout_mode = 2
 theme_type_variation = &"TermTitle"
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 78
-text = "-=[ XP-CRACK 2004 ]=-"
+text = "-=[ L4RP-CRACK ]=-"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="HBoxContainer" parent="Center/KeygenFrame/VBox"]
