@@ -1,12 +1,13 @@
 extends Control
 ## Salle d'attente, facon messagerie instantanee des annees 2000.
-## Liste des joueurs, choix de la couleur et du chapeau, invitations Steam,
+## Liste des joueurs, choix de la couleur, du chapeau et de l'emoji, invitations Steam,
 ## et pour l'hote : nombre de manches et lancement de la partie.
 
 @onready var _count: Label = %CountLabel
 @onready var _players: VBoxContainer = %Players
 @onready var _colors: HBoxContainer = %Colors
 @onready var _hat_option: OptionButton = %HatOption
+@onready var _emoji_option: OptionButton = %EmojiOption
 @onready var _invite: Button = %InviteButton
 @onready var _rounds: SpinBox = %RoundsSpin
 @onready var _start: Button = %StartButton
@@ -31,6 +32,11 @@ func _ready() -> void:
 	_leave.pressed.connect(Net.leave)
 	_rounds.value_changed.connect(func(value: float) -> void: Game.set_rounds(int(value)))
 	_hat_option.item_selected.connect(_on_hat_selected)
+	_emoji_option.item_selected.connect(_on_emoji_selected)
+	for emoji_id: String in Emojis.FACES:
+		_emoji_option.add_icon_item(Emojis.texture(emoji_id), tr(Emojis.emoji_name(emoji_id)))
+		_emoji_option.get_popup().set_item_icon_max_width(_emoji_option.item_count - 1, 36)
+	_emoji_option.select(Emojis.FACES.keys().find(Profile.emoji))
 	var buttons := _colors.get_children()
 	for i in buttons.size():
 		var button := buttons[i] as Button
@@ -96,13 +102,19 @@ func _fill_hats() -> void:
 func _on_color_pressed(color_index: int) -> void:
 	Sfx.play("ui_click")
 	Profile.set_look(color_index, Profile.hat)
-	Net.request_look(color_index, Profile.hat)
+	Net.request_look(color_index, Profile.hat, Profile.emoji)
 
 
 func _on_hat_selected(index: int) -> void:
 	Sfx.play("ui_click")
 	Profile.set_look(Profile.color_index, _hat_ids[index])
-	Net.request_look(-1, Profile.hat)
+	Net.request_look(-1, Profile.hat, Profile.emoji)
+
+
+func _on_emoji_selected(index: int) -> void:
+	Sfx.play("ui_click")
+	Profile.set_emoji(Emojis.FACES.keys()[index])
+	Net.request_look(-1, Profile.hat, Profile.emoji)
 
 
 func _open_invites() -> void:

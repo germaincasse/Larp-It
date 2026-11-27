@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/tango/system-shutdown.svg" id="8_shutdown"]
 [ext_resource type="Texture2D" path="res://assets/icons/tango/computer.svg" id="9_computer"]
 [ext_resource type="Texture2D" path="res://assets/icons/tango/applications-games.svg" id="10_games"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/face-devilish.svg" id="11_devil"]
 
 [sub_resource type="Gradient" id="grad_bg"]
 offsets = PackedFloat32Array(0, 0.5, 1)
@@ -215,6 +216,18 @@ tooltip_text = "Local game with 3 automatic players"
 theme_type_variation = &"WelcomeTile"
 text = "Solo with bots"
 icon = ExtResource("10_games")
+alignment = 0
+expand_icon = true
+
+[node name="SoloLarperButton" type="Button" parent="Center/Right"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(690, 87)
+layout_mode = 2
+size_flags_horizontal = 0
+tooltip_text = "Local game with 3 automatic players, you are the larper"
+theme_type_variation = &"WelcomeTile"
+text = "Solo: I am the larper"
+icon = ExtResource("11_devil")
 alignment = 0
 expand_icon = true
 

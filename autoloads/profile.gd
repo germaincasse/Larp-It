@@ -1,5 +1,6 @@
 extends Node
-## Profil local du joueur : pseudo, couleur preferee, chapeau equipe, cosmetiques debloques.
+## Profil local du joueur : pseudo, couleur preferee, chapeau equipe, emoji (tete de
+## l'avatar), cosmetiques debloques.
 ## Sauvegarde dans user://profile.cfg. Les bots et les instances lancees avec --name
 ## ne sauvegardent rien (plusieurs instances partagent le meme dossier user://).
 
@@ -15,6 +16,7 @@ const LANGUAGES: PackedStringArray = ["en", "fr"]
 var player_name: String = ""
 var color_index: int = -1  ## -1 = laisse l'hote choisir une couleur libre
 var hat: String = ""
+var emoji: String = Emojis.DEFAULT
 var unlocked_hats: PackedStringArray = []
 ## Langue du jeu : "en" (par defaut) ou "fr". Regle les textes, et pour l'hote la langue
 ## des sujets et de la recherche de toute la partie.
@@ -33,6 +35,7 @@ func _ready() -> void:
 		_read_only = true
 	if Args.has("bot"):
 		_read_only = true
+		emoji = Emojis.random()
 		if player_name.is_empty() or not Args.has("name"):
 			player_name = "Bot %d" % (randi() % 900 + 100)
 	if player_name.is_empty():
@@ -56,6 +59,11 @@ func set_player_name(value: String) -> void:
 func set_look(new_color_index: int, new_hat: String) -> void:
 	color_index = new_color_index
 	hat = new_hat
+	save()
+
+
+func set_emoji(new_emoji: String) -> void:
+	emoji = Emojis.valid(new_emoji)
 	save()
 
 
@@ -86,6 +94,7 @@ func save() -> void:
 	cfg.set_value("player", "name", player_name)
 	cfg.set_value("player", "color_index", color_index)
 	cfg.set_value("player", "hat", hat)
+	cfg.set_value("player", "emoji", emoji)
 	cfg.set_value("player", "unlocked_hats", unlocked_hats)
 	cfg.set_value("player", "language", language)
 	cfg.save(SAVE_PATH)
@@ -99,6 +108,7 @@ func _load() -> void:
 	player_name = str(cfg.get_value("player", "name", ""))
 	color_index = int(cfg.get_value("player", "color_index", -1))
 	hat = str(cfg.get_value("player", "hat", ""))
+	emoji = Emojis.valid(str(cfg.get_value("player", "emoji", Emojis.DEFAULT)))
 	var saved_language := str(cfg.get_value("player", "language", "en"))
 	language = saved_language if saved_language in LANGUAGES else "en"
 	var saved: Variant = cfg.get_value("player", "unlocked_hats", STARTER_HATS)

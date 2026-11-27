@@ -400,6 +400,10 @@ func _update_nav_buttons() -> void:
 # Pour les hacks
 # =============================================================================
 
+func is_loading() -> bool:
+	return _progress.visible
+
+
 ## La page actuellement affichee (accueil, resultats, article ou message).
 func get_active_page() -> Control:
 	for candidate: Control in [_page_home, _page_results, _page_article, _page_message]:

@@ -261,6 +261,22 @@ layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 
+[node name="EmojiRow" type="HBoxContainer" parent="LobbyWindow/VBox/Content/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="EmojiLabel" type="Label" parent="LobbyWindow/VBox/Content/VBox/EmojiRow"]
+custom_minimum_size = Vector2(165, 0)
+layout_mode = 2
+text = "Face"
+
+[node name="EmojiOption" type="OptionButton" parent="LobbyWindow/VBox/Content/VBox/EmojiRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_constants/icon_max_width = 36
+
 [node name="RoundsRow" type="HBoxContainer" parent="LobbyWindow/VBox/Content/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 9

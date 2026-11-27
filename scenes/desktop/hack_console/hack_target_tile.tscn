@@ -34,6 +34,7 @@ custom_minimum_size = Vector2(380, 244)
 offset_right = 380.0
 offset_bottom = 244.0
 focus_mode = 0
+tooltip_text = "Double-click to enlarge"
 theme_override_styles/normal = SubResource("normal")
 theme_override_styles/hover = SubResource("hover")
 theme_override_styles/pressed = SubResource("pressed")

@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/dev/emoji_gallery.gd" id="1_gal"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_gal"]
+sky_top_color = Color(0.35, 0.55, 0.85, 1)
+sky_horizon_color = Color(0.75, 0.8, 0.88, 1)
+ground_bottom_color = Color(0.3, 0.3, 0.32, 1)
+ground_horizon_color = Color(0.75, 0.8, 0.88, 1)
+
+[sub_resource type="Sky" id="Sky_gal"]
+sky_material = SubResource("ProceduralSkyMaterial_gal")
+
+[sub_resource type="Environment" id="Environment_gal"]
+background_mode = 2
+sky = SubResource("Sky_gal")
+ambient_light_source = 2
+ambient_light_color = Color(0.85, 0.85, 0.85, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_gal"]
+size = Vector2(30, 30)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gal"]
+albedo_color = Color(0.82, 0.82, 0.86, 1)
+
+[node name="EmojiGallery" type="Node3D"]
+script = ExtResource("1_gal")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_gal")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
+rotation = Vector3(-0.8, 2.8, 0)
+shadow_enabled = true
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+mesh = SubResource("PlaneMesh_gal")
+surface_material_override/0 = SubResource("StandardMaterial3D_gal")
+
+[node name="CameraPivot" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1.3, 0.8)
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot"]
+transform = Transform3D(1, 0, 0, 0, 0.9800666, 0.19866933, 0, -0.19866933, 0.9800666, 0, 1.4, 7)
+current = true
+fov = 50.0

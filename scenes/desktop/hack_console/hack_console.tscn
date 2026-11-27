@@ -83,6 +83,41 @@ size_flags_horizontal = 3
 layout_mode = 2
 size_flags_horizontal = 3
 
+[node name="Focus" type="VBoxContainer" parent="Margin/VBox/Columns"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="FocusBack" type="ColorRect" parent="Margin/VBox/Columns/Focus"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+tooltip_text = "Double-click to go back to all screens"
+color = Color(0, 0, 0, 1)
+
+[node name="FocusScreen" type="TextureRect" parent="Margin/VBox/Columns/Focus/FocusBack"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="FocusName" type="Label" parent="Margin/VBox/Columns/Focus"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TermLabel"
+theme_override_font_sizes/font_size = 32
+text = "Player"
+horizontal_alignment = 1
+text_overrun_behavior = 3
+
 [node name="HacksColumn" type="VBoxContainer" parent="Margin/VBox/Columns"]
 custom_minimum_size = Vector2(470, 0)
 layout_mode = 2

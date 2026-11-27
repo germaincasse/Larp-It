@@ -25,7 +25,7 @@ const PLAYER_COLORS: Array[Color] = [
 ]
 
 var transport := Transport.NONE
-## id de pair -> { "id", "name", "color", "hat", "steam_id", "bot" }
+## id de pair -> { "id", "name", "color", "hat", "emoji", "steam_id", "bot" }
 var players: Dictionary = {}
 var connecting := false
 
@@ -83,6 +83,10 @@ func player_color(id: int) -> Color:
 
 func player_hat(id: int) -> String:
 	return str(players.get(id, {}).get("hat", ""))
+
+
+func player_emoji(id: int) -> String:
+	return Emojis.valid(str(players.get(id, {}).get("emoji", "")))
 
 
 ## Rang stable du joueur (0..7), utilise pour lui attribuer un poste et un siege.
@@ -220,6 +224,7 @@ func _local_info() -> Dictionary:
 		"name": Profile.player_name,
 		"color": Profile.color_index,
 		"hat": Profile.hat,
+		"emoji": Profile.emoji,
 		"steam_id": SteamService.steam_id,
 		"bot": Args.has("bot"),
 	}
@@ -245,13 +250,13 @@ func _register(info: Dictionary) -> void:
 	Game.on_player_joined(id)
 
 
-## Le joueur local change de couleur ou de chapeau (dans le lobby).
-func request_look(color: int, hat: String) -> void:
-	_set_look.rpc_id(1, color, hat)
+## Le joueur local change de couleur, de chapeau ou d'emoji (dans le lobby).
+func request_look(color: int, hat: String, emoji: String) -> void:
+	_set_look.rpc_id(1, color, hat, emoji)
 
 
 @rpc("any_peer", "call_local", "reliable")
-func _set_look(color: int, hat: String) -> void:
+func _set_look(color: int, hat: String, emoji: String) -> void:
 	if not multiplayer.is_server():
 		return
 	var id := multiplayer.get_remote_sender_id()
@@ -263,6 +268,7 @@ func _set_look(color: int, hat: String) -> void:
 	if color >= 0 and color < PLAYER_COLORS.size() and not _color_taken(color, id):
 		info["color"] = color
 	info["hat"] = hat.left(24)
+	info["emoji"] = Emojis.valid(emoji)
 	_sync_players.rpc(players)
 
 
@@ -292,6 +298,7 @@ func _sanitize(info: Dictionary, id: int) -> Dictionary:
 		"name": clean_name,
 		"color": color,
 		"hat": str(info.get("hat", "")).left(24),
+		"emoji": Emojis.valid(str(info.get("emoji", ""))),
 		"steam_id": int(info.get("steam_id", 0)),
 		"bot": bool(info.get("bot", false)),
 		"slot": _first_free_slot(),

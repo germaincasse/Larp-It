@@ -2,16 +2,48 @@
 
 [ext_resource type="Script" path="res://scenes/world/avatar.gd" id="1_6chum"]
 [ext_resource type="PackedScene" path="res://assets/models/avatar.glb" id="2_d85v2"]
+[ext_resource type="PackedScene" path="res://assets/models/stickman.fbx" id="3_ex0sk"]
 [ext_resource type="FontFile" path="res://assets/fonts/PatrickHand-Regular.ttf" id="3_nnj6h"]
+[ext_resource type="Shader" path="res://assets/shaders/emoji_head.gdshader" id="4_1jp1v"]
 [ext_resource type="FontFile" path="res://assets/fonts/ComicNeue-Bold.ttf" id="4_ex0sk"]
+[ext_resource type="Texture2D" path="res://assets/emojis/1F600.png" id="5_egvv4"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5vumr"]
+resource_local_to_scene = true
+render_priority = 0
+shader = ExtResource("4_1jp1v")
+shader_parameter/emoji = ExtResource("5_egvv4")
+
+[sub_resource type="SphereMesh" id="SphereMesh_6iw41"]
+radius = 0.25
+height = 0.5
+radial_segments = 32
+rings = 16
 
 [node name="Avatar" type="Node3D" unique_id=327681053]
 script = ExtResource("1_6chum")
 
-[node name="Model" type="Node3D" parent="." unique_id=553396331 instance=ExtResource("2_d85v2")]
+[node name="Model" parent="." unique_id=553396331 instance=ExtResource("2_d85v2")]
+
+[node name="Body" parent="Model/Avatar" parent_id_path=PackedInt32Array(553396331, 325048131) index="0" unique_id=2073073818]
+mesh = null
+
+[node name="Stickman" parent="Model/Avatar/Body" index="0" unique_id=1454493751 instance=ExtResource("3_ex0sk")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -0.057)
+
+[node name="Head" parent="Model/Avatar/Body" index="1" unique_id=918482451]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.74, 0.03)
+mesh = null
+
+[node name="EmojiHead" type="MeshInstance3D" parent="Model/Avatar/Body/Head" index="0" unique_id=1406210161]
+material_override = SubResource("ShaderMaterial_5vumr")
+mesh = SubResource("SphereMesh_6iw41")
+
+[node name="LaserPivot" parent="Model/Avatar/Body" index="2" unique_id=1957710861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 
 [node name="NameLabel" type="Label3D" parent="." unique_id=1821933902]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
 visibility_range_begin = 2.5
 visibility_range_begin_margin = 0.3
 visibility_range_fade_mode = 1
@@ -24,7 +56,7 @@ font_size = 100
 outline_size = 18
 
 [node name="EmoteLabel" type="Label3D" parent="." unique_id=282541360]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, 0)
 visible = false
 pixel_size = 0.002
 billboard = 1
@@ -35,4 +67,6 @@ font_size = 140
 outline_size = 28
 
 [node name="CameraPoint" type="Marker3D" parent="." unique_id=2145558297]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.89, -0.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.74, -0.05)
+
+[editable path="Model"]

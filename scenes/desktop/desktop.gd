@@ -19,11 +19,16 @@ extends Control
 @export var spy_width: int = 440
 ## Qualite de compression de l'image, de 0.1 (moche et leger) a 1.
 @export_range(0.1, 1.0) var spy_quality: float = 0.55
+## Quand le larpeur regarde cet ecran en grand : secondes entre deux images.
+@export var watched_interval: float = 0.08
+## Quand le larpeur regarde cet ecran en grand : largeur de l'image, en pixels.
+@export var watched_width: int = 880
 
 var browser: Browser
 
 var _last_beep_second := -1
 var _spy_timer := 0.0
+var _encoding := false
 
 @onready var hack_layer: Control = %HackLayer
 @onready var windows: Control = %Windows
@@ -68,8 +73,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if Game.phase == Game.Phase.RESEARCH and not Game.is_larper and is_visible_in_tree():
 		_spy_timer -= delta
-		if _spy_timer <= 0.0:
-			_spy_timer = spy_interval
+		# Regarde en grand : on n'attend pas la fin de la seconde en cours pour accelerer.
+		if _spy_timer <= 0.0 or (Game.watched and _spy_timer > watched_interval):
+			_spy_timer = watched_interval if Game.watched else spy_interval
 			_send_screen_frame()
 	var seconds := ceili(Game.time_left)
 	_clock.text = "%d:%02d" % [seconds / 60, seconds % 60]
@@ -83,7 +89,7 @@ func _process(delta: float) -> void:
 ## Photographie la zone d'ecran du moniteur et l'envoie a l'hote, qui la transmet au
 ## larpeur. Les bots lances sans fenetre n'affichent rien : ils n'envoient rien.
 func _send_screen_frame() -> void:
-	if DisplayServer.get_name() == "headless":
+	if DisplayServer.get_name() == "headless" or _encoding:
 		return
 	var frame := get_viewport().get_texture().get_image()
 	if frame == null or frame.is_empty():
@@ -93,9 +99,19 @@ func _send_screen_frame() -> void:
 	if area.size.x < 16 or area.size.y < 16:
 		return
 	var shot := frame.get_region(area)
-	shot.resize(spy_width, maxi(spy_width * area.size.y / area.size.x, 1), Image.INTERPOLATE_LANCZOS)
-	shot.convert(Image.FORMAT_RGB8)
-	Game.send_screen(shot.save_jpg_to_buffer(spy_quality))
+	var width := watched_width if Game.watched else spy_width
+	var quality := spy_quality
+	# Reduction et compression dans un autre fil : le jeu ne saccade pas quand on est regarde.
+	_encoding = true
+	WorkerThreadPool.add_task(func() -> void:
+		shot.resize(width, maxi(width * area.size.y / area.size.x, 1), Image.INTERPOLATE_BILINEAR)
+		shot.convert(Image.FORMAT_RGB8)
+		_on_frame_encoded.call_deferred(shot.save_jpg_to_buffer(quality)))
+
+
+func _on_frame_encoded(jpg: PackedByteArray) -> void:
+	_encoding = false
+	Game.send_screen(jpg)
 
 
 ## Met le bureau dans l'etat de depart selon le role du joueur local.

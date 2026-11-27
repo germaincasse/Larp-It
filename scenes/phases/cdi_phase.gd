@@ -86,6 +86,7 @@ func _refresh_avatars() -> void:
 		avatar.player_color = Net.player_color(id)
 		avatar.display_name = Net.player_name(id)
 		avatar.set_hat(StringName(Net.player_hat(id)))
+		avatar.emoji = Net.player_emoji(id)
 		avatar.set_typing(Game.phase == Game.Phase.RESEARCH)
 		avatar.set_body_visible(not (first_person and id == Net.local_id()))
 

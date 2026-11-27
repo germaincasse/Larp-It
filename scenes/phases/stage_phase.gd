@@ -109,10 +109,10 @@ func _set_view(view: View) -> void:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		View.SEAT:
 			_anchor = _marker_transform("Audience/Seat%d/CameraPoint" % Net.player_slot(Net.local_id()))
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			Input.mouse_mode = _grab_mode()
 		View.SPEAKER:
 			_anchor = _marker_transform("SpeakerCameraPoint")
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			Input.mouse_mode = _grab_mode()
 	if _camera_tween != null:
 		_camera_tween.kill()
 	_camera_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
@@ -159,6 +159,7 @@ func _dress(avatar: Avatar, id: int) -> void:
 	avatar.player_color = Net.player_color(id)
 	avatar.display_name = Net.player_name(id)
 	avatar.set_hat(StringName(Net.player_hat(id)))
+	avatar.emoji = Net.player_emoji(id)
 
 
 func _seat_avatar(slot: int) -> Avatar:
@@ -207,7 +208,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_stop_drawing()
 		return
 	if event is InputEventMouseButton and event.pressed and not captured:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		Input.mouse_mode = _grab_mode()
 		return
 	var slot := _pressed_slot(event)
 	if _view == View.SPEAKER:
@@ -331,3 +332,9 @@ func _stop_drawing() -> void:
 		_flush_stroke()
 	_drawing = false
 	Sfx.stop_loop("marker_draw_loop")
+
+
+## Un bot ne capture jamais la souris : sa fenetre est cachee hors de l'ecran et
+## piegerait le curseur du joueur.
+func _grab_mode() -> Input.MouseMode:
+	return Input.MOUSE_MODE_VISIBLE if Args.has("bot") else Input.MOUSE_MODE_CAPTURED

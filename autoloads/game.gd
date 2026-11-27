@@ -43,7 +43,7 @@ const TOPICS_PATH := "res://data/topics_%s.json"
 const EMOTES: PackedStringArray = ["clap", "laugh", "boo", "what"]
 const MAX_STROKE_POINTS := 96
 ## Taille maximale d'une image d'ecran envoyee au larpeur, en octets.
-const MAX_SCREEN_BYTES := 80_000
+const MAX_SCREEN_BYTES := 160_000
 
 ## Reglages de la partie (copie locale, l'hote envoie les valeurs utiles aux clients).
 var rules: GameRules
@@ -68,6 +68,10 @@ var results: Dictionary = {}
 
 # --- Etat prive du joueur local ---
 var is_larper := false
+## Bouton "Solo : je suis le larpeur" du menu : l'hote est le larpeur a chaque manche.
+var solo_larper := false
+## (expert) le larpeur regarde notre ecran en grand : on l'envoie plus vite et plus net.
+var watched := false
 var theme := ""
 var subject := ""
 ## (larpeur) vrai quand il a recupere son PC et connait son sujet.
@@ -91,6 +95,7 @@ var _votes: Dictionary = {}  ## id du votant -> { "ranking": Array[int], "suspec
 var _larper_unlock_sent := false
 var _srv_hack_ready: Dictionary = {}
 var _srv_hack_global_ready := 0
+var _srv_watched_id := 0  ## joueur dont le larpeur regarde l'ecran en grand
 
 @onready var _image_fetcher: SubjectImageFetcher = SubjectImageFetcher.new()
 
@@ -214,6 +219,12 @@ func send_screen(jpg: PackedByteArray) -> void:
 		_req_screen.rpc_id(1, jpg)
 
 
+## (larpeur) regarde l'ecran d'un joueur en grand (0 : plus personne). Ce joueur
+## envoie alors son ecran plus vite et plus net.
+func watch_screen(player_id: int) -> void:
+	_req_watch.rpc_id(1, player_id)
+
+
 func end_talk() -> void:
 	_req_end_talk.rpc_id(1)
 
@@ -302,6 +313,7 @@ func _start_round(index: int) -> void:
 	_srv_hack_ready.clear()
 	_srv_hack_global_ready = 0
 	_larper_unlock_sent = false
+	_srv_watched_id = 0
 
 	# Theme : jamais deux fois le meme dans une partie tant qu'il en reste.
 	var candidates := _themes.filter(func(t: Dictionary) -> bool: return str(t["id"]) not in _used_themes)
@@ -314,7 +326,7 @@ func _start_round(index: int) -> void:
 	# Larpeur : au hasard, mais pas deux manches de suite le meme.
 	var larper_pool := ids.filter(func(id: int) -> bool: return id != _last_larper_id)
 	_larper_id = (larper_pool if not larper_pool.is_empty() else ids).pick_random()
-	if Args.has("larper-host"):
+	if Args.has("larper-host") or solo_larper:
 		_larper_id = 1  # option de test : l'hote est toujours le larpeur
 	elif Args.has("larper-guest"):
 		# option de test : le larpeur est toujours un invite (l'hote subit les hacks)
@@ -521,6 +533,7 @@ func _rpc_brief(larper: bool, theme_name: String, subject_name: String) -> void:
 	theme = theme_name
 	subject = subject_name
 	larper_unlocked = false
+	watched = false
 	notes = ""
 	has_voted = false
 	hack_ready_at.clear()
@@ -582,7 +595,7 @@ func _rpc_hack_ack(hack_id: String, cooldown: float, global_cooldown: float) -> 
 	hack_cooldowns_changed.emit()
 
 
-@rpc("authority", "call_local", "reliable", 3)
+@rpc("authority", "call_local", "unreliable_ordered", 3)
 func _rpc_screen(player_id: int, jpg: PackedByteArray) -> void:
 	var frame := Image.new()
 	if frame.load_jpg_from_buffer(jpg) == OK:
@@ -644,7 +657,7 @@ func _req_hack(target_id: int, hack_id: String) -> void:
 	_rpc_hack_ack.rpc_id(sender, hack_id, def.cooldown, rules.hack_global_cooldown)
 
 
-@rpc("any_peer", "call_local", "reliable", 3)
+@rpc("any_peer", "call_local", "unreliable_ordered", 3)
 func _req_screen(jpg: PackedByteArray) -> void:
 	if not multiplayer.is_server():
 		return
@@ -653,6 +666,26 @@ func _req_screen(jpg: PackedByteArray) -> void:
 		return
 	if jpg.size() <= MAX_SCREEN_BYTES and Net.players.has(sender) and Net.players.has(_larper_id):
 		_rpc_screen.rpc_id(_larper_id, sender, jpg)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _req_watch(player_id: int) -> void:
+	if not multiplayer.is_server() or phase != Phase.RESEARCH or _sender() != _larper_id:
+		return
+	if not Net.players.has(player_id) or player_id == _larper_id:
+		player_id = 0
+	if player_id == _srv_watched_id:
+		return
+	if Net.players.has(_srv_watched_id):
+		_rpc_watched.rpc_id(_srv_watched_id, false)
+	_srv_watched_id = player_id
+	if player_id != 0:
+		_rpc_watched.rpc_id(player_id, true)
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_watched(on: bool) -> void:
+	watched = on
 
 
 @rpc("any_peer", "call_local", "reliable")

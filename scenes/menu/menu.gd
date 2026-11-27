@@ -11,6 +11,7 @@ extends Control
 @onready var _host_local: Button = %HostLocalButton
 @onready var _join_local: Button = %JoinLocalButton
 @onready var _solo: Button = %SoloButton
+@onready var _solo_larper: Button = %SoloLarperButton
 @onready var _address_edit: LineEdit = %AddressEdit
 @onready var _quit: Button = %QuitButton
 @onready var _language: Button = %LanguageButton
@@ -29,6 +30,8 @@ func _ready() -> void:
 	_host_local.pressed.connect(_on_host_local)
 	_join_local.pressed.connect(_on_join_local)
 	_solo.pressed.connect(_on_solo)
+	_solo_larper.pressed.connect(_on_solo.bind(true))
+	Game.solo_larper = false
 	_address_edit.text_submitted.connect(func(_text: String) -> void: _on_join_local())
 	_quit.pressed.connect(get_tree().quit)
 	_language.pressed.connect(_on_language_pressed)
@@ -83,8 +86,9 @@ func _on_host_local() -> void:
 		_set_status(tr("Port %d already in use") % Net.DEFAULT_PORT)
 
 
-func _on_solo() -> void:
+func _on_solo(as_larper: bool = false) -> void:
 	Sfx.play("ui_click")
+	Game.solo_larper = as_larper
 	if Net.host_enet() != OK:
 		_set_status(tr("Port %d already in use") % Net.DEFAULT_PORT)
 		return
