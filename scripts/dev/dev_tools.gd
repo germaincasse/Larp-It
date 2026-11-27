@@ -22,10 +22,14 @@ var _bot_rng := RandomNumberGenerator.new()
 var _bot_timer := 0.0
 var _bot_hack_timer := 0.0
 var _bot_phone_up := false
+var _bots_seen := 0
 
 
 func _ready() -> void:
 	_bot_rng.randomize()
+	if Args.has("bot") and DisplayServer.get_name() != "headless":
+		# Fenetre cachee hors de l'ecran (BotLauncher) : elle ne doit jamais prendre le clavier.
+		DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 	if Args.has("shots"):
 		_shot_dir = Args.get_str("shots")
 		DirAccess.make_dir_recursive_absolute(_shot_dir)
@@ -55,6 +59,11 @@ func _on_session_ended(_reason: String) -> void:
 
 
 func _on_players_changed() -> void:
+	# Une fenetre de bot qui s'ouvre vole le premier plan : le joueur le reprend.
+	var bots := Net.players.values().filter(func(info: Dictionary) -> bool: return bool(info.get("bot", false))).size()
+	if bots > _bots_seen and not Args.has("bot"):
+		DisplayServer.window_move_to_foreground()
+	_bots_seen = bots
 	var wanted := Args.get_int("autostart", 0)
 	if wanted > 0 and Net.is_host() and Game.phase == Game.Phase.LOBBY and Net.players.size() >= wanted:
 		# Laisse le temps au lobby de s'afficher (et a la capture d'etre prise).
@@ -104,7 +113,47 @@ func _bot_research() -> void:
 			var hack: HackDef = ready_hacks[_bot_rng.randi() % ready_hacks.size()]
 			Game.request_hack(targets[_bot_rng.randi() % targets.size()], hack.id)
 		return
-	Game.notes += "- note de bot sur %s\n" % Game.subject
+	_bot_browse()
+
+
+## Un bot expert se sert vraiment de son bureau, pour que le larpeur le voie faire :
+## il cherche son sujet, ouvre des resultats, fait defiler, prend des notes.
+func _bot_browse() -> void:
+	var desktop := get_tree().root.find_child("Desktop", true, false) as Desktop
+	if desktop == null or not desktop.is_visible_in_tree():
+		return
+	var browser := desktop.browser
+	if browser.is_loading():
+		return
+	var page := browser.get_active_page()
+	if page is PageResults:
+		var urls: Array = []
+		for row: Control in (page as PageResults).get_rows():
+			if row.visible and not (row as SearchResultRow).url.is_empty():
+				urls.append((row as SearchResultRow).url)
+		if not urls.is_empty() and _bot_rng.randf() < 0.75:
+			browser.navigate(urls[_bot_rng.randi() % urls.size()])
+			return
+	elif page is PageArticle:
+		var roll := _bot_rng.randf()
+		if roll < 0.5:
+			var bar := browser.scroll.get_v_scroll_bar()
+			browser.scroll.scroll_vertical += int(bar.page * _bot_rng.randf_range(0.5, 1.2))
+		elif roll < 0.8:
+			# Le bloc-notes passe devant le temps d'ecrire une ligne, puis le navigateur revient.
+			var notes := desktop.find_child("Notes", true, false) as TextEdit
+			(desktop.find_child("NotepadWindow", true, false) as OsWindow).open()
+			notes.set_caret_line(notes.get_line_count() - 1)
+			notes.set_caret_column(notes.get_line(notes.get_line_count() - 1).length())
+			notes.insert_text_at_caret("- %s\n" % browser.current_title.left(50))
+			get_tree().create_timer(2.0).timeout.connect((desktop.find_child("BrowserWindow", true, false) as OsWindow).open)
+		else:
+			browser.go_back()
+		return
+	if page is PageMessage and browser.current_url != browser.home_url():
+		browser.go_home()  # page en erreur : on n'insiste pas
+		return
+	browser.search(Game.subject)
 
 
 func _bot_talk() -> void:
