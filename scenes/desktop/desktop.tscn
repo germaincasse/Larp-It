@@ -1,0 +1,446 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/desktop/desktop.gd" id="1_script"]
+[ext_resource type="Theme" path="res://assets/ui/xp_theme.tres" id="2_theme"]
+[ext_resource type="Shader" path="res://assets/shaders/wallpaper_hill.gdshader" id="3_wallpaper"]
+[ext_resource type="Shader" path="res://assets/shaders/crt_overlay.gdshader" id="4_crt"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/browser_window.tscn" id="5_browser"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/notepad_window.tscn" id="6_notepad"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/brief_window.tscn" id="7_brief"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/hack_console/hack_console.tscn" id="8_console"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/internet-web-browser.svg" id="9_icon_browser"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/accessories-text-editor.svg" id="10_icon_notepad"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/text-x-generic.svg" id="11_icon_brief"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/user-trash-full.svg" id="12_icon_trash"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/computer.svg" id="13_icon_computer"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/system-log-out.svg" id="14_icon_leave"]
+[ext_resource type="Shader" path="res://assets/shaders/crt_bezel.gdshader" id="15_bezel"]
+[ext_resource type="Script" path="res://scenes/desktop/crt_bezel.gd" id="16_bezel_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/ArchivoBlack-Regular.ttf" id="17_brand_font"]
+
+[sub_resource type="ShaderMaterial" id="mat_wallpaper"]
+shader = ExtResource("3_wallpaper")
+
+[sub_resource type="ShaderMaterial" id="mat_bezel"]
+shader = ExtResource("15_bezel")
+
+[sub_resource type="StyleBoxFlat" id="power_button"]
+bg_color = Color(0.82, 0.79, 0.7, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 5
+border_color = Color(0.55, 0.52, 0.44, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+
+[sub_resource type="StyleBoxFlat" id="power_led"]
+bg_color = Color(0.35, 1, 0.45, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0.3, 1, 0.4, 0.6)
+shadow_size = 8
+
+[sub_resource type="ShaderMaterial" id="mat_crt"]
+shader = ExtResource("4_crt")
+
+[sub_resource type="StyleBoxFlat" id="banner"]
+content_margin_left = 45.0
+content_margin_top = 24.0
+content_margin_right = 45.0
+content_margin_bottom = 24.0
+bg_color = Color(0.85, 0.1, 0.1, 0.95)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
+[node name="Desktop" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="Screen" type="Control" parent="."]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 70.0
+offset_top = 60.0
+offset_right = -70.0
+offset_bottom = -104.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Wallpaper" type="ColorRect" parent="Screen"]
+material = SubResource("mat_wallpaper")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Icons" type="VBoxContainer" parent="Screen"]
+layout_mode = 0
+offset_left = 21.0
+offset_top = 18.0
+offset_right = 186.0
+offset_bottom = 690.0
+theme_override_constants/separation = 15
+
+[node name="IconComputer" type="Button" parent="Screen/Icons"]
+custom_minimum_size = Vector2(165, 129)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"XpDesktopIcon"
+text = "My Computer"
+icon = ExtResource("13_icon_computer")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="IconBrowser" type="Button" parent="Screen/Icons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(165, 129)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"XpDesktopIcon"
+text = "Internet"
+icon = ExtResource("9_icon_browser")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="IconNotepad" type="Button" parent="Screen/Icons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(165, 129)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"XpDesktopIcon"
+text = "Notepad"
+icon = ExtResource("10_icon_notepad")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="IconBrief" type="Button" parent="Screen/Icons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(165, 129)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"XpDesktopIcon"
+text = "Brief.txt"
+icon = ExtResource("11_icon_brief")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="IconTrash" type="Button" parent="Screen/Icons"]
+custom_minimum_size = Vector2(165, 129)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"XpDesktopIcon"
+text = "Recycle Bin"
+icon = ExtResource("12_icon_trash")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="Windows" type="Control" parent="Screen"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -63.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BriefWindow" parent="Screen/Windows" instance=ExtResource("7_brief")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1272.0
+offset_top = 8.0
+offset_right = 1772.0
+offset_bottom = 340.0
+
+[node name="NotepadWindow" parent="Screen/Windows" instance=ExtResource("6_notepad")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1272.0
+offset_top = 348.0
+offset_right = 1772.0
+offset_bottom = 846.0
+open_at_start = true
+
+[node name="BrowserWindow" parent="Screen/Windows" instance=ExtResource("5_browser")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 200.0
+offset_top = 8.0
+offset_right = 1262.0
+offset_bottom = 846.0
+
+[node name="Taskbar" type="PanelContainer" parent="Screen"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -63.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"XpTaskbar"
+
+[node name="HBox" type="HBoxContainer" parent="Screen/Taskbar"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="StartButton" type="Button" parent="Screen/Taskbar/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"XpStartButton"
+text = "start"
+
+[node name="TaskBrowser" type="Button" parent="Screen/Taskbar/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(285, 0)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"XpTaskButton"
+toggle_mode = true
+text = "Internet Exploder"
+icon = ExtResource("9_icon_browser")
+alignment = 0
+text_overrun_behavior = 3
+clip_text = true
+expand_icon = true
+
+[node name="TaskNotepad" type="Button" parent="Screen/Taskbar/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"XpTaskButton"
+toggle_mode = true
+text = "Notepad"
+icon = ExtResource("10_icon_notepad")
+alignment = 0
+text_overrun_behavior = 3
+clip_text = true
+expand_icon = true
+
+[node name="TaskBrief" type="Button" parent="Screen/Taskbar/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"XpTaskButton"
+toggle_mode = true
+text = "Brief.txt"
+icon = ExtResource("11_icon_brief")
+alignment = 0
+text_overrun_behavior = 3
+clip_text = true
+expand_icon = true
+
+[node name="Spacer" type="Control" parent="Screen/Taskbar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Tray" type="PanelContainer" parent="Screen/Taskbar/HBox"]
+layout_mode = 2
+theme_type_variation = &"XpTray"
+
+[node name="HBox" type="HBoxContainer" parent="Screen/Taskbar/HBox/Tray"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Clock" type="Label" parent="Screen/Taskbar/HBox/Tray/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(78, 0)
+layout_mode = 2
+theme_type_variation = &"XpTrayLabel"
+text = "3:00"
+horizontal_alignment = 2
+
+[node name="StartMenu" type="PanelContainer" parent="Screen"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -285.0
+offset_right = 435.0
+offset_bottom = -63.0
+grow_vertical = 0
+theme_type_variation = &"XpWindow"
+
+[node name="VBox" type="VBoxContainer" parent="Screen/StartMenu"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="Header" type="PanelContainer" parent="Screen/StartMenu/VBox"]
+layout_mode = 2
+theme_type_variation = &"XpTitleBar"
+
+[node name="StartMenuName" type="Label" parent="Screen/StartMenu/VBox/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"XpTitleLabel"
+text = "Player"
+text_overrun_behavior = 3
+
+[node name="StartLeaveButton" type="Button" parent="Screen/StartMenu/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+focus_mode = 0
+text = "Leave"
+icon = ExtResource("14_icon_leave")
+alignment = 0
+expand_icon = true
+
+[node name="StartCloseButton" type="Button" parent="Screen/StartMenu/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Cancel"
+
+[node name="HackConsole" parent="Screen" instance=ExtResource("8_console")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="HackLayer" type="Control" parent="Screen"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="UnlockBanner" type="CenterContainer" parent="Screen"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 90.0
+offset_bottom = 270.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Screen/UnlockBanner"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("banner")
+
+[node name="Label" type="Label" parent="Screen/UnlockBanner/Panel"]
+layout_mode = 2
+theme_type_variation = &"BigWhite"
+text = "WIKIPEDIA UNLOCKED"
+
+[node name="CrtOverlay" type="ColorRect" parent="Screen"]
+material = SubResource("mat_crt")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Bezel" type="ColorRect" parent="." node_paths=PackedStringArray("screen")]
+material = SubResource("mat_bezel")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("16_bezel_script")
+screen = NodePath("../Screen")
+
+[node name="Brand" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -78.0
+offset_right = 200.0
+offset_bottom = -22.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.52, 0.5, 0.43, 1)
+theme_override_colors/font_shadow_color = Color(1, 1, 1, 0.55)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("17_brand_font")
+theme_override_font_sizes/font_size = 34
+text = "COMPAK"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PowerButton" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -150.0
+offset_top = -80.0
+offset_right = -94.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("power_button")
+
+[node name="PowerLed" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -206.0
+offset_top = -58.0
+offset_right = -182.0
+offset_bottom = -46.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("power_led")

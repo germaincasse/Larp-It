@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/desktop/browser/page_block.gd" id="1_script"]
+
+[node name="BlockText" type="MarginContainer" node_paths=PackedStringArray("text_label")]
+offset_right = 1050.0
+offset_bottom = 90.0
+script = ExtResource("1_script")
+text_label = NodePath("Text")
+
+[node name="Text" type="RichTextLabel" parent="."]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_override_colors/font_selected_color = Color(1, 1, 1, 1)
+theme_override_colors/selection_color = Color(0.19, 0.42, 0.77, 1)
+bbcode_enabled = true
+text = "A paragraph of the page."
+fit_content = true
+scroll_active = false
+selection_enabled = true

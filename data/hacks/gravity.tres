@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HackDef" format=3]
+
+[ext_resource type="Script" path="res://data/hack_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://scenes/hacks/gravity/gravity.tscn" id="2_scene"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/go-bottom.svg" id="3_icon"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"gravity"
+display_name = "Gravity"
+description = "Their page's text falls down."
+kind = 1
+scene = ExtResource("2_scene")
+cooldown = 30.0
+icon = ExtResource("3_icon")

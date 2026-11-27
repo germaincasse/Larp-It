@@ -1,0 +1,306 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/hacks/captcha/captcha.gd" id="1_script"]
+[ext_resource type="Script" path="res://scenes/hacks/captcha/captcha_tile.gd" id="2_tile"]
+[ext_resource type="PackedScene" path="res://scenes/hacks/captcha/captcha_cell.tscn" id="3_cell"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/view-refresh.svg" id="4_refresh"]
+[ext_resource type="Texture2D" path="res://assets/images/hacks/pate_croute.jpg" id="10_pate1"]
+[ext_resource type="Texture2D" path="res://assets/images/hacks/pate_terrine_chef.jpg" id="11_pate2"]
+[ext_resource type="Texture2D" path="res://assets/images/hacks/pate_terrine_campagne.jpg" id="12_pate3"]
+[ext_resource type="Texture2D" path="res://assets/images/hacks/pate_en_croute_assiette.jpg" id="13_pate4"]
+[ext_resource type="Texture2D" path="res://assets/images/hacks/louche_dessin.png" id="14_louche1"]
+[ext_resource type="Texture2D" path="res://assets/images/hacks/louche_acier.jpg" id="15_louche2"]
+[ext_resource type="Texture2D" path="res://assets/images/hacks/louche_terre_cuite.jpg" id="16_louche3"]
+[ext_resource type="Texture2D" path="res://assets/images/hacks/chat_gris.jpg" id="17_chat1"]
+[ext_resource type="Texture2D" path="res://assets/images/hacks/chat_yeux_bleus.jpg" id="18_chat2"]
+[ext_resource type="Texture2D" path="res://assets/images/hacks/chat_persan.jpg" id="19_chat3"]
+[ext_resource type="Texture2D" path="res://assets/images/hacks/dahu_chamois.jpg" id="20_dahu1"]
+[ext_resource type="Texture2D" path="res://assets/images/hacks/dahu_chevre.jpg" id="21_dahu2"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/computer.svg" id="22_ordi1"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/video-display.svg" id="23_ordi2"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/face-crying.svg" id="24_face1"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/face-surprise.svg" id="25_face2"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/face-monkey.svg" id="26_face3"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/weather-storm.svg" id="27_meteo1"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/weather-snow.svg" id="28_meteo2"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/weather-clear.svg" id="29_meteo3"]
+
+[sub_resource type="Resource" id="t_pate1"]
+script = ExtResource("2_tile")
+texture = ExtResource("10_pate1")
+tags = PackedStringArray("pate")
+
+[sub_resource type="Resource" id="t_pate2"]
+script = ExtResource("2_tile")
+texture = ExtResource("11_pate2")
+tags = PackedStringArray("pate")
+
+[sub_resource type="Resource" id="t_pate3"]
+script = ExtResource("2_tile")
+texture = ExtResource("12_pate3")
+tags = PackedStringArray("pate")
+
+[sub_resource type="Resource" id="t_pate4"]
+script = ExtResource("2_tile")
+texture = ExtResource("13_pate4")
+tags = PackedStringArray("pate")
+
+[sub_resource type="Resource" id="t_louche1"]
+script = ExtResource("2_tile")
+texture = ExtResource("14_louche1")
+tags = PackedStringArray("louche")
+
+[sub_resource type="Resource" id="t_louche2"]
+script = ExtResource("2_tile")
+texture = ExtResource("15_louche2")
+tags = PackedStringArray("louche")
+
+[sub_resource type="Resource" id="t_louche3"]
+script = ExtResource("2_tile")
+texture = ExtResource("16_louche3")
+tags = PackedStringArray("louche")
+
+[sub_resource type="Resource" id="t_chat1"]
+script = ExtResource("2_tile")
+texture = ExtResource("17_chat1")
+tags = PackedStringArray("chat", "animal")
+
+[sub_resource type="Resource" id="t_chat2"]
+script = ExtResource("2_tile")
+texture = ExtResource("18_chat2")
+tags = PackedStringArray("chat", "animal")
+
+[sub_resource type="Resource" id="t_chat3"]
+script = ExtResource("2_tile")
+texture = ExtResource("19_chat3")
+tags = PackedStringArray("chat", "animal")
+
+[sub_resource type="Resource" id="t_dahu1"]
+script = ExtResource("2_tile")
+texture = ExtResource("20_dahu1")
+tags = PackedStringArray("dahu", "animal")
+
+[sub_resource type="Resource" id="t_dahu2"]
+script = ExtResource("2_tile")
+texture = ExtResource("21_dahu2")
+tags = PackedStringArray("dahu", "animal")
+
+[sub_resource type="Resource" id="t_ordi1"]
+script = ExtResource("2_tile")
+texture = ExtResource("22_ordi1")
+tags = PackedStringArray("ordi")
+
+[sub_resource type="Resource" id="t_ordi2"]
+script = ExtResource("2_tile")
+texture = ExtResource("23_ordi2")
+tags = PackedStringArray("ordi")
+
+[sub_resource type="Resource" id="t_face1"]
+script = ExtResource("2_tile")
+texture = ExtResource("24_face1")
+tags = PackedStringArray("emotion")
+
+[sub_resource type="Resource" id="t_face2"]
+script = ExtResource("2_tile")
+texture = ExtResource("25_face2")
+tags = PackedStringArray("emotion")
+
+[sub_resource type="Resource" id="t_face3"]
+script = ExtResource("2_tile")
+texture = ExtResource("26_face3")
+tags = PackedStringArray("emotion", "animal")
+
+[sub_resource type="Resource" id="t_meteo1"]
+script = ExtResource("2_tile")
+texture = ExtResource("27_meteo1")
+tags = PackedStringArray("meteo")
+
+[sub_resource type="Resource" id="t_meteo2"]
+script = ExtResource("2_tile")
+texture = ExtResource("28_meteo2")
+tags = PackedStringArray("meteo")
+
+[sub_resource type="Resource" id="t_meteo3"]
+script = ExtResource("2_tile")
+texture = ExtResource("29_meteo3")
+tags = PackedStringArray("meteo")
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+content_margin_left = 15.0
+content_margin_top = 15.0
+content_margin_right = 15.0
+content_margin_bottom = 15.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7, 0.7, 0.7, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 18
+
+[sub_resource type="StyleBoxFlat" id="header"]
+content_margin_left = 24.0
+content_margin_top = 18.0
+content_margin_right = 24.0
+content_margin_bottom = 21.0
+bg_color = Color(0.29, 0.56, 0.89, 1)
+
+[sub_resource type="StyleBoxFlat" id="verify"]
+content_margin_left = 33.0
+content_margin_top = 9.0
+content_margin_right = 33.0
+content_margin_bottom = 9.0
+bg_color = Color(0.29, 0.56, 0.89, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="verify_hover"]
+content_margin_left = 33.0
+content_margin_top = 9.0
+content_margin_right = 33.0
+content_margin_bottom = 9.0
+bg_color = Color(0.2, 0.45, 0.8, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[node name="Captcha" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+tiles = Array[ExtResource("2_tile")]([SubResource("t_pate1"), SubResource("t_pate2"), SubResource("t_pate3"), SubResource("t_pate4"), SubResource("t_louche1"), SubResource("t_louche2"), SubResource("t_louche3"), SubResource("t_chat1"), SubResource("t_chat2"), SubResource("t_chat3"), SubResource("t_dahu1"), SubResource("t_dahu2"), SubResource("t_ordi1"), SubResource("t_ordi2"), SubResource("t_face1"), SubResource("t_face2"), SubResource("t_face3"), SubResource("t_meteo1"), SubResource("t_meteo2"), SubResource("t_meteo3")])
+prompts = Dictionary[String, String]({
+"Select every pâté": "pate",
+"Select all Big Dippers": "louche",
+"Select all cats": "chat",
+"Select every G.O.A.T.": "dahu",
+"Select all computers": "ordi",
+"Select all the feels": "emotion",
+"Select the weather": "meteo",
+"Select all animals": "animal",
+"Anything but pâté": "!pate"
+})
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CaptchaPanel" type="PanelContainer" parent="Center"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("panel")
+
+[node name="VBox" type="VBoxContainer" parent="Center/CaptchaPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="PanelContainer" parent="Center/CaptchaPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("header")
+
+[node name="VBox" type="VBoxContainer" parent="Center/CaptchaPanel/VBox/Header"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="PromptLabel" type="Label" parent="Center/CaptchaPanel/VBox/Header/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MediumWhite"
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 51
+text = "Select every pâté"
+
+[node name="Grid" type="GridContainer" parent="Center/CaptchaPanel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 3
+
+[node name="Cell1" parent="Center/CaptchaPanel/VBox/Grid" instance=ExtResource("3_cell")]
+layout_mode = 2
+
+[node name="Cell2" parent="Center/CaptchaPanel/VBox/Grid" instance=ExtResource("3_cell")]
+layout_mode = 2
+
+[node name="Cell3" parent="Center/CaptchaPanel/VBox/Grid" instance=ExtResource("3_cell")]
+layout_mode = 2
+
+[node name="Cell4" parent="Center/CaptchaPanel/VBox/Grid" instance=ExtResource("3_cell")]
+layout_mode = 2
+
+[node name="Cell5" parent="Center/CaptchaPanel/VBox/Grid" instance=ExtResource("3_cell")]
+layout_mode = 2
+
+[node name="Cell6" parent="Center/CaptchaPanel/VBox/Grid" instance=ExtResource("3_cell")]
+layout_mode = 2
+
+[node name="Cell7" parent="Center/CaptchaPanel/VBox/Grid" instance=ExtResource("3_cell")]
+layout_mode = 2
+
+[node name="Cell8" parent="Center/CaptchaPanel/VBox/Grid" instance=ExtResource("3_cell")]
+layout_mode = 2
+
+[node name="Cell9" parent="Center/CaptchaPanel/VBox/Grid" instance=ExtResource("3_cell")]
+layout_mode = 2
+
+[node name="Footer" type="HBoxContainer" parent="Center/CaptchaPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ReloadButton" type="Button" parent="Center/CaptchaPanel/VBox/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+tooltip_text = "New grid"
+focus_mode = 0
+icon = ExtResource("4_refresh")
+icon_alignment = 1
+expand_icon = true
+
+[node name="ProgressLabel" type="Label" parent="Center/CaptchaPanel/VBox/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SmallLabel"
+text = "1 / 2"
+
+[node name="VerifyButton" type="Button" parent="Center/CaptchaPanel/VBox/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 33
+theme_override_styles/normal = SubResource("verify")
+theme_override_styles/hover = SubResource("verify_hover")
+theme_override_styles/pressed = SubResource("verify_hover")
+text = "Verify"

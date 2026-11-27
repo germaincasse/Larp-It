@@ -1,0 +1,763 @@
+extends Node
+## Deroulement d'une partie. L'hote (pair 1) fait autorite : il tient le chrono,
+## distribue les roles, valide les hacks et les votes, calcule les scores.
+## Les clients ne font que refleter l'etat recu et envoyer des demandes.
+##
+## Phases d'une manche :
+##   INTRO      annonce du theme et du role de chacun
+##   RESEARCH   recherches sur les PC ; le larpeur hacke, puis recupere son PC a la fin
+##   TALK_INTRO annonce de l'orateur suivant et de son sujet
+##   TALK       expose de l'orateur, les autres sont dans le public
+##   VOTE       classement des exposes + designation du larpeur
+##   RESULTS    revelation et points
+## Apres la derniere manche : FINAL (classement general), puis retour au LOBBY.
+##
+## Convention des RPC :
+##   _req_*  client -> hote  (any_peer, l'hote verifie qui demande)
+##   _rpc_*  hote -> clients (authority)
+
+signal phase_changed(phase: Phase)
+## Le joueur local connait (ou vient d'apprendre) son role, le theme et son sujet.
+signal brief_changed
+signal config_changed
+## Un hack arrive sur le PC du joueur local.
+signal hack_received(hack_id: StringName, hack_seed: int)
+## (larpeur) l'hote a accepte un hack, les temps de recharge ont change.
+signal hack_cooldowns_changed
+## (larpeur) une image de l'ecran d'un joueur vient d'arriver.
+signal screen_received(player_id: int, frame: Image)
+signal vote_progress_changed(done: int, total: int)
+signal whiteboard_stroke(points: PackedVector2Array, color_index: int, width: float, begins: bool)
+signal whiteboard_cleared
+signal look_updated(player_id: int, yaw: float, pitch: float)
+## Point vise par l'orateur sur l'ecran geant (uv de 0 a 1).
+signal pointer_updated(uv: Vector2, is_visible: bool)
+signal emote_played(player_id: int, emote: StringName)
+
+enum Phase { LOBBY, INTRO, RESEARCH, TALK_INTRO, TALK, VOTE, RESULTS, FINAL }
+
+const RULES_PATH := "res://data/game_rules.tres"
+const CATALOG_PATH := "res://data/hack_catalog.tres"
+## Un fichier de sujets par langue : topics_en.json, topics_fr.json.
+const TOPICS_PATH := "res://data/topics_%s.json"
+const EMOTES: PackedStringArray = ["clap", "laugh", "boo", "what"]
+const MAX_STROKE_POINTS := 96
+## Taille maximale d'une image d'ecran envoyee au larpeur, en octets.
+const MAX_SCREEN_BYTES := 80_000
+
+## Reglages de la partie (copie locale, l'hote envoie les valeurs utiles aux clients).
+var rules: GameRules
+var catalog: HackCatalog
+
+# --- Etat public, identique chez tout le monde ---
+var phase := Phase.LOBBY
+var time_left := 0.0
+var round_index := 0
+var rounds_total := 3
+var scores: Dictionary = {}  ## id -> points
+var talk_index := 0
+var talk_count := 0
+var speaker_id := 0
+var speaker_subject := ""
+var speaker_image: Texture2D
+var talks: Array = []  ## pour le vote : [{ "id": int, "subject": String }]
+var vote_picks := 0
+## Langue des sujets et de la recherche pour toute la partie : c'est celle de l'hote.
+var content_lang := "en"
+var results: Dictionary = {}
+
+# --- Etat prive du joueur local ---
+var is_larper := false
+var theme := ""
+var subject := ""
+## (larpeur) vrai quand il a recupere son PC et connait son sujet.
+var larper_unlocked := false
+## Notes prises dans le bloc-notes, relues pendant l'expose.
+var notes := ""
+var has_voted := false
+## (larpeur) id de hack -> instant (Time.get_ticks_msec) ou il redevient disponible.
+var hack_ready_at: Dictionary = {}
+var hack_global_ready_at := 0
+
+# --- Etat prive de l'hote ---
+var _themes: Array = []
+var _used_themes: Array[String] = []
+var _larper_id := 0
+var _last_larper_id := 0
+var _assignments: Dictionary = {}  ## id -> { "name", "wiki" }
+var _talk_order: Array[int] = []
+var _images: Dictionary = {}  ## id -> PackedByteArray (jpg)
+var _votes: Dictionary = {}  ## id du votant -> { "ranking": Array[int], "suspect": int }
+var _larper_unlock_sent := false
+var _srv_hack_ready: Dictionary = {}
+var _srv_hack_global_ready := 0
+
+@onready var _image_fetcher: SubjectImageFetcher = SubjectImageFetcher.new()
+
+
+func _ready() -> void:
+	rules = (load(RULES_PATH) as GameRules).duplicate()
+	catalog = load(CATALOG_PATH) as HackCatalog if ResourceLoader.exists(CATALOG_PATH) else HackCatalog.new()
+	if Args.has("fast"):
+		_apply_fast_rules()
+	if Args.has("rounds"):
+		rules.rounds = clampi(Args.get_int("rounds", rules.rounds), 1, 10)
+	rounds_total = rules.rounds
+	content_lang = Profile.language
+	add_child(_image_fetcher)
+	Net.session_ended.connect(func(_reason: String) -> void: _reset_to_lobby())
+
+
+func _process(delta: float) -> void:
+	if phase == Phase.LOBBY or time_left <= 0.0:
+		return
+	time_left = maxf(time_left - delta, 0.0)
+	if not Net.is_host():
+		return
+	if phase == Phase.RESEARCH and not _larper_unlock_sent and time_left <= rules.larper_window:
+		_unlock_larper()
+	if time_left <= 0.0:
+		_on_phase_timeout()
+
+
+func _apply_fast_rules() -> void:
+	rules.min_players = 2
+	rules.rounds = 2
+	rules.intro_time = 4.0
+	rules.research_time = 40.0
+	rules.larper_window = 12.0
+	rules.talk_intro_time = 3.0
+	rules.talk_time = 12.0
+	rules.vote_time = 15.0
+	rules.results_time = 10.0
+	rules.hack_global_cooldown = 1.5
+
+
+# =============================================================================
+# Lecture de l'etat
+# =============================================================================
+
+func accepts_new_players() -> bool:
+	return phase == Phase.LOBBY
+
+
+func is_local_speaker() -> bool:
+	return speaker_id != 0 and speaker_id == Net.local_id()
+
+
+## Vrai quand le joueur local a un PC utilisable (les experts toujours, le larpeur a la fin).
+func has_computer() -> bool:
+	return not is_larper or larper_unlocked
+
+
+func can_start() -> bool:
+	return Net.is_host() and phase == Phase.LOBBY and Net.players.size() >= rules.min_players
+
+
+func score_of(id: int) -> int:
+	return int(scores.get(id, 0))
+
+
+## Joueurs tries du meilleur score au moins bon.
+func ranking() -> Array[int]:
+	var ids := Net.player_ids()
+	ids.sort_custom(func(a: int, b: int) -> bool: return score_of(a) > score_of(b))
+	return ids
+
+
+func hack_cooldown_left(hack_id: StringName) -> float:
+	var ready_at := maxi(int(hack_ready_at.get(hack_id, 0)), hack_global_ready_at)
+	return maxf(float(ready_at - Time.get_ticks_msec()) / 1000.0, 0.0)
+
+
+# =============================================================================
+# Demandes du joueur local
+# =============================================================================
+
+func start_game() -> void:
+	if not can_start():
+		return
+	_load_topics()
+	_used_themes.clear()
+	_last_larper_id = 0
+	var start_scores := {}
+	for id in Net.player_ids():
+		start_scores[id] = 0
+	scores = start_scores
+	SteamService.set_lobby_joinable(false)
+	_start_round(0)
+
+
+## (hote) passe a la suite depuis l'ecran de resultats ou l'ecran final.
+func host_continue() -> void:
+	if not Net.is_host():
+		return
+	if phase == Phase.RESULTS:
+		_after_results()
+	elif phase == Phase.FINAL:
+		_return_to_lobby()
+
+
+## (hote) regle le nombre de manches depuis le lobby.
+func set_rounds(count: int) -> void:
+	if Net.is_host() and phase == Phase.LOBBY:
+		_rpc_config.rpc(clampi(count, 1, 10))
+
+
+func request_hack(target_id: int, hack_id: StringName) -> void:
+	_req_hack.rpc_id(1, target_id, String(hack_id))
+
+
+## (expert) envoie une image de son ecran. L'hote la transmet au larpeur, et a lui seul.
+func send_screen(jpg: PackedByteArray) -> void:
+	if phase == Phase.RESEARCH and not is_larper and jpg.size() <= MAX_SCREEN_BYTES:
+		_req_screen.rpc_id(1, jpg)
+
+
+func end_talk() -> void:
+	_req_end_talk.rpc_id(1)
+
+
+func submit_vote(ranking_ids: Array, suspect_id: int) -> void:
+	has_voted = true
+	_req_vote.rpc_id(1, ranking_ids, suspect_id)
+
+
+func send_stroke(points: PackedVector2Array, color_index: int, width: float, begins: bool) -> void:
+	_req_stroke.rpc_id(1, points, color_index, width, begins)
+
+
+func clear_whiteboard() -> void:
+	_req_clear_whiteboard.rpc_id(1)
+
+
+func send_look(yaw: float, pitch: float) -> void:
+	_req_look.rpc_id(1, yaw, pitch)
+
+
+func send_pointer(uv: Vector2, is_visible: bool) -> void:
+	_req_pointer.rpc_id(1, uv, is_visible)
+
+
+func send_emote(emote: StringName) -> void:
+	_req_emote.rpc_id(1, String(emote))
+
+
+# =============================================================================
+# Hote : deroulement
+# =============================================================================
+
+func on_player_joined(id: int) -> void:
+	_rpc_config.rpc_id(id, rounds_total)
+
+
+func on_player_left(id: int) -> void:
+	if phase == Phase.LOBBY:
+		return
+	var order_index := _talk_order.find(id)
+	_talk_order.erase(id)
+	if order_index >= 0 and order_index <= talk_index:
+		talk_index -= 1  # la liste se decale : l'orateur suivant garde son tour
+	_votes.erase(id)
+	if Net.players.size() < 2:
+		_return_to_lobby()
+		return
+	match phase:
+		Phase.TALK_INTRO, Phase.TALK:
+			if id == speaker_id:
+				_start_next_talk()
+		Phase.VOTE:
+			_check_all_voted()
+
+
+func _load_topics() -> void:
+	_themes = []
+	var topics_path := TOPICS_PATH % Profile.language
+	if not FileAccess.file_exists(topics_path):
+		topics_path = TOPICS_PATH % "en"
+	if FileAccess.file_exists(topics_path):
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(topics_path))
+		if parsed is Dictionary:
+			for entry: Variant in (parsed as Dictionary).get("themes", []):
+				if entry is Dictionary and (entry.get("subjects", []) as Array).size() >= Net.players.size():
+					_themes.append(entry)
+	if _themes.is_empty():
+		push_warning("Aucun theme utilisable dans %s : theme de secours." % topics_path)
+		_themes = [_fallback_theme()]
+
+
+func _fallback_theme() -> Dictionary:
+	var names := ["Death cap", "Jackalope", "Principality of Sealand", "Theremin",
+		"Dancing plague of 1518", "Emu War", "Blobfish", "Chindogu"]
+	var subjects: Array = []
+	for subject_name: String in names:
+		subjects.append({"name": subject_name, "wiki": subject_name})
+	return {"id": "fallback", "name": "Odd facts", "subjects": subjects}
+
+
+func _start_round(index: int) -> void:
+	var ids := Net.player_ids()
+	_votes.clear()
+	_images.clear()
+	_srv_hack_ready.clear()
+	_srv_hack_global_ready = 0
+	_larper_unlock_sent = false
+
+	# Theme : jamais deux fois le meme dans une partie tant qu'il en reste.
+	var candidates := _themes.filter(func(t: Dictionary) -> bool: return str(t["id"]) not in _used_themes)
+	if candidates.is_empty():
+		_used_themes.clear()
+		candidates = _themes
+	var picked_theme: Dictionary = candidates.pick_random()
+	_used_themes.append(str(picked_theme["id"]))
+
+	# Larpeur : au hasard, mais pas deux manches de suite le meme.
+	var larper_pool := ids.filter(func(id: int) -> bool: return id != _last_larper_id)
+	_larper_id = (larper_pool if not larper_pool.is_empty() else ids).pick_random()
+	if Args.has("larper-host"):
+		_larper_id = 1  # option de test : l'hote est toujours le larpeur
+	elif Args.has("larper-guest"):
+		# option de test : le larpeur est toujours un invite (l'hote subit les hacks)
+		var guests := ids.filter(func(id: int) -> bool: return id != 1)
+		if not guests.is_empty():
+			_larper_id = guests.pick_random()
+	_last_larper_id = _larper_id
+
+	# Un sujet different par joueur, larpeur compris.
+	var subjects: Array = (picked_theme["subjects"] as Array).duplicate()
+	subjects.shuffle()
+	_assignments.clear()
+	for i in ids.size():
+		_assignments[ids[i]] = subjects[i % subjects.size()]
+
+	_talk_order = ids.duplicate()
+	_talk_order.shuffle()
+
+	for id in ids:
+		if id == _larper_id:
+			_rpc_brief.rpc_id(id, true, "", "")
+		else:
+			_rpc_brief.rpc_id(id, false, str(picked_theme["name"]), str(_assignments[id]["name"]))
+	_set_phase(Phase.INTRO, rules.intro_time, {
+		"round": index, "rounds": rules.rounds, "scores": scores,
+		"larper_window": rules.larper_window, "lang": Profile.language,
+	})
+	_fetch_images()
+
+
+func _fetch_images() -> void:
+	var round_at_start := round_index
+	_image_fetcher.wiki_lang = Profile.language
+	for id: int in _assignments.keys():
+		var bytes := await _image_fetcher.fetch(_assignments[id])
+		if round_index != round_at_start or phase == Phase.LOBBY:
+			return  # la manche a change pendant le telechargement
+		_images[id] = bytes
+
+
+func _unlock_larper() -> void:
+	_larper_unlock_sent = true
+	if not Net.players.has(_larper_id):
+		return
+	var theme_name := str(_theme_of_round()["name"])
+	_rpc_larper_unlock.rpc_id(_larper_id, theme_name, str(_assignments[_larper_id]["name"]))
+
+
+func _theme_of_round() -> Dictionary:
+	for candidate: Dictionary in _themes:
+		if str(candidate["id"]) == _used_themes.back():
+			return candidate
+	return _themes[0]
+
+
+func _on_phase_timeout() -> void:
+	match phase:
+		Phase.INTRO:
+			_set_phase(Phase.RESEARCH, rules.research_time)
+		Phase.RESEARCH:
+			talk_index = -1
+			_start_next_talk()
+		Phase.TALK_INTRO:
+			_set_phase(Phase.TALK, rules.talk_time)
+		Phase.TALK:
+			_start_next_talk()
+		Phase.VOTE:
+			_finish_vote()
+		Phase.RESULTS:
+			_after_results()
+
+
+func _start_next_talk() -> void:
+	var next_index := talk_index + 1
+	# Les orateurs partis en cours de route ont ete retires de _talk_order.
+	if next_index >= _talk_order.size():
+		_start_vote()
+		return
+	var next_speaker := _talk_order[next_index]
+	_set_phase(Phase.TALK_INTRO, rules.talk_intro_time, {
+		"index": next_index,
+		"count": _talk_order.size(),
+		"speaker": next_speaker,
+		"subject": str(_assignments[next_speaker]["name"]),
+		"image": _images.get(next_speaker, PackedByteArray()),
+	})
+
+
+func _start_vote() -> void:
+	var talk_list: Array = []
+	for id in _talk_order:
+		talk_list.append({"id": id, "subject": str(_assignments[id]["name"])})
+	var picks := mini(rules.rank_points.size(), _talk_order.size() - 1)
+	_votes.clear()
+	_set_phase(Phase.VOTE, rules.vote_time, {"talks": talk_list, "picks": maxi(picks, 1)})
+
+
+func _check_all_voted() -> void:
+	_rpc_vote_progress.rpc(_votes.size(), Net.players.size())
+	if _votes.size() >= Net.players.size():
+		_finish_vote()
+
+
+func _finish_vote() -> void:
+	if phase != Phase.VOTE:
+		return
+	var talk_points := {}
+	var gains := {}
+	for id in Net.player_ids():
+		talk_points[id] = 0
+		gains[id] = 0
+	var finders: Array[int] = []
+	var rank_votes := {}
+	var suspect_votes := {}
+	for voter: int in _votes:
+		var ranking_ids: Array = _votes[voter]["ranking"]
+		rank_votes[voter] = ranking_ids
+		for i in ranking_ids.size():
+			var target: int = ranking_ids[i]
+			if talk_points.has(target) and i < rules.rank_points.size():
+				talk_points[target] += rules.rank_points[i]
+		var suspect: int = _votes[voter]["suspect"]
+		suspect_votes[voter] = suspect
+		if suspect == _larper_id and voter != _larper_id:
+			finders.append(voter)
+	var others := Net.players.size() - 1
+	var fooled := maxi(others - finders.size(), 0)
+	var survived := finders.size() * 2 < others
+	var larper_points := fooled * rules.larper_fooled_points
+	if survived:
+		larper_points += rules.larper_survive_bonus
+	for id: int in gains:
+		gains[id] = int(talk_points[id])
+		if id in finders:
+			gains[id] += rules.found_larper_points
+		if id == _larper_id:
+			gains[id] += larper_points
+		scores[id] = score_of(id) + int(gains[id])
+	var subjects := {}
+	for id: int in _assignments:
+		subjects[id] = str(_assignments[id]["name"])
+	_set_phase(Phase.RESULTS, rules.results_time, {
+		"results": {
+			"larper": _larper_id,
+			"theme": str(_theme_of_round()["name"]),
+			"subjects": subjects,
+			"talk_points": talk_points,
+			"rank_votes": rank_votes,
+			"suspect_votes": suspect_votes,
+			"finders": finders,
+			"survived": survived,
+			"larper_points": larper_points,
+			"found_points": rules.found_larper_points,
+			"gains": gains,
+		},
+		"scores": scores,
+	})
+
+
+func _after_results() -> void:
+	if round_index + 1 < rules.rounds:
+		_start_round(round_index + 1)
+	else:
+		_set_phase(Phase.FINAL, 0.0, {"scores": scores})
+
+
+func _return_to_lobby() -> void:
+	SteamService.set_lobby_joinable(true)
+	_set_phase(Phase.LOBBY, 0.0)
+
+
+func _set_phase(new_phase: Phase, duration: float, data: Dictionary = {}) -> void:
+	_rpc_phase.rpc(new_phase, duration, data)
+
+
+## Qui a envoye le RPC en cours de traitement. Un appel local direct (sans passer par
+## le reseau) compte comme venant du joueur local.
+func _sender() -> int:
+	var id := multiplayer.get_remote_sender_id()
+	return id if id != 0 else multiplayer.get_unique_id()
+
+
+## Envoie un RPC a tous les joueurs sauf un (celui qui est a l'origine de l'action).
+func _relay(except_id: int, method: StringName, args: Array) -> void:
+	for id: int in Net.players:
+		if id != except_id:
+			callv(&"rpc_id", [id, method] + args)
+
+
+# =============================================================================
+# RPC hote -> clients
+# =============================================================================
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_config(new_rounds: int) -> void:
+	rounds_total = new_rounds
+	rules.rounds = new_rounds
+	config_changed.emit()
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_brief(larper: bool, theme_name: String, subject_name: String) -> void:
+	is_larper = larper
+	theme = theme_name
+	subject = subject_name
+	larper_unlocked = false
+	notes = ""
+	has_voted = false
+	hack_ready_at.clear()
+	hack_global_ready_at = 0
+	brief_changed.emit()
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_larper_unlock(theme_name: String, subject_name: String) -> void:
+	theme = theme_name
+	subject = subject_name
+	larper_unlocked = true
+	brief_changed.emit()
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
+	match new_phase:
+		Phase.INTRO:
+			round_index = int(data["round"])
+			rounds_total = int(data["rounds"])
+			scores = data["scores"]
+			rules.larper_window = float(data["larper_window"])
+			content_lang = str(data.get("lang", "en"))
+			results = {}
+		Phase.TALK_INTRO:
+			talk_index = int(data["index"])
+			talk_count = int(data["count"])
+			speaker_id = int(data["speaker"])
+			speaker_subject = str(data["subject"])
+			speaker_image = _decode_image(data["image"])
+		Phase.VOTE:
+			speaker_id = 0
+			talks = data["talks"]
+			vote_picks = int(data["picks"])
+			has_voted = false
+		Phase.RESULTS:
+			results = data["results"]
+			scores = data["scores"]
+		Phase.FINAL:
+			scores = data["scores"]
+		Phase.LOBBY:
+			_reset_round_state()
+	phase = new_phase
+	time_left = duration
+	phase_changed.emit(phase)
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_hack(hack_id: String, hack_seed: int) -> void:
+	hack_received.emit(StringName(hack_id), hack_seed)
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_hack_ack(hack_id: String, cooldown: float, global_cooldown: float) -> void:
+	var now := Time.get_ticks_msec()
+	hack_ready_at[StringName(hack_id)] = now + int(cooldown * 1000.0)
+	hack_global_ready_at = now + int(global_cooldown * 1000.0)
+	hack_cooldowns_changed.emit()
+
+
+@rpc("authority", "call_local", "reliable", 3)
+func _rpc_screen(player_id: int, jpg: PackedByteArray) -> void:
+	var frame := Image.new()
+	if frame.load_jpg_from_buffer(jpg) == OK:
+		screen_received.emit(player_id, frame)
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_vote_progress(done: int, total: int) -> void:
+	vote_progress_changed.emit(done, total)
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_stroke(points: PackedVector2Array, color_index: int, width: float, begins: bool) -> void:
+	whiteboard_stroke.emit(points, color_index, width, begins)
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_clear_whiteboard() -> void:
+	whiteboard_cleared.emit()
+
+
+@rpc("authority", "call_local", "unreliable_ordered", 1)
+func _rpc_look(player_id: int, yaw: float, pitch: float) -> void:
+	look_updated.emit(player_id, yaw, pitch)
+
+
+@rpc("authority", "call_local", "unreliable_ordered", 2)
+func _rpc_pointer(uv: Vector2, is_visible: bool) -> void:
+	pointer_updated.emit(uv, is_visible)
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_emote(player_id: int, emote: String) -> void:
+	emote_played.emit(player_id, StringName(emote))
+
+
+# =============================================================================
+# RPC clients -> hote
+# =============================================================================
+
+@rpc("any_peer", "call_local", "reliable")
+func _req_hack(target_id: int, hack_id: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	if phase != Phase.RESEARCH or sender != _larper_id or _larper_unlock_sent:
+		return
+	if target_id == sender or not Net.players.has(target_id):
+		return
+	var def := catalog.find(StringName(hack_id))
+	if def == null:
+		return
+	var now := Time.get_ticks_msec()
+	if now < _srv_hack_global_ready or now < int(_srv_hack_ready.get(hack_id, 0)):
+		return
+	_srv_hack_ready[hack_id] = now + int(def.cooldown * 1000.0)
+	_srv_hack_global_ready = now + int(rules.hack_global_cooldown * 1000.0)
+	_rpc_hack.rpc_id(target_id, hack_id, randi())
+	_rpc_hack_ack.rpc_id(sender, hack_id, def.cooldown, rules.hack_global_cooldown)
+
+
+@rpc("any_peer", "call_local", "reliable", 3)
+func _req_screen(jpg: PackedByteArray) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	if phase != Phase.RESEARCH or _larper_unlock_sent or sender == _larper_id:
+		return
+	if jpg.size() <= MAX_SCREEN_BYTES and Net.players.has(sender) and Net.players.has(_larper_id):
+		_rpc_screen.rpc_id(_larper_id, sender, jpg)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _req_end_talk() -> void:
+	if not multiplayer.is_server():
+		return
+	if phase == Phase.TALK and _sender() == speaker_id:
+		_start_next_talk()
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _req_vote(ranking_ids: Array, suspect_id: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var voter := _sender()
+	if phase != Phase.VOTE or _votes.has(voter) or not Net.players.has(voter):
+		return
+	var clean: Array[int] = []
+	for raw: Variant in ranking_ids:
+		var target := int(raw)
+		if target != voter and target in _talk_order and target not in clean and clean.size() < vote_picks:
+			clean.append(target)
+	var suspect := suspect_id if (suspect_id != voter and Net.players.has(suspect_id)) else 0
+	_votes[voter] = {"ranking": clean, "suspect": suspect}
+	_check_all_voted()
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _req_stroke(points: PackedVector2Array, color_index: int, width: float, begins: bool) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	if phase != Phase.TALK or sender != speaker_id or points.size() > MAX_STROKE_POINTS:
+		return
+	_relay(sender, &"_rpc_stroke", [points, color_index, clampf(width, 1.0, 40.0), begins])
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _req_clear_whiteboard() -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	if phase == Phase.TALK and sender == speaker_id:
+		_relay(sender, &"_rpc_clear_whiteboard", [])
+
+
+@rpc("any_peer", "call_local", "unreliable_ordered", 1)
+func _req_look(yaw: float, pitch: float) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	if Net.players.has(sender):
+		_relay(sender, &"_rpc_look", [sender, yaw, pitch])
+
+
+@rpc("any_peer", "call_local", "unreliable_ordered", 2)
+func _req_pointer(uv: Vector2, is_visible: bool) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	if phase == Phase.TALK and sender == speaker_id:
+		_relay(sender, &"_rpc_pointer", [uv, is_visible])
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _req_emote(emote: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	if emote in EMOTES and Net.players.has(sender):
+		_relay(sender, &"_rpc_emote", [sender, emote])
+
+
+# =============================================================================
+# Divers
+# =============================================================================
+
+func _decode_image(bytes: PackedByteArray) -> Texture2D:
+	if bytes.is_empty():
+		return null
+	var image := Image.new()
+	if image.load_jpg_from_buffer(bytes) != OK:
+		return null
+	return ImageTexture.create_from_image(image)
+
+
+func _reset_round_state() -> void:
+	is_larper = false
+	theme = ""
+	subject = ""
+	larper_unlocked = false
+	notes = ""
+	has_voted = false
+	speaker_id = 0
+	speaker_subject = ""
+	speaker_image = null
+	talks = []
+	results = {}
+	round_index = 0
+
+
+## La session reseau s'est terminee : on revient a l'etat d'avant partie.
+func _reset_to_lobby() -> void:
+	_reset_round_state()
+	scores = {}
+	phase = Phase.LOBBY
+	time_left = 0.0
+	phase_changed.emit(phase)

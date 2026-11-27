@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/gradient.gdshader" id="1_grad"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_grad")
+shader_parameter/color_bottom = Color(1, 1, 1, 1)
+shader_parameter/color_top = Color(1, 1, 1, 1)
+shader_parameter/gradient_min_y = -0.5
+shader_parameter/gradient_max_y = 0.5
+shader_parameter/gradient_power = 1.0
+shader_parameter/use_vertex_color = true
+shader_parameter/roughness = 0.3
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.6
+shader_parameter/rim = 0.3
+shader_parameter/rim_tint = 0.4
+shader_parameter/emission_strength = 0.0

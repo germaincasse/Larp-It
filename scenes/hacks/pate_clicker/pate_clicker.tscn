@@ -1,0 +1,139 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/hacks/pate_clicker/pate_clicker.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/hacks/pate_clicker/plus_one.tscn" id="2_plus_one"]
+[ext_resource type="Texture2D" path="res://assets/images/hacks/pate_croute.jpg" id="3_pate"]
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+content_margin_left = 33.0
+content_margin_top = 21.0
+content_margin_right = 33.0
+content_margin_bottom = 24.0
+bg_color = Color(0.98, 0.9, 0.72, 1)
+border_width_left = 9
+border_width_top = 9
+border_width_right = 9
+border_width_bottom = 9
+border_color = Color(0.75, 0.35, 0.1, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 24
+
+[sub_resource type="StyleBoxFlat" id="arena"]
+bg_color = Color(1, 0.97, 0.88, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.85, 0.6, 0.35, 1)
+corner_radius_top_left = 15
+corner_radius_top_right = 15
+corner_radius_bottom_right = 15
+corner_radius_bottom_left = 15
+
+[node name="PateClicker" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+plus_one_scene = ExtResource("2_plus_one")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.15, 0.07, 0.02, 0.75)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Center"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("panel")
+
+[node name="VBox" type="VBoxContainer" parent="Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_type_variation = &"GameTitle"
+theme_override_colors/font_color = Color(0.75, 0.35, 0.1, 1)
+theme_override_font_sizes/font_size = 81
+text = "PÂTÉ CLICKER"
+horizontal_alignment = 1
+
+[node name="Instructions" type="Label" parent="Center/Panel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(700, 0)
+layout_mode = 2
+theme_type_variation = &"Heading1"
+theme_override_font_sizes/font_size = 54
+text = "Click 40 times!"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Columns" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="ArenaFrame" type="Panel" parent="Center/Panel/VBox/Columns"]
+custom_minimum_size = Vector2(760, 440)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("arena")
+
+[node name="Arena" type="Control" parent="Center/Panel/VBox/Columns/ArenaFrame"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 9.0
+offset_top = 9.0
+offset_right = -9.0
+offset_bottom = -9.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Pate" type="TextureButton" parent="Center/Panel/VBox/Columns/ArenaFrame/Arena"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 220.0
+offset_top = 80.0
+offset_right = 520.0
+offset_bottom = 330.0
+pivot_offset = Vector2(150, 125)
+focus_mode = 0
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("3_pate")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Footer" type="HBoxContainer" parent="Center/Panel/VBox"]
+layout_mode = 2
+
+[node name="Counter" type="Label" parent="Center/Panel/VBox/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Heading2"
+theme_override_font_sizes/font_size = 60
+horizontal_alignment = 1
+text = "0 / 40"

@@ -1,0 +1,135 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/hacks/popup_storm/popup_storm.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/hacks/popup_storm/ad_popup.tscn" id="2_popup"]
+[ext_resource type="Script" path="res://scenes/hacks/popup_storm/ad_content.gd" id="3_ad"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/emblem-favorite.svg" id="4_star"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/face-kiss.svg" id="5_kiss"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/media-flash.svg" id="6_ram"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/dialog-warning.svg" id="7_warning"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/input-gaming.svg" id="8_gaming"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/face-grin.svg" id="9_grin"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/audio-volume-high.svg" id="10_ring"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/face-devilish.svg" id="11_devil"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/x-office-address-book.svg" id="12_book"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/media-optical.svg" id="13_cd"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/printer-error.svg" id="14_printer"]
+[ext_resource type="Texture2D" path="res://assets/images/hacks/pate_terrine_campagne.jpg" id="15_pate"]
+[ext_resource type="Texture2D" path="res://assets/images/hacks/chat_gris.jpg" id="16_chat"]
+
+[sub_resource type="Resource" id="ad_visitor"]
+script = ExtResource("3_ad")
+title = "Congrats!!!"
+headline = "1,000,000th visitor!"
+button_text = "CLAIM"
+icon = ExtResource("4_star")
+accent = Color(0.85, 0.55, 0, 1)
+
+[sub_resource type="Resource" id="ad_dating"]
+script = ExtResource("3_ad")
+title = "Dating"
+headline = "Hot singles in your area"
+button_text = "VIEW"
+icon = ExtResource("5_kiss")
+accent = Color(0.9, 0.2, 0.55, 1)
+
+[sub_resource type="Resource" id="ad_ram"]
+script = ExtResource("3_ad")
+title = "Update"
+headline = "Download more RAM"
+button_text = "DOWNLOAD"
+icon = ExtResource("6_ram")
+accent = Color(0.1, 0.35, 0.85, 1)
+
+[sub_resource type="Resource" id="ad_virus"]
+script = ExtResource("3_ad")
+title = "ALERT"
+headline = "47 VIRUSES FOUND!"
+button_text = "CLEAN"
+icon = ExtResource("7_warning")
+accent = Color(0.85, 0.05, 0.05, 1)
+
+[sub_resource type="Resource" id="ad_survey"]
+script = ExtResource("3_ad")
+title = "Contest"
+headline = "Win a game console!"
+button_text = "PLAY"
+icon = ExtResource("8_gaming")
+accent = Color(0.1, 0.6, 0.2, 1)
+
+[sub_resource type="Resource" id="ad_smileys"]
+script = ExtResource("3_ad")
+title = "Smileys!!"
+headline = "3,000 free smileys"
+button_text = "INSTALL"
+icon = ExtResource("9_grin")
+accent = Color(0.55, 0.2, 0.8, 1)
+
+[sub_resource type="Resource" id="ad_ringtone"]
+script = ExtResource("3_ad")
+title = "Ringtone"
+headline = "Text GOAT to 81212"
+button_text = "SEND"
+icon = ExtResource("10_ring")
+accent = Color(0.95, 0.45, 0, 1)
+
+[sub_resource type="Resource" id="ad_teacher"]
+script = ExtResource("3_ad")
+title = "Weird trick"
+headline = "Teachers hate this one trick"
+button_text = "VIEW"
+icon = ExtResource("11_devil")
+accent = Color(0, 0.55, 0.55, 1)
+
+[sub_resource type="Resource" id="ad_late_book"]
+script = ExtResource("3_ad")
+title = "Reminder"
+headline = "Book 2,847 days overdue"
+button_text = "PAY"
+icon = ExtResource("12_book")
+accent = Color(0.5, 0.3, 0.1, 1)
+
+[sub_resource type="Resource" id="ad_mp3"]
+script = ExtResource("3_ad")
+title = "WINNER!!!"
+headline = "You won an MP3 player!"
+button_text = "CLAIM"
+icon = ExtResource("13_cd")
+accent = Color(0.85, 0.1, 0.6, 1)
+
+[sub_resource type="Resource" id="ad_printer"]
+script = ExtResource("3_ad")
+title = "Printer"
+headline = "Paper jam in tray 7"
+button_text = "FIX"
+icon = ExtResource("14_printer")
+accent = Color(0.35, 0.35, 0.4, 1)
+
+[sub_resource type="Resource" id="ad_pate"]
+script = ExtResource("3_ad")
+title = "Deal!"
+headline = "All-you-can-eat pâté"
+button_text = "EAT"
+icon = ExtResource("15_pate")
+accent = Color(0.75, 0.35, 0.1, 1)
+
+[sub_resource type="Resource" id="ad_cat"]
+script = ExtResource("3_ad")
+title = "Adoption"
+headline = "Adopt a cat!"
+button_text = "ADOPT"
+icon = ExtResource("16_chat")
+accent = Color(0.2, 0.5, 0.75, 1)
+
+[node name="PopupStorm" type="Control"]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+popup_scene = ExtResource("2_popup")
+ads = Array[ExtResource("3_ad")]([SubResource("ad_visitor"), SubResource("ad_dating"), SubResource("ad_ram"), SubResource("ad_virus"), SubResource("ad_survey"), SubResource("ad_smileys"), SubResource("ad_ringtone"), SubResource("ad_teacher"), SubResource("ad_late_book"), SubResource("ad_mp3"), SubResource("ad_printer"), SubResource("ad_pate"), SubResource("ad_cat")])

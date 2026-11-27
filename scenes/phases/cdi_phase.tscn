@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/phases/cdi_phase.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/world/cdi_room.tscn" id="2_room"]
+[ext_resource type="PackedScene" path="res://scenes/lobby/lobby_ui.tscn" id="3_lobby"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/desktop.tscn" id="4_desktop"]
+[ext_resource type="Theme" path="res://assets/ui/xp_theme.tres" id="5_theme"]
+
+[sub_resource type="StyleBoxFlat" id="card"]
+content_margin_left = 72.0
+content_margin_top = 42.0
+content_margin_right = 72.0
+content_margin_bottom = 48.0
+bg_color = Color(0.04, 0.08, 0.25, 0.88)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 36
+corner_radius_top_right = 36
+corner_radius_bottom_right = 36
+corner_radius_bottom_left = 36
+
+[node name="CdiPhase" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Room" parent="." instance=ExtResource("2_room")]
+unique_name_in_owner = true
+
+[node name="Camera" type="Camera3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 6)
+current = true
+fov = 60.0
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="LobbyUI" parent="UI" instance=ExtResource("3_lobby")]
+unique_name_in_owner = true
+
+[node name="IntroCard" type="CenterContainer" parent="UI"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("5_theme")
+
+[node name="Panel" type="PanelContainer" parent="UI/IntroCard"]
+custom_minimum_size = Vector2(1230, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("card")
+
+[node name="VBox" type="VBoxContainer" parent="UI/IntroCard/Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 15
+
+[node name="RoundLabel" type="Label" parent="UI/IntroCard/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MediumWhite"
+text = "ROUND 1 / 3"
+horizontal_alignment = 1
+
+[node name="RoleLabel" type="Label" parent="UI/IntroCard/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"GameTitle"
+theme_override_font_sizes/font_size = 78
+text = "Theme"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ThemeLabel" type="Label" parent="UI/IntroCard/Panel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_type_variation = &"MediumWhite"
+text = "Your topic"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="SubjectLabel" type="Label" parent="UI/IntroCard/Panel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_type_variation = &"BigWhite"
+theme_override_colors/font_color = Color(1, 0.88, 0.3, 1)
+text = "Topic"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Desktop" parent="UI" instance=ExtResource("4_desktop")]
+unique_name_in_owner = true
+visible = false

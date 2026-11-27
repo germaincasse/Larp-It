@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/lobby/player_row.gd" id="1_script"]
+
+[node name="PlayerRow" type="HBoxContainer"]
+offset_right = 570.0
+offset_bottom = 45.0
+theme_override_constants/separation = 15
+script = ExtResource("1_script")
+
+[node name="Swatch" type="ColorRect" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(33, 33)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(1, 0.3, 0.3, 1)
+
+[node name="Name" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Player"
+
+[node name="Tag" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SmallLabel"
+text = "(host)"
+text_overrun_behavior = 3
+
+[node name="Value" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 10
+theme_type_variation = &"Heading2"
+text = "0"
+horizontal_alignment = 2

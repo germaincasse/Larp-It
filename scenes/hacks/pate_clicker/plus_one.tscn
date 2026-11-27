@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[node name="PlusOne" type="Label"]
+offset_right = 120.0
+offset_bottom = 45.0
+mouse_filter = 2
+theme_type_variation = &"MediumWhite"
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+text = "+1"

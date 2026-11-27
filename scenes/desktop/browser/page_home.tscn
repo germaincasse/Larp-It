@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/desktop/browser/page_home.gd" id="1_script"]
+
+[node name="PageHome" type="VBoxContainer"]
+offset_right = 1140.0
+offset_bottom = 630.0
+theme_override_constants/separation = 24
+script = ExtResource("1_script")
+
+[node name="TopSpace" type="Control" parent="."]
+custom_minimum_size = Vector2(0, 45)
+layout_mode = 2
+
+[node name="Logo" type="RichTextLabel" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/normal_font_size = 126
+bbcode_enabled = true
+text = "[center][color=#3366cc]G[/color][color=#dc3912]l[/color][color=#ff9900]o[/color][color=#3366cc]u[/color][color=#109618]g[/color][color=#dc3912]l[/color][color=#ff9900]o[/color][color=#3366cc]u[/color][/center]"
+fit_content = true
+scroll_active = false
+
+[node name="Tagline" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = ""
+horizontal_alignment = 1
+
+[node name="Query" type="LineEdit" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(780, 66)
+layout_mode = 2
+size_flags_horizontal = 4
+placeholder_text = "Search"
+max_length = 120
+
+[node name="Buttons" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 21
+alignment = 1
+
+[node name="SearchButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Search"
+
+[node name="LuckyButton" type="Button" parent="Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "I'm Feeling Lucky"
+
+[node name="Notice" type="Label" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "Wikipedia is blocked"
+horizontal_alignment = 1
+autowrap_mode = 3

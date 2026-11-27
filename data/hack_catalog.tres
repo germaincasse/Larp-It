@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="HackCatalog" format=3]
+
+[ext_resource type="Script" path="res://data/hack_catalog.gd" id="1_catalog"]
+[ext_resource type="Script" path="res://data/hack_def.gd" id="2_def"]
+[ext_resource type="Resource" path="res://data/hacks/popup_storm.tres" id="h1_popup_storm"]
+[ext_resource type="Resource" path="res://data/hacks/reset_home.tres" id="h2_reset_home"]
+[ext_resource type="Resource" path="res://data/hacks/wizz.tres" id="h3_wizz"]
+[ext_resource type="Resource" path="res://data/hacks/captcha.tres" id="h4_captcha"]
+[ext_resource type="Resource" path="res://data/hacks/pate_clicker.tres" id="h5_pate_clicker"]
+[ext_resource type="Resource" path="res://data/hacks/download_car.tres" id="h6_download_car"]
+[ext_resource type="Resource" path="res://data/hacks/keygen.tres" id="h7_keygen"]
+[ext_resource type="Resource" path="res://data/hacks/jumpscare.tres" id="h8_jumpscare"]
+[ext_resource type="Resource" path="res://data/hacks/maxwell.tres" id="h9_maxwell"]
+[ext_resource type="Resource" path="res://data/hacks/gravity.tres" id="h10_gravity"]
+[ext_resource type="Resource" path="res://data/hacks/language.tres" id="h11_language"]
+[ext_resource type="Resource" path="res://data/hacks/modem_56k.tres" id="h12_modem_56k"]
+[ext_resource type="Resource" path="res://data/hacks/breakout.tres" id="h13_breakout"]
+
+[resource]
+script = ExtResource("1_catalog")
+hacks = Array[ExtResource("2_def")]([ExtResource("h1_popup_storm"), ExtResource("h2_reset_home"), ExtResource("h3_wizz"), ExtResource("h4_captcha"), ExtResource("h5_pate_clicker"), ExtResource("h6_download_car"), ExtResource("h7_keygen"), ExtResource("h8_jumpscare"), ExtResource("h9_maxwell"), ExtResource("h10_gravity"), ExtResource("h11_language"), ExtResource("h12_modem_56k"), ExtResource("h13_breakout")])

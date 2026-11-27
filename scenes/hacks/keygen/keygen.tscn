@@ -1,0 +1,203 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/hacks/keygen/keygen.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/VT323-Regular.ttf" id="2_term"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/application-certificate.svg" id="3_cert"]
+
+[sub_resource type="StyleBoxFlat" id="frame"]
+content_margin_left = 33.0
+content_margin_top = 21.0
+content_margin_right = 33.0
+content_margin_bottom = 21.0
+bg_color = Color(0.03, 0.02, 0.08, 1)
+border_width_left = 9
+border_width_top = 9
+border_width_right = 9
+border_width_bottom = 9
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 0.6)
+shadow_size = 27
+
+[sub_resource type="StyleBoxFlat" id="key_panel"]
+content_margin_left = 24.0
+content_margin_top = 9.0
+content_margin_right = 24.0
+content_margin_bottom = 15.0
+bg_color = Color(0.08, 0.05, 0.25, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.4, 0.3, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="field"]
+content_margin_left = 12.0
+content_margin_top = 3.0
+content_margin_right = 12.0
+content_margin_bottom = 3.0
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.25, 1, 0.35, 1)
+
+[sub_resource type="StyleBoxFlat" id="field_focus"]
+content_margin_left = 12.0
+content_margin_top = 3.0
+content_margin_right = 12.0
+content_margin_bottom = 3.0
+bg_color = Color(0, 0.12, 0.02, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(1, 1, 0.3, 1)
+
+[node name="Keygen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.7)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="KeygenFrame" type="PanelContainer" parent="Center"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("frame")
+
+[node name="VBox" type="VBoxContainer" parent="Center/KeygenFrame"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="KeygenTitle" type="Label" parent="Center/KeygenFrame/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TermTitle"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 78
+text = "-=[ XP-CRACK 2004 ]=-"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="HBoxContainer" parent="Center/KeygenFrame/VBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 15
+
+[node name="Cert" type="TextureRect" parent="Center/KeygenFrame/VBox/Subtitle"]
+custom_minimum_size = Vector2(54, 54)
+layout_mode = 2
+texture = ExtResource("3_cert")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SubtitleLabel" type="Label" parent="Center/KeygenFrame/VBox/Subtitle"]
+layout_mode = 2
+theme_type_variation = &"TermLabel"
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_font_sizes/font_size = 48
+text = "TYPE THE KEY"
+
+[node name="KeyPanel" type="PanelContainer" parent="Center/KeygenFrame/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("key_panel")
+
+[node name="KeyLetters" type="HBoxContainer" parent="Center/KeygenFrame/VBox/KeyPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="L11" type="Label" parent="Center/KeygenFrame/VBox/KeyPanel/KeyLetters"]
+custom_minimum_size = Vector2(39, 0)
+layout_mode = 2
+theme_type_variation = &"TermTitle"
+theme_override_font_sizes/font_size = 66
+text = "A"
+horizontal_alignment = 1
+
+[node name="L12" type="Label" parent="Center/KeygenFrame/VBox/KeyPanel/KeyLetters"]
+custom_minimum_size = Vector2(39, 0)
+layout_mode = 2
+theme_type_variation = &"TermTitle"
+theme_override_font_sizes/font_size = 66
+text = "A"
+horizontal_alignment = 1
+
+[node name="L13" type="Label" parent="Center/KeygenFrame/VBox/KeyPanel/KeyLetters"]
+custom_minimum_size = Vector2(39, 0)
+layout_mode = 2
+theme_type_variation = &"TermTitle"
+theme_override_font_sizes/font_size = 66
+text = "A"
+horizontal_alignment = 1
+
+[node name="L14" type="Label" parent="Center/KeygenFrame/VBox/KeyPanel/KeyLetters"]
+custom_minimum_size = Vector2(39, 0)
+layout_mode = 2
+theme_type_variation = &"TermTitle"
+theme_override_font_sizes/font_size = 66
+text = "A"
+horizontal_alignment = 1
+
+[node name="L15" type="Label" parent="Center/KeygenFrame/VBox/KeyPanel/KeyLetters"]
+custom_minimum_size = Vector2(39, 0)
+layout_mode = 2
+theme_type_variation = &"TermTitle"
+theme_override_font_sizes/font_size = 66
+text = "A"
+horizontal_alignment = 1
+
+[node name="Inputs" type="HBoxContainer" parent="Center/KeygenFrame/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 9
+
+[node name="Input1" type="LineEdit" parent="Center/KeygenFrame/VBox/Inputs"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 66)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 1, 0.35, 1)
+theme_override_colors/caret_color = Color(1, 1, 0.3, 1)
+theme_override_fonts/font = ExtResource("2_term")
+theme_override_font_sizes/font_size = 51
+theme_override_styles/normal = SubResource("field")
+theme_override_styles/focus = SubResource("field_focus")
+placeholder_text = "XXXXX"
+alignment = 1
+max_length = 5
+context_menu_enabled = false
+
+[node name="ActivateButton" type="Button" parent="Center/KeygenFrame/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 66)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+theme_type_variation = &"TermButton"
+theme_override_font_sizes/font_size = 48
+text = "ACTIVATE"

@@ -1,3 +1,19 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Exports
+/export/
+/build/
+*.pck
+
+# Blender : sauvegardes automatiques
+*.blend1
+*.blend2
+
+# Systeme
+.DS_Store
+Thumbs.db
+
+# Copies temporaires des DLL que Godot cree pendant que le jeu ou l editeur tourne
+~*.TMP

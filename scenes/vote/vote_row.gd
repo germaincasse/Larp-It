@@ -1,0 +1,46 @@
+class_name VoteRow
+extends PanelContainer
+## Une ligne du vote : un expose, ses boutons de classement et le bouton d'accusation.
+
+signal rank_pressed(player_id: int, rank: int)
+signal suspect_pressed(player_id: int)
+
+var player_id := 0
+
+@onready var _swatch: ColorRect = %Swatch
+@onready var _name: Label = %Name
+@onready var _subject: Label = %Subject
+@onready var _rank_buttons: Array[Button] = [%Rank1 as Button, %Rank2 as Button, %Rank3 as Button]
+@onready var _suspect: Button = %Suspect
+
+
+func _ready() -> void:
+	for rank in _rank_buttons.size():
+		_rank_buttons[rank].pressed.connect(func() -> void: rank_pressed.emit(player_id, rank))
+	_suspect.pressed.connect(func() -> void: suspect_pressed.emit(player_id))
+
+
+## `picks` : nombre de places a attribuer (1 a 3), les boutons en trop sont caches.
+func setup(id: int, subject: String, picks: int) -> void:
+	player_id = id
+	_swatch.color = Net.player_color(id)
+	_name.text = Net.player_name(id)
+	_subject.text = subject
+	for rank in _rank_buttons.size():
+		_rank_buttons[rank].visible = rank < picks
+	show_choice(-1, false)
+	set_locked(false)
+	visible = true
+
+
+## Reflete le choix courant : `rank` de 0 a 2, ou -1 si cet expose n'est pas classe.
+func show_choice(rank: int, is_suspect: bool) -> void:
+	for i in _rank_buttons.size():
+		_rank_buttons[i].set_pressed_no_signal(i == rank)
+	_suspect.set_pressed_no_signal(is_suspect)
+
+
+func set_locked(locked: bool) -> void:
+	for button in _rank_buttons:
+		button.disabled = locked
+	_suspect.disabled = locked

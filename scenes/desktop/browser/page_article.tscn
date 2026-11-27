@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/desktop/browser/page_article.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/browser/block_heading.tscn" id="2_heading"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/browser/block_text.tscn" id="3_text"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/browser/block_list_item.tscn" id="4_item"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/browser/block_image.tscn" id="5_image"]
+
+[sub_resource type="StyleBoxFlat" id="banner"]
+content_margin_left = 18.0
+content_margin_top = 6.0
+content_margin_right = 18.0
+content_margin_bottom = 6.0
+bg_color = Color(0.2, 0.3, 0.55, 1)
+
+[node name="PageArticle" type="VBoxContainer"]
+offset_right = 1140.0
+offset_bottom = 900.0
+theme_override_constants/separation = 15
+script = ExtResource("1_script")
+heading_scene = ExtResource("2_heading")
+text_scene = ExtResource("3_text")
+list_item_scene = ExtResource("4_item")
+image_scene = ExtResource("5_image")
+
+[node name="Banner" type="PanelContainer" parent="."]
+layout_mode = 2
+theme_override_styles/panel = SubResource("banner")
+
+[node name="Site" type="Label" parent="Banner"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "exemple.fr"
+text_overrun_behavior = 3
+
+[node name="Title" type="Label" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_type_variation = &"Heading1"
+text = "Page title"
+autowrap_mode = 3
+
+[node name="Blocks" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="Footer" type="Label" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "Source"
+autowrap_mode = 3

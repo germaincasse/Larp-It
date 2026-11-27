@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/desktop/xp_window.tscn" id="1_window"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/internet-group-chat.svg" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/face-devilish.svg" id="3_avatar"]
+
+[sub_resource type="StyleBoxFlat" id="avatar_frame"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.3, 0.75, 0.3, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="StyleBoxFlat" id="chat_bg"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.55, 0.65, 0.8, 1)
+
+[node name="WizzWindow" instance=ExtResource("1_window")]
+offset_right = 560.0
+offset_bottom = 260.0
+title = "The Larper"
+icon = ExtResource("2_icon")
+resizable = false
+
+[node name="Body" type="HBoxContainer" parent="VBox/Content" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="AvatarFrame" type="PanelContainer" parent="VBox/Content/Body"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("avatar_frame")
+
+[node name="Avatar" type="TextureRect" parent="VBox/Content/Body/AvatarFrame"]
+custom_minimum_size = Vector2(150, 150)
+layout_mode = 2
+texture = ExtResource("3_avatar")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ChatPanel" type="PanelContainer" parent="VBox/Content/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("chat_bg")
+
+[node name="WizzLabel" type="Label" parent="VBox/Content/Body/ChatPanel"]
+layout_mode = 2
+theme_type_variation = &"Heading1"
+theme_override_colors/font_color = Color(0.85, 0.1, 0.1, 1)
+theme_override_font_sizes/font_size = 84
+text = "NUDGE!"
+horizontal_alignment = 1
+vertical_alignment = 1

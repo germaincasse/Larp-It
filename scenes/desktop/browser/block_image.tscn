@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/desktop/browser/page_block.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/web/web_client.gd" id="2_web"]
+
+[node name="BlockImage" type="VBoxContainer" node_paths=PackedStringArray("image_rect", "caption_label", "web")]
+offset_right = 1050.0
+offset_bottom = 390.0
+theme_override_constants/separation = 3
+script = ExtResource("1_script")
+image_rect = NodePath("Image")
+caption_label = NodePath("Caption")
+web = NodePath("Web")
+
+[node name="Image" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(0, 300)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Caption" type="Label" parent="."]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "Image caption"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Web" type="Node" parent="."]
+script = ExtResource("2_web")

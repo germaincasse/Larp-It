@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/desktop/xp_window.tscn" id="1_window"]
+[ext_resource type="Script" path="res://scenes/hacks/reset_home/error_dialog.gd" id="2_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/internet-web-browser.svg" id="3_icon"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/dialog-error.svg" id="4_error"]
+
+[node name="ErrorDialog" instance=ExtResource("1_window")]
+offset_right = 720.0
+offset_bottom = 270.0
+script = ExtResource("2_script")
+title = "Internet Exploder"
+icon = ExtResource("3_icon")
+resizable = false
+draggable = false
+
+[node name="Margin" type="MarginContainer" parent="VBox/Content" index="0"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="VBox/Content/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Message" type="HBoxContainer" parent="VBox/Content/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="ErrorIcon" type="TextureRect" parent="VBox/Content/Margin/VBox/Message"]
+custom_minimum_size = Vector2(110, 110)
+layout_mode = 2
+texture = ExtResource("4_error")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Headline" type="Label" parent="VBox/Content/Margin/VBox/Message"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 42
+text = "All your pages are gone."
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="VBox/Content/Margin/VBox"]
+layout_mode = 2
+alignment = 2
+
+[node name="OkButton" type="Button" parent="VBox/Content/Margin/VBox/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 54)
+layout_mode = 2
+focus_mode = 0
+text = "OK"

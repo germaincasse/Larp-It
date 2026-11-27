@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/hacks/captcha/captcha_cell.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/image-x-generic.svg" id="2_placeholder"]
+
+[sub_resource type="StyleBoxFlat" id="cell"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.8, 0.8, 0.8, 1)
+
+[sub_resource type="StyleBoxFlat" id="cell_hover"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.26, 0.52, 0.96, 1)
+
+[sub_resource type="StyleBoxFlat" id="selection"]
+bg_color = Color(0.26, 0.52, 0.96, 0.3)
+border_width_left = 9
+border_width_top = 9
+border_width_right = 9
+border_width_bottom = 9
+border_color = Color(0.26, 0.52, 0.96, 1)
+
+[sub_resource type="StyleBoxFlat" id="check"]
+bg_color = Color(0.26, 0.52, 0.96, 1)
+corner_radius_top_left = 21
+corner_radius_top_right = 21
+corner_radius_bottom_right = 21
+corner_radius_bottom_left = 21
+
+[node name="CaptchaCell" type="Button"]
+custom_minimum_size = Vector2(186, 186)
+offset_right = 186.0
+offset_bottom = 186.0
+focus_mode = 0
+theme_override_styles/normal = SubResource("cell")
+theme_override_styles/hover = SubResource("cell_hover")
+theme_override_styles/pressed = SubResource("cell")
+theme_override_styles/hover_pressed = SubResource("cell_hover")
+toggle_mode = true
+script = ExtResource("1_script")
+
+[node name="Image" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.5
+offset_top = 4.5
+offset_right = -4.5
+offset_bottom = -4.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_placeholder")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Selection" type="Panel" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("selection")
+
+[node name="Check" type="PanelContainer" parent="Selection"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 48.0
+offset_bottom = 48.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("check")
+
+[node name="Mark" type="Label" parent="Selection/Check"]
+layout_mode = 2
+theme_type_variation = &"MediumWhite"
+theme_override_constants/outline_size = 0
+theme_override_font_sizes/font_size = 27
+text = "V"
+horizontal_alignment = 1
+vertical_alignment = 1

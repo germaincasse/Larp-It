@@ -1,0 +1,239 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/ted_hall.glb" id="1_a44tp"]
+[ext_resource type="PackedScene" path="res://assets/models/stage.glb" id="2_cmaqg"]
+[ext_resource type="PackedScene" path="res://assets/models/curtains.glb" id="3_c1n1n"]
+[ext_resource type="ArrayMesh" path="res://assets/models/meshes/larp_it_letters.res" id="4_1cc0n"]
+[ext_resource type="PackedScene" path="res://scenes/world/avatar.tscn" id="5_7sll7"]
+[ext_resource type="PackedScene" path="res://assets/models/screen_frame.glb" id="7_504lu"]
+[ext_resource type="PackedScene" path="res://scenes/talk/talk_screen.tscn" id="8_rstq6"]
+[ext_resource type="PackedScene" path="res://scenes/world/audience_seat.tscn" id="11_ssqml"]
+
+[sub_resource type="Environment" id="Environment_2hlbt"]
+background_mode = 1
+background_color = Color(0.01, 0.01, 0.03, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.5, 0.75, 1)
+ambient_light_energy = 0.6
+tonemap_mode = 2
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 0.8
+ssao_intensity = 1.6
+glow_enabled = true
+glow_intensity = 0.6
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 1.15
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_ak5up"]
+viewport_path = NodePath("BigScreen/ScreenViewport")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ue03i"]
+resource_local_to_scene = true
+shading_mode = 0
+albedo_texture = SubResource("ViewportTexture_ak5up")
+
+[sub_resource type="QuadMesh" id="QuadMesh_p2gbv"]
+size = Vector2(8, 4.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4h57l"]
+size = Vector3(8, 4.5, 0.04)
+
+[node name="TedStage" type="Node3D" unique_id=353375812]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1094966926]
+environment = SubResource("Environment_2hlbt")
+
+[node name="Hall" type="Node3D" parent="." unique_id=750582622 instance=ExtResource("1_a44tp")]
+
+[node name="Stage" type="Node3D" parent="." unique_id=750900914 instance=ExtResource("2_cmaqg")]
+
+[node name="Curtains" type="Node3D" parent="." unique_id=2026291800 instance=ExtResource("3_c1n1n")]
+
+[node name="LarpItLetters" type="MeshInstance3D" parent="." unique_id=626460817]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.6, 3.8)
+mesh = ExtResource("4_1cc0n")
+
+[node name="SpeakerSpot" type="Marker3D" parent="." unique_id=960370515]
+transform = Transform3D(0.9659258, 0, -0.25881904, 0, 1, 0, 0.25881904, 0, 0.9659258, -4.5, 0.62, 0)
+
+[node name="SpeakerCameraPoint" type="Marker3D" parent="." unique_id=266346379]
+transform = Transform3D(0.9659258, 0.022557564, -0.25783417, 0, 0.9961947, 0.08715574, 0.25881904, -0.08418597, 0.9622502, -4.5, 1.51, 0)
+
+[node name="SpeakerAvatar" type="Node3D" parent="." unique_id=327681053 instance=ExtResource("5_7sll7")]
+transform = Transform3D(0.9659258, 0, -0.25881904, 0, 1, 0, 0.25881904, 0, 0.9659258, -4.5, 0.62, 0)
+player_color = Color(0.2, 0.55, 1, 1)
+
+[node name="BigScreen" type="Node3D" parent="." unique_id=675008619]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 4.85, 5.2)
+
+[node name="Frame" type="Node3D" parent="BigScreen" unique_id=665043199 instance=ExtResource("7_504lu")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="ScreenMesh" type="MeshInstance3D" parent="BigScreen" unique_id=574990086]
+material_override = SubResource("StandardMaterial3D_ue03i")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_p2gbv")
+
+[node name="ScreenArea" type="Area3D" parent="BigScreen" unique_id=842976402]
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BigScreen/ScreenArea" unique_id=2024019960]
+shape = SubResource("BoxShape3D_4h57l")
+
+[node name="ScreenViewport" type="SubViewport" parent="BigScreen" unique_id=1421157439]
+size = Vector2i(1280, 720)
+render_target_update_mode = 4
+
+[node name="TalkScreen" type="Control" parent="BigScreen/ScreenViewport" unique_id=793980354 instance=ExtResource("8_rstq6")]
+
+[node name="Audience" type="Node3D" parent="." unique_id=251305452]
+
+[node name="Seat0" parent="Audience" unique_id=24532709 instance=ExtResource("11_ssqml")]
+transform = Transform3D(-0.99204624, 0, -0.12587415, 0, 1, 0, 0.12587415, 0, -0.99204624, -1.266798, 0, -5.0433345)
+
+[node name="Avatar" parent="Audience/Seat0" index="3" unique_id=327681053]
+player_color = Color(1, 0.45, 0.1, 1)
+
+[node name="Seat1" parent="Audience" unique_id=1928793374 instance=ExtResource("11_ssqml")]
+transform = Transform3D(-0.99992853, 0, 0.011955366, 0, 1, 0, -0.011955366, 0, -0.99992853, -0.42608026, 0, -5.182514)
+
+[node name="Avatar" parent="Audience/Seat1" index="3" unique_id=327681053]
+player_color = Color(0.2, 0.55, 1, 1)
+
+[node name="Seat2" parent="Audience" unique_id=348412106 instance=ExtResource("11_ssqml")]
+transform = Transform3D(-0.98896676, 0, 0.14813766, 0, 1, 0, -0.14813766, 0, -0.98896676, 0.42608026, 0, -5.182514)
+
+[node name="Avatar" parent="Audience/Seat2" index="3" unique_id=327681053]
+player_color = Color(0.3, 0.85, 0.3, 1)
+
+[node name="Seat3" parent="Audience" unique_id=1996823232 instance=ExtResource("11_ssqml")]
+transform = Transform3D(-0.95982224, 0, 0.28060874, 0, 1, 0, -0.28060874, 0, -0.95982224, 1.266798, 0, -5.0433345)
+
+[node name="Avatar" parent="Audience/Seat3" index="3" unique_id=327681053]
+player_color = Color(0.95, 0.25, 0.55, 1)
+
+[node name="Seat4" parent="Audience" unique_id=1774976655 instance=ExtResource("11_ssqml")]
+transform = Transform3D(-0.9947297, 0, -0.10253204, 0, 1, 0, 0.10253204, 0, -0.9947297, -1.270645, 0.7, -6.4765315)
+
+[node name="Avatar" parent="Audience/Seat4" index="3" unique_id=327681053]
+player_color = Color(0.65, 0.35, 1, 1)
+
+[node name="Seat5" parent="Audience" unique_id=66416109 instance=ExtResource("11_ssqml")]
+transform = Transform3D(-0.9999523, 0, 0.009765382, 0, 1, 0, -0.009765382, 0, -0.9999523, -0.42591324, 0.7, -6.586243)
+
+[node name="Avatar" parent="Audience/Seat5" index="3" unique_id=327681053]
+player_color = Color(1, 0.85, 0.15, 1)
+
+[node name="Seat6" parent="Audience" unique_id=316881020 instance=ExtResource("11_ssqml")]
+transform = Transform3D(-0.99263394, 0, 0.12115246, 0, 1, 0, -0.12115246, 0, -0.99263394, 0.42591324, 0.7, -6.586243)
+
+[node name="Avatar" parent="Audience/Seat6" index="3" unique_id=327681053]
+player_color = Color(0.1, 0.85, 0.85, 1)
+
+[node name="Seat7" parent="Audience" unique_id=2020799466 instance=ExtResource("11_ssqml")]
+transform = Transform3D(-0.97308356, 0, 0.2304525, 0, 1, 0, -0.2304525, 0, -0.97308356, 1.270645, 0.7, -6.4765315)
+
+[node name="Avatar" parent="Audience/Seat7" index="3" unique_id=327681053]
+player_color = Color(0.95, 0.2, 0.2, 1)
+
+[node name="Lights" type="Node3D" parent="." unique_id=1334787449]
+
+[node name="KeyLight" type="SpotLight3D" parent="Lights" unique_id=495796804]
+transform = Transform3D(-0.955779, -0.20449182, 0.21135178, 0, 0.7186737, 0.69534737, -0.29408586, 0.6645984, -0.6868933, -2.5, 8, -6.5)
+light_color = Color(1, 0.93, 0.82, 1)
+light_energy = 6.0
+shadow_enabled = true
+spot_range = 18.0
+spot_angle = 13.0
+spot_angle_attenuation = 0.6
+
+[node name="FillLeft" type="SpotLight3D" parent="Lights" unique_id=1214872958]
+transform = Transform3D(-0.6643638, 0.4819799, -0.57124084, 0, 0.7642945, 0.6448674, 0.7474093, 0.42842656, -0.50776964, -9, 6.5, -4)
+light_color = Color(0.75, 0.82, 1, 1)
+light_energy = 2.5
+spot_range = 16.0
+spot_angle = 16.0
+spot_angle_attenuation = 0.6
+
+[node name="FillRight" type="SpotLight3D" parent="Lights" unique_id=68328810]
+transform = Transform3D(-0.5547002, -0.47918773, 0.68021095, 0, 0.81751186, 0.57591194, -0.8320503, 0.31945845, -0.45347396, 1.5, 6.5, -4)
+light_color = Color(1, 0.8, 0.9, 1)
+light_energy = 2.5
+spot_range = 16.0
+spot_angle = 16.0
+spot_angle_attenuation = 0.6
+
+[node name="LettersLight" type="SpotLight3D" parent="Lights" unique_id=539732219]
+transform = Transform3D(-1, 0, 0, 0, 0.7934314, 0.6086597, 0, 0.6086597, -0.7934314, 2.8, 6.5, -3.5)
+light_color = Color(1, 0.92, 0.9, 1)
+light_energy = 3.0
+spot_range = 14.0
+spot_angle = 24.0
+spot_angle_attenuation = 0.6
+
+[node name="CurtainUplight0" type="SpotLight3D" parent="Lights" unique_id=861675055]
+transform = Transform3D(-1, 0, 0, 0, 0.11684127, -0.99315065, 0, -0.99315065, -0.11684127, -8.5, 0.2, 6)
+light_color = Color(0.7, 0.2, 1, 1)
+light_energy = 8.0
+spot_range = 10.0
+spot_angle = 28.0
+spot_angle_attenuation = 0.6
+
+[node name="CurtainUplight1" type="SpotLight3D" parent="Lights" unique_id=1183780890]
+transform = Transform3D(-1, 0, 0, 0, 0.11684127, -0.99315065, 0, -0.99315065, -0.11684127, -5.5, 0.2, 6)
+light_color = Color(1, 0.25, 0.6, 1)
+light_energy = 8.0
+spot_range = 10.0
+spot_angle = 28.0
+spot_angle_attenuation = 0.6
+
+[node name="CurtainUplight2" type="SpotLight3D" parent="Lights" unique_id=697853826]
+transform = Transform3D(-1, 0, 0, 0, 0.11684127, -0.99315065, 0, -0.99315065, -0.11684127, 5.5, 0.2, 6)
+light_color = Color(1, 0.25, 0.6, 1)
+light_energy = 8.0
+spot_range = 10.0
+spot_angle = 28.0
+spot_angle_attenuation = 0.6
+
+[node name="CurtainUplight3" type="SpotLight3D" parent="Lights" unique_id=245858782]
+transform = Transform3D(-1, 0, 0, 0, 0.11684127, -0.99315065, 0, -0.99315065, -0.11684127, 8.5, 0.2, 6)
+light_color = Color(0.7, 0.2, 1, 1)
+light_energy = 8.0
+spot_range = 10.0
+spot_angle = 28.0
+spot_angle_attenuation = 0.6
+
+[node name="ScreenWash" type="OmniLight3D" parent="Lights" unique_id=235966639]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 4.2)
+light_color = Color(0.55, 0.7, 1, 1)
+light_energy = 1.2
+omni_range = 7.0
+
+[node name="AudienceFill" type="OmniLight3D" parent="Lights" unique_id=321381290]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -6)
+light_color = Color(1, 0.85, 0.65, 1)
+light_energy = 1.6
+omni_range = 11.0
+
+[node name="HallFill" type="OmniLight3D" parent="Lights" unique_id=368115439]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, -1)
+light_color = Color(0.75, 0.75, 1, 1)
+light_energy = 1.8
+omni_range = 16.0
+
+[node name="OverviewCamera" type="Camera3D" parent="." unique_id=513614567]
+transform = Transform3D(-1, 0, 0, 0, 0.9805807, 0.19611612, 0, 0.19611612, -0.9805807, 0, 4.6, -9)
+fov = 62.0
+
+[editable path="Audience/Seat0"]
+[editable path="Audience/Seat1"]
+[editable path="Audience/Seat2"]
+[editable path="Audience/Seat3"]
+[editable path="Audience/Seat4"]
+[editable path="Audience/Seat5"]
+[editable path="Audience/Seat6"]
+[editable path="Audience/Seat7"]

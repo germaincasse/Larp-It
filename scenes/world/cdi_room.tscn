@@ -1,0 +1,357 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/cdi_room_shell.glb" id="1_kycu8"]
+[ext_resource type="PackedScene" path="res://scenes/world/pc_station.tscn" id="2_encr2"]
+[ext_resource type="PackedScene" path="res://assets/models/bookshelf.glb" id="4_y26ry"]
+[ext_resource type="PackedScene" path="res://assets/models/bookshelf_b.glb" id="5_j8hoy"]
+[ext_resource type="PackedScene" path="res://assets/models/wall_clock.glb" id="6_8g4su"]
+[ext_resource type="PackedScene" path="res://assets/models/librarian_desk.glb" id="7_q6tb1"]
+[ext_resource type="PackedScene" path="res://assets/models/globe.glb" id="8_6kdme"]
+[ext_resource type="PackedScene" path="res://assets/models/plant.glb" id="9_rlclh"]
+[ext_resource type="PackedScene" path="res://assets/models/printer.glb" id="10_0lgii"]
+[ext_resource type="PackedScene" path="res://assets/models/magazine_rack.glb" id="11_02ys6"]
+[ext_resource type="PackedScene" path="res://assets/models/trash_bin.glb" id="12_c673x"]
+[ext_resource type="PackedScene" path="res://assets/models/reading_table.glb" id="13_fwc3c"]
+[ext_resource type="FontFile" path="res://assets/fonts/ArchivoBlack-Regular.ttf" id="14_i664e"]
+[ext_resource type="FontFile" path="res://assets/fonts/PatrickHand-Regular.ttf" id="15_h23a5"]
+
+[sub_resource type="Environment" id="Environment_71j20"]
+background_mode = 1
+background_color = Color(0.6, 0.75, 0.95, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.95, 0.95, 1, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 0.8
+ssao_intensity = 1.6
+glow_enabled = true
+glow_intensity = 0.35
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 1.15
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eji55"]
+resource_local_to_scene = true
+shading_mode = 0
+albedo_color = Color(0.23, 0.43, 0.85, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_1d5wh"]
+size = Vector2(0.48, 0.36)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lrw4y"]
+resource_local_to_scene = true
+shading_mode = 0
+albedo_color = Color(0.23, 0.43, 0.85, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ayqtl"]
+resource_local_to_scene = true
+shading_mode = 0
+albedo_color = Color(0.23, 0.43, 0.85, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j1imv"]
+resource_local_to_scene = true
+shading_mode = 0
+albedo_color = Color(0.23, 0.43, 0.85, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nbtmg"]
+resource_local_to_scene = true
+shading_mode = 0
+albedo_color = Color(0.23, 0.43, 0.85, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oiyo0"]
+resource_local_to_scene = true
+shading_mode = 0
+albedo_color = Color(0.23, 0.43, 0.85, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hcru6"]
+resource_local_to_scene = true
+shading_mode = 0
+albedo_color = Color(0.23, 0.43, 0.85, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rgper"]
+resource_local_to_scene = true
+shading_mode = 0
+albedo_color = Color(0.23, 0.43, 0.85, 1)
+
+[node name="CdiRoom" type="Node3D" unique_id=1712547155]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=851621288]
+environment = SubResource("Environment_71j20")
+
+[node name="Lights" type="Node3D" parent="." unique_id=1281081724]
+
+[node name="Neon0" type="OmniLight3D" parent="Lights" unique_id=1112443601]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 2.85, -2.5)
+light_color = Color(1, 0.97, 0.92, 1)
+light_energy = 1.3
+shadow_enabled = true
+omni_range = 6.5
+
+[node name="Neon1" type="OmniLight3D" parent="Lights" unique_id=1121506757]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 2.85, 2.5)
+light_color = Color(1, 0.97, 0.92, 1)
+light_energy = 1.3
+shadow_enabled = true
+omni_range = 6.5
+
+[node name="Neon2" type="OmniLight3D" parent="Lights" unique_id=174313955]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, -2.5)
+light_color = Color(1, 0.97, 0.92, 1)
+light_energy = 1.3
+shadow_enabled = true
+omni_range = 6.5
+
+[node name="Neon3" type="OmniLight3D" parent="Lights" unique_id=1674169854]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 2.5)
+light_color = Color(1, 0.97, 0.92, 1)
+light_energy = 1.3
+shadow_enabled = true
+omni_range = 6.5
+
+[node name="Neon4" type="OmniLight3D" parent="Lights" unique_id=980762574]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 2.85, -2.5)
+light_color = Color(1, 0.97, 0.92, 1)
+light_energy = 1.3
+shadow_enabled = true
+omni_range = 6.5
+
+[node name="Neon5" type="OmniLight3D" parent="Lights" unique_id=426848128]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 2.85, 2.5)
+light_color = Color(1, 0.97, 0.92, 1)
+light_energy = 1.3
+shadow_enabled = true
+omni_range = 6.5
+
+[node name="WindowLight0" type="OmniLight3D" parent="Lights" unique_id=1112323742]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 1.9, -3.5)
+light_color = Color(0.8, 0.9, 1, 1)
+light_energy = 0.8
+omni_range = 4.5
+
+[node name="WindowLight1" type="OmniLight3D" parent="Lights" unique_id=1268028937]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 1.9, 0)
+light_color = Color(0.8, 0.9, 1, 1)
+light_energy = 0.8
+omni_range = 4.5
+
+[node name="WindowLight2" type="OmniLight3D" parent="Lights" unique_id=323301152]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 1.9, 3.5)
+light_color = Color(0.8, 0.9, 1, 1)
+light_energy = 0.8
+omni_range = 4.5
+
+[node name="Shell" type="Node3D" parent="." unique_id=1938056089 instance=ExtResource("1_kycu8")]
+
+[node name="Stations" type="Node3D" parent="." unique_id=775747982]
+
+[node name="Station0" parent="Stations" unique_id=169683930 instance=ExtResource("2_encr2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.625, 0, 1.26)
+
+[node name="Avatar" parent="Stations/Station0" index="5" unique_id=327681053]
+player_color = Color(1, 0.45, 0.1, 1)
+
+[node name="Station1" parent="Stations" unique_id=1000544168 instance=ExtResource("2_encr2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.125, 0, 1.26)
+
+[node name="Avatar" parent="Stations/Station1" index="5" unique_id=327681053]
+player_color = Color(0.2, 0.55, 1, 1)
+
+[node name="Station2" parent="Stations" unique_id=1979622571 instance=ExtResource("2_encr2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.375, 0, 1.26)
+
+[node name="Avatar" parent="Stations/Station2" index="5" unique_id=327681053]
+player_color = Color(0.3, 0.85, 0.3, 1)
+
+[node name="Station3" parent="Stations" unique_id=1836769663 instance=ExtResource("2_encr2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.875, 0, 1.26)
+
+[node name="Avatar" parent="Stations/Station3" index="5" unique_id=327681053]
+player_color = Color(0.95, 0.25, 0.55, 1)
+
+[node name="Station4" parent="Stations" unique_id=1330139911 instance=ExtResource("2_encr2")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.875, 0, -1.26)
+
+[node name="Avatar" parent="Stations/Station4" index="5" unique_id=327681053]
+player_color = Color(0.65, 0.35, 1, 1)
+
+[node name="Station5" parent="Stations" unique_id=563854809 instance=ExtResource("2_encr2")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.375, 0, -1.26)
+
+[node name="Avatar" parent="Stations/Station5" index="5" unique_id=327681053]
+player_color = Color(1, 0.85, 0.15, 1)
+
+[node name="Station6" parent="Stations" unique_id=228376188 instance=ExtResource("2_encr2")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.125, 0, -1.26)
+
+[node name="Avatar" parent="Stations/Station6" index="5" unique_id=327681053]
+player_color = Color(0.1, 0.85, 0.85, 1)
+
+[node name="Station7" parent="Stations" unique_id=1479133986 instance=ExtResource("2_encr2")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2.625, 0, -1.26)
+
+[node name="Avatar" parent="Stations/Station7" index="5" unique_id=327681053]
+player_color = Color(0.95, 0.2, 0.2, 1)
+
+[node name="Shelves" type="Node3D" parent="." unique_id=1703482089]
+
+[node name="Shelf0" type="Node3D" parent="Shelves" unique_id=1229112906 instance=ExtResource("4_y26ry")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5.6, 0, -5.32)
+
+[node name="Shelf1" type="Node3D" parent="Shelves" unique_id=398769164 instance=ExtResource("5_j8hoy")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -4.4, 0, -5.32)
+
+[node name="Shelf2" type="Node3D" parent="Shelves" unique_id=587255821 instance=ExtResource("4_y26ry")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -3.2, 0, -5.32)
+
+[node name="Shelf3" type="Node3D" parent="Shelves" unique_id=610621199 instance=ExtResource("5_j8hoy")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3.2, 0, -5.32)
+
+[node name="Shelf4" type="Node3D" parent="Shelves" unique_id=898733478 instance=ExtResource("4_y26ry")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.4, 0, -5.32)
+
+[node name="Shelf5" type="Node3D" parent="Shelves" unique_id=1981372346 instance=ExtResource("5_j8hoy")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5.6, 0, -5.32)
+
+[node name="Shelf6" type="Node3D" parent="Shelves" unique_id=1598292657 instance=ExtResource("5_j8hoy")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -6.82, 0, -3.6)
+
+[node name="Shelf7" type="Node3D" parent="Shelves" unique_id=2019936672 instance=ExtResource("4_y26ry")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -6.82, 0, -2.4)
+
+[node name="Shelf8" type="Node3D" parent="Shelves" unique_id=1272563386 instance=ExtResource("5_j8hoy")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -6.82, 0, -1.2)
+
+[node name="Shelf9" type="Node3D" parent="Shelves" unique_id=190568572 instance=ExtResource("4_y26ry")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -6.82, 0, 0)
+
+[node name="Shelf10" type="Node3D" parent="Shelves" unique_id=19199149 instance=ExtResource("5_j8hoy")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -6.82, 0, 1.2)
+
+[node name="Props" type="Node3D" parent="." unique_id=1992455486]
+
+[node name="WallClock" type="Node3D" parent="Props" unique_id=868694376 instance=ExtResource("6_8g4su")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 5.5)
+
+[node name="LibrarianDesk" type="Node3D" parent="Props" unique_id=279447996 instance=ExtResource("7_q6tb1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 3.9)
+
+[node name="Globe" type="Node3D" parent="Props" unique_id=1150401521 instance=ExtResource("8_6kdme")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0, 4.95)
+
+[node name="Plant" type="Node3D" parent="Props" unique_id=895538688 instance=ExtResource("9_rlclh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0, -4.9)
+
+[node name="Printer" type="Node3D" parent="Props" unique_id=341509607 instance=ExtResource("10_0lgii")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0, 5.1)
+
+[node name="MagazineRack" type="Node3D" parent="Props" unique_id=129014707 instance=ExtResource("11_02ys6")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -5.3)
+
+[node name="TrashBin" type="Node3D" parent="Props" unique_id=284450434 instance=ExtResource("12_c673x")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 0, 2.3)
+
+[node name="ReadingTable0" type="Node3D" parent="Props" unique_id=1021485153 instance=ExtResource("13_fwc3c")]
+transform = Transform3D(0.9848077, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848077, -4.4, 0, 3.6)
+
+[node name="ReadingTable1" type="Node3D" parent="Props" unique_id=1109579259 instance=ExtResource("13_fwc3c")]
+transform = Transform3D(0.9396926, 0, -0.34202012, 0, 1, 0, 0.34202012, 0, 0.9396926, -1.4, 0, 3.8)
+
+[node name="PosterTexts" type="Node3D" parent="." unique_id=1289747356]
+
+[node name="ImprimerText" type="Label3D" parent="PosterTexts" unique_id=267109281]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6.2, 1.75, 5.488)
+pixel_size = 0.002
+double_sided = false
+modulate = Color(0.3, 0.15, 0, 1)
+text = "10 cents"
+font = ExtResource("14_i664e")
+font_size = 80
+outline_size = 0
+autowrap_mode = 3
+width = 413.99997
+
+[node name="KevinText" type="Label3D" parent="PosterTexts" unique_id=369920400]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.7, 1.7, 5.488)
+pixel_size = 0.002
+double_sided = false
+modulate = Color(0.1, 0.1, 0.3, 1)
+text = "Thanks, Kevin."
+font = ExtResource("15_h23a5")
+font_size = 80
+outline_size = 0
+autowrap_mode = 3
+width = 413.99997
+
+[node name="LireText" type="Label3D" parent="PosterTexts" unique_id=976920703]
+transform = Transform3D(1, 0, -6.3573026e-08, 0, 1, 0, 6.3573026e-08, 0, 1, 1.55, 1.4, -5.488)
+pixel_size = 0.002
+double_sided = false
+modulate = Color(0.05, 0.2, 0.45, 1)
+text = "READ!"
+font = ExtResource("14_i664e")
+font_size = 70
+outline_size = 0
+autowrap_mode = 3
+width = 368.0
+
+[node name="SilenceText" type="Label3D" parent="PosterTexts" unique_id=1406539320]
+transform = Transform3D(1, 0, -6.3573026e-08, 0, 1, 0, 6.3573026e-08, 0, 1, -1.8119497e-09, 2.3, -5.488)
+pixel_size = 0.002
+double_sided = false
+modulate = Color(0.85, 0.1, 0.12, 1)
+text = "SILENCE!"
+font = ExtResource("14_i664e")
+font_size = 210
+outline_size = 0
+autowrap_mode = 3
+width = 1195.9999
+
+[node name="SortieText" type="Label3D" parent="PosterTexts" unique_id=1179179413]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5, 2.36, 5.448)
+pixel_size = 0.002
+double_sided = false
+text = "EXIT"
+font = ExtResource("14_i664e")
+font_size = 42
+outline_size = 0
+autowrap_mode = 3
+width = 193.19998
+
+[node name="RetourText" type="Label3D" parent="PosterTexts" unique_id=773279590]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2.7499998, 0.28, 3.1859999)
+pixel_size = 0.002
+double_sided = false
+modulate = Color(0.1, 0.2, 0.5, 1)
+text = "RETURNS"
+font = ExtResource("14_i664e")
+font_size = 30
+outline_size = 0
+autowrap_mode = 3
+width = 165.6
+
+[node name="PanneText" type="Label3D" parent="PosterTexts" unique_id=169965820]
+transform = Transform3D(-0.997564, -0.06975655, -8.720981e-08, -0.06975655, 0.997564, -6.0983116e-09, 8.742278e-08, 0, -1, 6.1499996, 0.83, 4.8869996)
+pixel_size = 0.002
+double_sided = false
+modulate = Color(0.8, 0.1, 0.1, 1)
+text = "OUT OF ORDER"
+font = ExtResource("14_i664e")
+font_size = 17
+outline_size = 0
+autowrap_mode = 3
+width = 119.59999
+
+[node name="OverviewCamera" type="Camera3D" parent="." unique_id=492812428]
+transform = Transform3D(0.67375386, 0.22210841, -0.70478624, 0, 0.9537596, 0.3005706, 0.73895586, -0.20251061, 0.6425992, -6.2, 2.9, 5)
+fov = 68.0
+
+[editable path="Stations/Station0"]
+[editable path="Stations/Station1"]
+[editable path="Stations/Station2"]
+[editable path="Stations/Station3"]
+[editable path="Stations/Station4"]
+[editable path="Stations/Station5"]
+[editable path="Stations/Station6"]
+[editable path="Stations/Station7"]

@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/desktop/xp_window.tscn" id="1_window"]
+[ext_resource type="Script" path="res://scenes/hacks/popup_storm/ad_popup.gd" id="2_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/internet-web-browser.svg" id="3_icon"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/emblem-favorite.svg" id="4_ad_icon"]
+
+[sub_resource type="StyleBoxFlat" id="banner"]
+content_margin_left = 18.0
+content_margin_top = 15.0
+content_margin_right = 18.0
+content_margin_bottom = 18.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(1, 0.95, 0.2, 1)
+
+[node name="AdPopup" instance=ExtResource("1_window")]
+offset_right = 480.0
+offset_bottom = 420.0
+script = ExtResource("2_script")
+title = "Winner!"
+icon = ExtResource("3_icon")
+resizable = false
+
+[node name="AdVBox" type="VBoxContainer" parent="VBox/Content" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="Banner" type="PanelContainer" parent="VBox/Content/AdVBox"]
+unique_name_in_owner = true
+self_modulate = Color(0.85, 0.1, 0.1, 1)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("banner")
+
+[node name="VBox" type="VBoxContainer" parent="VBox/Content/AdVBox/Banner"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 9
+
+[node name="AdIcon" type="TextureRect" parent="VBox/Content/AdVBox/Banner/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 150)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("4_ad_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Headline" type="Label" parent="VBox/Content/AdVBox/Banner/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+theme_type_variation = &"MediumWhite"
+theme_override_font_sizes/font_size = 42
+text = "1,000,000th visitor!"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CallToAction" type="Button" parent="VBox/Content/AdVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 66)
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.8, 0, 0, 1)
+theme_override_colors/font_hover_color = Color(0.8, 0, 0, 1)
+theme_override_font_sizes/font_size = 38
+text = "CLAIM"

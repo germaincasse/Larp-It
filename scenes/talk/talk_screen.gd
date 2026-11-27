@@ -1,0 +1,61 @@
+extends Control
+## Contenu de l'ecran geant de la scene (affiche dans un SubViewport de 1280x720).
+## Pendant un expose : le sujet, son image, et le tableau blanc par-dessus.
+## Entre les exposes : un ecran d'attente.
+
+@onready var _speaker: Label = %SpeakerLabel
+@onready var _subject: Label = %SubjectLabel
+@onready var _timer: Label = %TimerLabel
+@onready var _image: TextureRect = %SubjectImage
+@onready var _no_image: Label = %NoImageLabel
+@onready var _whiteboard: Whiteboard = %Whiteboard
+@onready var _pointer: Control = %Pointer
+@onready var _idle: Control = %IdleScreen
+@onready var _idle_label: Label = %IdleLabel
+
+
+func _ready() -> void:
+	Game.phase_changed.connect(_on_phase_changed)
+	Game.pointer_updated.connect(_on_pointer_updated)
+	_pointer.visible = false
+	_on_phase_changed(Game.phase)
+
+
+func _process(_delta: float) -> void:
+	if Game.phase == Game.Phase.TALK:
+		var seconds := ceili(Game.time_left)
+		_timer.text = "%d:%02d" % [seconds / 60, seconds % 60]
+		_timer.modulate = Color(1.0, 0.3, 0.25) if seconds <= 10 else Color.WHITE
+
+
+func _on_phase_changed(phase: Game.Phase) -> void:
+	_pointer.visible = false
+	match phase:
+		Game.Phase.TALK_INTRO:
+			_idle.visible = false
+			_whiteboard.clear()
+			_speaker.text = Net.player_name(Game.speaker_id)
+			_subject.text = Game.speaker_subject
+			_image.texture = Game.speaker_image
+			_no_image.visible = Game.speaker_image == null
+			_timer.text = ""
+		Game.Phase.TALK:
+			_idle.visible = false
+		Game.Phase.VOTE:
+			_show_idle("Vote")
+		Game.Phase.RESULTS:
+			_show_idle("Results")
+		Game.Phase.FINAL:
+			_show_idle("")
+		_:
+			_show_idle("")
+
+
+func _show_idle(text: String) -> void:
+	_idle.visible = true
+	_idle_label.text = text
+
+
+func _on_pointer_updated(uv: Vector2, is_visible: bool) -> void:
+	_pointer.visible = is_visible and Game.phase == Game.Phase.TALK
+	_pointer.position = uv * size - _pointer.size * 0.5

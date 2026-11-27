@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/main/main.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/menu/menu.tscn" id="2_menu"]
+[ext_resource type="PackedScene" path="res://scenes/phases/cdi_phase.tscn" id="3_cdi"]
+[ext_resource type="PackedScene" path="res://scenes/phases/stage_phase.tscn" id="4_stage"]
+[ext_resource type="Theme" path="res://assets/ui/xp_theme.tres" id="5_theme"]
+[ext_resource type="Script" path="res://scripts/dev/dev_tools.gd" id="6_dev"]
+
+[node name="Main" type="Node"]
+script = ExtResource("1_script")
+menu_scene = ExtResource("2_menu")
+cdi_scene = ExtResource("3_cdi")
+stage_scene = ExtResource("4_stage")
+
+[node name="Screen" type="Node" parent="."]
+unique_name_in_owner = true
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+layer = 50
+
+[node name="Fade" type="ColorRect" parent="Overlay"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="Toast" type="PanelContainer" parent="Overlay"]
+unique_name_in_owner = true
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -450.0
+offset_top = -195.0
+offset_right = 450.0
+offset_bottom = -105.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("5_theme")
+theme_type_variation = &"StickyNote"
+
+[node name="ToastLabel" type="Label" parent="Overlay/Toast"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+text = "Message"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="DevTools" type="Node" parent="."]
+script = ExtResource("6_dev")

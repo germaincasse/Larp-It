@@ -1,0 +1,8 @@
+Tango Icon Theme 0.8.90
+Source : http://tango.freedesktop.org/releases/tango-icon-theme-0.8.90.tar.gz
+Auteurs : Tango Desktop Project (voir le fichier AUTHORS de l'archive d'origine).
+
+Licence (fichier COPYING de l'archive) :
+"The icons in this repository are herefore released into the Public Domain."
+
+Les fichiers de ce dossier sont les SVG du dossier "scalable" de l'archive, non modifies.

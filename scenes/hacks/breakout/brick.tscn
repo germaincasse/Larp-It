@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[sub_resource type="StyleBoxFlat" id="brick"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 6
+border_color = Color(0.55, 0.55, 0.55, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[node name="Brick" type="Panel"]
+offset_right = 135.0
+offset_bottom = 60.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("brick")

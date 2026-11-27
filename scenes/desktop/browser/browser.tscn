@@ -1,0 +1,153 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/desktop/browser/browser.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/web/web_search.gd" id="2_search"]
+[ext_resource type="Script" path="res://scripts/web/web_client.gd" id="3_web"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/go-previous.svg" id="4_back"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/go-next.svg" id="5_forward"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/view-refresh.svg" id="6_reload"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/go-home.svg" id="7_home"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/browser/page_home.tscn" id="8_home"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/browser/page_results.tscn" id="9_results"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/browser/page_article.tscn" id="10_article"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/browser/page_message.tscn" id="11_message"]
+
+[node name="Browser" type="VBoxContainer"]
+offset_right = 1290.0
+offset_bottom = 840.0
+theme_override_constants/separation = 6
+script = ExtResource("1_script")
+
+[node name="Search" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2_search")
+
+[node name="Web" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3_web")
+
+[node name="Toolbar" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="BackButton" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 54)
+layout_mode = 2
+tooltip_text = "Previous page"
+focus_mode = 0
+icon = ExtResource("4_back")
+icon_alignment = 1
+expand_icon = true
+
+[node name="ForwardButton" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 54)
+layout_mode = 2
+tooltip_text = "Next page"
+focus_mode = 0
+icon = ExtResource("5_forward")
+icon_alignment = 1
+expand_icon = true
+
+[node name="ReloadButton" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 54)
+layout_mode = 2
+tooltip_text = "Refresh"
+focus_mode = 0
+icon = ExtResource("6_reload")
+icon_alignment = 1
+expand_icon = true
+
+[node name="HomeButton" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 54)
+layout_mode = 2
+tooltip_text = "Home page"
+focus_mode = 0
+icon = ExtResource("7_home")
+icon_alignment = 1
+expand_icon = true
+
+[node name="AddressLabel" type="Label" parent="Toolbar"]
+layout_mode = 2
+text = " Address"
+
+[node name="AddressBar" type="LineEdit" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "http://www.glouglou.fr"
+select_all_on_focus = true
+
+[node name="GoButton" type="Button" parent="Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "OK"
+
+[node name="PageArea" type="PanelContainer" parent="."]
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"XpWhitePanel"
+
+[node name="Scroll" type="ScrollContainer" parent="PageArea"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="PageMargin" type="MarginContainer" parent="PageArea/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_left = 39
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 45
+theme_override_constants/margin_bottom = 45
+
+[node name="PageHome" parent="PageArea/Scroll/PageMargin" instance=ExtResource("8_home")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PageResults" parent="PageArea/Scroll/PageMargin" instance=ExtResource("9_results")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="PageArticle" parent="PageArea/Scroll/PageMargin" instance=ExtResource("10_article")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="PageMessage" parent="PageArea/Scroll/PageMargin" instance=ExtResource("11_message")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="PageHackLayer" type="Control" parent="PageArea"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="StatusBar" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="StatusLabel" type="Label" parent="StatusBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SmallLabel"
+text = "Done"
+text_overrun_behavior = 3
+
+[node name="LoadingBar" type="ProgressBar" parent="StatusBar"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(240, 27)
+layout_mode = 2
+size_flags_vertical = 4
+show_percentage = false
+indeterminate = true

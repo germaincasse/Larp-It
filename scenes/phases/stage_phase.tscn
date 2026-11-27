@@ -1,0 +1,299 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/phases/stage_phase.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/world/ted_stage.tscn" id="2_stage"]
+[ext_resource type="Theme" path="res://assets/ui/xp_theme.tres" id="3_theme"]
+[ext_resource type="Script" path="res://scenes/talk/talk_hud.gd" id="4_hud"]
+[ext_resource type="PackedScene" path="res://scenes/vote/vote_ui.tscn" id="5_vote"]
+[ext_resource type="PackedScene" path="res://scenes/results/results_ui.tscn" id="6_results"]
+[ext_resource type="PackedScene" path="res://scenes/results/final_ui.tscn" id="7_final"]
+
+[sub_resource type="StyleBoxFlat" id="bar"]
+content_margin_left = 36.0
+content_margin_top = 9.0
+content_margin_right = 36.0
+content_margin_bottom = 12.0
+bg_color = Color(0, 0, 0, 0.55)
+
+[sub_resource type="StyleBoxFlat" id="card"]
+content_margin_left = 72.0
+content_margin_top = 36.0
+content_margin_right = 72.0
+content_margin_bottom = 45.0
+bg_color = Color(0.04, 0.04, 0.06, 0.88)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(0.9, 0.12, 0.1, 1)
+corner_radius_top_left = 36
+corner_radius_top_right = 36
+corner_radius_bottom_right = 36
+corner_radius_bottom_left = 36
+
+[node name="StagePhase" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Stage" parent="." instance=ExtResource("2_stage")]
+unique_name_in_owner = true
+
+[node name="Camera" type="Camera3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 10)
+current = true
+fov = 70.0
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="TalkHud" type="Control" parent="UI"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("3_theme")
+script = ExtResource("4_hud")
+
+[node name="TopBar" type="PanelContainer" parent="UI/TalkHud"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 126.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("bar")
+
+[node name="HBox" type="HBoxContainer" parent="UI/TalkHud/TopBar"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Texts" type="VBoxContainer" parent="UI/TalkHud/TopBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = -12
+
+[node name="HudSpeaker" type="Label" parent="UI/TalkHud/TopBar/HBox/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MediumWhite"
+text = "Your turn"
+
+[node name="HudSubject" type="Label" parent="UI/TalkHud/TopBar/HBox/Texts"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BigWhite"
+theme_override_colors/font_color = Color(1, 0.88, 0.3, 1)
+text = "Topic"
+text_overrun_behavior = 3
+
+[node name="HudTimer" type="Label" parent="UI/TalkHud/TopBar/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BigWhite"
+theme_override_font_sizes/font_size = 81
+text = "1:30"
+
+[node name="Crosshair" type="Label" parent="UI/TalkHud"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -30.0
+offset_top = -42.0
+offset_right = 30.0
+offset_bottom = 42.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"BigWhite"
+text = "+"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NotesCard" type="PanelContainer" parent="UI/TalkHud"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = -495.0
+offset_right = 600.0
+offset_bottom = -90.0
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"StickyNote"
+
+[node name="VBox" type="VBoxContainer" parent="UI/TalkHud/NotesCard"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Caption" type="Label" parent="UI/TalkHud/NotesCard/VBox"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "YOUR NOTES"
+
+[node name="HudNotes" type="Label" parent="UI/TalkHud/NotesCard/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+size_flags_vertical = 3
+text = "(no notes)"
+autowrap_mode = 3
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Markers" type="HBoxContainer" parent="UI/TalkHud"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -165.0
+offset_top = -168.0
+offset_right = 165.0
+offset_bottom = -96.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="Marker0" type="ColorRect" parent="UI/TalkHud/Markers"]
+custom_minimum_size = Vector2(45, 45)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Marker1" type="ColorRect" parent="UI/TalkHud/Markers"]
+custom_minimum_size = Vector2(45, 45)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Marker2" type="ColorRect" parent="UI/TalkHud/Markers"]
+custom_minimum_size = Vector2(45, 45)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Marker3" type="ColorRect" parent="UI/TalkHud/Markers"]
+custom_minimum_size = Vector2(45, 45)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="SpeakerHints" type="Label" parent="UI/TalkHud"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -78.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"MediumWhite"
+text = "Click: draw   |   1-4: marker   |   C: clear   |   Enter: done"
+horizontal_alignment = 1
+
+[node name="AudienceHints" type="Label" parent="UI/TalkHud"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -78.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"MediumWhite"
+text = "1 clap   |   2 laugh   |   3 boo   |   4 huh?"
+horizontal_alignment = 1
+
+[node name="TalkIntroCard" type="CenterContainer" parent="UI"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("3_theme")
+
+[node name="Panel" type="PanelContainer" parent="UI/TalkIntroCard"]
+custom_minimum_size = Vector2(1140, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("card")
+
+[node name="VBox" type="VBoxContainer" parent="UI/TalkIntroCard/Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="IntroCountLabel" type="Label" parent="UI/TalkIntroCard/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"MediumWhite"
+text = "TALK 1 / 4"
+horizontal_alignment = 1
+
+[node name="IntroNameLabel" type="Label" parent="UI/TalkIntroCard/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"GameTitle"
+theme_override_font_sizes/font_size = 96
+text = "Player"
+horizontal_alignment = 1
+
+[node name="IntroSubjectLabel" type="Label" parent="UI/TalkIntroCard/Panel/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_type_variation = &"BigWhite"
+theme_override_colors/font_color = Color(1, 0.88, 0.3, 1)
+theme_override_font_sizes/font_size = 72
+text = "Topic"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="VoteUI" parent="UI" instance=ExtResource("5_vote")]
+unique_name_in_owner = true
+visible = false
+
+[node name="LeaveButton" type="Button" parent="UI"]
+unique_name_in_owner = true
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -294.0
+offset_top = -72.0
+offset_right = -15.0
+offset_bottom = -15.0
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+theme = ExtResource("3_theme")
+text = "Leave"
+
+[node name="ResultsUI" parent="UI" instance=ExtResource("6_results")]
+unique_name_in_owner = true
+visible = false
+
+[node name="FinalUI" parent="UI" instance=ExtResource("7_final")]
+unique_name_in_owner = true
+visible = false

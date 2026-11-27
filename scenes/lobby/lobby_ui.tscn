@@ -1,0 +1,347 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/lobby/lobby_ui.gd" id="1_script"]
+[ext_resource type="Theme" path="res://assets/ui/xp_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/xp_window.tscn" id="3_window"]
+[ext_resource type="PackedScene" path="res://scenes/lobby/player_row.tscn" id="4_row"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/internet-group-chat.svg" id="5_chat"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/contact-new.svg" id="6_invite"]
+
+[node name="LobbyUI" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_left = 54.0
+offset_top = 30.0
+offset_right = 750.0
+offset_bottom = 165.0
+theme_type_variation = &"GameTitle"
+text = "LARP IT"
+
+[node name="LobbyWindow" parent="." instance=ExtResource("3_window")]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -705.0
+offset_top = 36.0
+offset_right = -36.0
+offset_bottom = 1044.0
+grow_horizontal = 0
+title = "Larp Messenger"
+icon = ExtResource("5_chat")
+closable = false
+resizable = false
+draggable = false
+open_at_start = true
+
+[node name="VBox" type="VBoxContainer" parent="LobbyWindow/VBox/Content" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="CountLabel" type="Label" parent="LobbyWindow/VBox/Content/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading2"
+text = "Players 1 / 8"
+
+[node name="PlayersPanel" type="PanelContainer" parent="LobbyWindow/VBox/Content/VBox"]
+layout_mode = 2
+theme_type_variation = &"XpWhitePanel"
+
+[node name="Players" type="VBoxContainer" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 375)
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="Player0" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/Players" instance=ExtResource("4_row")]
+layout_mode = 2
+
+[node name="Player1" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/Players" instance=ExtResource("4_row")]
+layout_mode = 2
+
+[node name="Player2" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/Players" instance=ExtResource("4_row")]
+layout_mode = 2
+
+[node name="Player3" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/Players" instance=ExtResource("4_row")]
+layout_mode = 2
+
+[node name="Player4" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/Players" instance=ExtResource("4_row")]
+layout_mode = 2
+
+[node name="Player5" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/Players" instance=ExtResource("4_row")]
+layout_mode = 2
+
+[node name="Player6" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/Players" instance=ExtResource("4_row")]
+layout_mode = 2
+
+[node name="Player7" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/Players" instance=ExtResource("4_row")]
+layout_mode = 2
+
+[node name="ColorRow" type="HBoxContainer" parent="LobbyWindow/VBox/Content/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="ColorLabel" type="Label" parent="LobbyWindow/VBox/Content/VBox/ColorRow"]
+custom_minimum_size = Vector2(165, 0)
+layout_mode = 2
+text = "Color"
+
+[node name="Colors" type="HBoxContainer" parent="LobbyWindow/VBox/Content/VBox/ColorRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Color0" type="Button" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+focus_mode = 0
+
+[node name="Color" type="ColorRect" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors/Color0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 9.0
+offset_top = 9.0
+offset_right = -9.0
+offset_bottom = -10.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Color1" type="Button" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+focus_mode = 0
+
+[node name="Color" type="ColorRect" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors/Color1"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 9.0
+offset_top = 9.0
+offset_right = -9.0
+offset_bottom = -10.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Color2" type="Button" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+focus_mode = 0
+
+[node name="Color" type="ColorRect" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors/Color2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 9.0
+offset_top = 9.0
+offset_right = -9.0
+offset_bottom = -10.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Color3" type="Button" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+focus_mode = 0
+
+[node name="Color" type="ColorRect" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors/Color3"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 9.0
+offset_top = 9.0
+offset_right = -9.0
+offset_bottom = -10.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Color4" type="Button" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+focus_mode = 0
+
+[node name="Color" type="ColorRect" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors/Color4"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 9.0
+offset_top = 9.0
+offset_right = -9.0
+offset_bottom = -10.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Color5" type="Button" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+focus_mode = 0
+
+[node name="Color" type="ColorRect" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors/Color5"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 9.0
+offset_top = 9.0
+offset_right = -9.0
+offset_bottom = -10.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Color6" type="Button" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+focus_mode = 0
+
+[node name="Color" type="ColorRect" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors/Color6"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 9.0
+offset_top = 9.0
+offset_right = -9.0
+offset_bottom = -10.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Color7" type="Button" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+focus_mode = 0
+
+[node name="Color" type="ColorRect" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors/Color7"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 9.0
+offset_top = 9.0
+offset_right = -9.0
+offset_bottom = -10.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HatRow" type="HBoxContainer" parent="LobbyWindow/VBox/Content/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="HatLabel" type="Label" parent="LobbyWindow/VBox/Content/VBox/HatRow"]
+custom_minimum_size = Vector2(165, 0)
+layout_mode = 2
+text = "Hat"
+
+[node name="HatOption" type="OptionButton" parent="LobbyWindow/VBox/Content/VBox/HatRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+
+[node name="RoundsRow" type="HBoxContainer" parent="LobbyWindow/VBox/Content/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="RoundsLabel" type="Label" parent="LobbyWindow/VBox/Content/VBox/RoundsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Rounds"
+
+[node name="RoundsSpin" type="SpinBox" parent="LobbyWindow/VBox/Content/VBox/RoundsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(165, 0)
+layout_mode = 2
+min_value = 1.0
+max_value = 10.0
+value = 3.0
+
+[node name="InviteButton" type="Button" parent="LobbyWindow/VBox/Content/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Invite"
+icon = ExtResource("6_invite")
+expand_icon = true
+
+[node name="WaitLabel" type="Label" parent="LobbyWindow/VBox/Content/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+size_flags_vertical = 10
+theme_type_variation = &"SmallLabel"
+text = "Waiting for the host"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="StartButton" type="Button" parent="LobbyWindow/VBox/Content/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 78)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 42
+text = "Start"
+
+[node name="LeaveButton" type="Button" parent="LobbyWindow/VBox/Content/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Leave"
+
+[node name="InviteWindow" parent="." instance=ExtResource("3_window")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 495.0
+offset_top = 225.0
+offset_right = 1140.0
+offset_bottom = 870.0
+title = "Invite"
+icon = ExtResource("6_invite")
+resizable = false
+
+[node name="VBox" type="VBoxContainer" parent="InviteWindow/VBox/Content" index="0"]
+layout_mode = 2
+
+[node name="FriendsList" type="ItemList" parent="InviteWindow/VBox/Content/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+select_mode = 1
+
+[node name="Buttons" type="HBoxContainer" parent="InviteWindow/VBox/Content/VBox"]
+layout_mode = 2
+alignment = 2
+
+[node name="OverlayButton" type="Button" parent="InviteWindow/VBox/Content/VBox/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Steam overlay"
+
+[node name="InviteSelectedButton" type="Button" parent="InviteWindow/VBox/Content/VBox/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Invite"

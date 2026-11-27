@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/hacks/language/language.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/preferences-desktop-locale.svg" id="2_icon"]
+
+[sub_resource type="StyleBoxFlat" id="info_bar"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(1, 1, 0.75, 1)
+border_width_bottom = 2
+border_color = Color(0.6, 0.55, 0.3, 1)
+shadow_color = Color(0, 0, 0, 0.2)
+shadow_size = 5
+
+[node name="Language" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="Banner" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 45.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("info_bar")
+
+[node name="HBox" type="HBoxContainer" parent="Banner"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 9
+
+[node name="Icon" type="TextureRect" parent="Banner/HBox"]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("2_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BannerLabel" type="Label" parent="Banner/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 33
+text = "Language: ..."
+text_overrun_behavior = 3

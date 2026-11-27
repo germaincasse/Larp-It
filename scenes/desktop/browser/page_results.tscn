@@ -1,0 +1,176 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/desktop/browser/page_results.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/browser/search_result_row.tscn" id="2_row"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/go-previous.svg" id="3_previous"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/go-next.svg" id="4_next"]
+
+[node name="PageResults" type="VBoxContainer"]
+offset_right = 1140.0
+offset_bottom = 1350.0
+theme_override_constants/separation = 21
+script = ExtResource("1_script")
+
+[node name="Header" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="Logo" type="RichTextLabel" parent="Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(225, 60)
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/normal_font_size = 45
+bbcode_enabled = true
+text = "[color=#3366cc]G[/color][color=#dc3912]l[/color][color=#ff9900]o[/color][color=#3366cc]u[/color][color=#109618]g[/color][color=#dc3912]l[/color][color=#ff9900]o[/color][color=#3366cc]u[/color]"
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+
+[node name="Query" type="LineEdit" parent="Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Search"
+
+[node name="SearchButton" type="Button" parent="Header"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+text = "Search"
+
+[node name="Summary" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "12,000 results"
+autowrap_mode = 3
+
+[node name="Rows" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 27
+
+[node name="Row0" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row1" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row2" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row3" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row4" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row5" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row6" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row7" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row8" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row9" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row10" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row11" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row12" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row13" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row14" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row15" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row16" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row17" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row18" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row19" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row20" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row21" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row22" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row23" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row24" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row25" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row26" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row27" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row28" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row29" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Pager" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="PreviousButton" type="Button" parent="Pager"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 60)
+layout_mode = 2
+tooltip_text = "Previous page"
+focus_mode = 0
+icon = ExtResource("3_previous")
+icon_alignment = 1
+expand_icon = true
+
+[node name="PageLabel" type="Label" parent="Pager"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+theme_type_variation = &"Heading2"
+text = "1"
+horizontal_alignment = 1
+
+[node name="NextButton" type="Button" parent="Pager"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 60)
+layout_mode = 2
+tooltip_text = "Next page"
+focus_mode = 0
+icon = ExtResource("4_next")
+icon_alignment = 1
+expand_icon = true

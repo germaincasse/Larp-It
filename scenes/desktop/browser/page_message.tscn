@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/desktop/browser/page_message.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/image-loading.svg" id="2_loading"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/dialog-error.svg" id="3_error"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/system-lock-screen.svg" id="4_blocked"]
+
+[node name="PageMessage" type="VBoxContainer"]
+offset_right = 1140.0
+offset_bottom = 540.0
+theme_override_constants/separation = 18
+script = ExtResource("1_script")
+loading_icon = ExtResource("2_loading")
+error_icon = ExtResource("3_error")
+blocked_icon = ExtResource("4_blocked")
+
+[node name="TopSpace" type="Control" parent="."]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+
+[node name="Icon" type="TextureRect" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(144, 144)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("2_loading")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_type_variation = &"Heading1"
+text = "Loading"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Body" type="Label" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+text = "Connecting."
+horizontal_alignment = 1
+autowrap_mode = 3

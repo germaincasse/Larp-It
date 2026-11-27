@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/audience_seat.glb" id="1_o725o"]
+[ext_resource type="PackedScene" path="res://scenes/world/avatar.tscn" id="2_eydd3"]
+
+[node name="AudienceSeat" type="Node3D" unique_id=24532709]
+
+[node name="Model" type="Node3D" parent="." unique_id=852907140 instance=ExtResource("1_o725o")]
+
+[node name="SeatPoint" type="Marker3D" parent="." unique_id=890948369]
+
+[node name="CameraPoint" type="Marker3D" parent="." unique_id=1837020792]
+transform = Transform3D(1, 0, 0, 0, 0.9781476, -0.2079117, 0, 0.2079117, 0.9781476, 0, 1.34, -0.15)
+
+[node name="Avatar" type="Node3D" parent="." unique_id=327681053 instance=ExtResource("2_eydd3")]
+initial_pose = &"sit"

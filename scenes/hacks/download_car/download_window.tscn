@@ -1,0 +1,129 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/desktop/xp_window.tscn" id="1_window"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/network-receive.svg" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/application-x-executable.svg" id="3_exe"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/go-next.svg" id="4_arrow"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/drive-harddisk.svg" id="5_disk"]
+
+[node name="DownloadWindow" instance=ExtResource("1_window")]
+offset_right = 780.0
+offset_bottom = 420.0
+title = "car.exe"
+icon = ExtResource("2_icon")
+closable = false
+resizable = false
+draggable = false
+
+[node name="Margin" type="MarginContainer" parent="VBox/Content" index="0"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 12
+
+[node name="VBox" type="VBoxContainer" parent="VBox/Content/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Top" type="HBoxContainer" parent="VBox/Content/Margin/VBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 24
+
+[node name="TransferIcon" type="TextureRect" parent="VBox/Content/Margin/VBox/Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 110)
+layout_mode = 2
+texture = ExtResource("2_icon")
+expand_mode = 1
+stretch_mode = 5
+offset_transform_enabled = true
+
+[node name="Arrow" type="TextureRect" parent="VBox/Content/Margin/VBox/Top"]
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_arrow")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ExeIcon" type="TextureRect" parent="VBox/Content/Margin/VBox/Top"]
+custom_minimum_size = Vector2(90, 90)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("3_exe")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Arrow2" type="TextureRect" parent="VBox/Content/Margin/VBox/Top"]
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_arrow")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DiskIcon" type="TextureRect" parent="VBox/Content/Margin/VBox/Top"]
+custom_minimum_size = Vector2(110, 110)
+layout_mode = 2
+texture = ExtResource("5_disk")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BarRow" type="HBoxContainer" parent="VBox/Content/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Bar" type="ProgressBar" parent="VBox/Content/Margin/VBox/BarRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+show_percentage = false
+
+[node name="Percent" type="Label" parent="VBox/Content/Margin/VBox/BarRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+text = "0 %"
+horizontal_alignment = 2
+
+[node name="Infos" type="HBoxContainer" parent="VBox/Content/Margin/VBox"]
+layout_mode = 2
+
+[node name="Eta" type="Label" parent="VBox/Content/Margin/VBox/Infos"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 36
+text = "Left: ..."
+
+[node name="Speed" type="Label" parent="VBox/Content/Margin/VBox/Infos"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+theme_override_font_sizes/font_size = 30
+text = "0 / 1,250 MB"
+
+[node name="Buttons" type="HBoxContainer" parent="VBox/Content/Margin/VBox"]
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 12
+
+[node name="OpenButton" type="Button" parent="VBox/Content/Margin/VBox/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(170, 54)
+layout_mode = 2
+disabled = true
+focus_mode = 0
+text = "Open"
+
+[node name="CancelButton" type="Button" parent="VBox/Content/Margin/VBox/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(210, 54)
+layout_mode = 2
+focus_mode = 0
+text = "Cancel"

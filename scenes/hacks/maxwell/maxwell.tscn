@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/hacks/maxwell/maxwell.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/hacks/maxwell/spinning_cat.tscn" id="2_cat"]
+
+[node name="Maxwell" type="Control"]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+cat_scene = ExtResource("2_cat")
+
+[node name="Cat" parent="." instance=ExtResource("2_cat")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 750.0
+offset_top = 375.0
+offset_right = 1140.0
+offset_bottom = 705.0

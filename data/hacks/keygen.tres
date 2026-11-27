@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HackDef" format=3]
+
+[ext_resource type="Script" path="res://data/hack_def.gd" id="1_def"]
+[ext_resource type="PackedScene" path="res://scenes/hacks/keygen/keygen.tscn" id="2_scene"]
+[ext_resource type="Texture2D" path="res://assets/icons/tango/application-certificate.svg" id="3_icon"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"keygen"
+display_name = "Keygen"
+description = "Retype a 20-character key."
+kind = 0
+scene = ExtResource("2_scene")
+cooldown = 45.0
+icon = ExtResource("3_icon")
