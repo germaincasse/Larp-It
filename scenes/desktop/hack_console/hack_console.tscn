@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scenes/desktop/hack_console/hack_console.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/desktop/hack_console/hack_button.tscn" id="2_button"]
 [ext_resource type="PackedScene" path="res://scenes/desktop/hack_console/hack_target_tile.tscn" id="3_tile"]
-[ext_resource type="Theme" path="res://assets/ui/xp_theme.tres" id="4_theme"]
+[ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="4_theme"]
 
 [node name="HackConsole" type="PanelContainer"]
 anchors_preset = 15

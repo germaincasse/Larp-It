@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/desktop/xp_window.tscn" id="1_window"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/os_window.tscn" id="1_window"]
 [ext_resource type="Script" path="res://scenes/hacks/popup_storm/ad_popup.gd" id="2_script"]
 [ext_resource type="Texture2D" path="res://assets/icons/tango/internet-web-browser.svg" id="3_icon"]
 [ext_resource type="Texture2D" path="res://assets/icons/tango/emblem-favorite.svg" id="4_ad_icon"]

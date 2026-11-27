@@ -1,15 +1,15 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/desktop/xp_window.tscn" id="1_window"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/os_window.tscn" id="1_window"]
 [ext_resource type="Script" path="res://scenes/desktop/notepad.gd" id="2_notepad"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/accessories-text-editor.svg" id="3_icon"]
+[ext_resource type="Texture2D" path="res://assets/icons/apps/notes.svg" id="3_icon"]
 
 [node name="NotepadWindow" instance=ExtResource("1_window")]
 offset_left = 1260.0
 offset_top = 450.0
 offset_right = 1890.0
 offset_bottom = 1005.0
-title = "Notepad"
+title = "Notes"
 icon = ExtResource("3_icon")
 
 [node name="Notes" type="TextEdit" parent="VBox/Content" index="0"]

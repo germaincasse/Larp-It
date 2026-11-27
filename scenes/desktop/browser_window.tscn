@@ -1,15 +1,15 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/desktop/xp_window.tscn" id="1_window"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/os_window.tscn" id="1_window"]
 [ext_resource type="PackedScene" path="res://scenes/desktop/browser/browser.tscn" id="2_browser"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/internet-web-browser.svg" id="3_icon"]
+[ext_resource type="Texture2D" path="res://assets/icons/apps/browser.svg" id="3_icon"]
 
 [node name="BrowserWindow" instance=ExtResource("1_window")]
 offset_left = 225.0
 offset_top = 15.0
 offset_right = 1725.0
 offset_bottom = 990.0
-title = "Internet Exploder"
+title = "Edgelord"
 icon = ExtResource("3_icon")
 
 [node name="Browser" parent="VBox/Content" index="0" instance=ExtResource("2_browser")]

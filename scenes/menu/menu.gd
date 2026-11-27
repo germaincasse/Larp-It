@@ -1,5 +1,5 @@
 extends Control
-## Menu principal, facon ecran d'ouverture de session de Windows XP.
+## Menu principal : le titre a gauche, une carte avec les facons de jouer a droite.
 ## Heberger par Steam, rejoindre un ami, ou lancer une partie locale pour tester.
 
 ## Nombre de bots lances par le bouton "Essayer en solo".
@@ -15,7 +15,7 @@ extends Control
 @onready var _quit: Button = %QuitButton
 @onready var _language: Button = %LanguageButton
 @onready var _status: Label = %StatusLabel
-@onready var _friends_window: XpWindow = %FriendsWindow
+@onready var _friends_window: OsWindow = %FriendsWindow
 @onready var _friends_list: ItemList = %FriendsList
 @onready var _friends_join: Button = %FriendsJoinButton
 @onready var _friends_refresh: Button = %FriendsRefreshButton

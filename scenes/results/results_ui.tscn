@@ -1,27 +1,28 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/results/results_ui.gd" id="1_script"]
-[ext_resource type="Theme" path="res://assets/ui/xp_theme.tres" id="2_theme"]
+[ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://scenes/lobby/player_row.tscn" id="3_row"]
 
 [sub_resource type="StyleBoxFlat" id="card"]
-content_margin_left = 42.0
-content_margin_top = 27.0
-content_margin_right = 42.0
-content_margin_bottom = 30.0
-bg_color = Color(0.925, 0.914, 0.847, 1)
-border_width_left = 8
-border_width_top = 8
-border_width_right = 8
-border_width_bottom = 8
-border_color = Color(0.04, 0.27, 0.78, 1)
-corner_radius_top_left = 24
-corner_radius_top_right = 24
-corner_radius_bottom_right = 24
-corner_radius_bottom_left = 24
-shadow_color = Color(0, 0, 0, 0.4)
-shadow_size = 21
-shadow_offset = Vector2(6, 12)
+content_margin_left = 44.0
+content_margin_top = 32.0
+content_margin_right = 44.0
+content_margin_bottom = 34.0
+bg_color = Color(0.965, 0.968, 0.98, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0, 0, 0.14)
+corner_radius_top_left = 30
+corner_radius_top_right = 30
+corner_radius_bottom_right = 30
+corner_radius_bottom_left = 30
+corner_detail = 8
+shadow_color = Color(0, 0, 0, 0.35)
+shadow_size = 40
+shadow_offset = Vector2(0, 16)
 
 [node name="ResultsUI" type="Control"]
 layout_mode = 3
@@ -40,7 +41,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.45)
+color = Color(0.04, 0.03, 0.1, 0.6)
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -71,7 +72,7 @@ autowrap_mode = 3
 [node name="TalkRows" type="VBoxContainer" parent="Center/Card/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 8
 
 [node name="Talk0" parent="Center/Card/VBox/TalkRows" instance=ExtResource("3_row")]
 layout_mode = 2
@@ -134,7 +135,7 @@ autowrap_mode = 3
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 8
 
 [node name="Score0" parent="Center/Card/VBox/ScoreRows" instance=ExtResource("3_row")]
 layout_mode = 2
@@ -173,7 +174,8 @@ text = "20 s"
 
 [node name="ContinueButton" type="Button" parent="Center/Card/VBox/Footer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(330, 66)
+custom_minimum_size = Vector2(330, 64)
 layout_mode = 2
 focus_mode = 0
+theme_type_variation = &"PrimaryButton"
 text = "Next"

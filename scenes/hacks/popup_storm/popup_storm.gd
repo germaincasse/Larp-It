@@ -7,7 +7,7 @@ extends HackEffect
 
 const AdPopup := preload("res://scenes/hacks/popup_storm/ad_popup.gd")
 
-## Scene d'une pub (fenetre XP heritee).
+## Scene d'une pub (fenetre heritee de os_window.tscn).
 @export var popup_scene: PackedScene
 ## Contenus possibles des pubs, tires au hasard.
 @export var ads: Array[HackAdContent] = []

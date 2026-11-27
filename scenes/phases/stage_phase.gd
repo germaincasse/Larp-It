@@ -7,7 +7,10 @@ extends Node3D
 ## Pendant un expose, tout le monde regarde a la premiere personne, souris capturee :
 ##   - l'orateur est sur l'estrade. En visant l'ecran geant et en maintenant le clic,
 ##     il dessine dessus (les traits partent par Game.send_stroke).
-##   - le public est assis et peut reagir avec les touches 1 a 4.
+##   - le public est assis, voit la scene habillee comme un direct, et peut reagir avec
+##     les touches 1 a 4 (les reactions s'affichent aussi dans le chat du direct).
+##   - tout le monde peut sortir son telephone (Tab ou clic droit) pour relire ses notes :
+##     les autres voient le telephone dans la main du pion.
 
 enum View { OVERVIEW, SEAT, SPEAKER }
 
@@ -41,6 +44,8 @@ var _stroke_timer := 0.0
 var _look_timer := 0.0
 var _last_sent_look := Vector2.INF
 var _last_sent_pointer := Vector2.INF
+## id du joueur -> vrai s'il a son telephone sorti.
+var _phones_up: Dictionary = {}
 
 @onready var _stage: Node3D = %Stage
 @onready var _camera: Camera3D = %Camera
@@ -53,6 +58,7 @@ var _last_sent_pointer := Vector2.INF
 @onready var _results_ui: Control = %ResultsUI
 @onready var _final_ui: Control = %FinalUI
 @onready var _leave_button: Button = %LeaveButton
+@onready var _phone: Phone = %Phone
 
 @onready var _screen_mesh: MeshInstance3D = _stage.get_node_or_null("BigScreen/ScreenMesh")
 @onready var _speaker_avatar: Avatar = _stage.get_node_or_null("SpeakerAvatar")
@@ -63,6 +69,7 @@ func _ready() -> void:
 	Game.phase_changed.connect(_apply_phase)
 	Game.look_updated.connect(_on_look_updated)
 	Game.emote_played.connect(_on_emote_played)
+	Game.phone_updated.connect(_on_phone_updated)
 	_leave_button.pressed.connect(Net.leave)
 	_camera.global_transform = _overview_transform()
 	_apply_phase(Game.phase)
@@ -79,6 +86,10 @@ func _exit_tree() -> void:
 
 func _apply_phase(phase: Game.Phase) -> void:
 	_stop_drawing()
+	# Chaque expose commence telephones ranges, chez tout le monde.
+	_phones_up.clear()
+	_phone.set_raised(false, false)
+	_phone.visible = phase == Game.Phase.TALK
 	_intro_card.visible = phase == Game.Phase.TALK_INTRO
 	_hud.visible = phase == Game.Phase.TALK
 	_vote_ui.visible = phase == Game.Phase.VOTE
@@ -147,12 +158,14 @@ func _refresh_avatars() -> void:
 		if occupied:
 			_dress(avatar, by_slot[slot])
 			avatar.set_body_visible(not (_view == View.SEAT and by_slot[slot] == Net.local_id()))
+		avatar.set_phone_visible(occupied and bool(_phones_up.get(by_slot.get(slot, 0), false)))
 	if _speaker_avatar != null:
 		_speaker_avatar.visible = speaker != 0 and Net.players.has(speaker)
 		if _speaker_avatar.visible:
 			_dress(_speaker_avatar, speaker)
 			_speaker_avatar.set_laser_visible(true)
 			_speaker_avatar.set_body_visible(not (_view == View.SPEAKER and speaker == Net.local_id()))
+		_speaker_avatar.set_phone_visible(_speaker_avatar.visible and bool(_phones_up.get(speaker, false)))
 
 
 func _dress(avatar: Avatar, id: int) -> void:
@@ -186,6 +199,23 @@ func _on_emote_played(player_id: int, emote: StringName) -> void:
 		avatar.play_emote(emote)
 	if EMOTE_SOUNDS.has(emote):
 		Sfx.play(EMOTE_SOUNDS[emote], -8.0)
+	# La reaction passe aussi dans le chat du direct.
+	if Avatar.EMOTES.has(emote) and Net.players.has(player_id):
+		Game.post_chat(Net.player_name(player_id), tr(Avatar.EMOTES[emote]["text"]), Net.player_color(player_id))
+
+
+func _on_phone_updated(player_id: int, raised: bool) -> void:
+	_phones_up[player_id] = raised
+	var avatar := _avatar_of(player_id)
+	if avatar != null:
+		avatar.set_phone_visible(raised)
+
+
+## Sort ou range le telephone du joueur local, et previent les autres.
+func _toggle_phone() -> void:
+	_phone.toggle()
+	_on_phone_updated(Net.local_id(), _phone.raised)
+	Game.send_phone(_phone.raised)
 
 
 # =============================================================================
@@ -209,6 +239,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and not captured:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		return
+	if event.is_action_pressed(&"talk_phone"):
+		_toggle_phone()
+		return
+	# Telephone sorti : la molette fait defiler les notes.
+	if _phone.raised and event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			_phone.scroll_notes(1)
+			return
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			_phone.scroll_notes(-1)
+			return
 	var slot := _pressed_slot(event)
 	if _view == View.SPEAKER:
 		if event.is_action_pressed(&"talk_draw"):

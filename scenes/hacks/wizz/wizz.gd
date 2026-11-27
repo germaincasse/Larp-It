@@ -19,7 +19,7 @@ extends HackEffect
 
 var _shake_left := 0.0
 
-@onready var _window: XpWindow = %WizzWindow
+@onready var _window: OsWindow = %WizzWindow
 
 
 func _start() -> void:

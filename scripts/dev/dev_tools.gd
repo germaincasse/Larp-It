@@ -13,11 +13,15 @@ extends Node
 ## Temps entre deux hacks d'un bot larpeur, en secondes (minimum, maximum).
 @export var bot_hack_interval: Vector2 = Vector2(25.0, 45.0)
 
+## Chance qu'un bot sorte ou range son telephone a chaque action pendant un expose.
+@export_range(0.0, 1.0) var bot_phone_chance: float = 0.3
+
 var _shot_dir := ""
 var _shot_index := 0
 var _bot_rng := RandomNumberGenerator.new()
 var _bot_timer := 0.0
 var _bot_hack_timer := 0.0
+var _bot_phone_up := false
 
 
 func _ready() -> void:
@@ -61,6 +65,7 @@ func _on_players_changed() -> void:
 
 func _on_phase_changed(phase: Game.Phase) -> void:
 	_bot_timer = _bot_rng.randf_range(2.0, 4.0)
+	_bot_phone_up = false
 	_bot_hack_timer = _bot_rng.randf_range(bot_first_hack_delay.x, bot_first_hack_delay.y)
 	if not _shot_dir.is_empty():
 		_capture_later(Game.Phase.keys()[phase])
@@ -103,6 +108,10 @@ func _bot_research() -> void:
 
 
 func _bot_talk() -> void:
+	# De temps en temps, un bot sort son telephone ou le range.
+	if _bot_rng.randf() < bot_phone_chance:
+		_bot_phone_up = not _bot_phone_up
+		Game.send_phone(_bot_phone_up)
 	if Game.is_local_speaker():
 		# Un bot gribouille un trait puis rend l'antenne.
 		var points := PackedVector2Array()

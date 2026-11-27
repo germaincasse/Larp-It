@@ -3,19 +3,20 @@
 [ext_resource type="Script" path="res://scenes/desktop/browser/browser.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/web/web_search.gd" id="2_search"]
 [ext_resource type="Script" path="res://scripts/web/web_client.gd" id="3_web"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/go-previous.svg" id="4_back"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/go-next.svg" id="5_forward"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/view-refresh.svg" id="6_reload"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/go-home.svg" id="7_home"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/arrow-left.svg" id="4_back"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/arrow-right.svg" id="5_forward"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/rotate-cw.svg" id="6_reload"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/house.svg" id="7_home"]
 [ext_resource type="PackedScene" path="res://scenes/desktop/browser/page_home.tscn" id="8_home"]
 [ext_resource type="PackedScene" path="res://scenes/desktop/browser/page_results.tscn" id="9_results"]
 [ext_resource type="PackedScene" path="res://scenes/desktop/browser/page_article.tscn" id="10_article"]
 [ext_resource type="PackedScene" path="res://scenes/desktop/browser/page_message.tscn" id="11_message"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/search.svg" id="12_go"]
 
 [node name="Browser" type="VBoxContainer"]
 offset_right = 1290.0
 offset_bottom = 840.0
-theme_override_constants/separation = 6
+theme_override_constants/separation = 8
 script = ExtResource("1_script")
 
 [node name="Search" type="Node" parent="."]
@@ -32,66 +33,72 @@ theme_override_constants/separation = 6
 
 [node name="BackButton" type="Button" parent="Toolbar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(60, 54)
+custom_minimum_size = Vector2(50, 46)
 layout_mode = 2
 tooltip_text = "Previous page"
 focus_mode = 0
+theme_type_variation = &"GhostButton"
 icon = ExtResource("4_back")
 icon_alignment = 1
 expand_icon = true
 
 [node name="ForwardButton" type="Button" parent="Toolbar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(60, 54)
+custom_minimum_size = Vector2(50, 46)
 layout_mode = 2
 tooltip_text = "Next page"
 focus_mode = 0
+theme_type_variation = &"GhostButton"
 icon = ExtResource("5_forward")
 icon_alignment = 1
 expand_icon = true
 
 [node name="ReloadButton" type="Button" parent="Toolbar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(60, 54)
+custom_minimum_size = Vector2(50, 46)
 layout_mode = 2
 tooltip_text = "Refresh"
 focus_mode = 0
+theme_type_variation = &"GhostButton"
 icon = ExtResource("6_reload")
 icon_alignment = 1
 expand_icon = true
 
 [node name="HomeButton" type="Button" parent="Toolbar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(60, 54)
+custom_minimum_size = Vector2(50, 46)
 layout_mode = 2
 tooltip_text = "Home page"
 focus_mode = 0
+theme_type_variation = &"GhostButton"
 icon = ExtResource("7_home")
 icon_alignment = 1
 expand_icon = true
-
-[node name="AddressLabel" type="Label" parent="Toolbar"]
-layout_mode = 2
-text = " Address"
 
 [node name="AddressBar" type="LineEdit" parent="Toolbar"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-text = "http://www.glouglou.fr"
+theme_type_variation = &"PillEdit"
+text = "glouglou.com"
 select_all_on_focus = true
 
 [node name="GoButton" type="Button" parent="Toolbar"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(50, 46)
 layout_mode = 2
+tooltip_text = "Search"
 focus_mode = 0
-text = "OK"
+theme_type_variation = &"GhostButton"
+icon = ExtResource("12_go")
+icon_alignment = 1
+expand_icon = true
 
 [node name="PageArea" type="PanelContainer" parent="."]
 clip_contents = true
 layout_mode = 2
 size_flags_vertical = 3
-theme_type_variation = &"XpWhitePanel"
+theme_type_variation = &"OsWhitePanel"
 
 [node name="Scroll" type="ScrollContainer" parent="PageArea"]
 unique_name_in_owner = true
@@ -146,7 +153,7 @@ text_overrun_behavior = 3
 [node name="LoadingBar" type="ProgressBar" parent="StatusBar"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(240, 27)
+custom_minimum_size = Vector2(240, 12)
 layout_mode = 2
 size_flags_vertical = 4
 show_percentage = false

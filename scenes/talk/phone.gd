@@ -1,0 +1,64 @@
+class_name Phone
+extends Control
+## Telephone du joueur pendant les exposes : il le sort pour relire ses notes.
+## Range, seul le haut depasse en bas de l'ecran. La scene qui l'utilise appelle
+## toggle() ; le telephone ne lit aucune touche lui-meme.
+
+signal raised_changed(raised: bool)
+
+## Descente du telephone quand il est range, en pixels (0 = entierement sorti).
+@export var lowered_offset: float = 778.0
+## Duree du mouvement, en secondes.
+@export var move_time: float = 0.28
+## Pixels de defilement des notes par cran de molette.
+@export var scroll_step: int = 90
+
+var raised := false
+
+var _tween: Tween
+
+@onready var _body: Control = %Body
+@onready var _notes: Label = %PhoneNotes
+@onready var _scroll: ScrollContainer = %PhoneScroll
+@onready var _clock: Label = %PhoneClock
+
+
+func _ready() -> void:
+	_body.offset_transform_position = Vector2(0.0, lowered_offset)
+	refresh()
+
+
+## Relit les notes du joueur et met l'horloge a l'heure.
+func refresh() -> void:
+	_notes.text = Game.notes if not Game.notes.strip_edges().is_empty() else tr("(no notes)")
+	var now := Time.get_time_dict_from_system()
+	_clock.text = "%d:%02d" % [int(now["hour"]), int(now["minute"])]
+
+
+func toggle() -> void:
+	set_raised(not raised)
+
+
+## Sort ou range le telephone. `animate` a false le place tout de suite.
+func set_raised(value: bool, animate: bool = true) -> void:
+	if value == raised:
+		return
+	raised = value
+	if raised:
+		refresh()
+		_scroll.scroll_vertical = 0
+	if _tween != null:
+		_tween.kill()
+	var target := Vector2(0.0, 0.0 if raised else lowered_offset)
+	if animate and is_inside_tree():
+		Sfx.play("window_open" if raised else "window_close", -10.0)
+		_tween = create_tween().set_trans(Tween.TRANS_BACK if raised else Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_tween.tween_property(_body, "offset_transform_position", target, move_time)
+	else:
+		_body.offset_transform_position = target
+	raised_changed.emit(raised)
+
+
+## Fait defiler les notes : `steps` positif vers le bas, negatif vers le haut.
+func scroll_notes(steps: int) -> void:
+	_scroll.scroll_vertical += steps * scroll_step

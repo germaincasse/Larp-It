@@ -1,8 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://scenes/desktop/xp_window.tscn" id="1_window"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/os_window.tscn" id="1_window"]
 [ext_resource type="Script" path="res://scenes/desktop/brief_window.gd" id="2_script"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/text-x-generic.svg" id="3_icon"]
+[ext_resource type="Texture2D" path="res://assets/icons/apps/brief.svg" id="3_icon"]
 
 [node name="BriefWindow" instance=ExtResource("1_window")]
 offset_left = 30.0
@@ -10,7 +10,7 @@ offset_top = 495.0
 offset_right = 600.0
 offset_bottom = 1005.0
 script = ExtResource("2_script")
-title = "Brief.txt"
+title = "Brief"
 icon = ExtResource("3_icon")
 
 [node name="Note" type="PanelContainer" parent="VBox/Content" index="0"]
@@ -44,7 +44,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 theme_type_variation = &"Heading1"
-theme_override_colors/font_color = Color(0.75, 0.1, 0.1, 1)
+theme_override_colors/font_color = Color(0.86, 0.13, 0.17, 1)
 text = "Topic"
 autowrap_mode = 3
 

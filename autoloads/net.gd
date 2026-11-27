@@ -65,6 +65,14 @@ func local_id() -> int:
 	return multiplayer.get_unique_id() if is_active() else 0
 
 
+## Vrai si au moins un joueur automatique (bot) est dans la partie.
+func has_bots() -> bool:
+	for id: int in players:
+		if bool(players[id].get("bot", false)):
+			return true
+	return false
+
+
 func player_ids() -> Array[int]:
 	var ids: Array[int] = []
 	ids.assign(players.keys())

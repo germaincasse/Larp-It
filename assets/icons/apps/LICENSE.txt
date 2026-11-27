@@ -1,0 +1,3 @@
+Icones d'applications de Larp It.
+Composees par tools/build_app_icons.py : un carre arrondi en degrade et un pictogramme
+blanc issu de Lucide (https://lucide.dev), sous licence ISC. Voir ../lucide/LICENSE.txt.

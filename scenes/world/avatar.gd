@@ -17,6 +17,15 @@ const PITCH_MAX: float = 1.1
 const LEAN_BASE: float = 0.06
 const LEAN_PER_PITCH: float = 0.2
 const LEAN_MAX: float = 0.25
+## Telephone sorti : la tete plonge vers lui et le pion se voute dessus, quel que soit
+## le regard vertical (c'est ce qui se lit de loin).
+const PHONE_PITCH: float = -0.6
+const PHONE_LEAN: float = 0.3
+const PHONE_TIME: float = 0.25
+## Le telephone sort de sous la poitrine : decalage vertical quand il est range.
+const PHONE_STOW_DROP: float = 0.2
+## Position de la lueur d'ecran (PhoneGlow) dans le repere du telephone : devant l'ecran (+Z).
+const PHONE_GLOW_OFFSET: Vector3 = Vector3(0.0, 0.0, 0.08)
 const EMOTE_DURATION: float = 1.5
 const EMOTES: Dictionary = {
 	&"clap": {"text": "CLAP CLAP!", "color": Color(1.0, 0.85, 0.2)},
@@ -51,15 +60,22 @@ const EMOTES: Dictionary = {
 @onready var _hats: Node3D = $Model/Avatar/Body/Head/Hats
 @onready var _laser_pivot: Node3D = $Model/Avatar/Body/LaserPivot
 @onready var _laser: Node3D = $Model/Avatar/Body/LaserPivot/LaserPointer
+@onready var _phone_pivot: Node3D = $Model/Avatar/Body/PhonePivot
+@onready var _phone: Node3D = $Model/Avatar/Body/PhonePivot/Phone
 @onready var _name_label: Label3D = $NameLabel
 @onready var _emote_label: Label3D = $EmoteLabel
 @onready var _camera_point: Marker3D = $CameraPoint
+@onready var _phone_glow: OmniLight3D = $PhoneGlow
 
 var _pose: StringName = &"stand"
 var _hat: StringName = &""
 var _look_yaw: float = 0.0
 var _look_pitch: float = 0.0
 var _laser_on: bool = false
+var _phone_on: bool = false
+# 0 = telephone range, 1 = sorti : anime la sortie et le mouvement de tete.
+var _phone_blend: float = 0.0
+var _phone_tween: Tween
 var _body_visible: bool = true
 var _typing: bool = false
 var _typing_phase: float = 0.0
@@ -74,12 +90,14 @@ var _propeller: Node3D
 var _name_base: Vector3
 var _emote_base: Vector3
 var _camera_base: Vector3
+var _phone_base: Vector3
 
 
 func _ready() -> void:
 	_name_base = _name_label.position
 	_emote_base = _emote_label.position
 	_camera_base = _camera_point.position
+	_phone_base = _phone.position
 	_propeller = _hats.get_node_or_null(^"propeller/Blades") as Node3D
 	# Seules les surfaces "BeanBody" (remplacees a l'import par bean_body.tres) sont teintees.
 	for node: Node in $Model.find_children("*", "MeshInstance3D", true, false):
@@ -92,6 +110,7 @@ func _ready() -> void:
 	# memorise leur etat : on l'applique maintenant.
 	_emote_label.visible = false
 	_laser.visible = _laser_on
+	_phone_blend = 1.0 if _phone_on else 0.0
 	_name_label.text = display_name
 	_apply_color()
 	_apply_hat()
@@ -182,7 +201,28 @@ func set_laser_visible(v: bool) -> void:
 	_apply_rig()
 
 
-## Cache le pion et son nom (vue premiere personne). Le laser reste gere a part.
+## Telephone qui flotte devant la poitrine du pion, ecran vers sa tete, dans la direction
+## du regard : le pion baisse la tete et se voute dessus. Cache avec le corps (en vue
+## premiere personne, c'est l'interface 2D qui montre le telephone).
+func set_phone_visible(shown: bool) -> void:
+	if shown == _phone_on:
+		return
+	_phone_on = shown
+	if _phone_tween != null:
+		_phone_tween.kill()
+		_phone_tween = null
+	var target := 1.0 if shown else 0.0
+	# Avant _ready, hors de l'arbre ou dans l'editeur (@tool) : pas d'animation, l'etat
+	# est memorise et applique d'un coup.
+	if not is_node_ready() or not is_inside_tree() or Engine.is_editor_hint():
+		_phone_blend = target
+		_apply_rig()
+		return
+	_phone_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_phone_tween.tween_method(_set_phone_blend, _phone_blend, target, PHONE_TIME)
+
+
+## Cache le pion, son nom et son telephone (vue premiere personne). Le laser reste gere a part.
 func set_body_visible(v: bool) -> void:
 	_body_visible = v
 	if is_node_ready():
@@ -194,6 +234,8 @@ func _apply_body_visibility() -> void:
 	# On rend donc le maillage du corps transparent et on cache la tete.
 	_head.visible = _body_visible
 	_name_label.visible = _body_visible
+	_phone.visible = _body_visible and _phone_blend > 0.0
+	_phone_glow.visible = _phone.visible
 	_body.transparency = 0.0 if _body_visible else 1.0
 	_body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if _body_visible \
 			else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -209,6 +251,11 @@ func _start_typing_tween() -> void:
 
 func _set_typing_phase(p: float) -> void:
 	_typing_phase = p
+	_apply_rig()
+
+
+func _set_phone_blend(p: float) -> void:
+	_phone_blend = p
 	_apply_rig()
 
 
@@ -241,7 +288,7 @@ func _apply_hat() -> void:
 	set_process(_hat == &"propeller" and not Engine.is_editor_hint())
 
 
-## Recalcule toute la pose a partir de l'etat (pose, regard, frappe, emote, laser) :
+## Recalcule toute la pose a partir de l'etat (pose, regard, frappe, emote, laser, telephone) :
 ## un seul endroit ecrit les transformations, les animations ne se marchent pas dessus.
 func _apply_rig() -> void:
 	if not is_node_ready():
@@ -279,16 +326,28 @@ func _apply_rig() -> void:
 
 	var yaw := wrapf(_look_yaw, -PI, PI)
 	var pitch := clampf(_look_pitch, -PITCH_MAX, PITCH_MAX)
+	# Telephone sorti : la tete regarde le telephone, pas la scene.
+	var head_pitch := lerpf(pitch, PHONE_PITCH, _phone_blend)
 	# Penche vers la direction horizontale du regard (plus fort en regardant vers le bas).
 	var look_dir := Vector3(-sin(yaw), 0.0, -cos(yaw))
-	var lean := look_dir * clampf(LEAN_BASE - pitch * LEAN_PER_PITCH, -LEAN_MAX, LEAN_MAX)
+	var lean_amount := clampf(LEAN_BASE - pitch * LEAN_PER_PITCH, -LEAN_MAX, LEAN_MAX)
+	var lean := look_dir * lerpf(lean_amount, PHONE_LEAN, _phone_blend)
 	var lean_basis := Basis.IDENTITY
 	if lean.length() > 0.0001:
 		lean_basis = Basis(Vector3.UP.cross(lean).normalized(), lean.length())
+	var body_basis := lean_basis * Basis(Vector3.BACK, rock)
 
-	_body.transform = Transform3D(lean_basis * Basis(Vector3.BACK, rock), Vector3(0.0, lift + jump + bob, 0.0))
-	_head.rotation = Vector3(pitch, yaw, head_roll)
+	_body.transform = Transform3D(body_basis, Vector3(0.0, lift + jump + bob, 0.0))
+	_head.rotation = Vector3(head_pitch, yaw, head_roll)
 	_laser_pivot.rotation = Vector3(pitch, yaw, 0.0)
+	# Le telephone reste droit devant le regard pendant que le pion se voute dessus : son
+	# pivot annule l'inclinaison du corps.
+	_phone_pivot.basis = body_basis.inverse() * Basis(Vector3.UP, yaw)
+	_phone.position = _phone_base + Vector3(0.0, -PHONE_STOW_DROP * (1.0 - _phone_blend), 0.0)
+	_phone.visible = _body_visible and _phone_blend > 0.0
+	# La lueur de l'ecran suit le telephone et eclaire la tete du pion par en dessous.
+	_phone_glow.position = _body.transform * (_phone_pivot.transform * (_phone.transform * PHONE_GLOW_OFFSET))
+	_phone_glow.visible = _phone.visible
 	_name_label.position = _name_base + Vector3(0.0, lift + jump, 0.0)
 	_emote_label.position = _emote_base + Vector3(0.0, lift + jump + rise, 0.0)
 	_emote_label.modulate.a = alpha

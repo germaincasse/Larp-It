@@ -11,7 +11,11 @@ content_margin_left = 18.0
 content_margin_top = 6.0
 content_margin_right = 18.0
 content_margin_bottom = 6.0
-bg_color = Color(0.2, 0.3, 0.55, 1)
+bg_color = Color(0.93, 0.935, 0.955, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [node name="PageArticle" type="VBoxContainer"]
 offset_right = 1140.0
@@ -30,7 +34,7 @@ theme_override_styles/panel = SubResource("banner")
 [node name="Site" type="Label" parent="Banner"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_type_variation = &"SmallLabel"
 text = "exemple.fr"
 text_overrun_behavior = 3
 

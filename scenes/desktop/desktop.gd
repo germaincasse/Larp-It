@@ -1,6 +1,6 @@
 class_name Desktop
 extends Control
-## Le faux Windows XP du joueur pendant la phase de recherche.
+## Le bureau du laptop du joueur pendant la phase de recherche.
 ##
 ## Experts : un bureau avec le navigateur, le bloc-notes et la consigne.
 ## Larpeur : la console de hack en plein ecran, puis, quand l'hote lui rend son PC
@@ -28,9 +28,9 @@ var _spy_timer := 0.0
 @onready var hack_layer: Control = %HackLayer
 @onready var windows: Control = %Windows
 
-@onready var _browser_window: XpWindow = %BrowserWindow
-@onready var _notepad_window: XpWindow = %NotepadWindow
-@onready var _brief_window: XpWindow = %BriefWindow
+@onready var _browser_window: OsWindow = %BrowserWindow
+@onready var _notepad_window: OsWindow = %NotepadWindow
+@onready var _brief_window: OsWindow = %BriefWindow
 @onready var _console: HackConsole = %HackConsole
 @onready var _unlock_banner: Control = %UnlockBanner
 @onready var _clock: Label = %Clock
@@ -152,7 +152,7 @@ func _on_hack_received(hack_id: StringName, hack_seed: int) -> void:
 
 
 ## Relie une fenetre a son icone de bureau et a son bouton de barre des taches.
-func _bind_window(window: XpWindow, icon: Button, task_button: Button) -> void:
+func _bind_window(window: OsWindow, icon: Button, task_button: Button) -> void:
 	icon.pressed.connect(window.open)
 	task_button.toggled.connect(func(pressed: bool) -> void:
 		if pressed:

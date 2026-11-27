@@ -1,5 +1,5 @@
-extends XpWindow
-## Une fausse pub du hack "Popups" : une fenetre XP avec un bandeau criard.
+extends OsWindow
+## Une fausse pub du hack "Popups" : une fenetre du systeme avec un bandeau criard.
 ##
 ## Deux pieges possibles, tires au sort par le hack :
 ##   esquive   : la fenetre saute ailleurs la premiere fois que la souris approche
