@@ -123,9 +123,9 @@ func _cleanup() -> void:
 			text_label.visible_ratio = 1.0
 
 
-## Nombre a une decimale, avec la virgule en francais et le point en anglais.
+## Nombre a une decimale : point en anglais et langues asiatiques, virgule ailleurs.
 func _decimal(value: float) -> String:
 	var text := String.num(value, 1)
-	if TranslationServer.get_locale().begins_with("fr"):
+	if not TranslationServer.get_locale().left(2) in ["en", "zh", "ja", "ko"]:
 		text = text.replace(".", ",")
 	return text

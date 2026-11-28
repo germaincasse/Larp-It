@@ -308,9 +308,9 @@ func on_player_left(id: int) -> void:
 
 func _load_topics() -> void:
 	_themes = []
-	var topics_path := TOPICS_PATH % Profile.language
-	if not FileAccess.file_exists(topics_path):
-		topics_path = TOPICS_PATH % "en"
+	# Sans sujets dans la langue de l'hote, toute la partie (sujets, recherche) passe en anglais.
+	content_lang = Profile.language if FileAccess.file_exists(TOPICS_PATH % Profile.language) else "en"
+	var topics_path := TOPICS_PATH % content_lang
 	var entries: Array = []
 	if FileAccess.file_exists(topics_path):
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(topics_path))
@@ -406,14 +406,14 @@ func _start_round(index: int) -> void:
 			_rpc_brief.rpc_id(id, false, str(picked_theme["name"]), str(_assignments[id]["name"]))
 	_set_phase(Phase.INTRO, rules.intro_time, {
 		"round": index, "rounds": rules.rounds, "scores": scores,
-		"larper_window": rules.larper_window, "lang": Profile.language,
+		"larper_window": rules.larper_window, "lang": content_lang,
 	})
 	_fetch_images()
 
 
 func _fetch_images() -> void:
 	var round_at_start := round_index
-	_image_fetcher.wiki_lang = Profile.language
+	_image_fetcher.wiki_lang = content_lang.get_slice("_", 0)  # "zh_CN" -> zh.wikipedia.org
 	for id: int in _assignments.keys():
 		var bytes := await _image_fetcher.fetch(_assignments[id])
 		if round_index != round_at_start or phase == Phase.LOBBY:

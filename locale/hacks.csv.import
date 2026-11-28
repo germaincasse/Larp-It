@@ -6,10 +6,10 @@ uid="uid://ymbgji17mlgu"
 
 [deps]
 
-files=["res://locale/hacks.fr.translation"]
+files=["res://locale/hacks.fr.translation", "res://locale/hacks.zh_CN.translation", "res://locale/hacks.ru.translation", "res://locale/hacks.es.translation", "res://locale/hacks.pt_BR.translation", "res://locale/hacks.de.translation", "res://locale/hacks.ja.translation", "res://locale/hacks.pl.translation", "res://locale/hacks.ko.translation"]
 
 source_file="res://locale/hacks.csv"
-dest_files=["res://locale/hacks.fr.translation"]
+dest_files=["res://locale/hacks.fr.translation", "res://locale/hacks.zh_CN.translation", "res://locale/hacks.ru.translation", "res://locale/hacks.es.translation", "res://locale/hacks.pt_BR.translation", "res://locale/hacks.de.translation", "res://locale/hacks.ja.translation", "res://locale/hacks.pl.translation", "res://locale/hacks.ko.translation"]
 
 [params]
 

@@ -1,0 +1,870 @@
+{
+	"version": 1,
+	"lang": "es",
+	"themes": [
+		{
+			"id": "cryptides",
+			"name": "Críptidos y monstruos que nadie encuentra",
+			"subjects": [
+				{
+					"name": "Hombre polilla",
+					"wiki": "Hombre polilla"
+				},
+				{
+					"name": "Chupacabras",
+					"wiki": "Chupacabras"
+				},
+				{
+					"name": "Diablo de Jersey",
+					"wiki": "Diablo de Jersey"
+				},
+				{
+					"name": "Mokèlé-mbèmbé",
+					"wiki": "Mokèlé-mbèmbé"
+				},
+				{
+					"name": "Ogopogo",
+					"wiki": "Ogopogo"
+				},
+				{
+					"name": "Orang Pendek",
+					"wiki": "Orang Pendek"
+				},
+				{
+					"name": "Dahu",
+					"wiki": "Dahu"
+				},
+				{
+					"name": "Jackalope",
+					"wiki": "Jackalope"
+				},
+				{
+					"name": "Bunyip",
+					"wiki": "Bunyip"
+				},
+				{
+					"name": "Mapinguarí",
+					"wiki": "Mapinguarí"
+				}
+			]
+		},
+		{
+			"id": "micronations",
+			"name": "Micronaciones",
+			"subjects": [
+				{
+					"name": "Principado de Sealand",
+					"wiki": "Principado de Sealand"
+				},
+				{
+					"name": "Reino de Redonda",
+					"wiki": "Reino de Redonda"
+				},
+				{
+					"name": "Arrecifes Minerva",
+					"wiki": "Arrecifes Minerva"
+				},
+				{
+					"name": "Principado de Hutt River",
+					"wiki": "Principado de Hutt River"
+				},
+				{
+					"name": "República de Concha",
+					"wiki": "República de Concha"
+				},
+				{
+					"name": "República de Molossia",
+					"wiki": "República de Molossia"
+				},
+				{
+					"name": "República Libre de Saugeais",
+					"wiki": "República Libre de Saugeais"
+				},
+				{
+					"name": "Principado de Seborga",
+					"wiki": "Principado de Seborga"
+				},
+				{
+					"name": "Ladonia",
+					"wiki": "Ladonia"
+				},
+				{
+					"name": "Reino de la Araucanía y la Patagonia",
+					"wiki": "Reino de la Araucanía y la Patagonia"
+				}
+			]
+		},
+		{
+			"id": "sports_insolites",
+			"name": "Deportes rarísimos",
+			"subjects": [
+				{
+					"name": "Festival del queso rodante",
+					"wiki": "Festival del queso rodante"
+				},
+				{
+					"name": "Chess boxing",
+					"wiki": "Chess boxing"
+				},
+				{
+					"name": "Bossaball",
+					"wiki": "Bossaball"
+				},
+				{
+					"name": "Buzkashi",
+					"wiki": "Buzkashi"
+				},
+				{
+					"name": "Hockey subacuático",
+					"wiki": "Hockey subacuático"
+				},
+				{
+					"name": "Kin-ball",
+					"wiki": "Kin-ball"
+				},
+				{
+					"name": "Sepak takraw",
+					"wiki": "Sepak takraw"
+				},
+				{
+					"name": "Kabaddi",
+					"wiki": "Kabaddi"
+				},
+				{
+					"name": "Roller derby",
+					"wiki": "Roller derby"
+				},
+				{
+					"name": "Faustball",
+					"wiki": "Faustball"
+				}
+			]
+		},
+		{
+			"id": "instruments_bizarres",
+			"name": "Instrumentos musicales improbables",
+			"subjects": [
+				{
+					"name": "Theremín",
+					"wiki": "Theremín"
+				},
+				{
+					"name": "Armónica de cristal",
+					"wiki": "Armónica de cristal"
+				},
+				{
+					"name": "Octabajo",
+					"wiki": "Octabajo"
+				},
+				{
+					"name": "Sarrusofón",
+					"wiki": "Sarrusofón"
+				},
+				{
+					"name": "Serpentón",
+					"wiki": "Serpentón"
+				},
+				{
+					"name": "Nyckelharpa",
+					"wiki": "Nyckelharpa"
+				},
+				{
+					"name": "Ondas Martenot",
+					"wiki": "Ondas Martenot"
+				},
+				{
+					"name": "Zanfona",
+					"wiki": "Zanfona"
+				}
+			]
+		},
+		{
+			"id": "excentriques",
+			"name": "Excéntricos de la historia",
+			"subjects": [
+				{
+					"name": "Joshua A. Norton",
+					"wiki": "Joshua A. Norton"
+				},
+				{
+					"name": "Tycho Brahe",
+					"wiki": "Tycho Brahe"
+				},
+				{
+					"name": "Jeremy Bentham",
+					"wiki": "Jeremy Bentham"
+				},
+				{
+					"name": "Ferdinand Cheval",
+					"wiki": "Ferdinand Cheval"
+				},
+				{
+					"name": "Luisa Casati",
+					"wiki": "Luisa Casati"
+				},
+				{
+					"name": "Margaret Cavendish",
+					"wiki": "Margaret Cavendish"
+				},
+				{
+					"name": "William Buckland",
+					"wiki": "William Buckland"
+				},
+				{
+					"name": "Mary Toft",
+					"wiki": "Mary Toft"
+				},
+				{
+					"name": "Hetty Green",
+					"wiki": "Hetty Green"
+				}
+			]
+		},
+		{
+			"id": "canulars",
+			"name": "Estafas y engaños famosos",
+			"subjects": [
+				{
+					"name": "Hombre de Piltdown",
+					"wiki": "Hombre de Piltdown"
+				},
+				{
+					"name": "Las hadas de Cottingley",
+					"wiki": "Las hadas de Cottingley"
+				},
+				{
+					"name": "El Turco",
+					"wiki": "El Turco"
+				},
+				{
+					"name": "Gigante de Cardiff",
+					"wiki": "Gigante de Cardiff"
+				},
+				{
+					"name": "Great Moon Hoax",
+					"wiki": "Great Moon Hoax"
+				},
+				{
+					"name": "Hermanas Fox",
+					"wiki": "Hermanas Fox"
+				},
+				{
+					"name": "Poyais",
+					"wiki": "Gregor MacGregor"
+				},
+				{
+					"name": "Escándalo Sokal",
+					"wiki": "Escándalo Sokal"
+				},
+				{
+					"name": "Clever Hans",
+					"wiki": "Clever Hans"
+				},
+				{
+					"name": "Victor Lustig",
+					"wiki": "Victor Lustig"
+				}
+			]
+		},
+		{
+			"id": "guerres_absurdes",
+			"name": "Guerras absurdas (casi) sin muertos",
+			"subjects": [
+				{
+					"name": "Guerra del Cerdo",
+					"wiki": "Guerra del Cerdo"
+				},
+				{
+					"name": "Guerra del Emú",
+					"wiki": "Guerra del Emú"
+				},
+				{
+					"name": "Guerra de Aroostook",
+					"wiki": "Guerra de Aroostook"
+				},
+				{
+					"name": "Guerra del Whisky",
+					"wiki": "Guerra del Whisky"
+				},
+				{
+					"name": "Guerra de Toledo",
+					"wiki": "Guerra de Toledo"
+				},
+				{
+					"name": "Guerras del Bacalao",
+					"wiki": "Guerras del Bacalao"
+				},
+				{
+					"name": "Guerra del fletán",
+					"wiki": "Guerra del fletán"
+				},
+				{
+					"name": "Guerra de la Langosta",
+					"wiki": "Guerra de la Langosta"
+				},
+				{
+					"name": "Guerra de la Marmita",
+					"wiki": "Guerra de la Marmita"
+				}
+			]
+		},
+		{
+			"id": "animaux_etranges",
+			"name": "Animales que parecen inventados",
+			"subjects": [
+				{
+					"name": "Daubentonia madagascariensis",
+					"wiki": "Daubentonia madagascariensis"
+				},
+				{
+					"name": "Saiga tatarica",
+					"wiki": "Saiga tatarica"
+				},
+				{
+					"name": "Strigops habroptilus",
+					"wiki": "Strigops habroptilus"
+				},
+				{
+					"name": "Cryptoprocta ferox",
+					"wiki": "Cryptoprocta ferox"
+				},
+				{
+					"name": "Babyrousa",
+					"wiki": "Babyrousa"
+				},
+				{
+					"name": "Galemys pyrenaicus",
+					"wiki": "Galemys pyrenaicus"
+				},
+				{
+					"name": "Psychrolutes marcidus",
+					"wiki": "Psychrolutes marcidus"
+				},
+				{
+					"name": "Nasalis larvatus",
+					"wiki": "Nasalis larvatus"
+				},
+				{
+					"name": "Tarsiidae",
+					"wiki": "Tarsiidae"
+				},
+				{
+					"name": "Opisthocomus hoazin",
+					"wiki": "Opisthocomus hoazin"
+				}
+			]
+		},
+		{
+			"id": "fromages",
+			"name": "Quesos fuera de serie",
+			"subjects": [
+				{
+					"name": "Casu marzu",
+					"wiki": "Casu marzu"
+				},
+				{
+					"name": "Milbenkäse",
+					"wiki": "Milbenkäse"
+				},
+				{
+					"name": "Geitost",
+					"wiki": "Geitost"
+				},
+				{
+					"name": "Mimolette",
+					"wiki": "Mimolette"
+				},
+				{
+					"name": "Époisses",
+					"wiki": "Époisses"
+				},
+				{
+					"name": "Cabrales",
+					"wiki": "Cabrales"
+				},
+				{
+					"name": "Cervelle de canut",
+					"wiki": "Cervelle de canut"
+				},
+				{
+					"name": "Livarot",
+					"wiki": "Livarot"
+				},
+				{
+					"name": "Boulette d'Avesnes",
+					"wiki": "Boulette d'Avesnes"
+				}
+			]
+		},
+		{
+			"id": "objets_quotidiens",
+			"name": "Objetos cotidianos y su historia",
+			"subjects": [
+				{
+					"name": "Cremallera",
+					"wiki": "Cremallera (indumentaria)"
+				},
+				{
+					"name": "Clip",
+					"wiki": "Clip"
+				},
+				{
+					"name": "Mondadientes",
+					"wiki": "Mondadientes"
+				},
+				{
+					"name": "Sacacorchos",
+					"wiki": "Sacacorchos"
+				},
+				{
+					"name": "Dedal",
+					"wiki": "Dedal"
+				},
+				{
+					"name": "Imperdible",
+					"wiki": "Imperdible"
+				},
+				{
+					"name": "Lata",
+					"wiki": "Lata"
+				},
+				{
+					"name": "Peine",
+					"wiki": "Peine"
+				},
+				{
+					"name": "Esparadrapo",
+					"wiki": "Esparadrapo"
+				},
+				{
+					"name": "Monóculo",
+					"wiki": "Monóculo"
+				}
+			]
+		},
+		{
+			"id": "meteo_rare",
+			"name": "Fenómenos meteorológicos raros",
+			"subjects": [
+				{
+					"name": "Rayo globular",
+					"wiki": "Rayo globular"
+				},
+				{
+					"name": "Fuego de San Telmo",
+					"wiki": "Fuego de San Telmo"
+				},
+				{
+					"name": "Espectro de Brocken",
+					"wiki": "Espectro de Brocken"
+				},
+				{
+					"name": "Fata Morgana",
+					"wiki": "Fata Morgana"
+				},
+				{
+					"name": "Destello verde",
+					"wiki": "Destello verde"
+				},
+				{
+					"name": "Parhelio",
+					"wiki": "Parhelio"
+				},
+				{
+					"name": "Nube morning glory",
+					"wiki": "Nube morning glory"
+				},
+				{
+					"name": "Haboob",
+					"wiki": "Haboob"
+				},
+				{
+					"name": "Lluvia de animales",
+					"wiki": "Lluvia de animales"
+				},
+				{
+					"name": "Nube mastodóntica",
+					"wiki": "Nube mastodóntica"
+				}
+			]
+		},
+		{
+			"id": "lieux_abandonnes",
+			"name": "Lugares abandonados",
+			"subjects": [
+				{
+					"name": "Spreepark",
+					"wiki": "Spreepark"
+				},
+				{
+					"name": "Kolmanskop",
+					"wiki": "Kolmanskop"
+				},
+				{
+					"name": "Villa Epecuén",
+					"wiki": "Villa Epecuén"
+				},
+				{
+					"name": "Craco",
+					"wiki": "Craco"
+				},
+				{
+					"name": "Centralia",
+					"wiki": "Centralia"
+				},
+				{
+					"name": "Pyramiden",
+					"wiki": "Pyramiden"
+				},
+				{
+					"name": "Teufelsberg",
+					"wiki": "Teufelsberg"
+				},
+				{
+					"name": "Bodie",
+					"wiki": "Bodie"
+				}
+			]
+		},
+		{
+			"id": "yokai",
+			"name": "Criaturas del folclore japonés",
+			"subjects": [
+				{
+					"name": "Kappa",
+					"wiki": "Kappa (mitología)"
+				},
+				{
+					"name": "Tengu",
+					"wiki": "Tengu"
+				},
+				{
+					"name": "Kitsune",
+					"wiki": "Kitsune"
+				},
+				{
+					"name": "Nyctereutes",
+					"wiki": "Nyctereutes"
+				},
+				{
+					"name": "Yuki-onna",
+					"wiki": "Yuki-onna"
+				},
+				{
+					"name": "Rokurokubi",
+					"wiki": "Rokurokubi"
+				},
+				{
+					"name": "Tsukumogami",
+					"wiki": "Tsukumogami"
+				},
+				{
+					"name": "Kuchisake-onna",
+					"wiki": "Kuchisake-onna"
+				},
+				{
+					"name": "Jorōgumo",
+					"wiki": "Jorōgumo"
+				},
+				{
+					"name": "Nue",
+					"wiki": "Nue"
+				}
+			]
+		},
+		{
+			"id": "folklore_slave",
+			"name": "Folclore eslavo",
+			"subjects": [
+				{
+					"name": "Baba Yagá",
+					"wiki": "Baba Yagá"
+				},
+				{
+					"name": "Domovik",
+					"wiki": "Domovik"
+				},
+				{
+					"name": "Rusalka",
+					"wiki": "Rusalka"
+				},
+				{
+					"name": "Lisovik",
+					"wiki": "Lisovik"
+				},
+				{
+					"name": "Vodník",
+					"wiki": "Vodník"
+				},
+				{
+					"name": "Kikimora",
+					"wiki": "Kikimora"
+				},
+				{
+					"name": "Bogatyr",
+					"wiki": "Bogatyr"
+				},
+				{
+					"name": "Pájaro de fuego",
+					"wiki": "Pájaro de fuego (folclore eslavo)"
+				},
+				{
+					"name": "Willi",
+					"wiki": "Willi"
+				}
+			]
+		},
+		{
+			"id": "plantes_dangereuses",
+			"name": "Plantas que quieren hacerte daño",
+			"subjects": [
+				{
+					"name": "Hippomane mancinella",
+					"wiki": "Hippomane mancinella"
+				},
+				{
+					"name": "Dendrocnide moroides",
+					"wiki": "Dendrocnide moroides"
+				},
+				{
+					"name": "Heracleum mantegazzianum",
+					"wiki": "Heracleum mantegazzianum"
+				},
+				{
+					"name": "Abrus precatorius",
+					"wiki": "Abrus precatorius"
+				},
+				{
+					"name": "Dionaea muscipula",
+					"wiki": "Dionaea muscipula"
+				},
+				{
+					"name": "Nepenthes rajah",
+					"wiki": "Nepenthes rajah"
+				},
+				{
+					"name": "Darlingtonia californica",
+					"wiki": "Darlingtonia californica"
+				},
+				{
+					"name": "Aldrovanda vesiculosa",
+					"wiki": "Aldrovanda vesiculosa"
+				},
+				{
+					"name": "Sarracenia",
+					"wiki": "Sarracenia"
+				}
+			]
+		},
+		{
+			"id": "jeux_anciens",
+			"name": "Juegos y juguetes de antes de las pantallas",
+			"subjects": [
+				{
+					"name": "Juego real de Ur",
+					"wiki": "Juego real de Ur"
+				},
+				{
+					"name": "Senet",
+					"wiki": "Senet"
+				},
+				{
+					"name": "Balero",
+					"wiki": "Balero"
+				},
+				{
+					"name": "Diábolo",
+					"wiki": "Diábolo"
+				},
+				{
+					"name": "Kendama",
+					"wiki": "Kendama"
+				},
+				{
+					"name": "Tangram",
+					"wiki": "Tangram"
+				},
+				{
+					"name": "Pachisi",
+					"wiki": "Pachisi"
+				},
+				{
+					"name": "Slinky",
+					"wiki": "Slinky (juguete)"
+				},
+				{
+					"name": "Mölkky",
+					"wiki": "Mölkky"
+				}
+			]
+		},
+		{
+			"id": "illusions",
+			"name": "Ilusiones ópticas y de percepción",
+			"subjects": [
+				{
+					"name": "Ilusión de Poggendorff",
+					"wiki": "Ilusión de Poggendorff"
+				},
+				{
+					"name": "Escalera de Penrose",
+					"wiki": "Escalera de Penrose"
+				},
+				{
+					"name": "Ilusión de Ebbinghaus",
+					"wiki": "Ilusión de Ebbinghaus"
+				},
+				{
+					"name": "Ilusión lunar",
+					"wiki": "Ilusión lunar"
+				},
+				{
+					"name": "Triángulo de Penrose",
+					"wiki": "Triángulo de Penrose"
+				},
+				{
+					"name": "Ilusión de la pared de la cafetería",
+					"wiki": "Ilusión de la pared de la cafetería"
+				},
+				{
+					"name": "Fenómeno phi",
+					"wiki": "Fenómeno phi"
+				},
+				{
+					"name": "Cubo de Necker",
+					"wiki": "Cubo de Necker"
+				}
+			]
+		},
+		{
+			"id": "paradoxes",
+			"name": "Paradojas y acertijos lógicos",
+			"subjects": [
+				{
+					"name": "Paradoja de Simpson",
+					"wiki": "Paradoja de Simpson"
+				},
+				{
+					"name": "Paradoja de Fermi",
+					"wiki": "Paradoja de Fermi"
+				},
+				{
+					"name": "Problema de Monty Hall",
+					"wiki": "Problema de Monty Hall"
+				},
+				{
+					"name": "Asno de Buridán",
+					"wiki": "Asno de Buridán"
+				},
+				{
+					"name": "Paradoja de Teseo",
+					"wiki": "Paradoja de Teseo"
+				},
+				{
+					"name": "Paradoja de Aquiles y la tortuga",
+					"wiki": "Paradojas de Zenón"
+				},
+				{
+					"name": "Paradoja del cumpleaños",
+					"wiki": "Paradoja del cumpleaños"
+				},
+				{
+					"name": "Paradoja de Olbers",
+					"wiki": "Paradoja de Olbers"
+				},
+				{
+					"name": "Paradoja del cuervo",
+					"wiki": "Paradoja del cuervo"
+				},
+				{
+					"name": "Paradoja de San Petersburgo",
+					"wiki": "Paradoja de San Petersburgo"
+				}
+			]
+		},
+		{
+			"id": "traditions",
+			"name": "Tradiciones populares desconcertantes",
+			"subjects": [
+				{
+					"name": "Hadaka Matsuri",
+					"wiki": "Hadaka Matsuri"
+				},
+				{
+					"name": "El Colacho",
+					"wiki": "El Colacho"
+				},
+				{
+					"name": "Tomatina",
+					"wiki": "Tomatina"
+				},
+				{
+					"name": "Carnaval de Ivrea",
+					"wiki": "Carnaval de Ivrea"
+				},
+				{
+					"name": "O-bon",
+					"wiki": "O-bon"
+				},
+				{
+					"name": "Kukeri",
+					"wiki": "Kukeri"
+				},
+				{
+					"name": "Krampus",
+					"wiki": "Krampus"
+				},
+				{
+					"name": "Carnaval de Binche",
+					"wiki": "Carnaval de Binche"
+				},
+				{
+					"name": "Tarasca",
+					"wiki": "Tarasca (criatura mitológica)"
+				}
+			]
+		},
+		{
+			"id": "mysteres",
+			"name": "Misterios nunca resueltos",
+			"subjects": [
+				{
+					"name": "Mary Celeste",
+					"wiki": "Mary Celeste"
+				},
+				{
+					"name": "Manuscrito Voynich",
+					"wiki": "Manuscrito Voynich"
+				},
+				{
+					"name": "Mecanismo de Anticitera",
+					"wiki": "Mecanismo de Anticitera"
+				},
+				{
+					"name": "Señal Wow!",
+					"wiki": "Señal Wow!"
+				},
+				{
+					"name": "Colonia de Roanoke",
+					"wiki": "Colonia de Roanoke"
+				},
+				{
+					"name": "Faro de las islas Flannan",
+					"wiki": "Faro de las islas Flannan"
+				},
+				{
+					"name": "Rongo rongo",
+					"wiki": "Rongo rongo"
+				},
+				{
+					"name": "Disco de Festo",
+					"wiki": "Disco de Festo"
+				},
+				{
+					"name": "Bloop",
+					"wiki": "Bloop"
+				}
+			]
+		}
+	]
+}

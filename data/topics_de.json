@@ -1,0 +1,888 @@
+{
+	"version": 1,
+	"lang": "de",
+	"themes": [
+		{
+			"id": "cryptides",
+			"name": "Kryptiden und Monster, die keiner findet",
+			"subjects": [
+				{
+					"name": "Mothman",
+					"wiki": "Mothman"
+				},
+				{
+					"name": "Chupacabra",
+					"wiki": "Chupacabra"
+				},
+				{
+					"name": "Jersey Devil",
+					"wiki": "Jersey Devil"
+				},
+				{
+					"name": "Mokele-Mbembe",
+					"wiki": "Mokele-Mbembe"
+				},
+				{
+					"name": "Ogopogo",
+					"wiki": "Ogopogo"
+				},
+				{
+					"name": "Orang Pendek",
+					"wiki": "Orang Pendek"
+				},
+				{
+					"name": "Dahu",
+					"wiki": "Dahu (Fabeltier)"
+				},
+				{
+					"name": "Jackalope",
+					"wiki": "Jackalope"
+				},
+				{
+					"name": "Bunyip",
+					"wiki": "Bunyip"
+				},
+				{
+					"name": "Mapinguari",
+					"wiki": "Mapinguari"
+				}
+			]
+		},
+		{
+			"id": "micronations",
+			"name": "Mikronationen",
+			"subjects": [
+				{
+					"name": "Sealand",
+					"wiki": "Sealand"
+				},
+				{
+					"name": "Minerva-Riffe",
+					"wiki": "Minerva-Riffe"
+				},
+				{
+					"name": "Principality of Hutt River",
+					"wiki": "Principality of Hutt River"
+				},
+				{
+					"name": "Conch Republic",
+					"wiki": "Conch Republic"
+				},
+				{
+					"name": "Republik Molossia",
+					"wiki": "Republik Molossia"
+				},
+				{
+					"name": "Freie Republik Saugeais",
+					"wiki": "Freie Republik Saugeais"
+				},
+				{
+					"name": "Ladonien",
+					"wiki": "Ladonien"
+				},
+				{
+					"name": "Königreich von Araukanien und Patagonien",
+					"wiki": "Königreich von Araukanien und Patagonien"
+				}
+			]
+		},
+		{
+			"id": "sports_insolites",
+			"name": "Echt seltsame Sportarten",
+			"subjects": [
+				{
+					"name": "Käserennen",
+					"wiki": "Käserennen"
+				},
+				{
+					"name": "Schachboxen",
+					"wiki": "Schachboxen"
+				},
+				{
+					"name": "Bossaball",
+					"wiki": "Bossaball"
+				},
+				{
+					"name": "Buzkaschi",
+					"wiki": "Buzkaschi"
+				},
+				{
+					"name": "Unterwasserhockey",
+					"wiki": "Unterwasserhockey"
+				},
+				{
+					"name": "Kin-Ball",
+					"wiki": "Kin-Ball"
+				},
+				{
+					"name": "Sepak Takraw",
+					"wiki": "Sepak Takraw"
+				},
+				{
+					"name": "Kabaddi",
+					"wiki": "Kabaddi"
+				},
+				{
+					"name": "Roller Derby",
+					"wiki": "Roller Derby"
+				},
+				{
+					"name": "Faustball",
+					"wiki": "Faustball"
+				}
+			]
+		},
+		{
+			"id": "instruments_bizarres",
+			"name": "Unwahrscheinliche Musikinstrumente",
+			"subjects": [
+				{
+					"name": "Theremin",
+					"wiki": "Theremin"
+				},
+				{
+					"name": "Glasharmonika",
+					"wiki": "Glasharmonika"
+				},
+				{
+					"name": "Oktobass",
+					"wiki": "Oktobass"
+				},
+				{
+					"name": "Sarrusophon",
+					"wiki": "Sarrusophon"
+				},
+				{
+					"name": "Serpent",
+					"wiki": "Serpent (Musikinstrument)"
+				},
+				{
+					"name": "Nyckelharpa",
+					"wiki": "Nyckelharpa"
+				},
+				{
+					"name": "Pyrophon",
+					"wiki": "Pyrophon"
+				},
+				{
+					"name": "Cristal Baschet",
+					"wiki": "Cristal Baschet"
+				},
+				{
+					"name": "Ondes Martenot",
+					"wiki": "Ondes Martenot"
+				},
+				{
+					"name": "Drehleier",
+					"wiki": "Drehleier"
+				}
+			]
+		},
+		{
+			"id": "excentriques",
+			"name": "Exzentriker der Geschichte",
+			"subjects": [
+				{
+					"name": "Joshua Norton",
+					"wiki": "Joshua Norton"
+				},
+				{
+					"name": "Tycho Brahe",
+					"wiki": "Tycho Brahe"
+				},
+				{
+					"name": "Jeremy Bentham",
+					"wiki": "Jeremy Bentham"
+				},
+				{
+					"name": "Ferdinand Cheval",
+					"wiki": "Ferdinand Cheval"
+				},
+				{
+					"name": "Luisa Casati",
+					"wiki": "Luisa Casati"
+				},
+				{
+					"name": "Margaret Cavendish, Duchess of Newcastle",
+					"wiki": "Margaret Cavendish, Duchess of Newcastle"
+				},
+				{
+					"name": "William Buckland",
+					"wiki": "William Buckland"
+				},
+				{
+					"name": "Mary Toft",
+					"wiki": "Mary Toft"
+				},
+				{
+					"name": "Hetty Green",
+					"wiki": "Hetty Green"
+				}
+			]
+		},
+		{
+			"id": "canulars",
+			"name": "Berühmte Betrügereien und Schwindel",
+			"subjects": [
+				{
+					"name": "Piltdown-Mensch",
+					"wiki": "Piltdown-Mensch"
+				},
+				{
+					"name": "Cottingley Fairies",
+					"wiki": "Cottingley Fairies"
+				},
+				{
+					"name": "Schachtürke",
+					"wiki": "Schachtürke"
+				},
+				{
+					"name": "Cardiff Giant",
+					"wiki": "Cardiff Giant"
+				},
+				{
+					"name": "Great Moon Hoax",
+					"wiki": "Great Moon Hoax"
+				},
+				{
+					"name": "Fox-Schwestern",
+					"wiki": "Fox-Schwestern"
+				},
+				{
+					"name": "Sokal-Affäre",
+					"wiki": "Sokal-Affäre"
+				},
+				{
+					"name": "Kluger Hans",
+					"wiki": "Kluger Hans"
+				},
+				{
+					"name": "Victor Lustig",
+					"wiki": "Victor Lustig"
+				}
+			]
+		},
+		{
+			"id": "guerres_absurdes",
+			"name": "Absurde Kriege (fast) ohne Tote",
+			"subjects": [
+				{
+					"name": "Schweinekonflikt",
+					"wiki": "Schweinekonflikt"
+				},
+				{
+					"name": "Emu War",
+					"wiki": "Emu War"
+				},
+				{
+					"name": "Aroostook-Krieg",
+					"wiki": "Aroostook-Krieg"
+				},
+				{
+					"name": "Whiskykrieg",
+					"wiki": "Whiskykrieg"
+				},
+				{
+					"name": "Toledo-Krieg",
+					"wiki": "Toledo-Krieg"
+				},
+				{
+					"name": "Kabeljaukriege",
+					"wiki": "Kabeljaukriege"
+				},
+				{
+					"name": "Buttkrieg",
+					"wiki": "Buttkrieg"
+				},
+				{
+					"name": "Hummerkrieg",
+					"wiki": "Hummerkrieg"
+				}
+			]
+		},
+		{
+			"id": "animaux_etranges",
+			"name": "Tiere, die erfunden wirken",
+			"subjects": [
+				{
+					"name": "Fingertier",
+					"wiki": "Fingertier"
+				},
+				{
+					"name": "Saiga",
+					"wiki": "Saiga"
+				},
+				{
+					"name": "Kakapo",
+					"wiki": "Kakapo"
+				},
+				{
+					"name": "Fossa",
+					"wiki": "Fossa"
+				},
+				{
+					"name": "Hirscheber",
+					"wiki": "Hirscheber"
+				},
+				{
+					"name": "Pyrenäen-Desman",
+					"wiki": "Pyrenäen-Desman"
+				},
+				{
+					"name": "Psychrolutes marcidus",
+					"wiki": "Psychrolutes marcidus"
+				},
+				{
+					"name": "Nasenaffe",
+					"wiki": "Nasenaffe"
+				},
+				{
+					"name": "Koboldmakis",
+					"wiki": "Koboldmakis"
+				},
+				{
+					"name": "Hoatzin",
+					"wiki": "Hoatzin"
+				}
+			]
+		},
+		{
+			"id": "inventions_ratees",
+			"name": "Gescheiterte Erfindungen",
+			"subjects": [
+				{
+					"name": "Stout Scarab",
+					"wiki": "Stout Scarab"
+				},
+				{
+					"name": "Atmosphärische Eisenbahn",
+					"wiki": "Atmosphärische Eisenbahn"
+				},
+				{
+					"name": "Aérotrain",
+					"wiki": "Aérotrain"
+				},
+				{
+					"name": "Hughes H-4",
+					"wiki": "Hughes H-4"
+				},
+				{
+					"name": "Projekt Habbakuk",
+					"wiki": "Projekt Habbakuk"
+				},
+				{
+					"name": "Zar",
+					"wiki": "Zar (Panzerkampfwagen)"
+				},
+				{
+					"name": "Caproni Ca.60",
+					"wiki": "Caproni Ca.60"
+				},
+				{
+					"name": "Wardenclyffe Tower",
+					"wiki": "Wardenclyffe Tower"
+				}
+			]
+		},
+		{
+			"id": "fromages",
+			"name": "Außergewöhnliche Käse",
+			"subjects": [
+				{
+					"name": "Casu Marzu",
+					"wiki": "Casu Marzu"
+				},
+				{
+					"name": "Milbenkäse",
+					"wiki": "Milbenkäse"
+				},
+				{
+					"name": "Pule",
+					"wiki": "Pule"
+				},
+				{
+					"name": "Braunkäse",
+					"wiki": "Braunkäse"
+				},
+				{
+					"name": "Mimolette",
+					"wiki": "Mimolette"
+				},
+				{
+					"name": "Époisses",
+					"wiki": "Époisses"
+				},
+				{
+					"name": "Cabrales",
+					"wiki": "Cabrales"
+				},
+				{
+					"name": "Livarot",
+					"wiki": "Livarot"
+				},
+				{
+					"name": "Boulette d’Avesnes",
+					"wiki": "Boulette d’Avesnes"
+				}
+			]
+		},
+		{
+			"id": "objets_quotidiens",
+			"name": "Alltagsgegenstände und ihre Geschichte",
+			"subjects": [
+				{
+					"name": "Reißverschluss",
+					"wiki": "Reißverschluss"
+				},
+				{
+					"name": "Büroklammer",
+					"wiki": "Büroklammer"
+				},
+				{
+					"name": "Zahnstocher",
+					"wiki": "Zahnstocher"
+				},
+				{
+					"name": "Korkenzieher",
+					"wiki": "Korkenzieher"
+				},
+				{
+					"name": "Fingerhut",
+					"wiki": "Fingerhut (Nähwerkzeug)"
+				},
+				{
+					"name": "Nadel#Sicherheitsnadel",
+					"wiki": "Nadel"
+				},
+				{
+					"name": "Konservendose",
+					"wiki": "Konservendose"
+				},
+				{
+					"name": "Kamm",
+					"wiki": "Kamm"
+				},
+				{
+					"name": "Monokel",
+					"wiki": "Monokel"
+				}
+			]
+		},
+		{
+			"id": "meteo_rare",
+			"name": "Seltene Wetterphänomene",
+			"subjects": [
+				{
+					"name": "Kugelblitz",
+					"wiki": "Kugelblitz"
+				},
+				{
+					"name": "Elmsfeuer",
+					"wiki": "Elmsfeuer"
+				},
+				{
+					"name": "Brockengespenst",
+					"wiki": "Brockengespenst"
+				},
+				{
+					"name": "Fata Morgana",
+					"wiki": "Fata Morgana"
+				},
+				{
+					"name": "Grüner Blitz",
+					"wiki": "Grüner Blitz"
+				},
+				{
+					"name": "Nebensonne",
+					"wiki": "Nebensonne"
+				},
+				{
+					"name": "Morning Glory Cloud",
+					"wiki": "Morning Glory Cloud"
+				},
+				{
+					"name": "Habub",
+					"wiki": "Habub"
+				},
+				{
+					"name": "Tierregen",
+					"wiki": "Tierregen"
+				},
+				{
+					"name": "Mammatus",
+					"wiki": "Mammatus"
+				}
+			]
+		},
+		{
+			"id": "lieux_abandonnes",
+			"name": "Verlassene Orte",
+			"subjects": [
+				{
+					"name": "Spreepark Berlin",
+					"wiki": "Spreepark Berlin"
+				},
+				{
+					"name": "Kolmannskuppe",
+					"wiki": "Kolmannskuppe"
+				},
+				{
+					"name": "Villa Epecuén",
+					"wiki": "Villa Epecuén"
+				},
+				{
+					"name": "Craco",
+					"wiki": "Craco"
+				},
+				{
+					"name": "Centralia",
+					"wiki": "Centralia (Pennsylvania)"
+				},
+				{
+					"name": "Pyramiden",
+					"wiki": "Pyramiden (Spitzbergen)"
+				},
+				{
+					"name": "Teufelsberg",
+					"wiki": "Teufelsberg"
+				},
+				{
+					"name": "Bodie",
+					"wiki": "Bodie"
+				}
+			]
+		},
+		{
+			"id": "yokai",
+			"name": "Wesen der japanischen Folklore",
+			"subjects": [
+				{
+					"name": "Kappa",
+					"wiki": "Kappa (Yōkai)"
+				},
+				{
+					"name": "Tengu",
+					"wiki": "Tengu"
+				},
+				{
+					"name": "Kitsune",
+					"wiki": "Kitsune"
+				},
+				{
+					"name": "Yuki-onna",
+					"wiki": "Yuki-onna"
+				},
+				{
+					"name": "Rokurokubi",
+					"wiki": "Rokurokubi"
+				},
+				{
+					"name": "Tsukumogami",
+					"wiki": "Tsukumogami"
+				},
+				{
+					"name": "Kuchisake-onna",
+					"wiki": "Kuchisake-onna"
+				},
+				{
+					"name": "Jorōgumo",
+					"wiki": "Jorōgumo"
+				},
+				{
+					"name": "Nue",
+					"wiki": "Nue"
+				}
+			]
+		},
+		{
+			"id": "folklore_slave",
+			"name": "Slawische Folklore",
+			"subjects": [
+				{
+					"name": "Baba Jaga",
+					"wiki": "Baba Jaga"
+				},
+				{
+					"name": "Domowoi",
+					"wiki": "Domowoi"
+				},
+				{
+					"name": "Rusalka",
+					"wiki": "Rusalka (Mythologie)"
+				},
+				{
+					"name": "Leschi",
+					"wiki": "Leschi"
+				},
+				{
+					"name": "Kikimora",
+					"wiki": "Kikimora"
+				},
+				{
+					"name": "Bogatyr",
+					"wiki": "Bogatyr"
+				},
+				{
+					"name": "Feuervogel",
+					"wiki": "Feuervogel"
+				},
+				{
+					"name": "Wila",
+					"wiki": "Wila (Mythologie)"
+				},
+				{
+					"name": "Smei Gorynytsch",
+					"wiki": "Smei Gorynytsch"
+				}
+			]
+		},
+		{
+			"id": "plantes_dangereuses",
+			"name": "Pflanzen, die dir schaden wollen",
+			"subjects": [
+				{
+					"name": "Manchinelbaum",
+					"wiki": "Manchinelbaum"
+				},
+				{
+					"name": "Australische Brennnessel",
+					"wiki": "Australische Brennnessel"
+				},
+				{
+					"name": "Riesen-Bärenklau",
+					"wiki": "Riesen-Bärenklau"
+				},
+				{
+					"name": "Paternostererbse",
+					"wiki": "Paternostererbse"
+				},
+				{
+					"name": "Venusfliegenfalle",
+					"wiki": "Venusfliegenfalle"
+				},
+				{
+					"name": "Nepenthes rajah",
+					"wiki": "Nepenthes rajah"
+				},
+				{
+					"name": "Kobralilie",
+					"wiki": "Kobralilie"
+				},
+				{
+					"name": "Wasserfalle",
+					"wiki": "Wasserfalle"
+				},
+				{
+					"name": "Schlauchpflanzen",
+					"wiki": "Schlauchpflanzen"
+				}
+			]
+		},
+		{
+			"id": "jeux_anciens",
+			"name": "Spiele und Spielzeug aus der Zeit vor Bildschirmen",
+			"subjects": [
+				{
+					"name": "Königliches Spiel von Ur",
+					"wiki": "Königliches Spiel von Ur"
+				},
+				{
+					"name": "Senet",
+					"wiki": "Senet"
+				},
+				{
+					"name": "Bilboquet",
+					"wiki": "Bilboquet (Spiel)"
+				},
+				{
+					"name": "Diabolo",
+					"wiki": "Diabolo (Spielgerät)"
+				},
+				{
+					"name": "Kendama",
+					"wiki": "Kendama"
+				},
+				{
+					"name": "Tangram",
+					"wiki": "Tangram"
+				},
+				{
+					"name": "Pachisi",
+					"wiki": "Pachisi"
+				},
+				{
+					"name": "Slinky",
+					"wiki": "Slinky"
+				},
+				{
+					"name": "Mölkky",
+					"wiki": "Mölkky"
+				}
+			]
+		},
+		{
+			"id": "illusions",
+			"name": "Optische und Wahrnehmungstäuschungen",
+			"subjects": [
+				{
+					"name": "Poggendorff-Täuschung",
+					"wiki": "Poggendorff-Täuschung"
+				},
+				{
+					"name": "Shepard-Tische",
+					"wiki": "Shepard-Tische"
+				},
+				{
+					"name": "Penrose-Treppe",
+					"wiki": "Penrose-Treppe"
+				},
+				{
+					"name": "Ebbinghaus-Täuschung",
+					"wiki": "Ebbinghaus-Täuschung"
+				},
+				{
+					"name": "Mondtäuschung",
+					"wiki": "Mondtäuschung"
+				},
+				{
+					"name": "Penrose-Dreieck",
+					"wiki": "Penrose-Dreieck"
+				},
+				{
+					"name": "Café Wall Illusion",
+					"wiki": "Café Wall Illusion"
+				},
+				{
+					"name": "Phi-Phänomen",
+					"wiki": "Phi-Phänomen"
+				}
+			]
+		},
+		{
+			"id": "paradoxes",
+			"name": "Paradoxien und Logikrätsel",
+			"subjects": [
+				{
+					"name": "Simpson-Paradoxon",
+					"wiki": "Simpson-Paradoxon"
+				},
+				{
+					"name": "Fermi-Paradoxon",
+					"wiki": "Fermi-Paradoxon"
+				},
+				{
+					"name": "Ziegenproblem",
+					"wiki": "Ziegenproblem"
+				},
+				{
+					"name": "Buridans Esel",
+					"wiki": "Buridans Esel"
+				},
+				{
+					"name": "Schiff des Theseus",
+					"wiki": "Schiff des Theseus"
+				},
+				{
+					"name": "Achilles und die Schildkröte",
+					"wiki": "Achilles und die Schildkröte"
+				},
+				{
+					"name": "Geburtstagsparadoxon",
+					"wiki": "Geburtstagsparadoxon"
+				},
+				{
+					"name": "Olberssches Paradoxon",
+					"wiki": "Olberssches Paradoxon"
+				},
+				{
+					"name": "Hempels Paradox",
+					"wiki": "Hempels Paradox"
+				},
+				{
+					"name": "Sankt-Petersburg-Paradoxon",
+					"wiki": "Sankt-Petersburg-Paradoxon"
+				}
+			]
+		},
+		{
+			"id": "traditions",
+			"name": "Verblüffende Volksbräuche",
+			"subjects": [
+				{
+					"name": "Teufelssprung",
+					"wiki": "Teufelssprung"
+				},
+				{
+					"name": "Tomatina",
+					"wiki": "Tomatina"
+				},
+				{
+					"name": "Obon",
+					"wiki": "Obon"
+				},
+				{
+					"name": "Kukeri",
+					"wiki": "Kukeri"
+				},
+				{
+					"name": "Krampus",
+					"wiki": "Krampus"
+				},
+				{
+					"name": "Mari Lwyd",
+					"wiki": "Mari Lwyd"
+				},
+				{
+					"name": "Karneval von Binche",
+					"wiki": "Karneval von Binche"
+				},
+				{
+					"name": "Tarasque",
+					"wiki": "Tarasque"
+				}
+			]
+		},
+		{
+			"id": "mysteres",
+			"name": "Nie gelöste Rätsel",
+			"subjects": [
+				{
+					"name": "Mary Celeste",
+					"wiki": "Mary Celeste"
+				},
+				{
+					"name": "Voynich-Manuskript",
+					"wiki": "Voynich-Manuskript"
+				},
+				{
+					"name": "Mechanismus von Antikythera",
+					"wiki": "Mechanismus von Antikythera"
+				},
+				{
+					"name": "Wow!-Signal",
+					"wiki": "Wow!-Signal"
+				},
+				{
+					"name": "Roanoke",
+					"wiki": "Roanoke (Kolonie)"
+				},
+				{
+					"name": "Flannan Isles Lighthouse",
+					"wiki": "Flannan Isles Lighthouse"
+				},
+				{
+					"name": "Rongorongo",
+					"wiki": "Rongorongo"
+				},
+				{
+					"name": "Diskos von Phaistos",
+					"wiki": "Diskos von Phaistos"
+				},
+				{
+					"name": "Bloop",
+					"wiki": "Bloop"
+				}
+			]
+		}
+	]
+}

@@ -11,6 +11,12 @@ extends VBoxContainer
 
 signal page_changed(url: String)
 
+## Langue de la partie -> [region DuckDuckGo, langue BCP 47]. Inconnue : anglais.
+const SEARCH_REGIONS := {
+	"en": ["us-en", "en-US"], "fr": ["fr-fr", "fr-FR"], "zh_CN": ["cn-zh", "zh-CN"],
+	"ru": ["ru-ru", "ru-RU"], "es": ["es-es", "es-ES"], "pt_BR": ["br-pt", "pt-BR"],
+	"de": ["de-de", "de-DE"], "ja": ["jp-jp", "ja-JP"], "pl": ["pl-pl", "pl-PL"], "ko": ["kr-kr", "ko-KR"],
+}
 const GLOUGLOU_HOME := "glouglou://accueil"
 const GLOUGLOU_SEARCH := "glouglou://recherche?q="
 const WIKI_HOME := "wiki://accueil"
@@ -175,11 +181,12 @@ func navigate(url: String, push_history: bool = true) -> void:
 
 ## Regle la langue de la recherche sur celle de la partie (celle de l'hote).
 func _apply_content_language() -> void:
-	var french := Game.content_lang == "fr"
-	_search.wiki_lang = "fr" if french else "en"
-	_search.search_region = "fr-fr" if french else "us-en"
-	_web.accept_language = "fr-FR,fr;q=0.9,en;q=0.5" if french else "en-US,en;q=0.9"
-	HiddenBrowser.language = "fr-FR" if french else "en-US"
+	var region: Array = SEARCH_REGIONS.get(Game.content_lang, SEARCH_REGIONS["en"])
+	var wiki := Game.content_lang.get_slice("_", 0)  # "zh_CN" -> zh.wikipedia.org
+	_search.wiki_lang = wiki if Game.content_lang in SEARCH_REGIONS else "en"
+	_search.search_region = region[0]
+	_web.accept_language = "%s,%s;q=0.9,en;q=0.5" % [region[1], _search.wiki_lang]
+	HiddenBrowser.language = region[1]
 
 
 func _load_search(url: String) -> void:
@@ -383,11 +390,11 @@ func _display_address(url: String) -> String:
 	if url == GLOUGLOU_HOME:
 		return "glouglou.com"
 	if url == WIKI_HOME:
-		return "http://fr.wikipedia.org"
+		return "http://%s.wikipedia.org" % _search.wiki_lang
 	if url.begins_with(GLOUGLOU_SEARCH):
 		return "glouglou.com/search?q=" + url.substr(GLOUGLOU_SEARCH.length())
 	if url.begins_with(WIKI_SEARCH):
-		return "http://fr.wikipedia.org/recherche?q=" + url.substr(WIKI_SEARCH.length())
+		return "http://%s.wikipedia.org/search?q=" % _search.wiki_lang + url.substr(WIKI_SEARCH.length())
 	return url
 
 

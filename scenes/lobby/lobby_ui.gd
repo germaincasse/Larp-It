@@ -90,7 +90,7 @@ func _refresh() -> void:
 		_role_buttons[role].set_pressed_no_signal(role == Game.test_role)
 	var missing := Game.rules.min_players - ids.size()
 	if missing > 0:
-		_wait.text = tr("%d more player%s needed") % [missing, "s" if missing > 1 else ""]
+		_wait.text = tr("1 more player needed") if missing == 1 else tr("%d more players needed") % missing
 	elif is_host:
 		_wait.text = ""
 	else:

@@ -52,7 +52,7 @@ func _ready() -> void:
 	_address_edit.text_submitted.connect(func(_text: String) -> void: _on_join_local())
 	_quit.pressed.connect(get_tree().quit)
 	_language.pressed.connect(_on_language_pressed)
-	_language.text = Profile.language.to_upper()
+	_language.text = Profile.language.left(2).to_upper()
 	_language.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_friends_join.pressed.connect(_on_friends_join)
 	_friends_refresh.pressed.connect(_fill_friends)
@@ -99,12 +99,12 @@ func _on_avatar_loaded(user_id: int, texture: Texture2D) -> void:
 		_island_picture.show()
 
 
-## Passe a la langue suivante (anglais, francais).
+## Passe a la langue suivante (ordre de Profile.LANGUAGES).
 func _on_language_pressed() -> void:
 	Sfx.play("ui_click")
 	var index := Profile.LANGUAGES.find(Profile.language)
 	Profile.set_language(Profile.LANGUAGES[(index + 1) % Profile.LANGUAGES.size()])
-	_language.text = Profile.language.to_upper()
+	_language.text = Profile.language.left(2).to_upper()
 	_set_status("")
 	_refresh_island()
 

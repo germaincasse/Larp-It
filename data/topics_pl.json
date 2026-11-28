@@ -1,0 +1,540 @@
+{
+	"version": 1,
+	"lang": "pl",
+	"themes": [
+		{
+			"id": "cryptides",
+			"name": "Kryptydy i potwory, których nikt nie znalazł",
+			"subjects": [
+				{
+					"name": "Mothman",
+					"wiki": "Mothman"
+				},
+				{
+					"name": "Chupacabra",
+					"wiki": "Chupacabra"
+				},
+				{
+					"name": "Diabeł z New Jersey",
+					"wiki": "Diabeł z New Jersey"
+				},
+				{
+					"name": "Mokele-Mbembe",
+					"wiki": "Mokele-Mbembe"
+				},
+				{
+					"name": "Ogopogo",
+					"wiki": "Ogopogo"
+				},
+				{
+					"name": "Orang-pendek",
+					"wiki": "Orang-pendek"
+				},
+				{
+					"name": "Jackalope",
+					"wiki": "Jackalope"
+				},
+				{
+					"name": "Bunyip",
+					"wiki": "Bunyip"
+				}
+			]
+		},
+		{
+			"id": "sports_insolites",
+			"name": "Naprawdę dziwne sporty",
+			"subjects": [
+				{
+					"name": "Szachowy boks",
+					"wiki": "Szachowy boks"
+				},
+				{
+					"name": "Buzkaszi",
+					"wiki": "Buzkaszi"
+				},
+				{
+					"name": "Hokej podwodny",
+					"wiki": "Hokej podwodny"
+				},
+				{
+					"name": "Kinball",
+					"wiki": "Kinball"
+				},
+				{
+					"name": "Sepak takraw",
+					"wiki": "Sepak takraw"
+				},
+				{
+					"name": "Kabaddi",
+					"wiki": "Kabaddi"
+				},
+				{
+					"name": "Roller derby",
+					"wiki": "Roller derby"
+				},
+				{
+					"name": "Fistball",
+					"wiki": "Fistball"
+				}
+			]
+		},
+		{
+			"id": "instruments_bizarres",
+			"name": "Nieprawdopodobne instrumenty muzyczne",
+			"subjects": [
+				{
+					"name": "Theremin",
+					"wiki": "Theremin"
+				},
+				{
+					"name": "Harmonika szklana",
+					"wiki": "Harmonika szklana"
+				},
+				{
+					"name": "Oktobas",
+					"wiki": "Oktobas"
+				},
+				{
+					"name": "Sarusofon",
+					"wiki": "Sarusofon"
+				},
+				{
+					"name": "Serpent",
+					"wiki": "Serpent (instrument muzyczny)"
+				},
+				{
+					"name": "Nyckelharpa",
+					"wiki": "Nyckelharpa"
+				},
+				{
+					"name": "Fale Martenota",
+					"wiki": "Fale Martenota"
+				},
+				{
+					"name": "Lira korbowa",
+					"wiki": "Lira korbowa"
+				}
+			]
+		},
+		{
+			"id": "excentriques",
+			"name": "Ekscentrycy w historii",
+			"subjects": [
+				{
+					"name": "Joshua A. Norton",
+					"wiki": "Joshua A. Norton"
+				},
+				{
+					"name": "Tycho Brahe",
+					"wiki": "Tycho Brahe"
+				},
+				{
+					"name": "Jeremy Bentham",
+					"wiki": "Jeremy Bentham"
+				},
+				{
+					"name": "Ferdinand Cheval",
+					"wiki": "Ferdinand Cheval"
+				},
+				{
+					"name": "Luisa Casati",
+					"wiki": "Luisa Casati"
+				},
+				{
+					"name": "Margaret Cavendish",
+					"wiki": "Margaret Cavendish"
+				},
+				{
+					"name": "William Buckland",
+					"wiki": "William Buckland"
+				},
+				{
+					"name": "Mary Toft",
+					"wiki": "Mary Toft"
+				},
+				{
+					"name": "Hetty Green",
+					"wiki": "Hetty Green"
+				}
+			]
+		},
+		{
+			"id": "canulars",
+			"name": "Słynne oszustwa i mistyfikacje",
+			"subjects": [
+				{
+					"name": "Człowiek z Piltdown",
+					"wiki": "Człowiek z Piltdown"
+				},
+				{
+					"name": "Wróżki z Cottingley",
+					"wiki": "Wróżki z Cottingley"
+				},
+				{
+					"name": "Mechaniczny Turek",
+					"wiki": "Mechaniczny Turek"
+				},
+				{
+					"name": "Gigant z Cardiff",
+					"wiki": "Gigant z Cardiff"
+				},
+				{
+					"name": "Siostry Fox",
+					"wiki": "Siostry Fox"
+				},
+				{
+					"name": "Sprawa Sokala",
+					"wiki": "Sprawa Sokala"
+				},
+				{
+					"name": "Mądry Hans",
+					"wiki": "Mądry Hans"
+				},
+				{
+					"name": "Victor Lustig",
+					"wiki": "Victor Lustig"
+				}
+			]
+		},
+		{
+			"id": "animaux_etranges",
+			"name": "Zwierzęta, które wyglądają na zmyślone",
+			"subjects": [
+				{
+					"name": "Palczak madagaskarski",
+					"wiki": "Palczak madagaskarski"
+				},
+				{
+					"name": "Suhak stepowy",
+					"wiki": "Suhak stepowy"
+				},
+				{
+					"name": "Kakapo",
+					"wiki": "Kakapo"
+				},
+				{
+					"name": "Fossa madagaskarska",
+					"wiki": "Fossa madagaskarska"
+				},
+				{
+					"name": "Babirussy",
+					"wiki": "Babirussy"
+				},
+				{
+					"name": "Wychuchol pirenejski",
+					"wiki": "Wychuchol pirenejski"
+				},
+				{
+					"name": "Psychrolutes marcidus",
+					"wiki": "Psychrolutes marcidus"
+				},
+				{
+					"name": "Nosacz sundajski",
+					"wiki": "Nosacz sundajski"
+				},
+				{
+					"name": "Wyrakowate",
+					"wiki": "Wyrakowate"
+				},
+				{
+					"name": "Hoacyn",
+					"wiki": "Hoacyn"
+				}
+			]
+		},
+		{
+			"id": "objets_quotidiens",
+			"name": "Przedmioty codziennego użytku i ich historia",
+			"subjects": [
+				{
+					"name": "Zamek błyskawiczny",
+					"wiki": "Zamek błyskawiczny"
+				},
+				{
+					"name": "Spinacz",
+					"wiki": "Spinacz"
+				},
+				{
+					"name": "Wykałaczka",
+					"wiki": "Wykałaczka"
+				},
+				{
+					"name": "Korkociąg",
+					"wiki": "Korkociąg"
+				},
+				{
+					"name": "Naparstek",
+					"wiki": "Naparstek"
+				},
+				{
+					"name": "Agrafka",
+					"wiki": "Agrafka"
+				},
+				{
+					"name": "Puszka",
+					"wiki": "Puszka"
+				},
+				{
+					"name": "Grzebień",
+					"wiki": "Grzebień (przedmiot)"
+				},
+				{
+					"name": "Monokl",
+					"wiki": "Monokl"
+				}
+			]
+		},
+		{
+			"id": "meteo_rare",
+			"name": "Rzadkie zjawiska pogodowe",
+			"subjects": [
+				{
+					"name": "Piorun kulisty",
+					"wiki": "Piorun kulisty"
+				},
+				{
+					"name": "Ognie świętego Elma",
+					"wiki": "Ognie świętego Elma"
+				},
+				{
+					"name": "Widmo Brockenu",
+					"wiki": "Widmo Brockenu"
+				},
+				{
+					"name": "Zielony promień",
+					"wiki": "Zielony promień"
+				},
+				{
+					"name": "Słońce poboczne",
+					"wiki": "Słońce poboczne"
+				},
+				{
+					"name": "Chwała Poranna",
+					"wiki": "Chwała Poranna (meteorologia)"
+				},
+				{
+					"name": "Habub",
+					"wiki": "Habub"
+				},
+				{
+					"name": "Deszcz zwierząt",
+					"wiki": "Deszcz zwierząt"
+				},
+				{
+					"name": "Mammatus",
+					"wiki": "Mammatus"
+				}
+			]
+		},
+		{
+			"id": "yokai",
+			"name": "Stwory japońskiego folkloru",
+			"subjects": [
+				{
+					"name": "Kappa",
+					"wiki": "Kappa (demon)"
+				},
+				{
+					"name": "Tengu",
+					"wiki": "Tengu"
+				},
+				{
+					"name": "Kitsune",
+					"wiki": "Kitsune"
+				},
+				{
+					"name": "Jenot",
+					"wiki": "Jenot"
+				},
+				{
+					"name": "Yuki-onna",
+					"wiki": "Yuki-onna"
+				},
+				{
+					"name": "Rokurokubi",
+					"wiki": "Rokurokubi"
+				},
+				{
+					"name": "Tsukumogami",
+					"wiki": "Tsukumogami"
+				},
+				{
+					"name": "Kuchisake-onna",
+					"wiki": "Kuchisake-onna"
+				},
+				{
+					"name": "Nue",
+					"wiki": "Nue"
+				}
+			]
+		},
+		{
+			"id": "folklore_slave",
+			"name": "Folklor słowiański",
+			"subjects": [
+				{
+					"name": "Baba Jaga",
+					"wiki": "Baba Jaga"
+				},
+				{
+					"name": "Domowik",
+					"wiki": "Domowik"
+				},
+				{
+					"name": "Rusałka",
+					"wiki": "Rusałka"
+				},
+				{
+					"name": "Leszy",
+					"wiki": "Leszy"
+				},
+				{
+					"name": "Wodnik",
+					"wiki": "Wodnik (demon)"
+				},
+				{
+					"name": "Kikimora",
+					"wiki": "Kikimora"
+				},
+				{
+					"name": "Bogatyr",
+					"wiki": "Bogatyr"
+				},
+				{
+					"name": "Żar-ptak",
+					"wiki": "Żar-ptak"
+				},
+				{
+					"name": "Wiła",
+					"wiki": "Wiła"
+				},
+				{
+					"name": "Żmij Gorynycz",
+					"wiki": "Żmij Gorynycz"
+				}
+			]
+		},
+		{
+			"id": "plantes_dangereuses",
+			"name": "Rośliny, które chcą ci zaszkodzić",
+			"subjects": [
+				{
+					"name": "Hippomane mancinella",
+					"wiki": "Hippomane mancinella"
+				},
+				{
+					"name": "Dendrocnide moroides",
+					"wiki": "Dendrocnide moroides"
+				},
+				{
+					"name": "Barszcz Mantegazziego",
+					"wiki": "Barszcz Mantegazziego"
+				},
+				{
+					"name": "Modligroszek różańcowy",
+					"wiki": "Modligroszek różańcowy"
+				},
+				{
+					"name": "Muchołówka amerykańska",
+					"wiki": "Muchołówka amerykańska"
+				},
+				{
+					"name": "Dzbanecznik radży",
+					"wiki": "Dzbanecznik radży"
+				},
+				{
+					"name": "Darlingtonia kalifornijska",
+					"wiki": "Darlingtonia kalifornijska"
+				},
+				{
+					"name": "Aldrowanda pęcherzykowata",
+					"wiki": "Aldrowanda pęcherzykowata"
+				},
+				{
+					"name": "Kapturnica",
+					"wiki": "Kapturnica (roślina)"
+				}
+			]
+		},
+		{
+			"id": "paradoxes",
+			"name": "Paradoksy i łamigłówki logiczne",
+			"subjects": [
+				{
+					"name": "Paradoks Simpsona",
+					"wiki": "Paradoks Simpsona"
+				},
+				{
+					"name": "Paradoks Fermiego",
+					"wiki": "Paradoks Fermiego"
+				},
+				{
+					"name": "Paradoks Monty’ego Halla",
+					"wiki": "Paradoks Monty’ego Halla"
+				},
+				{
+					"name": "Osioł Buridana",
+					"wiki": "Osioł Buridana"
+				},
+				{
+					"name": "Statek Tezeusza",
+					"wiki": "Statek Tezeusza"
+				},
+				{
+					"name": "Paradoks dni urodzin",
+					"wiki": "Paradoks dni urodzin"
+				},
+				{
+					"name": "Paradoks Olbersa",
+					"wiki": "Paradoks Olbersa"
+				},
+				{
+					"name": "Paradoks czarnego kruka",
+					"wiki": "Paradoks czarnego kruka"
+				},
+				{
+					"name": "Paradoks petersburski",
+					"wiki": "Paradoks petersburski"
+				}
+			]
+		},
+		{
+			"id": "mysteres",
+			"name": "Nigdy nierozwiązane zagadki",
+			"subjects": [
+				{
+					"name": "Mary Celeste",
+					"wiki": "Mary Celeste"
+				},
+				{
+					"name": "Manuskrypt Wojnicza",
+					"wiki": "Manuskrypt Wojnicza"
+				},
+				{
+					"name": "Mechanizm z Antykithiry",
+					"wiki": "Mechanizm z Antykithiry"
+				},
+				{
+					"name": "Sygnał Wow!",
+					"wiki": "Sygnał Wow!"
+				},
+				{
+					"name": "Roanoke",
+					"wiki": "Roanoke (kolonia)"
+				},
+				{
+					"name": "Rongorongo",
+					"wiki": "Rongorongo"
+				},
+				{
+					"name": "Dysk z Fajstos",
+					"wiki": "Dysk z Fajstos"
+				},
+				{
+					"name": "Bloop",
+					"wiki": "Bloop"
+				}
+			]
+		}
+	]
+}

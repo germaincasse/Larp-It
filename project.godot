@@ -89,7 +89,7 @@ toggle_mouse={
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://locale/ui.fr.translation", "res://locale/hacks.fr.translation")
+locale/translations=PackedStringArray("res://locale/ui.fr.translation", "res://locale/hacks.fr.translation", "res://locale/ui.zh_CN.translation", "res://locale/hacks.zh_CN.translation", "res://locale/ui.ru.translation", "res://locale/hacks.ru.translation", "res://locale/ui.es.translation", "res://locale/hacks.es.translation", "res://locale/ui.pt_BR.translation", "res://locale/hacks.pt_BR.translation", "res://locale/ui.de.translation", "res://locale/hacks.de.translation", "res://locale/ui.ja.translation", "res://locale/hacks.ja.translation", "res://locale/ui.pl.translation", "res://locale/hacks.pl.translation", "res://locale/ui.ko.translation", "res://locale/hacks.ko.translation")
 
 [physics]
 

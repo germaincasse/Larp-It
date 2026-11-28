@@ -11,15 +11,15 @@ const SAVE_PATH := "user://profile.cfg"
 ## Chapeaux possedes des la premiere partie.
 const STARTER_HATS: PackedStringArray = ["cap"]
 ## Langues proposees. La premiere est la langue par defaut.
-const LANGUAGES: PackedStringArray = ["en", "fr"]
+const LANGUAGES: PackedStringArray = ["en", "fr", "zh_CN", "ru", "es", "pt_BR", "de", "ja", "pl", "ko"]
 
 var player_name: String = ""
 var color_index: int = -1  ## -1 = laisse l'hote choisir une couleur libre
 var hat: String = ""
 var emoji: String = Emojis.DEFAULT
 var unlocked_hats: PackedStringArray = []
-## Langue du jeu : "en" (par defaut) ou "fr". Regle les textes, et pour l'hote la langue
-## des sujets et de la recherche de toute la partie.
+## Langue du jeu (une de LANGUAGES, "en" par defaut). Regle les textes, et pour l'hote la
+## langue des sujets et de la recherche (anglais s'il n'y a pas de sujets dans sa langue).
 var language: String = "en"
 
 var _read_only := false

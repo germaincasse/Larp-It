@@ -1,9 +1,9 @@
-"""Verifie data/topics_fr.json contre l'API de Wikipedia en francais.
+"""Verifie data/topics_<langue>.json contre l'API de Wikipedia dans cette langue.
 
 Pour chaque sujet : l'article doit exister, ne pas etre une page d'homonymie,
 avoir une image principale et faire au moins 2500 octets. Le champ `wiki` est
 corrige avec le titre canonique (apres redirection).
-Usage : py -I tools/verify_topics.py
+Usage : py -I tools/verify_topics.py [langue]   (langue du jeu, "fr" par defaut)
 """
 import json
 import sys
@@ -14,8 +14,9 @@ import urllib.parse
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PATH = os.path.join(ROOT, "data", "topics_fr.json")
-API = "https://fr.wikipedia.org/w/api.php"
+LANG = sys.argv[1] if len(sys.argv) > 1 else "fr"
+PATH = os.path.join(ROOT, "data", "topics_%s.json" % LANG)
+API = "https://%s.wikipedia.org/w/api.php" % LANG.split("_")[0]  # "zh_CN" -> zh.wikipedia.org
 UA = "TopicsVerifier/1.0"
 MIN_LENGTH = 2500
 BATCH = 20

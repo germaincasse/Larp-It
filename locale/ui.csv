@@ -1,181 +1,182 @@
-keys,fr
-%d more player%s needed,Il manque %d joueur%s
-%dth,%de
-%s wins!,%s gagne !
-(host),(hôte)
-(invited),(invité)
-(no notes),(aucune note)
-10 cents,"0,10 €"
-"12,000 results",12 000 résultats
-1st,1er
-2nd,2e
-3rd,3e
-A list item.,Un élément de liste.
-A paragraph of the page.,Un paragraphe de la page.
-Already owned,Déjà possédé
-Back,Retour
-Best talks,Meilleurs exposés
-BOO!,BOUH !
-Brief,Consigne
-Cancel,Annuler
-Cannot reach the host,Hôte injoignable
-Cap,Casquette
-Caught by,Démasqué par
-Caught by %s,Démasqué par %s
-CLAP CLAP!,CLAP CLAP !
-Close,Fermer
-Color,Couleur
-common,commun
-Congrats,Bravo
-Connecting to %s...,Connexion à %s...
-Connecting.,Connexion au site en cours.
-Connecting...,Connexion...
-Connection failed,Connexion impossible
-Could not join the lobby (code %d),Impossible de rejoindre le salon (code %d)
-Creating lobby...,Création du salon...
-Crown,Couronne
-Done,Terminé
-Enter,Entrée
-Error %d,Erreur %d
-EXIT,SORTIE
-Final ranking,Classement
-Friends in game,Amis en jeu
-Game already started,Partie déjà commencée
-Game is full,Partie complète
-Glouglou is overloaded. Try again in a moment.,Glouglou sature. Réessaie dans un instant.
-Hack catalog is empty,Catalogue de hacks vide
-Hack name,Nom du hack
-Hat,Chapeau
-HAT UNLOCKED,CHAPEAU GAGNÉ
-Headphones,Casque audio
-Home,Accueil
-Home page,Page d'accueil
-Host,Héberger
-host,hôte
-HUH?!,HEIN ?!
-I'm Feeling Lucky,J'ai de la chance
-Image caption,Légende de l'image
-Invalid address.,Adresse invalide.
-Invite,Inviter
-IP address,Adresse IP
-Join,Rejoindre
-Join a friend,Rejoindre un ami
-Larper,Larpeur
-Larper?,Larpeur ?
-Leave,Quitter
-legendary,légendaire
-LIVE,DIRECT
-Loading,Chargement
-Loading...,Chargement...
-Local game with 3 automatic players,Partie locale avec 3 joueurs automatiques
-"Local game with 3 automatic players, you are the larper","Partie locale avec 3 joueurs automatiques, tu es le larpeur"
-Local: host,Local : héberger
-Local: join,Local : rejoindre
-LOL,MDR
-Look somewhere else.,Cherche ailleurs.
-Maximize,Agrandir
-Minimize,Réduire
-Next,Suite
-Next page,Page suivante
-No friends in game,Aucun ami en jeu
-No friends online,Aucun ami en ligne
-No hat,Aucun chapeau
-No image,Pas d'image
-No results,Aucun résultat
-Nobody caught the larper,Personne ne l'a démasqué
-Don't get caught larping.,Ne te fais pas prendre à larper.
-OUT OF ORDER,EN PANNE
-Page not found,Page introuvable
-Page title,Titre de la page
-Party hat,Chapeau de fête
-PC in %d:%02d,PC dans %d:%02d
-PC in 2:30,PC dans 2:30
-Player,Joueur
-Players %d / %d,Joueurs %d / %d
-Players 1 / 8,Joueurs 1 / 8
-Port %d already in use,Port %d déjà pris
-Previous page,Page précédente
-Propeller cap,Casquette à hélice
-Quit,Quitter
-Random,Hasard
-READ!,LISEZ !
-Refresh,Actualiser
-Result title,Titre du résultat
-Results,Résultats
-RETURNS,RETOUR
-Role,Rôle
-ROUND %d / %d,MANCHE %d / %d
-ROUND 1 / 3,MANCHE 1 / 3
-Rounds,Manches
-Sabotage the others,Sabote les autres
-Saucepan,Casserole
-Scores,Scores
-Search,Rechercher
-Searching...,Recherche...
-Section title,Titre de section
-Sent,Envoyé
-SILENCE!,SILENCE !
-Snippet of the page.,"Extrait du site qui donne envie de cliquer, ou pas."
-Solo with bots,Solo avec bots
-Source: Wikipedia (CC BY-SA 4.0),Source : Wikipédia (CC BY-SA 4.0)
-Start,Lancer
-Steam overlay,Overlay Steam
-Steam refused to create the lobby (code %d),Steam a refusé de créer le salon (code %d)
-Steam server unavailable,Serveur Steam indisponible
-Steam unavailable,Steam indisponible
-Submit,Valider
-TALK %d / %d,EXPOSÉ %d / %d
-TALK 1 / 4,EXPOSÉ 1 / 4
-"Thanks, Kevin.",Merci Kévin.
-The host is not responding,L'hôte ne répond pas
-The host left the game,L'hôte a quitté la partie
-The larper was...,Le larpeur était...
-Theme,Thème
-THEME,THÈME
-Top hat,Haut-de-forme
-Topic,Sujet
-Traffic cone,Cône de chantier
-Trash,Corbeille
-Try another result.,Essaie un autre résultat.
-uncommon,peu commun
-Unreadable page,Page illisible
-Unsupported format,Format non pris en charge
-Vote,Vote
-Waiting for the host,En attente de l'hôte
-Wikipedia,Wikipédia
-Wikipedia is blocked,Wikipédia est bloqué
-Wikipedia is not responding,Wikipédia ne répond pas
-WIKIPEDIA UNLOCKED,WIKIPÉDIA DÉBLOQUÉ
-Wikipedia unlocked,Wikipédia débloqué
-Window,Fenêtre
-you,toi
-YOU ARE THE LARPER,TU ES LE LARPEUR
-Your notes,Tes notes
-Your role when playing with bots,Ton rôle quand tu joues avec des bots
-Your topic,Ton sujet
-YOUR TOPIC,TON SUJET
-Your turn,À toi
-Double-click to enlarge,Double-clic pour agrandir
-Double-click to go back to all screens,Double-clic pour revenir à tous les écrans
-Face,Tête
-Grin,Grand sourire
-Smile,Sourire
-Cool,Cool
-Nerd,Intello
-Zany,Loufoque
-Star-struck,Des étoiles plein les yeux
-Eye roll,Yeux au ciel
-Smug,Narquois
-Hot,Fiévreux
-Cold,Gelé
-Sick,Nauséeux
-Clown,Clown
-Online,En ligne
-Busy,Occupé
-Away,Absent
-Invisible,Invisible
-Offline,Hors ligne
-How to play,Comment jouer
+keys,fr,zh_CN,ru,es,pt_BR,de,ja,pl,ko
+1 more player needed,Il manque 1 joueur,还差 1 名玩家,Нужен ещё 1 игрок,Falta 1 jugador,Falta 1 jogador,Noch 1 Spieler nötig,あと1人必要,Brakuje 1 gracza,플레이어 1명 더 필요
+%d more players needed,Il manque %d joueurs,还差 %d 名玩家,Не хватает игроков: %d,Faltan %d jugadores,Faltam %d jogadores,Noch %d Spieler nötig,あと%d人必要,Brakuje graczy: %d,플레이어 %d명 더 필요
+%dth,%de,第%d名,%d-й,%dº,%dº,%d.,%d位,%d.,%d위
+%s wins!,%s gagne !,%s 获胜！,%s побеждает!,¡%s gana!,%s venceu!,%s gewinnt!,%s の勝ち！,%s wygrywa!,%s 승리!
+(host),(hôte),（房主）,(хост),(anfitrión),(anfitrião),(Host),（ホスト）,(host),(호스트)
+(invited),(invité),（已邀请）,(приглашён),(invitado),(convidado),(eingeladen),（招待済み）,(zaproszony),(초대됨)
+(no notes),(aucune note),（没有笔记）,(нет заметок),(sin notas),(sem notas),(keine Notizen),（メモなし）,(brak notatek),(메모 없음)
+10 cents,"0,10 €",1毛钱,10 рублей,10 céntimos,10 centavos,10 Cent,10円,10 groszy,100원
+"12,000 results",12 000 résultats,"约 12,000 条结果",12 000 результатов,12.000 resultados,12.000 resultados,12.000 Ergebnisse,"約 12,000 件",12 000 wyników,"검색결과 약 12,000개"
+1st,1er,第1名,1-й,1º,1º,1.,1位,1.,1위
+2nd,2e,第2名,2-й,2º,2º,2.,2位,2.,2위
+3rd,3e,第3名,3-й,3º,3º,3.,3位,3.,3위
+A list item.,Un élément de liste.,一个列表项。,Пункт списка.,Un elemento de lista.,Um item de lista.,Ein Listeneintrag.,リストの項目。,Element listy.,목록 항목.
+A paragraph of the page.,Un paragraphe de la page.,页面中的一段文字。,Абзац страницы.,Un párrafo de la página.,Um parágrafo da página.,Ein Absatz der Seite.,ページの段落。,Akapit strony.,페이지의 한 단락.
+Already owned,Déjà possédé,已拥有,Уже есть,Ya lo tienes,Já possui,Bereits im Besitz,所持済み,Już posiadasz,이미 보유
+Back,Retour,返回,Назад,Atrás,Voltar,Zurück,戻る,Wstecz,뒤로
+Best talks,Meilleurs exposés,最佳演讲,Лучшие доклады,Mejores charlas,Melhores apresentações,Beste Vorträge,ベスト発表,Najlepsze wystąpienia,최고의 발표
+BOO!,BOUH !,嘘——！,БУ-У-У!,¡BUUU!,UUUH!,BUH!,ブーー！,BUUU!,우우~!
+Brief,Consigne,任务,Задание,Misión,Missão,Auftrag,ミッション,Zadanie,브리핑
+Cancel,Annuler,取消,Отмена,Cancelar,Cancelar,Abbrechen,キャンセル,Anuluj,취소
+Cannot reach the host,Hôte injoignable,无法连接房主,Хост недоступен,No se puede contactar con el anfitrión,Não foi possível alcançar o anfitrião,Host nicht erreichbar,ホストに接続できません,Nie można połączyć z hostem,호스트에 연결할 수 없음
+Cap,Casquette,鸭舌帽,Кепка,Gorra,Boné,Kappe,キャップ,Czapka z daszkiem,캡 모자
+Caught by,Démasqué par,识破者,Раскрыт,Pillado por,Pego por,Entlarvt von,見破った人,Zdemaskowany przez,들킨 상대
+Caught by %s,Démasqué par %s,被 %s 识破,Раскрыт игроком %s,Pillado por %s,Pego por %s,Entlarvt von %s,%s が見破った,Zdemaskowany przez %s,%s에게 들킴
+CLAP CLAP!,CLAP CLAP !,啪啪啪！,ХЛОП-ХЛОП!,¡CLAP CLAP!,CLAP CLAP!,KLATSCH KLATSCH!,パチパチ！,KLAP KLAP!,짝짝짝!
+Close,Fermer,关闭,Закрыть,Cerrar,Fechar,Schließen,閉じる,Zamknij,닫기
+Color,Couleur,颜色,Цвет,Color,Cor,Farbe,色,Kolor,색상
+common,commun,普通,обычный,común,comum,gewöhnlich,コモン,pospolity,일반
+Congrats,Bravo,恭喜,Поздравляем,Enhorabuena,Parabéns,Glückwunsch,おめでとう,Gratulacje,축하해요
+Connecting to %s...,Connexion à %s...,正在连接 %s...,Подключение к %s...,Conectando con %s...,Conectando a %s...,Verbinde mit %s...,%s に接続中...,Łączenie z %s...,%s에 연결 중...
+Connecting.,Connexion au site en cours.,正在连接网站。,Подключение к сайту.,Conectando con el sitio.,Conectando ao site.,Verbinde mit der Seite.,サイトに接続中。,Łączenie ze stroną.,사이트에 연결 중.
+Connecting...,Connexion...,连接中...,Подключение...,Conectando...,Conectando...,Verbinde...,接続中...,Łączenie...,연결 중...
+Connection failed,Connexion impossible,连接失败,Не удалось подключиться,Error de conexión,Falha na conexão,Verbindung fehlgeschlagen,接続に失敗しました,Połączenie nieudane,연결 실패
+Could not join the lobby (code %d),Impossible de rejoindre le salon (code %d),无法加入大厅（代码 %d）,Не удалось войти в лобби (код %d),No se pudo entrar en la sala (código %d),Não foi possível entrar na sala (código %d),Lobby-Beitritt fehlgeschlagen (Code %d),ロビーに参加できません（コード %d）,Nie udało się dołączyć do lobby (kod %d),로비에 참가할 수 없음 (코드 %d)
+Creating lobby...,Création du salon...,正在创建大厅...,Создание лобби...,Creando sala...,Criando sala...,Lobby wird erstellt...,ロビー作成中...,Tworzenie lobby...,로비 만드는 중...
+Crown,Couronne,王冠,Корона,Corona,Coroa,Krone,王冠,Korona,왕관
+Done,Terminé,完成,Готово,Listo,Pronto,Fertig,完了,Gotowe,완료
+Enter,Entrée,进入,Войти,Entrar,Entrar,Betreten,入る,Wejdź,입장
+Error %d,Erreur %d,错误 %d,Ошибка %d,Error %d,Erro %d,Fehler %d,エラー %d,Błąd %d,오류 %d
+EXIT,SORTIE,出口,ВЫХОД,SALIDA,SAÍDA,AUSGANG,出口,WYJŚCIE,출구
+Final ranking,Classement,最终排名,Итоговый рейтинг,Clasificación final,Classificação final,Endstand,最終順位,Ranking końcowy,최종 순위
+Friends in game,Amis en jeu,游戏中的好友,Друзья в игре,Amigos en partida,Amigos no jogo,Freunde im Spiel,ゲーム中のフレンド,Znajomi w grze,게임 중인 친구
+Game already started,Partie déjà commencée,游戏已开始,Игра уже началась,La partida ya ha empezado,A partida já começou,Spiel läuft bereits,ゲームはすでに開始しています,Gra już się zaczęła,게임이 이미 시작됨
+Game is full,Partie complète,游戏已满,Игра заполнена,La partida está llena,A partida está cheia,Spiel ist voll,満員です,Gra jest pełna,게임이 꽉 참
+Glouglou is overloaded. Try again in a moment.,Glouglou sature. Réessaie dans un instant.,Glouglou 过载了，请稍后再试。,Glouglou перегружен. Попробуй чуть позже.,Glouglou está saturado. Inténtalo en un momento.,O Glouglou está sobrecarregado. Tente de novo daqui a pouco.,Glouglou ist überlastet. Versuch es gleich nochmal.,Glouglou が混雑中。少し待ってからもう一度。,Glouglou jest przeciążony. Spróbuj za chwilę.,Glouglou 과부하. 잠시 후 다시 시도해 줘.
+Hack catalog is empty,Catalogue de hacks vide,黑客目录是空的,Каталог хаков пуст,El catálogo de hacks está vacío,O catálogo de hacks está vazio,Hack-Katalog ist leer,ハックカタログが空です,Katalog hacków jest pusty,해킹 목록이 비어 있음
+Hack name,Nom du hack,黑客名称,Название хака,Nombre del hack,Nome do hack,Hack-Name,ハック名,Nazwa hacka,해킹 이름
+Hat,Chapeau,帽子,Шляпа,Sombrero,Chapéu,Hut,帽子,Kapelusz,모자
+HAT UNLOCKED,CHAPEAU GAGNÉ,解锁新帽子,НОВАЯ ШЛЯПА,SOMBRERO DESBLOQUEADO,CHAPÉU DESBLOQUEADO,HUT FREIGESCHALTET,帽子をゲット,ODBLOKOWANO KAPELUSZ,모자 획득
+Headphones,Casque audio,耳机,Наушники,Auriculares,Fones de ouvido,Kopfhörer,ヘッドホン,Słuchawki,헤드폰
+Home,Accueil,首页,Главная,Inicio,Início,Start,ホーム,Start,홈
+Home page,Page d'accueil,主页,Главная страница,Página de inicio,Página inicial,Startseite,ホームページ,Strona główna,홈페이지
+Host,Héberger,创建,Создать,Crear,Criar,Hosten,ホストする,Hostuj,방 만들기
+host,hôte,房主,хост,anfitrión,anfitrião,Host,ホスト,host,호스트
+HUH?!,HEIN ?!,啥？！,ЧЕГО?!,¿¡QUÉ!?,HEIN?!,HÄ?!,はぁ？！,CO?!,엥?!
+I'm Feeling Lucky,J'ai de la chance,手气不错,Мне повезёт!,Voy a tener suerte,Estou com sorte,Auf gut Glück!,I'm Feeling Lucky,Szczęśliwy traf,I'm Feeling Lucky
+Image caption,Légende de l'image,图片说明,Подпись к изображению,Pie de foto,Legenda da imagem,Bildunterschrift,画像の説明,Podpis obrazu,이미지 설명
+Invalid address.,Adresse invalide.,地址无效。,Неверный адрес.,Dirección no válida.,Endereço inválido.,Ungültige Adresse.,無効なアドレスです。,Nieprawidłowy adres.,잘못된 주소.
+Invite,Inviter,邀请,Пригласить,Invitar,Convidar,Einladen,招待,Zaproś,초대
+IP address,Adresse IP,IP 地址,IP-адрес,Dirección IP,Endereço IP,IP-Adresse,IP アドレス,Adres IP,IP 주소
+Join,Rejoindre,加入,Войти,Unirse,Entrar,Beitreten,参加,Dołącz,참가
+Join a friend,Rejoindre un ami,加入好友,К другу,Unirse a un amigo,Entrar com um amigo,Freund beitreten,フレンドに参加,Dołącz do znajomego,친구에게 참가
+Larper,Larpeur,冒牌货,Ларпер,Larper,Larper,Larper,ニセモノ,Larper,가짜
+Larper?,Larpeur ?,冒牌货？,Ларпер?,¿Larper?,Larper?,Larper?,ニセモノ？,Larper?,가짜?
+Leave,Quitter,离开,Выйти,Salir,Sair,Verlassen,退出,Wyjdź,나가기
+legendary,légendaire,传说,легендарный,legendario,lendário,legendär,レジェンド,legendarny,전설
+LIVE,DIRECT,直播,ЭФИР,EN DIRECTO,AO VIVO,LIVE,生放送,NA ŻYWO,생방송
+Loading,Chargement,加载中,Загрузка,Cargando,Carregando,Lädt,読み込み中,Ładowanie,로딩 중
+Loading...,Chargement...,加载中...,Загрузка...,Cargando...,Carregando...,Lädt...,読み込み中...,Ładowanie...,로딩 중...
+Local game with 3 automatic players,Partie locale avec 3 joueurs automatiques,与 3 名自动玩家的本地游戏,Локальная игра с 3 ботами,Partida local con 3 jugadores automáticos,Partida local com 3 jogadores automáticos,Lokales Spiel mit 3 automatischen Spielern,自動プレイヤー3人とのローカルゲーム,Gra lokalna z 3 automatycznymi graczami,자동 플레이어 3명과 로컬 게임
+"Local game with 3 automatic players, you are the larper","Partie locale avec 3 joueurs automatiques, tu es le larpeur",与 3 名自动玩家的本地游戏，你是冒牌货,"Локальная игра с 3 ботами, ты — ларпер","Partida local con 3 jugadores automáticos, tú eres el larper","Partida local com 3 jogadores automáticos, você é o larper","Lokales Spiel mit 3 automatischen Spielern, du bist der Larper",自動プレイヤー3人とのローカルゲーム、あなたがニセモノ,"Gra lokalna z 3 automatycznymi graczami, ty jesteś larperem","자동 플레이어 3명과 로컬 게임, 네가 가짜"
+Local: host,Local : héberger,本地：创建,Локально: создать,Local: crear,Local: criar,Lokal: hosten,ローカル：ホスト,Lokalnie: hostuj,로컬: 방 만들기
+Local: join,Local : rejoindre,本地：加入,Локально: войти,Local: unirse,Local: entrar,Lokal: beitreten,ローカル：参加,Lokalnie: dołącz,로컬: 참가
+LOL,MDR,哈哈哈,АХАХА,JAJAJA,KKKKK,LOL,ｗｗｗ,XDDD,ㅋㅋㅋ
+Look somewhere else.,Cherche ailleurs.,换个地方找找。,Поищи в другом месте.,Busca en otra parte.,Procure em outro lugar.,Such woanders.,他を探して。,Poszukaj gdzie indziej.,다른 곳을 찾아봐.
+Maximize,Agrandir,最大化,Развернуть,Maximizar,Maximizar,Maximieren,最大化,Maksymalizuj,최대화
+Minimize,Réduire,最小化,Свернуть,Minimizar,Minimizar,Minimieren,最小化,Minimalizuj,최소화
+Next,Suite,继续,Далее,Siguiente,Próximo,Weiter,次へ,Dalej,다음
+Next page,Page suivante,下一页,Следующая страница,Página siguiente,Próxima página,Nächste Seite,次のページ,Następna strona,다음 페이지
+No friends in game,Aucun ami en jeu,没有好友在游戏中,Нет друзей в игре,Ningún amigo en partida,Nenhum amigo no jogo,Keine Freunde im Spiel,ゲーム中のフレンドはいません,Brak znajomych w grze,게임 중인 친구 없음
+No friends online,Aucun ami en ligne,没有在线好友,Нет друзей в сети,Ningún amigo conectado,Nenhum amigo online,Keine Freunde online,オンラインのフレンドはいません,Brak znajomych online,온라인 친구 없음
+No hat,Aucun chapeau,无帽子,Без шляпы,Sin sombrero,Sem chapéu,Kein Hut,帽子なし,Bez kapelusza,모자 없음
+No image,Pas d'image,无图片,Нет изображения,Sin imagen,Sem imagem,Kein Bild,画像なし,Brak obrazu,이미지 없음
+No results,Aucun résultat,无结果,Ничего не найдено,Sin resultados,Nenhum resultado,Keine Ergebnisse,結果なし,Brak wyników,결과 없음
+Nobody caught the larper,Personne ne l'a démasqué,没人识破冒牌货,Никто не раскрыл ларпера,Nadie pilló al larper,Ninguém pegou o larper,Niemand hat den Larper entlarvt,誰もニセモノを見破れなかった,Nikt nie zdemaskował larpera,아무도 가짜를 못 잡았다
+Don't get caught larping.,Ne te fais pas prendre à larper.,装懂别被识破。,Не попадись на ларпе.,Que no te pillen larpeando.,Não seja pego larpando.,Lass dich nicht beim Larpen erwischen.,知ったかぶりがバレないように。,Nie daj się złapać na larpowaniu.,아는 척하다 들키지 마.
+OUT OF ORDER,EN PANNE,故障,НЕ РАБОТАЕТ,AVERIADO,QUEBRADO,AUSSER BETRIEB,故障中,NIECZYNNE,고장
+Page not found,Page introuvable,页面未找到,Страница не найдена,Página no encontrada,Página não encontrada,Seite nicht gefunden,ページが見つかりません,Nie znaleziono strony,페이지를 찾을 수 없음
+Page title,Titre de la page,页面标题,Заголовок страницы,Título de la página,Título da página,Seitentitel,ページタイトル,Tytuł strony,페이지 제목
+Party hat,Chapeau de fête,派对帽,Праздничный колпак,Gorro de fiesta,Chapéu de festa,Partyhut,パーティー帽,Czapeczka imprezowa,파티 모자
+PC in %d:%02d,PC dans %d:%02d,电脑恢复：%d:%02d,ПК через %d:%02d,PC en %d:%02d,PC em %d:%02d,PC in %d:%02d,PCまで %d:%02d,PC za %d:%02d,PC까지 %d:%02d
+PC in 2:30,PC dans 2:30,电脑恢复：2:30,ПК через 2:30,PC en 2:30,PC em 2:30,PC in 2:30,PCまで 2:30,PC za 2:30,PC까지 2:30
+Player,Joueur,玩家,Игрок,Jugador,Jogador,Spieler,プレイヤー,Gracz,플레이어
+Players %d / %d,Joueurs %d / %d,玩家 %d / %d,Игроки %d / %d,Jugadores %d / %d,Jogadores %d / %d,Spieler %d / %d,プレイヤー %d / %d,Gracze %d / %d,플레이어 %d / %d
+Players 1 / 8,Joueurs 1 / 8,玩家 1 / 8,Игроки 1 / 8,Jugadores 1 / 8,Jogadores 1 / 8,Spieler 1 / 8,プレイヤー 1 / 8,Gracze 1 / 8,플레이어 1 / 8
+Port %d already in use,Port %d déjà pris,端口 %d 已被占用,Порт %d уже занят,El puerto %d ya está en uso,A porta %d já está em uso,Port %d wird bereits verwendet,ポート %d は使用中です,Port %d jest już zajęty,포트 %d 사용 중
+Previous page,Page précédente,上一页,Предыдущая страница,Página anterior,Página anterior,Vorherige Seite,前のページ,Poprzednia strona,이전 페이지
+Propeller cap,Casquette à hélice,螺旋桨帽,Кепка с пропеллером,Gorra con hélice,Boné de hélice,Propellermütze,プロペラ帽,Czapka ze śmigłem,프로펠러 모자
+Quit,Quitter,退出,Выход,Salir,Sair,Beenden,終了,Wyjdź,종료
+Random,Hasard,随机,Случайно,Al azar,Aleatório,Zufall,ランダム,Losowo,무작위
+READ!,LISEZ !,念稿啊！,ЧИТАЕТ!,¡LEE!,LÊ!,ABLESEN!,読んでるだけ！,CZYTA!,읽기만 해!
+Refresh,Actualiser,刷新,Обновить,Actualizar,Atualizar,Aktualisieren,更新,Odśwież,새로고침
+Result title,Titre du résultat,结果标题,Заголовок результата,Título del resultado,Título do resultado,Ergebnistitel,結果のタイトル,Tytuł wyniku,결과 제목
+Results,Résultats,结果,Результаты,Resultados,Resultados,Ergebnisse,結果,Wyniki,결과
+RETURNS,RETOUR,还书处,ВОЗВРАТ,DEVOLUCIONES,DEVOLUÇÕES,RÜCKGABE,返却,ZWROTY,반납
+Role,Rôle,角色,Роль,Rol,Papel,Rolle,役割,Rola,역할
+ROUND %d / %d,MANCHE %d / %d,第 %d / %d 轮,РАУНД %d / %d,RONDA %d / %d,RODADA %d / %d,RUNDE %d / %d,ラウンド %d / %d,RUNDA %d / %d,라운드 %d / %d
+ROUND 1 / 3,MANCHE 1 / 3,第 1 / 3 轮,РАУНД 1 / 3,RONDA 1 / 3,RODADA 1 / 3,RUNDE 1 / 3,ラウンド 1 / 3,RUNDA 1 / 3,라운드 1 / 3
+Rounds,Manches,轮数,Раунды,Rondas,Rodadas,Runden,ラウンド数,Rundy,라운드
+Sabotage the others,Sabote les autres,破坏其他人,Саботируй остальных,Sabotea a los demás,Sabote os outros,Sabotiere die anderen,他の人を妨害しよう,Sabotuj innych,다른 사람을 방해해
+Saucepan,Casserole,平底锅,Кастрюля,Cazo,Panela,Kochtopf,片手鍋,Garnek,냄비
+Scores,Scores,得分,Очки,Puntuaciones,Pontuação,Punkte,スコア,Wyniki,점수
+Search,Rechercher,搜索,Найти,Buscar,Pesquisar,Suchen,検索,Szukaj,검색
+Searching...,Recherche...,搜索中...,Поиск...,Buscando...,Pesquisando...,Suche...,検索中...,Szukanie...,검색 중...
+Section title,Titre de section,章节标题,Заголовок раздела,Título de sección,Título da seção,Abschnittstitel,セクション見出し,Tytuł sekcji,섹션 제목
+Sent,Envoyé,已发送,Отправлено,Enviado,Enviado,Gesendet,送信済み,Wysłano,전송됨
+SILENCE!,SILENCE !,安静！,ТИШИНА!,¡SILENCIO!,SILÊNCIO!,RUHE!,静かに！,CISZA!,조용히!
+Snippet of the page.,"Extrait du site qui donne envie de cliquer, ou pas.",一段让人想点（或者不想点）的网站摘要。,"Отрывок с сайта, который манит кликнуть. Или нет.",Un fragmento de la web que te tienta a hacer clic. O no.,Um trecho do site que dá vontade de clicar. Ou não.,"Ein Auszug der Seite, der zum Klicken einlädt. Oder auch nicht.",クリックしたくなる（かもしれない）サイトの抜粋。,"Fragment strony, który zachęca do kliknięcia. Albo nie.",클릭하고 싶어지는(혹은 아닌) 사이트 발췌문.
+Solo with bots,Solo avec bots,与机器人单人游戏,Соло с ботами,Solo con bots,Solo com bots,Solo mit Bots,ボットとソロ,Solo z botami,봇과 솔로
+Source: Wikipedia (CC BY-SA 4.0),Source : Wikipédia (CC BY-SA 4.0),来源：维基百科（CC BY-SA 4.0）,Источник: Википедия (CC BY-SA 4.0),Fuente: Wikipedia (CC BY-SA 4.0),Fonte: Wikipédia (CC BY-SA 4.0),Quelle: Wikipedia (CC BY-SA 4.0),出典：ウィキペディア（CC BY-SA 4.0）,Źródło: Wikipedia (CC BY-SA 4.0),출처: 위키백과 (CC BY-SA 4.0)
+Start,Lancer,开始,Начать,Empezar,Começar,Starten,開始,Start,시작
+Steam overlay,Overlay Steam,Steam 界面,Оверлей Steam,Overlay de Steam,Overlay da Steam,Steam-Overlay,Steam オーバーレイ,Nakładka Steam,Steam 오버레이
+Steam refused to create the lobby (code %d),Steam a refusé de créer le salon (code %d),Steam 拒绝创建大厅（代码 %d）,Steam не дал создать лобби (код %d),Steam se negó a crear la sala (código %d),A Steam recusou criar a sala (código %d),Steam hat die Lobby abgelehnt (Code %d),Steam がロビー作成を拒否しました（コード %d）,Steam odmówił utworzenia lobby (kod %d),Steam이 로비 생성을 거부함 (코드 %d)
+Steam server unavailable,Serveur Steam indisponible,Steam 服务器不可用,Сервер Steam недоступен,Servidor de Steam no disponible,Servidor da Steam indisponível,Steam-Server nicht verfügbar,Steam サーバーが利用できません,Serwer Steam niedostępny,Steam 서버 사용 불가
+Steam unavailable,Steam indisponible,Steam 不可用,Steam недоступен,Steam no disponible,Steam indisponível,Steam nicht verfügbar,Steam が利用できません,Steam niedostępny,Steam 사용 불가
+Submit,Valider,提交,Готово,Enviar,Enviar,Bestätigen,決定,Zatwierdź,제출
+TALK %d / %d,EXPOSÉ %d / %d,演讲 %d / %d,ДОКЛАД %d / %d,CHARLA %d / %d,APRESENTAÇÃO %d / %d,VORTRAG %d / %d,発表 %d / %d,WYSTĄPIENIE %d / %d,발표 %d / %d
+TALK 1 / 4,EXPOSÉ 1 / 4,演讲 1 / 4,ДОКЛАД 1 / 4,CHARLA 1 / 4,APRESENTAÇÃO 1 / 4,VORTRAG 1 / 4,発表 1 / 4,WYSTĄPIENIE 1 / 4,발표 1 / 4
+"Thanks, Kevin.",Merci Kévin.,谢谢，凯文。,"Спасибо, Кевин.","Gracias, Kevin.","Valeu, Kevin.","Danke, Kevin.",ありがとう、ケビン。,"Dzięki, Kevin.","고마워, 케빈."
+The host is not responding,L'hôte ne répond pas,房主无响应,Хост не отвечает,El anfitrión no responde,O anfitrião não responde,Der Host antwortet nicht,ホストが応答しません,Host nie odpowiada,호스트가 응답하지 않음
+The host left the game,L'hôte a quitté la partie,房主离开了游戏,Хост покинул игру,El anfitrión ha salido de la partida,O anfitrião saiu da partida,Der Host hat das Spiel verlassen,ホストがゲームを退出しました,Host opuścił grę,호스트가 게임을 떠남
+The larper was...,Le larpeur était...,冒牌货是……,Ларпером был...,El larper era...,O larper era...,Der Larper war...,ニセモノは……,Larperem był...,가짜는 바로...
+Theme,Thème,主题,Тема,Temática,Tema,Thema,テーマ,Temat,테마
+THEME,THÈME,主题,ТЕМА,TEMÁTICA,TEMA,THEMA,テーマ,TEMAT,테마
+Top hat,Haut-de-forme,高礼帽,Цилиндр,Chistera,Cartola,Zylinder,シルクハット,Cylinder,실크햇
+Topic,Sujet,题目,Предмет,Tema,Assunto,Stichwort,題材,Hasło,주제
+Traffic cone,Cône de chantier,路锥,Дорожный конус,Cono de tráfico,Cone de trânsito,Leitkegel,カラーコーン,Pachołek,라바콘
+Trash,Corbeille,回收站,Корзина,Papelera,Lixeira,Papierkorb,ごみ箱,Kosz,휴지통
+Try another result.,Essaie un autre résultat.,换个结果试试。,Попробуй другой результат.,Prueba otro resultado.,Tente outro resultado.,Probier ein anderes Ergebnis.,別の結果を試して。,Spróbuj innego wyniku.,다른 결과를 시도해 봐.
+uncommon,peu commun,罕见,необычный,poco común,incomum,ungewöhnlich,アンコモン,niepospolity,고급
+Unreadable page,Page illisible,页面无法读取,Страница нечитаема,Página ilegible,Página ilegível,Seite nicht lesbar,ページを読み込めません,Nieczytelna strona,읽을 수 없는 페이지
+Unsupported format,Format non pris en charge,不支持的格式,Неподдерживаемый формат,Formato no compatible,Formato não suportado,Format nicht unterstützt,非対応の形式,Nieobsługiwany format,지원하지 않는 형식
+Vote,Vote,投票,Голосование,Votación,Votação,Abstimmung,投票,Głosowanie,투표
+Waiting for the host,En attente de l'hôte,等待房主,Ждём хоста,Esperando al anfitrión,Aguardando o anfitrião,Warte auf den Host,ホストを待っています,Czekanie na hosta,호스트를 기다리는 중
+Wikipedia,Wikipédia,维基百科,Википедия,Wikipedia,Wikipédia,Wikipedia,ウィキペディア,Wikipedia,위키백과
+Wikipedia is blocked,Wikipédia est bloqué,维基百科已被屏蔽,Википедия заблокирована,Wikipedia está bloqueada,A Wikipédia está bloqueada,Wikipedia ist gesperrt,ウィキペディアはブロック中,Wikipedia jest zablokowana,위키백과 차단됨
+Wikipedia is not responding,Wikipédia ne répond pas,维基百科无响应,Википедия не отвечает,Wikipedia no responde,A Wikipédia não responde,Wikipedia antwortet nicht,ウィキペディアが応答しません,Wikipedia nie odpowiada,위키백과가 응답하지 않음
+WIKIPEDIA UNLOCKED,WIKIPÉDIA DÉBLOQUÉ,维基百科已解锁,ВИКИПЕДИЯ ОТКРЫТА,WIKIPEDIA DESBLOQUEADA,WIKIPÉDIA LIBERADA,WIKIPEDIA FREIGESCHALTET,ウィキペディア解禁,WIKIPEDIA ODBLOKOWANA,위키백과 해제
+Wikipedia unlocked,Wikipédia débloqué,维基百科已解锁,Википедия открыта,Wikipedia desbloqueada,Wikipédia liberada,Wikipedia freigeschaltet,ウィキペディア解禁,Wikipedia odblokowana,위키백과 해제
+Window,Fenêtre,窗口,Окно,Ventana,Janela,Fenster,ウィンドウ,Okno,창
+you,toi,你,ты,tú,você,du,あなた,ty,나
+YOU ARE THE LARPER,TU ES LE LARPEUR,你是冒牌货,ТЫ — ЛАРПЕР,ERES EL LARPER,VOCÊ É O LARPER,DU BIST DER LARPER,あなたがニセモノ,TY JESTEŚ LARPEREM,네가 가짜다
+Your notes,Tes notes,你的笔记,Твои заметки,Tus notas,Suas notas,Deine Notizen,あなたのメモ,Twoje notatki,내 메모
+Your role when playing with bots,Ton rôle quand tu joues avec des bots,与机器人游戏时你的角色,Твоя роль в игре с ботами,Tu rol al jugar con bots,Seu papel ao jogar com bots,Deine Rolle beim Spiel mit Bots,ボットと遊ぶときの役割,Twoja rola w grze z botami,봇과 플레이할 때 내 역할
+Your topic,Ton sujet,你的题目,Твой предмет,Tu tema,Seu assunto,Dein Stichwort,あなたの題材,Twoje hasło,내 주제
+YOUR TOPIC,TON SUJET,你的题目,ТВОЙ ПРЕДМЕТ,TU TEMA,SEU ASSUNTO,DEIN STICHWORT,あなたの題材,TWOJE HASŁO,내 주제
+Your turn,À toi,轮到你了,Твой ход,Tu turno,Sua vez,Du bist dran,あなたの番,Twoja kolej,네 차례
+Double-click to enlarge,Double-clic pour agrandir,双击放大,Двойной щелчок — увеличить,Doble clic para ampliar,Clique duplo para ampliar,Doppelklick zum Vergrößern,ダブルクリックで拡大,"Kliknij dwukrotnie, aby powiększyć",더블클릭하여 확대
+Double-click to go back to all screens,Double-clic pour revenir à tous les écrans,双击返回所有屏幕,Двойной щелчок — ко всем экранам,Doble clic para volver a todas las pantallas,Clique duplo para voltar a todas as telas,"Doppelklick, um zu allen Bildschirmen zurückzukehren",ダブルクリックで全画面一覧に戻る,"Kliknij dwukrotnie, aby wrócić do wszystkich ekranów",더블클릭하여 전체 화면으로
+Face,Tête,表情,Лицо,Cara,Rosto,Gesicht,顔,Twarz,얼굴
+Grin,Grand sourire,咧嘴笑,Ухмылка,Sonrisa amplia,Sorrisão,Grinsen,にっこり,Szeroki uśmiech,활짝 웃음
+Smile,Sourire,微笑,Улыбка,Sonrisa,Sorriso,Lächeln,スマイル,Uśmiech,미소
+Cool,Cool,酷,Круто,Guay,Maneiro,Cool,クール,Spoko,멋짐
+Nerd,Intello,书呆子,Ботан,Empollón,Nerd,Streber,オタク,Kujon,범생이
+Zany,Loufoque,搞怪,Чудик,Chiflado,Maluco,Verrückt,おどけ,Szalony,엉뚱
+Star-struck,Des étoiles plein les yeux,星星眼,Звёзды в глазах,Deslumbrado,Deslumbrado,Sternenaugen,キラキラ目,Zachwyt,반함
+Eye roll,Yeux au ciel,翻白眼,Закатывает глаза,Ojos en blanco,Revirar os olhos,Augenrollen,あきれ顔,Przewracanie oczami,눈 굴리기
+Smug,Narquois,得意,Самодовольный,Engreído,Convencido,Selbstgefällig,ドヤ顔,Zadowolony z siebie,의기양양
+Hot,Fiévreux,发烧,Жарко,Acalorado,Com calor,Heiß,暑い,Gorąco,더움
+Cold,Gelé,冻僵,Замёрз,Congelado,Congelado,Eiskalt,寒い,Zimno,추움
+Sick,Nauséeux,恶心,Тошнит,Mareado,Enjoado,Übel,気持ち悪い,Mdło,메스꺼움
+Clown,Clown,小丑,Клоун,Payaso,Palhaço,Clown,ピエロ,Klaun,광대
+Online,En ligne,在线,В сети,Conectado,Online,Online,オンライン,Dostępny,온라인
+Busy,Occupé,忙碌,Занят,Ocupado,Ocupado,Beschäftigt,取り込み中,Zajęty,바쁨
+Away,Absent,离开,Отошёл,Ausente,Ausente,Abwesend,離席中,Zaraz wracam,자리 비움
+Invisible,Invisible,隐身,Невидимка,Invisible,Invisível,Unsichtbar,オフライン表示,Niewidoczny,숨김
+Offline,Hors ligne,离线,Не в сети,Desconectado,Offline,Offline,オフライン,Niedostępny,오프라인
+How to play,Comment jouer,玩法说明,Как играть,Cómo jugar,Como jogar,Spielanleitung,遊び方,Jak grać,게임 방법
 "[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]The game[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
@@ -230,4 +231,220 @@ Classe les meilleurs exposés (pas le tien) et désigne celui que tu penses êtr
 • Démasquer le larpeur : %d
 • Larpeur : %d par joueur dupé, +%d si moins de la moitié l'a démasqué
 
-%d manches, de %d à %d joueurs. Le plus gros score gagne."
+%d manches, de %d à %d joueurs. Le plus gros score gagne.","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+[img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]游戏规则[/b]
+[center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
+所有人拿到同一个主题，每人还有自己的题目。查资料，然后上台做一个简短的演讲。但有一名玩家是[b]冒牌货[/b]：他没有题目，查资料的时间都用来破坏其他人。
+
+[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. 查资料（%d 秒）[/b]
+[center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
+用电脑上的浏览器了解你的题目。维基百科被屏蔽了，所以用 Glouglou 去挖。把发现写进记事本：演讲时可以在手机上重看。
+
+[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]2. 冒牌货[/b]
+[center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
+冒牌货能看到所有人的屏幕，并向他们发动黑客攻击：弹窗、验证码、重力……坚持住。最后 %d 秒，冒牌货拿回电脑，得知自己的题目，还能用维基百科。然后就只能硬着头皮即兴发挥了。
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. 演讲（每人 %d 秒）[/b]
+[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
+所有人轮流上台介绍自己的题目。演讲者可以用记号笔在大屏幕上画画（按键 1 到 4）。观众会实时做出反应。
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. 投票[/b]
+[center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
+给最佳演讲排名（不能投自己），并指出你认为谁是冒牌货。
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/trophy.svg[/img]  [b]计分[/b]
+[center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
+• 你的演讲被投票者评为第 1 / 2 / 3 名：%d / %d / %d
+• 识破冒牌货：%d
+• 冒牌货：每骗过一名玩家得 %d，少于一半人识破再加 %d
+
+共 %d 轮，%d 到 %d 名玩家。得分最高者获胜。","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+[img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]Игра[/b]
+[center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
+Все получают одну и ту же тему и свой предмет. Изучи его, а потом выступи с коротким докладом на сцене. Но один игрок — [b]ларпер[/b]: у него нет предмета, и всё время поиска он саботирует остальных.
+
+[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. Поиск (%d с)[/b]
+[center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
+Используй браузер на своём ПК, чтобы узнать о предмете. Википедия заблокирована, так что копай через Glouglou. Записывай находки в блокнот: во время доклада их можно перечитать на телефоне.
+
+[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]2. Ларпер[/b]
+[center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
+Ларпер видит экраны всех игроков и запускает в них хаки: всплывающие окна, капчи, гравитация... Держись. В последние %d секунд ларпер получает свой ПК, узнаёт предмет и доступ к Википедии. А дальше — импровизация.
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Доклады (по %d с)[/b]
+[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
+По очереди все выходят на сцену и рассказывают о своём предмете. Докладчик может рисовать маркерами на большом экране (клавиши 1–4). Зрители реагируют вживую.
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Голосование[/b]
+[center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
+Расставь лучшие доклады по местам (кроме своего) и укажи, кто, по-твоему, ларпер.
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/trophy.svg[/img]  [b]Очки[/b]
+[center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
+• Твой доклад на 1-м / 2-м / 3-м месте у голосующего: %d / %d / %d
+• Раскрыть ларпера: %d
+• Ларпер: %d за каждого обманутого игрока, +%d если его раскрыли меньше половины
+
+Раундов: %d, игроков: от %d до %d. Побеждает набравший больше всех очков.","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+[img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]El juego[/b]
+[center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
+Todos reciben la misma temática y su propio tema. Investígalo y luego da una charla corta sobre él en el escenario. Pero un jugador es el [b]larper[/b]: no tiene tema y pasa la investigación saboteando a los demás.
+
+[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. Investigación (%d s)[/b]
+[center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
+Usa el navegador de tu PC para informarte sobre tu tema. Wikipedia está bloqueada, así que busca con Glouglou. Apunta lo que encuentres en el bloc de notas: podrás releerlo en el móvil durante tu charla.
+
+[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]2. El larper[/b]
+[center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
+El larper ve las pantallas de todos y les lanza hacks: ventanas emergentes, captchas, gravedad... Aguanta. En los últimos %d segundos, el larper recupera su PC, descubre su tema y tiene Wikipedia. Luego le toca improvisar.
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Charlas (%d s cada una)[/b]
+[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
+Uno a uno, todos suben al escenario a presentar su tema. El ponente puede dibujar en la pantalla gigante con rotuladores (teclas 1 a 4). El público reacciona en directo.
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Votación[/b]
+[center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
+Ordena las mejores charlas (no la tuya) y señala quién crees que era el larper.
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/trophy.svg[/img]  [b]Puntos[/b]
+[center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
+• Tu charla en 1.º / 2.º / 3.º puesto para un votante: %d / %d / %d
+• Pillar al larper: %d
+• Larper: %d por cada jugador engañado, +%d si menos de la mitad lo pilló
+
+%d rondas, de %d a %d jugadores. Gana la puntuación más alta.","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+[img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]O jogo[/b]
+[center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
+Todo mundo recebe o mesmo tema e um assunto próprio. Pesquise e depois faça uma apresentação curta no palco. Mas um jogador é o [b]larper[/b]: ele não recebe assunto e passa a pesquisa sabotando os outros.
+
+[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. Pesquisa (%d s)[/b]
+[center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
+Use o navegador do seu PC para aprender sobre o seu assunto. A Wikipédia está bloqueada, então garimpe com o Glouglou. Anote o que achar no bloco de notas: dá para reler no celular durante a apresentação.
+
+[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]2. O larper[/b]
+[center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
+O larper vê a tela de todo mundo e dispara hacks: pop-ups, captchas, gravidade... Aguente firme. Nos últimos %d segundos, o larper recupera o PC, descobre o assunto dele e ganha a Wikipédia. Aí é improvisar.
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Apresentações (%d s cada)[/b]
+[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
+Um por um, todos sobem ao palco para apresentar o assunto. Quem apresenta pode desenhar no telão com canetinhas (teclas 1 a 4). A plateia reage ao vivo.
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Votação[/b]
+[center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
+Classifique as melhores apresentações (menos a sua) e aponte quem você acha que era o larper.
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/trophy.svg[/img]  [b]Pontos[/b]
+[center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
+• Sua apresentação em 1º / 2º / 3º para um votante: %d / %d / %d
+• Pegar o larper: %d
+• Larper: %d por jogador enganado, +%d se menos da metade o pegou
+
+%d rodadas, de %d a %d jogadores. Vence a maior pontuação.","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+[img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]Das Spiel[/b]
+[center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
+Alle bekommen dasselbe Thema und ein eigenes Stichwort. Recherchiere dazu und halte dann einen kurzen Vortrag auf der Bühne. Aber ein Spieler ist der [b]Larper[/b]: Er bekommt kein Stichwort und sabotiert während der Recherche alle anderen.
+
+[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. Recherche (%d s)[/b]
+[center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
+Nutze den Browser auf deinem PC, um mehr über dein Stichwort zu erfahren. Wikipedia ist gesperrt, also wühl dich mit Glouglou durch. Schreib deine Funde in den Notizblock: Während des Vortrags kannst du sie auf dem Handy nachlesen.
+
+[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]2. Der Larper[/b]
+[center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
+Der Larper sieht alle Bildschirme und schießt Hacks auf sie ab: Pop-ups, Captchas, Schwerkraft... Halt durch. In den letzten %d Sekunden bekommt der Larper seinen PC zurück, erfährt sein Stichwort und darf Wikipedia nutzen. Danach muss er improvisieren.
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Vorträge (je %d s)[/b]
+[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
+Nacheinander gehen alle auf die Bühne und stellen ihr Stichwort vor. Der Vortragende kann mit Markern auf die Leinwand malen (Tasten 1 bis 4). Das Publikum reagiert live.
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Abstimmung[/b]
+[center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
+Ordne die besten Vorträge (nicht deinen eigenen) und tippe, wer der Larper war.
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/trophy.svg[/img]  [b]Punkte[/b]
+[center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
+• Dein Vortrag auf Platz 1 / 2 / 3 bei einem Wähler: %d / %d / %d
+• Den Larper entlarven: %d
+• Larper: %d pro getäuschtem Spieler, +%d wenn weniger als die Hälfte ihn entlarvt hat
+
+%d Runden, %d bis %d Spieler. Die höchste Punktzahl gewinnt.","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+[img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]ゲームの流れ[/b]
+[center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
+全員に同じテーマと、それぞれ別の題材が配られます。題材を調べて、ステージで短い発表をしましょう。ただし1人は[b]ニセモノ[/b]：題材をもらえず、調べる時間に他のみんなを妨害します。
+
+[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. 調べもの（%d 秒）[/b]
+[center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
+PCのブラウザで自分の題材を調べよう。ウィキペディアはブロック中なので、Glouglou で探そう。見つけたことはメモ帳に書いておけば、発表中にスマホで見返せます。
+
+[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]2. ニセモノ[/b]
+[center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
+ニセモノは全員の画面を覗き、ハックを仕掛けます：ポップアップ、キャプチャ、重力……耐えよう。最後の %d 秒でニセモノはPCを取り戻し、自分の題材を知り、ウィキペディアも使えます。あとはアドリブ勝負。
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. 発表（各 %d 秒）[/b]
+[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
+1人ずつステージに上がって題材を発表します。発表者はマーカーで大画面に絵を描けます（キー1〜4）。観客はリアルタイムで反応します。
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. 投票[/b]
+[center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
+よかった発表を順位づけし（自分以外）、ニセモノだと思う人を指名しよう。
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/trophy.svg[/img]  [b]得点[/b]
+[center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
+• あなたの発表が投票者に1位 / 2位 / 3位に選ばれる：%d / %d / %d
+• ニセモノを見破る：%d
+• ニセモノ：だませたプレイヤー1人につき %d、見破った人が半数未満なら +%d
+
+%d ラウンド、%d〜%d 人。最高得点の人の勝ち。","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+[img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]Gra[/b]
+[center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
+Wszyscy dostają ten sam temat i własne hasło. Poszukaj o nim informacji, a potem wygłoś na scenie krótkie wystąpienie. Ale jeden gracz jest [b]larperem[/b]: nie dostaje hasła i cały czas na szukanie spędza na sabotowaniu innych.
+
+[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. Szukanie (%d s)[/b]
+[center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
+Użyj przeglądarki na swoim PC, żeby dowiedzieć się czegoś o haśle. Wikipedia jest zablokowana, więc kop w Glouglou. Zapisuj znaleziska w notatniku: podczas wystąpienia przeczytasz je na telefonie.
+
+[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]2. Larper[/b]
+[center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
+Larper widzi ekrany wszystkich i odpala w nich hacki: wyskakujące okienka, captche, grawitację... Trzymaj się. W ostatnich %d sekundach larper odzyskuje PC, poznaje swoje hasło i dostaje Wikipedię. Potem musi improwizować.
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Wystąpienia (po %d s)[/b]
+[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
+Po kolei każdy wchodzi na scenę i przedstawia swoje hasło. Mówca może rysować markerami po wielkim ekranie (klawisze 1–4). Publiczność reaguje na żywo.
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Głosowanie[/b]
+[center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
+Uszereguj najlepsze wystąpienia (nie swoje) i wskaż, kto twoim zdaniem był larperem.
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/trophy.svg[/img]  [b]Punkty[/b]
+[center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
+• Twoje wystąpienie na 1. / 2. / 3. miejscu u głosującego: %d / %d / %d
+• Zdemaskowanie larpera: %d
+• Larper: %d za każdego oszukanego gracza, +%d jeśli zdemaskowała go mniej niż połowa
+
+Rund: %d, graczy: od %d do %d. Wygrywa najwyższy wynik.","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+[img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]게임 소개[/b]
+[center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
+모두가 같은 테마와 각자의 주제를 받습니다. 주제를 조사한 뒤 무대에서 짧게 발표하세요. 하지만 한 명은 [b]가짜[/b]입니다. 가짜는 주제를 받지 못하고, 조사 시간 동안 다른 사람들을 방해합니다.
+
+[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. 조사 (%d초)[/b]
+[center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
+PC의 브라우저로 주제를 알아보세요. 위키백과는 차단되어 있으니 Glouglou로 찾아보세요. 찾은 내용은 메모장에 적어 두면 발표 중에 휴대폰으로 다시 볼 수 있습니다.
+
+[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]2. 가짜[/b]
+[center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
+가짜는 모두의 화면을 보며 해킹을 날립니다: 팝업, 캡차, 중력... 버티세요. 마지막 %d초가 되면 가짜는 PC를 되찾고, 자기 주제를 알게 되며, 위키백과도 쓸 수 있습니다. 그다음은 즉흥 연기!
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. 발표 (각 %d초)[/b]
+[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
+한 명씩 무대에 올라 주제를 발표합니다. 발표자는 마커로 대형 스크린에 그림을 그릴 수 있습니다(키 1~4). 관객은 실시간으로 반응합니다.
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. 투표[/b]
+[center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
+최고의 발표 순위를 매기고(자기 발표 제외), 가짜라고 생각하는 사람을 지목하세요.
+
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/trophy.svg[/img]  [b]점수[/b]
+[center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
+• 투표자가 내 발표를 1위 / 2위 / 3위로 선택: %d / %d / %d
+• 가짜 잡기: %d
+• 가짜: 속인 플레이어 1명당 %d, 절반 미만에게 들키면 +%d
+
+%d라운드, %d~%d명. 최고 점수가 승리합니다."
