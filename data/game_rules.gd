@@ -11,7 +11,7 @@ extends Resource
 
 @export_group("Durees (secondes)")
 ## Annonce du theme et des roles.
-@export var intro_time: float = 9.0
+@export var intro_time: float = 7.5
 ## Phase de recherche sur les PC.
 @export var research_time: float = 180.0
 ## Temps laisse au larpeur a la fin de la recherche (avec Wikipedia).

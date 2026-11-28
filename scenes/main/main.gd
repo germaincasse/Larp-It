@@ -14,6 +14,8 @@ extends Node
 @export var music_db: float = -14.0
 ## Volume de la musique des presentations, en dB : plus bas, pour ne pas couvrir l'orateur.
 @export var talk_music_db: float = -22.0
+## Duree du fondu enchaine quand la musique change, en secondes.
+@export var music_fade: float = 3.0
 
 ## Musiques (res://assets/audio/sfx/), une piste au hasard dans la liste du moment.
 ## Menu et salle d'attente, recherche (experts et larpeur a part), presentations.
@@ -64,16 +66,17 @@ func _update_music() -> void:
 	var tracks := PackedStringArray()
 	if not Net.is_active() or Game.phase == Game.Phase.LOBBY:
 		tracks = MENU_MUSIC
-	elif Game.phase == Game.Phase.RESEARCH:
+	elif Game.phase in [Game.Phase.INTRO, Game.Phase.RESEARCH]:
+		# Le role est connu des l'annonce : sa musique arrive avec lui et continue en recherche.
 		tracks = LARPER_MUSIC if Game.is_larper else SEARCH_MUSIC
 	elif Game.phase in [Game.Phase.TALK_INTRO, Game.Phase.TALK]:
 		tracks = TALK_MUSIC
 	if _music in tracks:
 		return  # la piste en cours convient : elle continue sans couper (menu -> lobby)
-	Sfx.stop_loop(_music)
+	Sfx.stop_loop(_music, music_fade)
 	_music = "" if tracks.is_empty() else tracks[randi() % tracks.size()]
 	if not _music.is_empty():
-		Sfx.play_loop(_music, talk_music_db if tracks == TALK_MUSIC else music_db)
+		Sfx.play_loop(_music, talk_music_db if tracks == TALK_MUSIC else music_db, music_fade)
 
 
 func _on_session_ended(reason: String) -> void:

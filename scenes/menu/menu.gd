@@ -23,6 +23,9 @@ extends Control
 @onready var _island_dot: ColorRect = %IslandDot
 @onready var _island_name: Label = %IslandName
 @onready var _island_status: Label = %IslandStatus
+@onready var _help: Button = %HelpButton
+@onready var _tutorial_window: OsWindow = %TutorialWindow
+@onready var _tutorial_text: RichTextLabel = %TutorialText
 
 const _GREY := Color(0.55, 0.55, 0.62)
 ## Etat Steam (SteamService.get_persona_state) -> texte et couleur de la pastille.
@@ -53,6 +56,7 @@ func _ready() -> void:
 	_language.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_friends_join.pressed.connect(_on_friends_join)
 	_friends_refresh.pressed.connect(_fill_friends)
+	_help.pressed.connect(_open_tutorial)
 	_host_steam.disabled = not SteamService.available
 	_join_friend.disabled = not SteamService.available
 	_set_status("")
@@ -161,3 +165,36 @@ func _on_friends_join() -> void:
 		_friends_window.close()
 		_set_status(tr("Connecting..."))
 		Net.join_steam(int(lobby_id))
+
+
+## Regles du jeu, avec les durees et le bareme de game_rules.tres.
+const TUTORIAL := """[b]The game[/b]
+Everyone gets the same theme and their own subject. Research it, then give a short talk about it on stage. But one player is the [b]larper[/b]: they get no subject, and spend the research time sabotaging everyone else.
+
+[b]1. Research (%d s)[/b]
+Use the browser on your PC to learn about your subject. Wikipedia is blocked, so dig with Glouglou. Write what you find in the notepad: you can reread it on your phone during your talk.
+
+[b]2. The larper[/b]
+The larper watches everyone's screens and fires hacks at them: pop-ups, captchas, gravity... Hang in there. In the last %d seconds the larper gets their PC back, learns their subject and gets Wikipedia. Then they have to wing it.
+
+[b]3. Talks (%d s each)[/b]
+One by one, everyone goes on stage to present their subject. The speaker can draw on the big screen with markers (keys 1 to 4). The audience reacts live.
+
+[b]4. Vote[/b]
+Rank the best talks (not your own) and point out who you think the larper was.
+
+[b]Points[/b]
+• Your talk ranked 1st / 2nd / 3rd by a voter: %d / %d / %d
+• Catching the larper: %d
+• Larper: %d for each player fooled, +%d if fewer than half caught them
+
+%d rounds, %d to %d players. Highest score wins."""
+
+
+func _open_tutorial() -> void:
+	Sfx.play("ui_click")
+	var r := Game.rules
+	_tutorial_text.text = tr(TUTORIAL) % [r.research_time, r.larper_window, r.talk_time,
+		r.rank_points[0], r.rank_points[1], r.rank_points[2], r.found_larper_points,
+		r.larper_fooled_points, r.larper_survive_bonus, r.rounds, r.min_players, Net.MAX_PLAYERS]
+	_tutorial_window.open()

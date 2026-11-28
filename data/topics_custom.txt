@@ -1,0 +1,412 @@
+# Your own themes and subjects. Loaded on top of data/topics_<lang>.json.
+#
+#   [Theme name]          starts a theme
+#   Subject               one subject per line, under its theme
+#   Subject | Wiki title  when the Wikipedia article has a different title
+#
+# Lines starting with # are ignored. A theme needs at least as many subjects as
+# there are players (up to 8), or it is skipped, so give each one 8 or more.
+# Subjects are looked up on the English Wikipedia (or French, if the host plays in French).
+
+[Internet memes]
+Rickrolling
+Doge | Doge (meme)
+Nyan Cat
+Grumpy Cat
+Distracted boyfriend
+Trollface
+Keyboard Cat
+Success Kid
+Hide the Pain Harold
+All your base are belong to us
+Lolcat
+Wojak
+Loss | Loss (Ctrl+Alt+Del)
+
+[Viral videos]
+Charlie Bit My Finger
+Gangnam Style
+Me at the zoo
+Numa Numa | Numa Numa (video)
+Double Rainbow | Double Rainbow (viral video)
+David After Dentist
+Evolution of Dance
+Chocolate Rain
+Dramatic Chipmunk
+Badger Badger Badger | Badgers (animation)
+Baby Shark Dance
+Hampster Dance
+
+[Internet events and challenges]
+Ice Bucket Challenge
+Twitch Plays Pokémon
+r/place | Place (Reddit)
+Storm Area 51 | Storm Area 51, They Can't Take All of Us
+Planking | Planking (fad)
+The dress
+Yanny or Laurel
+Mannequin Challenge
+Million Dollar Homepage
+Harlem Shake | Harlem Shake (meme)
+GameStop short squeeze
+
+[Video game myths and legends]
+Polybius | Polybius (urban legend)
+MissingNo.
+Herobrine
+Minus World
+Atari video game burial
+Konami Code
+Kill screen
+Leeroy Jenkins
+Corrupted Blood incident
+Ben Drowned
+
+[Weird video games]
+Goat Simulator
+Octodad: Dadliest Catch
+Katamari Damacy
+Seaman | Seaman (video game)
+Frog Fractions
+QWOP
+Untitled Goose Game
+Hatoful Boyfriend
+I Am Bread
+Getting Over It with Bennett Foddy
+Noby Noby Boy
+Surgeon Simulator
+
+[Early internet history]
+ARPANET
+Creeper | Creeper and Reaper
+ILOVEYOU
+Year 2000 problem
+GeoCities
+Napster
+Myspace
+Dancing baby
+Netscape Navigator
+Clippy | Office Assistant
+Trojan Room coffee pot
+Dot-com bubble
+
+[Games that changed everything]
+Pong
+Space Invaders
+Pac-Man
+Tetris
+Super Mario Bros.
+The Legend of Zelda | The Legend of Zelda (video game)
+Doom | Doom (1993 video game)
+Street Fighter II
+Pokémon Red and Blue | Pokémon Red, Blue, and Yellow
+Half-Life | Half-Life (video game)
+World of Warcraft
+Minecraft
+Grand Theft Auto III
+Wii Sports
+
+[Video game consoles]
+Atari 2600
+Nintendo Entertainment System
+Sega Genesis
+Game Boy
+PlayStation | PlayStation (console)
+Nintendo 64
+Dreamcast
+Virtual Boy
+Xbox | Xbox (console)
+Wii
+Nintendo DS
+PlayStation Portable
+Nintendo Switch
+Neo Geo
+
+[Video game characters]
+Mario
+Sonic the Hedgehog | Sonic the Hedgehog (character)
+Pikachu
+Link | Link (The Legend of Zelda)
+Lara Croft
+Master Chief | Master Chief (Halo)
+Kirby | Kirby (character)
+Donkey Kong | Donkey Kong (character)
+Crash Bandicoot | Crash Bandicoot (character)
+Mega Man | Mega Man (character)
+Samus Aran
+Solid Snake
+Pac-Man | Pac-Man (character)
+GLaDOS
+
+[Arcade classics]
+Galaga
+Donkey Kong | Donkey Kong (1981 video game)
+Asteroids | Asteroids (video game)
+Centipede | Centipede (video game)
+Frogger
+Dragon's Lair
+Q*bert
+Defender | Defender (video game)
+Missile Command
+Dig Dug
+Joust | Joust (video game)
+Street Fighter | Street Fighter (video game)
+
+[Esports and competitive gaming]
+Evo Moment 37
+Evo Championship Series | Evolution Championship Series
+The International | The International (esports)
+League of Legends World Championship
+Faker | Faker (gamer)
+Fatal1ty | Johnathan Wendel
+Speedrunning
+Games Done Quick
+Fortnite World Cup
+Counter-Strike
+Dota 2
+StarCraft | StarCraft (video game)
+
+[Gaming flops and disasters]
+E.T. the Extra-Terrestrial | E.T. the Extra-Terrestrial (video game)
+Cyberpunk 2077
+No Man's Sky
+Duke Nukem Forever
+Daikatana
+Fallout 76
+Big Rigs: Over the Road Racing
+Superman 64
+Ouya
+Concord | Concord (video game)
+Red Ring of Death | Xbox 360 technical problems
+Power Glove
+Anthem | Anthem (video game)
+
+[Gaming culture and slang]
+Let's Play
+Loot box
+Noob | Newbie
+Griefer
+Ragdoll physics
+Easter egg | Easter egg (media)
+Boss | Boss (video games)
+Video game modding
+Cheating in video games
+Achievement | Achievement (video games)
+Nerfs and buffs | Game balance
+
+[Game companies]
+Nintendo
+Sega
+Atari
+Valve | Valve Corporation
+Rockstar Games
+Blizzard Entertainment
+Mojang Studios
+Ubisoft
+Square Enix
+Capcom
+Konami
+Bandai Namco Entertainment
+
+[Legendary athletes]
+Michael Jordan
+Usain Bolt
+Serena Williams
+Pelé
+Muhammad Ali
+Wayne Gretzky
+Simone Biles
+Michael Phelps
+Lionel Messi
+Diego Maradona
+Babe Ruth
+Roger Federer
+Nadia Comăneci
+Jesse Owens
+
+[Legendary sports moments]
+Miracle on Ice
+The Rumble in the Jungle
+Hand of God goal | Argentina v England (1986 FIFA World Cup)
+Zidane's headbutt | 2006 FIFA World Cup final
+Leicester City's title | 2015–16 Leicester City F.C. season
+Brazil 1–7 Germany | Brazil v Germany (2014 FIFA World Cup)
+Isner–Mahut match | Isner–Mahut match at the 2010 Wimbledon Championships
+Derek Redmond
+Dick Fosbury
+
+[Olympic trivia]
+Ancient Olympic Games
+Olympic flame
+Art competitions at the Summer Olympics
+Jamaica national bobsleigh team
+Eddie the Eagle
+Eric Moussambani
+1904 Olympic marathon | Athletics at the 1904 Summer Olympics – Men's marathon
+Tug of war at the Summer Olympics
+Paralympic Games
+Winter Olympic Games
+Olympic symbols
+
+[Big tournaments and leagues]
+FIFA World Cup
+Super Bowl
+Tour de France
+Wimbledon | Wimbledon Championships
+NBA Finals
+Stanley Cup
+Rugby World Cup
+Monaco Grand Prix
+Kentucky Derby
+Ryder Cup
+UEFA Champions League
+24 Hours of Le Mans
+America's Cup
+
+[Sports cheaters]
+Lance Armstrong doping case
+Black Sox Scandal
+Deflategate
+Spygate | Spygate (NFL)
+Rosie Ruiz
+Bloodgate
+Ben Johnson | Ben Johnson (Canadian sprinter)
+Houston Astros sign stealing scandal
+Calciopoli
+Boris Onishchenko
+
+[Legendary movie flops]
+Cats | Cats (2019 film)
+The Room
+Battlefield Earth | Battlefield Earth (film)
+Heaven's Gate | Heaven's Gate (film)
+Cutthroat Island
+John Carter | John Carter (film)
+Waterworld
+Howard the Duck | Howard the Duck (film)
+Catwoman | Catwoman (film)
+Gigli
+The Emoji Movie
+Plan 9 from Outer Space
+Morbius | Morbius (film)
+
+[Silly conspiracy theories]
+Flat Earth
+Moon landing conspiracy theories
+Birds Aren't Real
+Paul is dead
+Phantom time hypothesis
+Bielefeld conspiracy
+Shakespeare authorship question
+Hollow Earth
+Atlantis
+
+[Surprising food origins]
+Fortune cookie
+Hawaiian pizza
+Caesar salad
+Nachos
+Potato chip
+Surströmming
+Spam | Spam (food)
+Twinkie
+Ketchup
+Croissant
+Pringles
+Jell-O
+Balut | Balut (food)
+
+[Space oddities]
+Fisher Space Pen
+Voyager Golden Record
+ʻOumuamua
+Wow! signal
+Pluto
+Elon Musk's Tesla Roadster
+Kessler syndrome
+Apollo 13
+Mars Climate Orbiter
+Moon trees
+Great Red Spot
+
+[Famous animals]
+Hachikō
+Dolly | Dolly (sheep)
+Koko | Koko (gorilla)
+Paul the Octopus
+Knut | Knut (polar bear)
+Balto
+Cher Ami
+Wojtek | Wojtek (bear)
+Unsinkable Sam
+Punxsutawney Phil
+Larry | Larry (cat)
+Clever Hans
+
+[Toys and fads]
+Tamagotchi
+Furby
+Beanie Babies
+Rubik's Cube
+Fidget spinner
+Pet Rock
+Pogs | Milk caps (game)
+Silly Bandz
+Bop It
+Tickle Me Elmo
+Slap bracelet
+Lava lamp
+Cabbage Patch Kids
+
+[Weird music history]
+Macarena | Macarena (song)
+Crazy Frog
+Sandstorm | Sandstorm (instrumental)
+Barbie Girl
+Once Upon a Time in Shaolin
+4′33″
+As Slow as Possible
+Loudness war
+Milli Vanilli
+Auto-Tune
+Sleepify
+
+[Cartoons and TV trivia]
+SpongeBob SquarePants
+The Simpsons
+Teletubbies
+Rugrats
+Scooby-Doo
+Courage the Cowardly Dog
+Avatar: The Last Airbender
+Gilligan's Island
+Who Shot Mr. Burns?
+Jumping the shark
+
+[Brand mascots]
+Mr. Peanut
+Ronald McDonald
+Tony the Tiger
+Michelin Man
+Kool-Aid Man
+Energizer Bunny
+Pillsbury Doughboy
+Colonel Sanders
+Mr. Clean
+Chester Cheetah
+Geico Gecko | GEICO Gecko
+Duo the Owl | Duolingo
+
+[Invented languages]
+Klingon | Klingon language
+Esperanto
+Toki Pona
+Dothraki | Dothraki language
+Na'vi | Na'vi language
+Quenya
+Simlish
+Lojban
+Volapük
+Solresol
+Láadan
+Newspeak

@@ -46,6 +46,8 @@ const RULES_PATH := "res://data/game_rules.tres"
 const CATALOG_PATH := "res://data/hack_catalog.tres"
 ## Un fichier de sujets par langue : topics_en.json, topics_fr.json.
 const TOPICS_PATH := "res://data/topics_%s.json"
+## Themes ajoutes a la main, charges en plus, dans toutes les langues.
+const CUSTOM_TOPICS_PATH := "res://data/topics_custom.txt"
 const EMOTES: PackedStringArray = ["clap", "laugh", "boo", "what"]
 const MAX_STROKE_POINTS := 96
 ## Taille maximale d'une image d'ecran envoyee au larpeur, en octets.
@@ -309,15 +311,38 @@ func _load_topics() -> void:
 	var topics_path := TOPICS_PATH % Profile.language
 	if not FileAccess.file_exists(topics_path):
 		topics_path = TOPICS_PATH % "en"
+	var entries: Array = []
 	if FileAccess.file_exists(topics_path):
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(topics_path))
 		if parsed is Dictionary:
-			for entry: Variant in (parsed as Dictionary).get("themes", []):
-				if entry is Dictionary and (entry.get("subjects", []) as Array).size() >= Net.players.size():
-					_themes.append(entry)
+			entries.append_array((parsed as Dictionary).get("themes", []))
+	if FileAccess.file_exists(CUSTOM_TOPICS_PATH):
+		entries.append_array(parse_custom_topics(FileAccess.get_file_as_string(CUSTOM_TOPICS_PATH)))
+	for entry: Variant in entries:
+		if entry is Dictionary and (entry.get("subjects", []) as Array).size() >= Net.players.size():
+			_themes.append(entry)
 	if _themes.is_empty():
 		push_warning("Aucun theme utilisable dans %s : theme de secours." % topics_path)
 		_themes = [_fallback_theme()]
+
+
+## Liste de themes ecrite a la main (voir l'en-tete de topics_custom.txt) :
+## "[Theme]" ouvre un theme, chaque ligne dessous est un sujet, "Nom | Titre wiki" si besoin.
+static func parse_custom_topics(text: String) -> Array:
+	var themes: Array = []
+	for raw: String in text.split("\n"):
+		var line := raw.strip_edges()
+		if line.is_empty() or line.begins_with("#"):
+			continue
+		if line.begins_with("[") and line.ends_with("]"):
+			var theme_name := line.substr(1, line.length() - 2).strip_edges()
+			themes.append({"id": "custom:" + theme_name, "name": theme_name, "subjects": []})
+		elif not themes.is_empty():
+			var parts := line.split("|", true, 1)
+			var subject_name := parts[0].strip_edges()
+			var wiki := parts[1].strip_edges() if parts.size() > 1 else subject_name
+			(themes.back()["subjects"] as Array).append({"name": subject_name, "wiki": wiki})
+	return themes
 
 
 func _fallback_theme() -> Dictionary:

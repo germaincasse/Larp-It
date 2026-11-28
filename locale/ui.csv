@@ -175,3 +175,45 @@ Busy,Occupé
 Away,Absent
 Invisible,Invisible
 Offline,Hors ligne
+How to play,Comment jouer
+"[b]The game[/b]
+Everyone gets the same theme and their own subject. Research it, then give a short talk about it on stage. But one player is the [b]larper[/b]: they get no subject, and spend the research time sabotaging everyone else.
+
+[b]1. Research (%d s)[/b]
+Use the browser on your PC to learn about your subject. Wikipedia is blocked, so dig with Glouglou. Write what you find in the notepad: you can reread it on your phone during your talk.
+
+[b]2. The larper[/b]
+The larper watches everyone's screens and fires hacks at them: pop-ups, captchas, gravity... Hang in there. In the last %d seconds the larper gets their PC back, learns their subject and gets Wikipedia. Then they have to wing it.
+
+[b]3. Talks (%d s each)[/b]
+One by one, everyone goes on stage to present their subject. The speaker can draw on the big screen with markers (keys 1 to 4). The audience reacts live.
+
+[b]4. Vote[/b]
+Rank the best talks (not your own) and point out who you think the larper was.
+
+[b]Points[/b]
+• Your talk ranked 1st / 2nd / 3rd by a voter: %d / %d / %d
+• Catching the larper: %d
+• Larper: %d for each player fooled, +%d if fewer than half caught them
+
+%d rounds, %d to %d players. Highest score wins.","[b]Le jeu[/b]
+Tout le monde reçoit le même thème et son propre sujet. Renseigne-toi, puis fais un court exposé sur scène. Mais un joueur est le [b]larpeur[/b] : il n'a pas de sujet, et passe la recherche à saboter les autres.
+
+[b]1. Recherche (%d s)[/b]
+Utilise le navigateur de ton PC pour te renseigner sur ton sujet. Wikipédia est bloqué, alors fouille avec Glouglou. Note ce que tu trouves dans le bloc-notes : tu pourras le relire sur ton téléphone pendant ton exposé.
+
+[b]2. Le larpeur[/b]
+Le larpeur voit les écrans de tout le monde et leur envoie des hacks : pop-ups, captchas, gravité... Accroche-toi. Dans les %d dernières secondes, le larpeur récupère son PC, découvre son sujet et a droit à Wikipédia. Ensuite, il doit improviser.
+
+[b]3. Exposés (%d s chacun)[/b]
+Chacun son tour, tout le monde monte sur scène pour présenter son sujet. L'orateur peut dessiner sur l'écran géant avec des feutres (touches 1 à 4). Le public réagit en direct.
+
+[b]4. Vote[/b]
+Classe les meilleurs exposés (pas le tien) et désigne celui que tu penses être le larpeur.
+
+[b]Points[/b]
+• Ton exposé classé 1er / 2e / 3e par un votant : %d / %d / %d
+• Démasquer le larpeur : %d
+• Larpeur : %d par joueur dupé, +%d si moins de la moitié l'a démasqué
+
+%d manches, de %d à %d joueurs. Le plus gros score gagne."

@@ -215,10 +215,6 @@
 					"wiki": "Margaret Cavendish"
 				},
 				{
-					"name": "Tarrare",
-					"wiki": "Tarrare"
-				},
-				{
 					"name": "William Buckland",
 					"wiki": "William Buckland"
 				},
@@ -280,12 +276,8 @@
 		},
 		{
 			"id": "guerres_absurdes",
-			"name": "Guerres absurdes",
+			"name": "Guerres absurdes (presque) sans morts",
 			"subjects": [
-				{
-					"name": "Guerre de l'oreille de Jenkins",
-					"wiki": "Guerre de l'oreille de Jenkins"
-				},
 				{
 					"name": "Guerre du cochon",
 					"wiki": "Guerre du cochon"
@@ -295,32 +287,32 @@
 					"wiki": "Guerre des émeus"
 				},
 				{
-					"name": "Guerre de la pâtisserie",
-					"wiki": "Guerre des Pâtisseries"
-				},
-				{
-					"name": "Guerre du seau volé",
-					"wiki": "Guerre du seau volé"
-				},
-				{
-					"name": "Bataille de Karánsebes",
-					"wiki": "Bataille de Karánsebes"
-				},
-				{
-					"name": "Guerre anglo-zanzibarienne",
-					"wiki": "Bombardement de Zanzibar"
-				},
-				{
-					"name": "Guerre du football",
-					"wiki": "Guerre de Cent Heures"
-				},
-				{
 					"name": "Guerre d'Aroostook",
 					"wiki": "Guerre d'Aroostook"
 				},
 				{
 					"name": "Guerre du whisky",
 					"wiki": "Guerre du whisky"
+				},
+				{
+					"name": "Guerre de Toledo",
+					"wiki": "Guerre de Toledo"
+				},
+				{
+					"name": "Guerre de la morue",
+					"wiki": "Guerre de la morue"
+				},
+				{
+					"name": "Guerre du flétan",
+					"wiki": "Guerre du flétan"
+				},
+				{
+					"name": "Conflit de la langouste",
+					"wiki": "Conflit de la langouste entre la France et le Brésil"
+				},
+				{
+					"name": "Guerre de la Marmite",
+					"wiki": "Guerre de la Marmite"
 				}
 			]
 		},
@@ -407,10 +399,6 @@
 					"wiki": "Ekranoplan"
 				},
 				{
-					"name": "Char Maus",
-					"wiki": "Panzerkampfwagen VIII Maus"
-				},
-				{
 					"name": "Tour Wardenclyffe de Tesla",
 					"wiki": "Tour de Tesla"
 				}
@@ -459,52 +447,6 @@
 				{
 					"name": "Boulette d'Avesnes",
 					"wiki": "Boulette d'Avesnes"
-				}
-			]
-		},
-		{
-			"id": "maladies_etranges",
-			"name": "Épidémies et maladies historiques",
-			"subjects": [
-				{
-					"name": "Peste dansante de 1518",
-					"wiki": "Épidémie dansante de 1518"
-				},
-				{
-					"name": "Épidémie de rire du Tanganyika",
-					"wiki": "Scorbut"
-				},
-				{
-					"name": "Sueur anglaise",
-					"wiki": "Suette"
-				},
-				{
-					"name": "Ergotisme",
-					"wiki": "Ergotisme"
-				},
-				{
-					"name": "Kuru",
-					"wiki": "Kuru (maladie)"
-				},
-				{
-					"name": "Encéphalite léthargique",
-					"wiki": "Encéphalite léthargique"
-				},
-				{
-					"name": "Tarentisme",
-					"wiki": "Tarentisme"
-				},
-				{
-					"name": "Peste d'Athènes",
-					"wiki": "Peste d'Athènes"
-				},
-				{
-					"name": "Peste de Justinien",
-					"wiki": "Peste de Justinien"
-				},
-				{
-					"name": "Cocoliztli",
-					"wiki": "Cocoliztli"
 				}
 			]
 		},
@@ -605,8 +547,8 @@
 			"name": "Lieux abandonnés",
 			"subjects": [
 				{
-					"name": "Hashima, l'île cuirassé",
-					"wiki": "Ha-shima"
+					"name": "Spreepark",
+					"wiki": "Spreepark"
 				},
 				{
 					"name": "Kolmanskop",
@@ -631,14 +573,6 @@
 				{
 					"name": "Teufelsberg",
 					"wiki": "Teufelsberg"
-				},
-				{
-					"name": "Belchite",
-					"wiki": "Belchite"
-				},
-				{
-					"name": "Varosha",
-					"wiki": "Varosha"
 				},
 				{
 					"name": "Bodie",
@@ -753,10 +687,6 @@
 				{
 					"name": "Berce du Caucase",
 					"wiki": "Berce du Caucase"
-				},
-				{
-					"name": "Cerbera odollam",
-					"wiki": "Cerbera odollam"
 				},
 				{
 					"name": "Abrus precatorius",
@@ -969,52 +899,6 @@
 			]
 		},
 		{
-			"id": "catastrophes_insolites",
-			"name": "Catastrophes industrielles insolites",
-			"subjects": [
-				{
-					"name": "Grande inondation de mélasse de Boston",
-					"wiki": "Grande inondation de mélasse de Boston"
-				},
-				{
-					"name": "Inondation de bière de Londres",
-					"wiki": "Inondation de bière de Londres"
-				},
-				{
-					"name": "Radium Girls",
-					"wiki": "Radium Girls"
-				},
-				{
-					"name": "Explosion de la poudrière de Delft",
-					"wiki": "Explosion de la poudrière de Delft"
-				},
-				{
-					"name": "Explosion de Halifax",
-					"wiki": "Explosion d'Halifax"
-				},
-				{
-					"name": "Grand smog de Londres",
-					"wiki": "Grand smog de Londres"
-				},
-				{
-					"name": "Accident de Palomares",
-					"wiki": "Accident nucléaire de Palomares"
-				},
-				{
-					"name": "Catastrophe de Seveso",
-					"wiki": "Catastrophe de Seveso"
-				},
-				{
-					"name": "Naufrage du Vasa",
-					"wiki": "Vasa"
-				},
-				{
-					"name": "Pont de Tacoma Narrows",
-					"wiki": "Pont du détroit de Tacoma (1940)"
-				}
-			]
-		},
-		{
 			"id": "traditions",
 			"name": "Traditions populaires déroutantes",
 			"subjects": [
@@ -1087,10 +971,6 @@
 				{
 					"name": "Disparus du phare des Flannan",
 					"wiki": "Phare des îles Flannan"
-				},
-				{
-					"name": "Homme de Somerton",
-					"wiki": "Affaire Taman Shud"
 				},
 				{
 					"name": "Rongorongo",

@@ -215,10 +215,6 @@
 					"wiki": "Margaret Cavendish, Duchess of Newcastle-upon-Tyne"
 				},
 				{
-					"name": "Tarrare",
-					"wiki": "Tarrare"
-				},
-				{
 					"name": "William Buckland",
 					"wiki": "William Buckland"
 				},
@@ -280,12 +276,8 @@
 		},
 		{
 			"id": "guerres_absurdes",
-			"name": "Absurd wars",
+			"name": "Absurd wars where (almost) nobody died",
 			"subjects": [
-				{
-					"name": "War of Jenkins' Ear",
-					"wiki": "War of Jenkins' Ear"
-				},
 				{
 					"name": "Pig War",
 					"wiki": "Pig War (1859)"
@@ -295,32 +287,36 @@
 					"wiki": "Emu War"
 				},
 				{
-					"name": "Pastry War",
-					"wiki": "Pastry War"
-				},
-				{
-					"name": "War of the Bucket",
-					"wiki": "War of the Bucket"
-				},
-				{
-					"name": "Battle of Karánsebes",
-					"wiki": "Battle of Karánsebes"
-				},
-				{
-					"name": "Anglo-Zanzibar War",
-					"wiki": "Anglo-Zanzibar War"
-				},
-				{
-					"name": "Football War",
-					"wiki": "Football War"
-				},
-				{
 					"name": "Aroostook War",
 					"wiki": "Aroostook War"
 				},
 				{
 					"name": "Whisky War",
 					"wiki": "Whisky War"
+				},
+				{
+					"name": "Toledo War",
+					"wiki": "Toledo War"
+				},
+				{
+					"name": "Honey War",
+					"wiki": "Honey War"
+				},
+				{
+					"name": "Cod Wars",
+					"wiki": "Cod Wars"
+				},
+				{
+					"name": "Turbot War",
+					"wiki": "Turbot War"
+				},
+				{
+					"name": "Lobster War",
+					"wiki": "Lobster War"
+				},
+				{
+					"name": "Kettle War",
+					"wiki": "Kettle War"
 				}
 			]
 		},
@@ -403,10 +399,6 @@
 					"wiki": "Caproni Ca.60"
 				},
 				{
-					"name": "Panzer VIII Maus",
-					"wiki": "Panzer VIII Maus"
-				},
-				{
 					"name": "Wardenclyffe Tower",
 					"wiki": "Wardenclyffe Tower"
 				}
@@ -451,52 +443,6 @@
 				{
 					"name": "Livarot",
 					"wiki": "Livarot"
-				}
-			]
-		},
-		{
-			"id": "maladies_etranges",
-			"name": "Historic plagues and diseases",
-			"subjects": [
-				{
-					"name": "Dancing plague of 1518",
-					"wiki": "Dancing plague of 1518"
-				},
-				{
-					"name": "Scurvy",
-					"wiki": "Scurvy"
-				},
-				{
-					"name": "Sweating sickness",
-					"wiki": "Sweating sickness"
-				},
-				{
-					"name": "Ergotism",
-					"wiki": "Ergotism"
-				},
-				{
-					"name": "Kuru",
-					"wiki": "Kuru (disease)"
-				},
-				{
-					"name": "Encephalitis lethargica",
-					"wiki": "Encephalitis lethargica"
-				},
-				{
-					"name": "Tarantism",
-					"wiki": "Tarantism"
-				},
-				{
-					"name": "Plague of Athens",
-					"wiki": "Plague of Athens"
-				},
-				{
-					"name": "Plague of Justinian",
-					"wiki": "Plague of Justinian"
-				},
-				{
-					"name": "Cocoliztli epidemics",
-					"wiki": "Cocoliztli epidemics"
 				}
 			]
 		},
@@ -597,8 +543,8 @@
 			"name": "Abandoned places",
 			"subjects": [
 				{
-					"name": "Hashima Island",
-					"wiki": "Hashima Island"
+					"name": "Spreepark",
+					"wiki": "Spreepark"
 				},
 				{
 					"name": "Kolmanskop",
@@ -623,14 +569,6 @@
 				{
 					"name": "Teufelsberg",
 					"wiki": "Teufelsberg"
-				},
-				{
-					"name": "Belchite",
-					"wiki": "Belchite"
-				},
-				{
-					"name": "Varosha, Famagusta",
-					"wiki": "Varosha, Famagusta"
 				},
 				{
 					"name": "Bodie, California",
@@ -745,10 +683,6 @@
 				{
 					"name": "Heracleum mantegazzianum",
 					"wiki": "Heracleum mantegazzianum"
-				},
-				{
-					"name": "Cerbera odollam",
-					"wiki": "Cerbera odollam"
 				},
 				{
 					"name": "Abrus precatorius",
@@ -957,52 +891,6 @@
 			]
 		},
 		{
-			"id": "catastrophes_insolites",
-			"name": "Unusual industrial disasters",
-			"subjects": [
-				{
-					"name": "Great Molasses Flood",
-					"wiki": "Great Molasses Flood"
-				},
-				{
-					"name": "London Beer Flood",
-					"wiki": "London Beer Flood"
-				},
-				{
-					"name": "Radium Girls",
-					"wiki": "Radium Girls"
-				},
-				{
-					"name": "Delft#Delft Explosion",
-					"wiki": "Delft#Delft Explosion"
-				},
-				{
-					"name": "Halifax Explosion",
-					"wiki": "Halifax Explosion"
-				},
-				{
-					"name": "Great Smog of London",
-					"wiki": "Great Smog of London"
-				},
-				{
-					"name": "1966 Palomares accident",
-					"wiki": "1966 Palomares accident"
-				},
-				{
-					"name": "Seveso disaster",
-					"wiki": "Seveso disaster"
-				},
-				{
-					"name": "Vasa",
-					"wiki": "Vasa (ship)"
-				},
-				{
-					"name": "Tacoma Narrows Bridge",
-					"wiki": "Tacoma Narrows Bridge (1940)"
-				}
-			]
-		},
-		{
 			"id": "traditions",
 			"name": "Baffling folk traditions",
 			"subjects": [
@@ -1075,10 +963,6 @@
 				{
 					"name": "Flannan Isles Lighthouse",
 					"wiki": "Flannan Isles Lighthouse"
-				},
-				{
-					"name": "Somerton Man",
-					"wiki": "Somerton Man"
 				},
 				{
 					"name": "Rongorongo",

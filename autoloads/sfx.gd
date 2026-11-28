@@ -39,7 +39,8 @@ func play_random(prefix: String, count: int, volume_db: float = 0.0) -> void:
 	play("%s_%d" % [prefix, randi_range(1, count)], volume_db, randf_range(0.95, 1.05))
 
 
-func play_loop(sfx_name: String, volume_db: float = 0.0) -> void:
+## `fade` : secondes de fondu d'entree (0 = demarre a plein volume).
+func play_loop(sfx_name: String, volume_db: float = 0.0, fade: float = 0.0) -> void:
 	if _loops.has(sfx_name):
 		return
 	var stream := _get_stream(sfx_name)
@@ -61,14 +62,24 @@ func play_loop(sfx_name: String, volume_db: float = 0.0) -> void:
 	add_child(player)
 	player.play()
 	_loops[sfx_name] = player
+	if fade > 0.0:
+		var target := player.volume_linear
+		player.volume_linear = 0.0
+		create_tween().tween_property(player, "volume_linear", target, fade)
 
 
-func stop_loop(sfx_name: String) -> void:
+## `fade` : secondes de fondu de sortie (0 = coupe net).
+func stop_loop(sfx_name: String, fade: float = 0.0) -> void:
 	if not _loops.has(sfx_name):
 		return
 	var player: AudioStreamPlayer = _loops[sfx_name]
 	_loops.erase(sfx_name)
-	player.queue_free()
+	if fade <= 0.0:
+		player.queue_free()
+		return
+	var tween := create_tween()
+	tween.tween_property(player, "volume_linear", 0.0, fade)
+	tween.tween_callback(player.queue_free)
 
 
 func stop_all_loops() -> void:
