@@ -1,0 +1,64 @@
+#!/bin/sh
+# Compose toutes les images Steam dans art/steam/ : fond facon wallpaper + personnages
+# (cast_<format>.png, rendus par capsule.tscn) + logo. Puis rasterise avec raster.gd.
+# Lancer depuis la racine du depot : sh tools/capsule/compose.sh
+P=$(pwd); O=$P/art/steam
+G="${GODOT:-/c/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe}"
+
+calc() { awk "BEGIN{print $1}"; }
+LOGO=$(sed '1d;$d' "$P/assets/ui/logo.svg")                                  # 940 x 230
+STACK=$(sed '1d;$d' "$P/assets/ui/logo_icon.svg" | grep -v 'fill="url(#bg)"')  # LARP / IT, boite 19..236 x 52..222
+
+# $1 W  $2 H  $3 png des personnages ou ""  $4 calque logo ou ""  $5 assombrissement 0..1
+svg() {
+  cast=""; [ -n "$3" ] && cast="<image x=\"0\" y=\"0\" width=\"$1\" height=\"$2\" xlink:href=\"data:image/png;base64,$(base64 -w0 "$O/$3")\"/>"
+  cat <<EOF
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="$1" height="$2" viewBox="0 0 $1 $2">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4D33B8"/><stop offset="1" stop-color="#1A124D"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FF8CC8" stop-opacity="0.85"/><stop offset="0.45" stop-color="#FF8C52" stop-opacity="0.35"/><stop offset="1" stop-color="#FF8C52" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="$1" height="$2" fill="url(#sky)"/>
+  <g transform="scale($(calc "$1 / 1232") $(calc "$2 / 706"))">
+    <ellipse cx="616" cy="380" rx="560" ry="330" fill="url(#glow)"/>
+    <path d="M0 470 C200 420 380 440 560 470 C760 505 980 450 1232 410 L1232 706 L0 706 Z" fill="#784AED"/>
+    <path d="M0 540 C220 500 420 520 640 545 C860 570 1040 520 1232 500 L1232 706 L0 706 Z" fill="#DC42A8"/>
+    <path d="M0 610 C240 580 460 600 680 620 C900 640 1080 610 1232 590 L1232 706 L0 706 Z" fill="#FF855C"/>
+  </g>
+  $cast
+  <g transform="scale($(calc "$1 / 1232") $(calc "$2 / 706"))">
+    <path d="M0 668 C260 650 520 660 760 676 C960 690 1100 676 1232 664 L1232 706 L0 706 Z" fill="#291A6B"/>
+  </g>
+  <rect width="$1" height="$2" fill="#0B0820" opacity="$5"/>
+$4
+</svg>
+EOF
+}
+# logo horizontal de largeur $1, coin haut-gauche ($2, $3)
+logo() { echo "  <g transform=\"translate($2 $3) scale($(calc "$1 / 940"))\">"; echo "$LOGO"; echo "  </g>"; }
+# logo empile de largeur $1, coin haut-gauche de la boite ($2, $3)
+stack() { s=$(calc "$1 / 217"); echo "  <g transform=\"translate($(calc "$2 - 19 * $s") $(calc "$3 - 52 * $s")) scale($s)\">"; echo "$STACK"; echo "  </g>"; }
+
+svg 1232 706 cast_main.png     "$(logo 940 146 14)" 0            > "$O/capsule_main.svg"
+svg 920 430  cast_header.png   "$(logo 700 110 16)" 0            > "$O/capsule_header.svg"
+svg 462 174  ""                "$(logo 430 16 30)" 0             > "$O/capsule_small.svg"
+svg 748 896  cast_vertical.png "$(stack 500 124 34)" 0            > "$O/capsule_vertical.svg"
+svg 600 900  cast_library.png  "$(stack 440 80 34)" 0            > "$O/library_capsule.svg"
+svg 3840 1240 cast_hero.png    "" 0                              > "$O/library_hero.svg"
+svg 1438 810 ""                "" 0.35                           > "$O/page_background.svg"
+# icone d'application : carre plein (Steam remplace la transparence par du noir)
+sed 's|<rect x="4" y="4" width="248" height="248" rx="58"|<rect x="0" y="0" width="256" height="256"|' "$P/assets/ui/logo_icon.svg" > "$O/app_icon.svg"
+
+R="$P/tools/capsule/raster.gd"
+"$G" --headless --path "$P" --script "$R" -- 1 \
+  "$O/capsule_main.svg" "$O/capsule_main.png" "$O/capsule_header.svg" "$O/capsule_header.png" \
+  "$O/capsule_small.svg" "$O/capsule_small.png" "$O/capsule_vertical.svg" "$O/capsule_vertical.png" \
+  "$O/library_capsule.svg" "$O/library_capsule.png" "$O/library_hero.svg" "$O/library_hero.png" \
+  "$O/page_background.svg" "$O/page_background.png" 2>&1 | grep -- "->"
+"$G" --headless --path "$P" --script "$R" -- 1.3617 "$P/assets/ui/logo.svg" "$O/library_logo.png" 2>&1 | grep -- "->"
+"$G" --headless --path "$P" --script "$R" -- 2 "$P/assets/ui/logo_icon.svg" "$O/shortcut_icon.png" 2>&1 | grep -- "->"
+"$G" --headless --path "$P" --script "$R" -- 0.71875 "$O/app_icon.svg" "$O/app_icon.jpg" 2>&1 | grep -- "->"
