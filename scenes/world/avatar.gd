@@ -138,10 +138,15 @@ var _propeller: Node3D
 var _name_base: Vector3
 var _camera_base: Vector3
 var _phone_base: Vector3
+## Hauteur du nom : celle de la pose (assis plus bas), plus le decalage que NameTags ajoute
+## pour qu'il ne chevauche pas celui d'un voisin.
+var _name_lift := 0.0
+var _name_offset := 0.0
 
 
 func _ready() -> void:
 	_name_base = _name_label.position
+	add_to_group(&"avatars")
 	_camera_base = _camera_point.position
 	_phone_base = _phone.position
 	_propeller = _hats.get_node_or_null(^"propeller/Blades") as Node3D
@@ -453,9 +458,31 @@ func _apply_rig() -> void:
 	# La lueur de l'ecran suit le telephone et eclaire la tete par en dessous.
 	_phone_glow.position = _body.transform * (_phone_pivot.transform * (_phone.transform * PHONE_GLOW_OFFSET))
 	_phone_glow.visible = _phone.visible
-	_name_label.position = _name_base + Vector3(0.0, lift, 0.0)
+	_name_lift = lift
+	_name_label.position = _name_base + Vector3(0.0, lift + _name_offset, 0.0)
 	_camera_point.position = _camera_base + Vector3(0.0, lift, 0.0)
 	# La marche et le micro dependent de ce qui vient d'etre pose (phase du pas, tete) :
 	# le squelette se recale apres.
 	if _walk_amount > 0.01 or mic_shown:
 		_apply_pose()
+
+
+## Etiquette du nom (pour NameTags, qui evite que deux noms se chevauchent a l'ecran).
+func name_tag() -> Label3D:
+	return _name_label
+
+
+## Point du monde ou le nom se tient sans decalage (au-dessus de la tete, selon la pose).
+func name_tag_anchor() -> Vector3:
+	return global_transform * (_name_base + Vector3(0.0, _name_lift, 0.0))
+
+
+## Remonte le nom de `meters` au-dessus de sa place normale.
+func set_name_offset(meters: float) -> void:
+	_name_offset = meters
+	if is_node_ready():
+		_name_label.position = _name_base + Vector3(0.0, _name_lift + meters, 0.0)
+
+
+func get_name_offset() -> float:
+	return _name_offset

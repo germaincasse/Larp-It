@@ -76,6 +76,63 @@ resource_local_to_scene = true
 shading_mode = 0
 albedo_color = Color(0.23, 0.43, 0.85, 1)
 
+[sub_resource type="BoxShape3D" id="box_Floor"]
+size = Vector3(16, 0.2, 13)
+
+[sub_resource type="BoxShape3D" id="box_WallBack"]
+size = Vector3(16, 4, 0.2)
+
+[sub_resource type="BoxShape3D" id="box_WallFront"]
+size = Vector3(2.525, 4, 0.2)
+
+[sub_resource type="BoxShape3D" id="box_WallFrontRight"]
+size = Vector3(12.525, 4, 0.2)
+
+[sub_resource type="BoxShape3D" id="box_WallFrontTop"]
+size = Vector3(0.95, 1.95, 0.2)
+
+[sub_resource type="BoxShape3D" id="box_DoorLeaf"]
+size = Vector3(0.06, 2.1, 0.95)
+
+[sub_resource type="BoxShape3D" id="box_WallLeft"]
+size = Vector3(0.2, 4, 13)
+
+[sub_resource type="BoxShape3D" id="box_WallRight"]
+size = Vector3(0.2, 4, 13)
+
+[sub_resource type="BoxShape3D" id="box_Desks"]
+size = Vector3(6.7, 1.2, 1.95)
+
+[sub_resource type="BoxShape3D" id="box_Kitchenette"]
+size = Vector3(3.9, 2.2, 0.65)
+
+[sub_resource type="BoxShape3D" id="box_BackShelves"]
+size = Vector3(3.65, 2.2, 0.42)
+
+[sub_resource type="BoxShape3D" id="box_Plant"]
+size = Vector3(0.5, 1.1, 0.5)
+
+[sub_resource type="BoxShape3D" id="box_LeftShelves"]
+size = Vector3(0.42, 2.2, 6.05)
+
+[sub_resource type="BoxShape3D" id="box_WaterCooler"]
+size = Vector3(0.45, 1.5, 0.45)
+
+[sub_resource type="BoxShape3D" id="box_PingPong"]
+size = Vector3(2.9, 0.9, 1.75)
+
+[sub_resource type="BoxShape3D" id="box_Sofa"]
+size = Vector3(2.1, 0.9, 0.95)
+
+[sub_resource type="BoxShape3D" id="box_CoffeeTable"]
+size = Vector3(1.05, 0.5, 0.6)
+
+[sub_resource type="BoxShape3D" id="box_Printer"]
+size = Vector3(0.75, 1, 0.55)
+
+[sub_resource type="BoxShape3D" id="box_TrashBin"]
+size = Vector3(0.36, 0.45, 0.36)
+
 [node name="CdiRoom" type="Node3D" unique_id=1712547155]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=851621288]
@@ -367,6 +424,85 @@ width = 119.59999
 [node name="OverviewCamera" type="Camera3D" parent="." unique_id=492812428]
 transform = Transform3D(0.67375386, 0.22210841, -0.70478624, 0, 0.9537596, 0.3005706, 0.73895586, -0.20251061, 0.6425992, -6.2, 2.9, 5)
 fov = 68.0
+
+
+[node name="Collision" type="StaticBody3D" parent="." unique_id=1938471201]
+
+[node name="Floor" type="CollisionShape3D" parent="Collision" unique_id=1938471202]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("box_Floor")
+
+[node name="WallBack" type="CollisionShape3D" parent="Collision" unique_id=1938471203]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -5.6)
+shape = SubResource("box_WallBack")
+
+[node name="WallFront" type="CollisionShape3D" parent="Collision" unique_id=1938471204]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7375, 2, 5.6)
+shape = SubResource("box_WallFront")
+
+[node name="WallFrontRight" type="CollisionShape3D" parent="Collision" unique_id=1938471301]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7375, 2, 5.6)
+shape = SubResource("box_WallFrontRight")
+
+[node name="WallFrontTop" type="CollisionShape3D" parent="Collision" unique_id=1938471302]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 3.025, 5.6)
+shape = SubResource("box_WallFrontTop")
+
+[node name="DoorLeaf" type="CollisionShape3D" parent="Collision" unique_id=1938471303]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.445, 1.05, 5.975)
+shape = SubResource("box_DoorLeaf")
+
+[node name="WallLeft" type="CollisionShape3D" parent="Collision" unique_id=1938471205]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 2, 0)
+shape = SubResource("box_WallLeft")
+
+[node name="WallRight" type="CollisionShape3D" parent="Collision" unique_id=1938471206]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.1, 2, 0)
+shape = SubResource("box_WallRight")
+
+[node name="Desks" type="CollisionShape3D" parent="Collision" unique_id=1938471207]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("box_Desks")
+
+[node name="Kitchenette" type="CollisionShape3D" parent="Collision" unique_id=1938471208]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.72, 1.1, -5.18)
+shape = SubResource("box_Kitchenette")
+
+[node name="BackShelves" type="CollisionShape3D" parent="Collision" unique_id=1938471209]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 1.1, -5.29)
+shape = SubResource("box_BackShelves")
+
+[node name="Plant" type="CollisionShape3D" parent="Collision" unique_id=1938471210]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0.55, -4.9)
+shape = SubResource("box_Plant")
+
+[node name="LeftShelves" type="CollisionShape3D" parent="Collision" unique_id=1938471211]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.79, 1.1, -1.2)
+shape = SubResource("box_LeftShelves")
+
+[node name="WaterCooler" type="CollisionShape3D" parent="Collision" unique_id=1938471212]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.95, 0.75, -5.25)
+shape = SubResource("box_WaterCooler")
+
+[node name="PingPong" type="CollisionShape3D" parent="Collision" unique_id=1938471213]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.45, 3.85)
+shape = SubResource("box_PingPong")
+
+[node name="Sofa" type="CollisionShape3D" parent="Collision" unique_id=1938471214]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.45, 4.9)
+shape = SubResource("box_Sofa")
+
+[node name="CoffeeTable" type="CollisionShape3D" parent="Collision" unique_id=1938471215]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.25, 3.85)
+shape = SubResource("box_CoffeeTable")
+
+[node name="Printer" type="CollisionShape3D" parent="Collision" unique_id=1938471216]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0.5, 5.1)
+shape = SubResource("box_Printer")
+
+[node name="TrashBin" type="CollisionShape3D" parent="Collision" unique_id=1938471217]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 0.22, 2.3)
+shape = SubResource("box_TrashBin")
 
 [editable path="Stations/Station0"]
 [editable path="Stations/Station1"]

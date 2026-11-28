@@ -22,6 +22,8 @@ extends Resource
 @export_range(0.0, 6.0) var spin: float = 1.5
 ## Le lancer part un peu au-dessus de la visee, en degres, pour une belle cloche.
 @export_range(0.0, 30.0) var loft: float = 6.0
+## Au sol, l'objet roule tout droit en ralentissant au lieu de s'arreter (boule de bowling).
+@export var rolls: bool = false
 
 @export_group("Impact")
 ## Tache laissee a l'impact (un .glb a plat, normale vers +Y). Vide : l'objet reste pose

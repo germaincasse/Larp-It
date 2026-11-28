@@ -5,6 +5,15 @@
 [ext_resource type="PackedScene" path="res://scenes/lobby/lobby_ui.tscn" id="3_lobby"]
 [ext_resource type="PackedScene" path="res://scenes/desktop/desktop.tscn" id="4_desktop"]
 [ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="5_theme"]
+[ext_resource type="Script" path="res://scenes/talk/walker.gd" id="6_walker"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/footprints.svg" id="7_walk"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse.svg" id="8_mouse"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/armchair.svg" id="9_sit"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/hand.svg" id="10_hand"]
+
+[sub_resource type="CapsuleShape3D" id="walker_capsule"]
+radius = 0.25
+height = 1.9
 
 [node name="CdiPhase" type="Node3D"]
 script = ExtResource("1_script")
@@ -17,6 +26,16 @@ unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 6)
 current = true
 fov = 60.0
+
+[node name="Walker" type="CharacterBody3D" parent="."]
+unique_name_in_owner = true
+collision_layer = 0
+floor_snap_length = 0.3
+script = ExtResource("6_walker")
+
+[node name="Shape" type="CollisionShape3D" parent="Walker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("walker_capsule")
 
 [node name="UI" type="CanvasLayer" parent="."]
 
@@ -83,6 +102,183 @@ text = "Topic"
 horizontal_alignment = 1
 autowrap_mode = 3
 
+
+[node name="WalkHud" type="HBoxContainer" parent="UI"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -92.0
+offset_right = 400.0
+offset_bottom = -32.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("5_theme")
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="MovePill" type="PanelContainer" parent="UI/WalkHud"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="UI/WalkHud/MovePill"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Key" type="PanelContainer" parent="UI/WalkHud/MovePill/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKey"
+
+[node name="MoveKeysLabel" type="Label" parent="UI/WalkHud/MovePill/HBox/Key"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudKeyLabel"
+text = "ZQSD"
+
+[node name="Icon" type="TextureRect" parent="UI/WalkHud/MovePill/HBox"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("7_walk")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MousePill" type="PanelContainer" parent="UI/WalkHud"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="UI/WalkHud/MousePill"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Key" type="PanelContainer" parent="UI/WalkHud/MousePill/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKey"
+
+[node name="MouseKeyLabel" type="Label" parent="UI/WalkHud/MousePill/HBox/Key"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudKeyLabel"
+text = "Esc"
+
+[node name="Icon" type="TextureRect" parent="UI/WalkHud/MousePill/HBox"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("8_mouse")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SitPill" type="PanelContainer" parent="UI/WalkHud"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="UI/WalkHud/SitPill"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Key" type="PanelContainer" parent="UI/WalkHud/SitPill/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKey"
+
+[node name="SitKeyLabel" type="Label" parent="UI/WalkHud/SitPill/HBox/Key"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudKeyLabel"
+text = "C"
+
+[node name="Icon" type="TextureRect" parent="UI/WalkHud/SitPill/HBox"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("9_sit")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PickPill" type="PanelContainer" parent="UI/WalkHud"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="UI/WalkHud/PickPill"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Key" type="PanelContainer" parent="UI/WalkHud/PickPill/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKey"
+
+[node name="Label" type="Label" parent="UI/WalkHud/PickPill/HBox/Key"]
+layout_mode = 2
+theme_type_variation = &"HudKeyLabel"
+text = "E"
+
+[node name="Icon" type="TextureRect" parent="UI/WalkHud/PickPill/HBox"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("10_hand")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="InventoryBar" type="PanelContainer" parent="UI/WalkHud"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="Items" type="HBoxContainer" parent="UI/WalkHud/InventoryBar"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="FoundToast" type="Label" parent="UI"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -400.0
+offset_top = 120.0
+offset_right = 400.0
+offset_bottom = 180.0
+grow_horizontal = 2
+theme = ExtResource("5_theme")
+theme_type_variation = &"BigWhite"
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
 [node name="Desktop" parent="UI" instance=ExtResource("4_desktop")]
 unique_name_in_owner = true
 visible = false

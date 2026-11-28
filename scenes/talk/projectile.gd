@@ -27,6 +27,11 @@ const GRAVITY: float = 14.0
 @export_range(0.1, 1.0) var avatar_splat_scale: float = 0.55
 ## Le son d'un impact baisse de tant de decibels par metre de distance a la camera.
 @export var sound_falloff_db: float = 0.9
+## Objet qui roule (ThrowableDef.rolls) : ralentissement au sol (m/s par seconde), rayon,
+## et hauteur au-dessus du centre a laquelle il cherche les jambes des bonshommes.
+@export var roll_friction: float = 1.2
+@export var roll_radius: float = 0.12
+@export var roll_hit_height: float = 0.3
 
 var definition: ThrowableDef
 var thrower_id := 0
@@ -38,6 +43,7 @@ var _age := 0.0
 var _bounces := 0
 var _spin_axis := Vector3.RIGHT
 var _model: Node3D
+var _rolling := false
 
 
 ## Lance l'objet. A appeler une fois le noeud dans l'arbre. `targets` : les bonshommes
@@ -62,6 +68,9 @@ func _physics_process(delta: float) -> void:
 	_age += delta
 	if _age > max_flight_time:
 		queue_free()
+		return
+	if _rolling:
+		_roll(delta)
 		return
 	var from := global_position
 	_velocity.y -= GRAVITY * definition.gravity_scale * delta
@@ -91,6 +100,11 @@ func _hit(point: Vector3, normal: Vector3, avatar: Avatar, on_head: bool) -> voi
 		return
 	# Objet sans tache : il rebondit sur les gens et sur les murs, et reste pose par terre.
 	var on_ground := avatar == null and normal.y > 0.6
+	if on_ground and definition.rolls and Vector2(_velocity.x, _velocity.z).length() > 0.5:
+		_rolling = true
+		_velocity.y = 0.0
+		global_position = point + Vector3.UP * roll_radius
+		return
 	if on_ground and (_bounces >= 2 or _velocity.length() < 3.0):
 		_flying = false
 		global_position = point + normal * rest_height
@@ -137,3 +151,41 @@ func _play(sound: String, volume_db: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	var distance := camera.global_position.distance_to(global_position) if camera != null else 0.0
 	Sfx.play(sound, volume_db - distance * sound_falloff_db, randf_range(0.92, 1.08))
+
+
+## Au sol : tout droit en ralentissant, en suivant le sol (pentes, marches), en rebondissant
+## sur les murs et en fauchant les bonshommes. Du vide sous lui : il retombe.
+func _roll(delta: float) -> void:
+	var flat := Vector3(_velocity.x, 0.0, _velocity.z)
+	var speed := move_toward(flat.length(), 0.0, roll_friction * delta)
+	if speed < 0.3:
+		_rolling = false
+		_flying = false
+		_fade_after(definition.stay_time)
+		return
+	_velocity = flat.normalized() * speed
+	var from := global_position
+	var to := from + _velocity * delta
+	var lift := Vector3.UP * roll_hit_height
+	for avatar in _targets:
+		if not is_instance_valid(avatar):
+			continue
+		var touched := avatar.hit_by(from + lift, to + lift)
+		if not touched.is_empty():
+			_hit(touched["position"], touched["normal"], avatar, false)
+			_velocity.y = 0.0
+			return
+	var space := get_world_3d().direct_space_state
+	var wall := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to + flat.normalized() * roll_radius, 1))
+	if not wall.is_empty() and (wall["normal"] as Vector3).y < 0.6:
+		_velocity = _velocity.bounce(wall["normal"]) * 0.5
+		_velocity.y = 0.0
+		return
+	var ground := space.intersect_ray(PhysicsRayQueryParameters3D.create(to + Vector3.UP * 0.3, to + Vector3.DOWN * 0.5, 1))
+	if ground.is_empty():
+		_rolling = false  # bord de la scene : il tombe
+		global_position = to
+		return
+	global_position = (ground["position"] as Vector3) + Vector3.UP * roll_radius
+	if _model != null and speed > 0.0:
+		_model.rotate(Vector3.UP.cross(_velocity.normalized()).normalized(), speed * delta / roll_radius)

@@ -41,6 +41,15 @@ signal item_thrown(player_id: int, item_id: StringName, origin: Vector3, velocit
 signal chat_message(author: String, text: String, color: Color)
 ## Un joueur sort ou range son telephone pendant un expose.
 signal phone_updated(player_id: int, raised: bool)
+## Les objets du joueur local ont change (Items, ramasses dans l'aile de bureaux).
+signal inventory_changed
+## Un objet de l'aile vient d'etre ramasse par quelqu'un : il disparait chez tout le monde.
+signal wing_item_taken(index: int, player_id: int)
+## Un joueur vient d'utiliser un objet (sur `target_id`, 0 = personne). `data` : precisions
+## (identifiant de la video pour l'enceinte, depart et vitesse pour la boule de bowling).
+signal item_used(item: StringName, user_id: int, target_id: int, data: String)
+## Etat d'un joueur : "down" (a terre), "stapled" (agrafe a sa place) ou "" (libre).
+signal player_status(player_id: int, status: String, seconds: float)
 
 enum Phase { LOBBY, INTRO, RESEARCH, TALK_INTRO, TALK, VOTE, RESULTS, FINAL }
 ## Role que l'hote s'impose pour tester une partie avec des bots (bouton du lobby).
@@ -93,6 +102,8 @@ var is_larper := false
 var watched := false
 var theme := ""
 var subject := ""
+## Titre de l'article Wikipedia du sujet (pour la cle USB), dans la langue de la partie.
+var subject_wiki := ""
 ## (larpeur) vrai quand il a recupere son PC et connait son sujet.
 var larper_unlocked := false
 ## Notes prises dans le bloc-notes, relues pendant l'expose.
@@ -101,6 +112,12 @@ var has_voted := false
 ## (larpeur) id de hack -> instant (Time.get_ticks_msec) ou il redevient disponible.
 var hack_ready_at: Dictionary = {}
 var hack_global_ready_at := 0
+## Graine de l'aile de bureaux de la manche (OfficeWing), envoyee avec l'INTRO.
+var wing_seed := 0
+## Emplacements de l'aile deja ramasses cette manche (index -> vrai).
+var wing_taken: Dictionary = {}
+## Objets du joueur local, dans l'ordre ou il les a ramasses (au plus Items.CAPACITY).
+var inventory: Array[StringName] = []
 
 # --- Etat prive de l'hote ---
 ## Role de test choisi dans le lobby. Ne compte que s'il y a des bots dans la partie.
@@ -121,6 +138,8 @@ var _srv_last_throw: Dictionary = {}  ## id du joueur -> instant (ms) de son der
 ## Themes et sujets ecartes par l'hote dans les reglages du lobby (cles : topic_key()).
 var _disabled_topics: Dictionary = {}
 var _default_cooldowns: Dictionary = {}  ## id du hack -> recharge d'origine (hack_catalog.tres)
+var _srv_spawns: Array = []  ## emplacements d'objets de l'aile de la manche (OfficeWing.plan)
+var _srv_inventories: Dictionary = {}  ## id du joueur -> Array[StringName]
 
 @onready var _image_fetcher: SubjectImageFetcher = SubjectImageFetcher.new()
 
@@ -219,6 +238,9 @@ func start_game() -> void:
 	for id in Net.player_ids():
 		start_scores[id] = 0
 	scores = start_scores
+	_srv_inventories.clear()
+	for id in Net.player_ids():
+		_rpc_inventory.rpc_id(id, PackedStringArray())
 	SteamService.set_lobby_joinable(false)
 	_start_round(0)
 
@@ -527,12 +549,15 @@ func _start_round(index: int) -> void:
 
 	for id in ids:
 		if id == _larper_id:
-			_rpc_brief.rpc_id(id, true, "", "")
+			_rpc_brief.rpc_id(id, true, "", "", "")
 		else:
-			_rpc_brief.rpc_id(id, false, str(picked_theme["name"]), str(_assignments[id]["name"]))
+			_rpc_brief.rpc_id(id, false, str(picked_theme["name"]), str(_assignments[id]["name"]),
+				str(_assignments[id]["wiki"]))
+	var new_wing_seed := randi()
+	_srv_spawns = OfficeWing.plan(new_wing_seed, true)["spawns"]
 	_set_phase(Phase.INTRO, rules.intro_time, {
 		"round": index, "rounds": rules.rounds, "scores": scores,
-		"larper_window": rules.larper_window, "lang": content_lang,
+		"larper_window": rules.larper_window, "lang": content_lang, "wing_seed": new_wing_seed,
 	})
 	_fetch_images()
 
@@ -552,7 +577,8 @@ func _unlock_larper() -> void:
 	if not Net.players.has(_larper_id):
 		return
 	var theme_name := str(_theme_of_round()["name"])
-	_rpc_larper_unlock.rpc_id(_larper_id, theme_name, str(_assignments[_larper_id]["name"]))
+	_rpc_larper_unlock.rpc_id(_larper_id, theme_name, str(_assignments[_larper_id]["name"]),
+		str(_assignments[_larper_id]["wiki"]))
 
 
 func _theme_of_round() -> Dictionary:
@@ -713,10 +739,11 @@ func _rpc_config(new_rounds: int) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _rpc_brief(larper: bool, theme_name: String, subject_name: String) -> void:
+func _rpc_brief(larper: bool, theme_name: String, subject_name: String, wiki_title: String) -> void:
 	is_larper = larper
 	theme = theme_name
 	subject = subject_name
+	subject_wiki = wiki_title
 	larper_unlocked = false
 	watched = false
 	notes = ""
@@ -727,9 +754,10 @@ func _rpc_brief(larper: bool, theme_name: String, subject_name: String) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _rpc_larper_unlock(theme_name: String, subject_name: String) -> void:
+func _rpc_larper_unlock(theme_name: String, subject_name: String, wiki_title: String) -> void:
 	theme = theme_name
 	subject = subject_name
+	subject_wiki = wiki_title
 	larper_unlocked = true
 	brief_changed.emit()
 
@@ -743,6 +771,8 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 			scores = data["scores"]
 			rules.larper_window = float(data["larper_window"])
 			content_lang = str(data.get("lang", "en"))
+			wing_seed = int(data.get("wing_seed", 0))
+			wing_taken = {}
 			results = {}
 		Phase.TALK_INTRO:
 			talk_index = int(data["index"])
@@ -985,6 +1015,8 @@ func _decode_image(bytes: PackedByteArray) -> Texture2D:
 
 
 func _reset_round_state() -> void:
+	inventory.clear()
+	wing_taken = {}
 	is_larper = false
 	theme = ""
 	subject = ""
@@ -1007,3 +1039,112 @@ func _reset_to_lobby() -> void:
 	phase = Phase.LOBBY
 	time_left = 0.0
 	phase_changed.emit(phase)
+
+
+# =============================================================================
+# Objets de l'aile de bureaux (Items, OfficeWing)
+# =============================================================================
+
+## Ramasse l'objet de l'emplacement `index` de l'aile (pendant la recherche).
+func request_pickup(index: int) -> void:
+	_req_pickup.rpc_id(1, index)
+
+
+## Utilise un objet du joueur local, sur `target_id` (0 = personne ou soi-meme).
+func request_use(item: StringName, target_id: int = 0, data: String = "") -> void:
+	_req_use.rpc_id(1, String(item), target_id, data)
+
+
+## Le joueur local annonce son etat ("down" : renverse par une boule de bowling ;
+## "" : il s'est decolle d'une agrafe).
+func report_status(status: String, seconds: float = 0.0) -> void:
+	_req_status.rpc_id(1, status, seconds)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _req_pickup(index: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	if phase != Phase.RESEARCH or not Net.players.has(sender) or wing_taken.has(index):
+		return
+	if index < 0 or index >= _srv_spawns.size():
+		return
+	var owned: Array = _srv_inventories.get(sender, [])
+	if owned.size() >= Items.CAPACITY:
+		return
+	owned.append(_srv_spawns[index]["item"])
+	_srv_inventories[sender] = owned
+	_rpc_wing_taken.rpc(index, sender)
+	_send_inventory(sender)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _req_use(item_name: String, target_id: int, data: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	var item := StringName(item_name)
+	var owned: Array = _srv_inventories.get(sender, [])
+	if not Net.players.has(sender) or item not in owned:
+		return
+	# La cle USB se branche sur le PC pendant la recherche ; le reste sert pendant les
+	# exposes, et seulement dans le public.
+	if item == Items.USB:
+		if phase != Phase.RESEARCH:
+			return
+	elif phase != Phase.TALK or sender == speaker_id:
+		return
+	if target_id != 0 and not Net.players.has(target_id):
+		return
+	match item:
+		Items.SPEAKER:
+			data = Items.youtube_id(data)
+			if data.is_empty():
+				return
+		Items.BOWLING_BALL:
+			if data.length() > 200 or data.split(",").size() != 6:
+				return
+		_:
+			data = ""
+	owned.erase(item)
+	_send_inventory(sender)
+	_rpc_item_used.rpc(item_name, sender, target_id, data)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _req_status(status: String, seconds: float) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	if Net.players.has(sender) and status in ["down", ""] and is_finite(seconds):
+		_rpc_status.rpc(sender, status, clampf(seconds, 0.0, 10.0))
+
+
+func _send_inventory(id: int) -> void:
+	_rpc_inventory.rpc_id(id, PackedStringArray(_srv_inventories.get(id, [])))
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_inventory(items: PackedStringArray) -> void:
+	inventory.clear()
+	for item in items:
+		if Items.is_item(StringName(item)):
+			inventory.append(StringName(item))
+	inventory_changed.emit()
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_wing_taken(index: int, player_id: int) -> void:
+	wing_taken[index] = true
+	wing_item_taken.emit(index, player_id)
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_item_used(item_name: String, user_id: int, target_id: int, data: String) -> void:
+	item_used.emit(StringName(item_name), user_id, target_id, data)
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_status(player_id: int, status: String, seconds: float) -> void:
+	player_status.emit(player_id, status, seconds)

@@ -29,6 +29,8 @@ var sfx_volume: float = 1.0
 ## Vitesse du regard a la souris : 1 = normale, 2 = deux fois plus vive.
 var mouse_sensitivity: float = 1.0
 var fullscreen: bool = false
+## Chat vocal : le micro est ouvert (voir l'autoload Voice).
+var voice_enabled: bool = true
 
 var _read_only := false
 
@@ -101,6 +103,12 @@ func set_fullscreen(enabled: bool) -> void:
 	save()
 
 
+func set_voice_enabled(enabled: bool) -> void:
+	voice_enabled = enabled
+	save()
+	changed.emit()
+
+
 ## Regle le volume des bus "Music" et "Sfx" (default_bus_layout.tres).
 func _apply_audio() -> void:
 	for entry: Array in [[&"Music", music_volume], [&"Sfx", sfx_volume]]:
@@ -160,6 +168,7 @@ func save() -> void:
 	cfg.set_value("settings", "sfx_volume", sfx_volume)
 	cfg.set_value("settings", "mouse_sensitivity", mouse_sensitivity)
 	cfg.set_value("settings", "fullscreen", fullscreen)
+	cfg.set_value("settings", "voice_enabled", voice_enabled)
 	cfg.save(SAVE_PATH)
 
 
@@ -178,6 +187,7 @@ func _load() -> void:
 	sfx_volume = clampf(float(cfg.get_value("settings", "sfx_volume", sfx_volume)), 0.0, 1.0)
 	mouse_sensitivity = clampf(float(cfg.get_value("settings", "mouse_sensitivity", mouse_sensitivity)), 0.2, 3.0)
 	fullscreen = bool(cfg.get_value("settings", "fullscreen", fullscreen))
+	voice_enabled = bool(cfg.get_value("settings", "voice_enabled", voice_enabled))
 	var saved: Variant = cfg.get_value("player", "unlocked_hats", STARTER_HATS)
 	if saved is PackedStringArray or saved is Array:
 		for hat_id: String in saved:

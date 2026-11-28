@@ -602,3 +602,11 @@ func _clear_page_hacks() -> void:
 			(effect as HackEffect).finish()
 		else:
 			effect.queue_free()
+
+
+## Oublie les pages Wikipedia deja lues : quand la cle USB est retiree, revenir en arriere
+## ne doit pas les rouvrir.
+func forget_wikipedia() -> void:
+	for url: String in _cache.keys():
+		if WebSearch.is_wikipedia(url):
+			_cache.erase(url)

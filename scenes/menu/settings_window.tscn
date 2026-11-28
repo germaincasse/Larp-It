@@ -8,10 +8,11 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/volume-2.svg" id="6_sounds"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse.svg" id="7_mouse"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/maximize-2.svg" id="8_fullscreen"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/mic.svg" id="9_voice"]
 
 [node name="SettingsWindow" instance=ExtResource("1_window")]
 offset_right = 640.0
-offset_bottom = 400.0
+offset_bottom = 470.0
 script = ExtResource("2_script")
 title = "Settings"
 icon = ExtResource("3_icon")
@@ -155,6 +156,30 @@ size_flags_horizontal = 3
 text = "Fullscreen"
 
 [node name="FullscreenCheck" type="CheckButton" parent="VBox/Content/Rows/FullscreenRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+
+[node name="VoiceRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Rows/VoiceRow"]
+modulate = Color(0.09, 0.1, 0.13, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("9_voice")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="VBox/Content/Rows/VoiceRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Voice chat"
+
+[node name="VoiceCheck" type="CheckButton" parent="VBox/Content/Rows/VoiceRow"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0

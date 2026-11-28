@@ -28,6 +28,10 @@ var _live_tween: Tween
 @onready var _items: HBoxContainer = %Items
 @onready var _sit_hint: Control = %SitHint
 
+## Emplacements des objets lancables (1 a 4) ; ceux de l'inventaire (5 a 8) viennent apres.
+var _base_slots := 0
+var _selected := 0
+
 
 func _ready() -> void:
 	# Un emplacement par objet du catalogue ; ceux en trop restent caches.
@@ -37,6 +41,9 @@ func _ready() -> void:
 		(slots[i] as Control).visible = known
 		if known:
 			(slots[i].get_node("Icon") as TextureRect).texture = Game.throwables.items[i].icon
+	_base_slots = _items.get_child_count()
+	Game.inventory_changed.connect(_refresh_inventory)
+	_refresh_inventory()
 	set_item(0)
 	($Actions/Move/HBox/Key/Label as Label).text = TalkHud.move_keys_label()
 	Game.chat_message.connect(add_message)
@@ -70,9 +77,26 @@ func set_viewers(count: int) -> void:
 
 ## Met en avant l'objet que le spectateur va lancer (0 = le premier).
 func set_item(index: int) -> void:
+	_selected = index
 	var slots := _items.get_children()
 	for i in slots.size():
-		(slots[i] as Control).modulate.a = 1.0 if i == index else 0.4
+		var slot_index := i if i < _base_slots else 4 + i - _base_slots
+		(slots[i] as Control).modulate.a = 1.0 if slot_index == index else 0.4
+
+
+## Objets de l'aile de bureaux portes par le joueur : un emplacement par objet, touches 5 a 8.
+func _refresh_inventory() -> void:
+	var slots := _items.get_children()
+	for i in range(slots.size() - 1, _base_slots - 1, -1):
+		_items.remove_child(slots[i])
+		slots[i].queue_free()
+	for k in Game.inventory.size():
+		var slot := slots[0].duplicate() as Control
+		slot.visible = true
+		(slot.get_node("Key/Label") as Label).text = str(5 + k)
+		(slot.get_node("Icon") as TextureRect).texture = Items.icon(Game.inventory[k])
+		_items.add_child(slot)
+	set_item(_selected)
 
 
 ## Montre le rappel de la touche pour se rasseoir (le joueur est pres de son siege).

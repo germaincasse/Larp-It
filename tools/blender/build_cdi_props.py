@@ -29,6 +29,9 @@ ROOM_X = 7.0
 ROOM_Z = 5.5
 ROOM_H = 3.2
 WINDOWS_Z = (-3.5, 0.0, 3.5)
+# Porte du mur avant (x de son centre) et hauteur de l'ouverture.
+DOOR_X = -5.0
+DOOR_H = 2.05
 
 WOOD_LO = (0.62, 0.38, 0.22)
 WOOD_HI = (0.88, 0.6, 0.38)
@@ -96,9 +99,20 @@ def build_shell():
         ((0.2, ROOM_H + 0.1, ROOM_Z * 2), (-ROOM_X - 0.1, ROOM_H / 2, 0), "x", -1),
         ((0.2, ROOM_H + 0.1, ROOM_Z * 2), (ROOM_X + 0.1, ROOM_H / 2, 0), "x", 1),
     ]
+    door_x0, door_x1 = DOOR_X - 0.475, DOOR_X + 0.475  # ouverture de la porte vers l'aile de bureaux
     for size, pos, axis, sign in walls:
         back = axis == "z" and sign < 0
-        b.box(size, pos, ACCENT_LO if back else WALL_LO, ACCENT_HI if back else WALL_HI, "Matte", bevel=0.0)
+        lo, hi = (ACCENT_LO, ACCENT_HI) if back else (WALL_LO, WALL_HI)
+        if axis == "z" and sign > 0:
+            x0, x1, z = -ROOM_X - 0.2, ROOM_X + 0.2, pos[2]
+            b.box((door_x0 - x0, size[1], 0.2), ((x0 + door_x0) / 2, pos[1], z), lo, hi, "Matte", bevel=0.0)
+            b.box((x1 - door_x1, size[1], 0.2), ((door_x1 + x1) / 2, pos[1], z), lo, hi, "Matte", bevel=0.0)
+            top = ROOM_H + 0.1 - DOOR_H
+            b.box((door_x1 - door_x0, top, 0.2), (DOOR_X, DOOR_H + top / 2, z), lo, hi, "Matte", bevel=0.0)
+            for (a, c) in ((-ROOM_X, door_x0), (door_x1, ROOM_X)):
+                b.box((c - a, 0.1, 0.03), ((a + c) / 2, 0.05, ROOM_Z - 0.02), plinth, None, "Satin", bevel=0.0)
+            continue
+        b.box(size, pos, lo, hi, "Matte", bevel=0.0)
         if axis == "z":
             b.box((ROOM_X * 2, 0.1, 0.03), (0, 0.05, sign * (ROOM_Z - 0.02)), plinth, None, "Satin", bevel=0.0)
         else:
@@ -134,17 +148,17 @@ def build_shell():
     b.to_object("Windows", root)
     sky.to_object("WindowSky", root)
 
-    # Porte (mur avant)
+    # Porte (mur avant), grande ouverte sur le couloir de l'aile de bureaux (+Z)
     b = L.MeshBuilder()
-    dx, dz = -5.0, ROOM_Z
-    b.box((0.95, 2.05, 0.05), (dx, 1.025, dz - 0.03), (0.7, 0.42, 0.25), (0.88, 0.58, 0.36), "Satin", bevel=0.01)
-    b.box((0.42, 0.6, 0.012), (dx, 1.55, dz - 0.058), (0.55, 0.75, 0.9), (0.75, 0.88, 1.0), "Glossy", bevel=0.0)
+    dx, dz = DOOR_X, ROOM_Z
+    hx, lz = dx - 0.475 + 0.03, dz + 0.475
+    b.box((0.05, 2.05, 0.95), (hx, 1.025, lz), (0.7, 0.42, 0.25), (0.88, 0.58, 0.36), "Satin", bevel=0.01)
+    b.box((0.06, 0.6, 0.42), (hx, 1.55, lz), (0.55, 0.75, 0.9), (0.75, 0.88, 1.0), "Glossy", bevel=0.0)
+    for side in (-1, 1):
+        b.box((0.03, 0.025, 0.13), (hx + 0.045 * side, 1.0, lz + 0.33), METAL_LO, METAL_HI, "Metal", bevel=0.008)
     for side in (-1, 1):
         b.box((0.08, 2.12, 0.07), (dx + 0.515 * side, 1.06, dz - 0.03), WHITE_LO, WHITE_HI, "Satin", bevel=0.01)
     b.box((1.11, 0.08, 0.07), (dx, 2.12, dz - 0.03), WHITE_LO, WHITE_HI, "Satin", bevel=0.01)
-    b.box((0.13, 0.025, 0.03), (dx + 0.33, 1.0, dz - 0.075), METAL_LO, METAL_HI, "Metal", bevel=0.008)
-    b.cylinder(0.035, 0.035, 0.02, (dx + 0.39, 1.0, dz - 0.062), METAL_LO, METAL_HI, "Metal", rot=(90, 0, 0),
-               segments=12)
     b.to_object("Door", root)
     b = L.MeshBuilder()
     b.box((0.42, 0.16, 0.08), (0, 0, 0.04), (0.1, 0.7, 0.25), None, "EmitGreen", bevel=0.01)

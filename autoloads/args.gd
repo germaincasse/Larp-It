@@ -19,6 +19,7 @@ extends Node
 ##   --shots-late=N    avec --shots : une deuxieme capture N secondes apres chaque changement de phase
 ##   --lang=fr         force la langue (en par defaut)
 ##   --quit-after=N    quitte apres N secondes (tests automatiques)
+##   --no-music        l'enceinte ne lance pas de musique (tests automatiques)
 
 var _args: Dictionary = {}
 
