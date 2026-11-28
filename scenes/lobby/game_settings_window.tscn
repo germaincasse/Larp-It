@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/desktop/os_window.tscn" id="1_window"]
+[ext_resource type="Script" path="res://scenes/lobby/game_settings_window.gd" id="2_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/apps/settings.svg" id="3_icon"]
+
+[node name="GameSettingsWindow" instance=ExtResource("1_window")]
+offset_right = 720.0
+offset_bottom = 820.0
+script = ExtResource("2_script")
+title = "Game settings"
+icon = ExtResource("3_icon")
+min_window_size = Vector2(520, 480)

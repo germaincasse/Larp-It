@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b5h1x5suy7fkd"
-path="res://.godot/imported/magazine_rack.glb-d7a4dab4fa6f98c87291902945fb5647.scn"
+uid="uid://dy2ykyd2lsdtf"
+path="res://.godot/imported/binder_shelf.glb-4681cb25f1b55bf71250cd8b12c93c24.scn"
 
 [deps]
 
-source_file="res://assets/models/magazine_rack.glb"
-dest_files=["res://.godot/imported/magazine_rack.glb-d7a4dab4fa6f98c87291902945fb5647.scn"]
+source_file="res://assets/models/binder_shelf.glb"
+dest_files=["res://.godot/imported/binder_shelf.glb-4681cb25f1b55bf71250cd8b12c93c24.scn"]
 
 [params]
 
@@ -45,6 +45,11 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/bean_body.tres",
 "use_external/path": "res://assets/materials/bean_body.tres"
+},
+"CarpetRed": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/model_carpet_red.tres",
+"use_external/path": "res://assets/materials/model_carpet_red.tres"
 },
 "EmitCyan": {
 "use_external/enabled": true,
@@ -86,6 +91,16 @@ _subresources={
 "use_external/fallback_path": "res://assets/materials/model_glossy.tres",
 "use_external/path": "res://assets/materials/model_glossy.tres"
 },
+"Letters": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/model_letters.tres",
+"use_external/path": "res://assets/materials/model_letters.tres"
+},
+"LettersWhite": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/model_letters_white.tres",
+"use_external/path": "res://assets/materials/model_letters_white.tres"
+},
 "Matte": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/model_matte.tres",
@@ -110,4 +125,4 @@ _subresources={
 }
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

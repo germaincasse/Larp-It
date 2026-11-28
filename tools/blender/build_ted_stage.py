@@ -4,6 +4,7 @@ seat_row_center, seat_row_center_front, seat_row_side (dans assets/models/).
 
 Commande (depuis la racine du depot) :
   "C:/Program Files (x86)/Steam/steamapps/common/Blender/blender.exe" --background --factory-startup --python tools/blender/build_ted_stage.py
+  (ajouter "-- LarpItLetters" pour n exporter que les lettres)
 
 Toutes les cotes viennent de ted_layout.py (lu aussi pour placer les noeuds de
 scenes/world/ted_stage.tscn). En resume, en coordonnees Godot :
@@ -219,10 +220,69 @@ def build_screen_frame():
     return b.to_object("ScreenFrame")
 
 
+# Logo en volume, d'apres assets/ui/logo.svg (unites du SVG : majuscules de 138 de haut,
+# ligne de base de LARP en y 178). LETTERS_WIDTH : largeur totale en metres.
+LETTERS_WIDTH = 8.0
+LOGO_FONT = "ArchivoBlack-Regular.ttf"
+LOGO_RED = ((0.851, 0.102, 0.165), (1.0, 0.42, 0.42))  # #D91A2A en bas, #FF6B6B en haut
+LOGO_NAVY = (0.118, 0.071, 0.314)  # #1E1250
+LOGO_CHIP = ((0.067, 0.078, 0.106), (0.227, 0.255, 0.314))  # #11141B -> #3A4150
+LOGO_GREEN = (0.251, 1.0, 0.349)  # #40FF59
+
+
+def _text_size(text, cap):
+    """Taille de police qui donne des majuscules de `cap` metres de haut."""
+    bm = L.prim_text(text, LOGO_FONT, 1.0, 0.1)
+    height = max(v.co.z for v in bm.verts)
+    bm.free()
+    return cap / height
+
+
+def _outline_offset(text, size, grow):
+    """Offset de courbe qui elargit chaque contour de `grow` metres (mesure, pas devinee)."""
+    def width(off):
+        bm = L.prim_text(text, LOGO_FONT, size, 0.1, offset=off)
+        xs = [v.co.x for v in bm.verts]
+        bm.free()
+        return max(xs) - min(xs)
+    per_unit = (width(0.05) - width(0.0)) / 2.0 / 0.05
+    return grow / per_unit
+
+
 def build_letters():
+    s = LETTERS_WIDTH / (905.0 - 30.0)  # metres par unite du logo (du L au bord droit du cartouche)
+
+    def at(u, v, z):
+        """Point du logo (u vers la droite, v vers le haut depuis la base de LARP) vers Godot.
+        Lu depuis -Z : la droite du lecteur est -X. Origine : centre en bas de l'ombre."""
+        return (-(u - 467.5) * s, (v + 27.0) * s, z)
+
+    def turn(u, v):
+        """Rotation de 5 degres du cartouche (sens direct) autour de son centre (766, 69)."""
+        a = math.radians(5.0)
+        du, dv = u - 766.0, v - 69.0
+        return 766.0 + du * math.cos(a) - dv * math.sin(a), 69.0 + du * math.sin(a) + dv * math.cos(a)
+
     b = L.MeshBuilder()
-    b.text("LARP IT", "ArchivoBlack-Regular.ttf", 2.2, 0.5, (0, 0, 0), (0.72, 0.0, 0.04), (1.0, 0.22, 0.16),
-           "Letters", bevel=0.03)
+    # LARP : ombre bleu nuit (contour decale de 14 vers le bas), contour blanc de 13, face rouge.
+    size = _text_size("LARP", 138.0 * s)
+    off = _outline_offset("LARP", size, 13.0 * s)
+    b.text("LARP", LOGO_FONT, size, 0.3, at(328.0, -27.0, 0.0), LOGO_NAVY, None, "Matte", offset=off)
+    b.text("LARP", LOGO_FONT, size, 0.3, at(328.0, -13.0, -0.1), (1, 1, 1), None, "LettersWhite", offset=off)
+    b.text("LARP", LOGO_FONT, size, 0.3, at(328.0, 0.0, -0.2), LOGO_RED[0], LOGO_RED[1], "Letters", bevel=0.01)
+    # Cartouche IT_ : ombre, bord blanc de 6, plaque sombre, lettres vertes lumineuses.
+    rot = (0.0, 0.0, -5.0)
+    plate = (262.0 * s, 156.0 * s)
+    border = (274.0 * s, 168.0 * s)
+    b.slab((border[0], border[1], 0.2), 36.0 * s, at(*turn(766.0, 57.0), 0.05), LOGO_NAVY, None, "Matte", rot)
+    b.slab((border[0], border[1], 0.2), 36.0 * s, at(*turn(766.0, 69.0), -0.05), (1, 1, 1), None, "LettersWhite",
+           rot)
+    b.slab((plate[0], plate[1], 0.2), 30.0 * s, at(*turn(766.0, 69.0), -0.1), LOGO_CHIP[0], LOGO_CHIP[1],
+           "Glossy", rot)
+    it_size = _text_size("IT", 138.0 * 0.78 * s)
+    b.text("IT", LOGO_FONT, it_size, 0.08, at(*turn(737.0, 15.0), -0.24), LOGO_GREEN, None, "EmitGreen", rot)
+    b.box((46.0 * s, 12.0 * s, 0.08), at(*turn(849.0, 21.0), -0.24), LOGO_GREEN, None, "EmitGreen", rot,
+          bevel=0.005)
     obj = b.to_object("LarpItLetters")
     print("[larp] LarpItLetters dimensions (Blender x, y, z) :", tuple(round(d, 3) for d in obj.dimensions))
     return obj
@@ -364,7 +424,8 @@ def main():
     build_seat_row("SeatRowCenterFront", T.CENTER_SEATS, tuple(range(first, first + T.PLAYER_SEATS)))
     build_seat_row("SeatRowSide", T.SIDE_SEATS)
     L.save_blend("ted_stage")
-    L.export_roots()
+    # Apres "--" : noms des racines a exporter (toutes sinon), ex. -- LarpItLetters
+    L.export_roots(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else None)
     # Dans le .blend : la salle reste en place ; cadre, lettres et sieges sont ranges a leur
     # emplacement de scene pour retoucher en contexte (l'export les ramene a l'origine).
     import bpy

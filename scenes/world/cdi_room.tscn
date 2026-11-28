@@ -2,18 +2,19 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/cdi_room_shell.glb" id="1_kycu8"]
 [ext_resource type="PackedScene" path="res://scenes/world/pc_station.tscn" id="2_encr2"]
-[ext_resource type="PackedScene" path="res://assets/models/bookshelf.glb" id="4_y26ry"]
-[ext_resource type="PackedScene" path="res://assets/models/bookshelf_b.glb" id="5_j8hoy"]
+[ext_resource type="PackedScene" path="res://assets/models/binder_shelf.glb" id="4_y26ry"]
+[ext_resource type="PackedScene" path="res://assets/models/storage_cabinet.glb" id="5_j8hoy"]
 [ext_resource type="PackedScene" path="res://assets/models/wall_clock.glb" id="6_8g4su"]
-[ext_resource type="PackedScene" path="res://assets/models/librarian_desk.glb" id="7_q6tb1"]
-[ext_resource type="PackedScene" path="res://assets/models/globe.glb" id="8_6kdme"]
+[ext_resource type="PackedScene" path="res://assets/models/lounge.glb" id="7_q6tb1"]
+[ext_resource type="PackedScene" path="res://assets/models/water_cooler.glb" id="8_6kdme"]
 [ext_resource type="PackedScene" path="res://assets/models/plant.glb" id="9_rlclh"]
 [ext_resource type="PackedScene" path="res://assets/models/printer.glb" id="10_0lgii"]
-[ext_resource type="PackedScene" path="res://assets/models/magazine_rack.glb" id="11_02ys6"]
+[ext_resource type="PackedScene" path="res://assets/models/kitchenette.glb" id="11_02ys6"]
 [ext_resource type="PackedScene" path="res://assets/models/trash_bin.glb" id="12_c673x"]
-[ext_resource type="PackedScene" path="res://assets/models/reading_table.glb" id="13_fwc3c"]
+[ext_resource type="PackedScene" path="res://assets/models/ping_pong_table.glb" id="13_fwc3c"]
 [ext_resource type="FontFile" path="res://assets/fonts/ArchivoBlack-Regular.ttf" id="14_i664e"]
 [ext_resource type="FontFile" path="res://assets/fonts/PatrickHand-Regular.ttf" id="15_h23a5"]
+[ext_resource type="PackedScene" path="res://assets/models/desk_divider.glb" id="16_divider"]
 
 [sub_resource type="Environment" id="Environment_71j20"]
 background_mode = 1
@@ -212,15 +213,6 @@ display_name = "Player 8"
 
 [node name="Shelves" type="Node3D" parent="." unique_id=1703482089]
 
-[node name="Shelf0" type="Node3D" parent="Shelves" unique_id=1229112906 instance=ExtResource("4_y26ry")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5.6, 0, -5.32)
-
-[node name="Shelf1" type="Node3D" parent="Shelves" unique_id=398769164 instance=ExtResource("5_j8hoy")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -4.4, 0, -5.32)
-
-[node name="Shelf2" type="Node3D" parent="Shelves" unique_id=587255821 instance=ExtResource("4_y26ry")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -3.2, 0, -5.32)
-
 [node name="Shelf3" type="Node3D" parent="Shelves" unique_id=610621199 instance=ExtResource("5_j8hoy")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3.2, 0, -5.32)
 
@@ -250,11 +242,11 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -6.8
 [node name="WallClock" type="Node3D" parent="Props" unique_id=868694376 instance=ExtResource("6_8g4su")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 5.5)
 
-[node name="LibrarianDesk" type="Node3D" parent="Props" unique_id=279447996 instance=ExtResource("7_q6tb1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, 3.9)
+[node name="Lounge" type="Node3D" parent="Props" unique_id=279447996 instance=ExtResource("7_q6tb1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 4.4)
 
-[node name="Globe" type="Node3D" parent="Props" unique_id=1150401521 instance=ExtResource("8_6kdme")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0, 4.95)
+[node name="WaterCooler" type="Node3D" parent="Props" unique_id=1150401521 instance=ExtResource("8_6kdme")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.95, 0, -5.25)
 
 [node name="Plant" type="Node3D" parent="Props" unique_id=895538688 instance=ExtResource("9_rlclh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0, -4.9)
@@ -262,28 +254,28 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0, -4.9)
 [node name="Printer" type="Node3D" parent="Props" unique_id=341509607 instance=ExtResource("10_0lgii")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0, 5.1)
 
-[node name="MagazineRack" type="Node3D" parent="Props" unique_id=129014707 instance=ExtResource("11_02ys6")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -5.3)
+[node name="Kitchenette" type="Node3D" parent="Props" unique_id=129014707 instance=ExtResource("11_02ys6")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -4.4, 0, -5.2)
 
 [node name="TrashBin" type="Node3D" parent="Props" unique_id=284450434 instance=ExtResource("12_c673x")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 0, 2.3)
 
-[node name="ReadingTable0" type="Node3D" parent="Props" unique_id=1021485153 instance=ExtResource("13_fwc3c")]
-transform = Transform3D(0.9848077, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848077, -4.4, 0, 3.6)
+[node name="PingPongTable" type="Node3D" parent="Props" unique_id=1021485153 instance=ExtResource("13_fwc3c")]
+transform = Transform3D(0.9961947, 0, 0.08715574, 0, 1, 0, -0.08715574, 0, 0.9961947, -1.5, 0, 3.85)
 
-[node name="ReadingTable1" type="Node3D" parent="Props" unique_id=1109579259 instance=ExtResource("13_fwc3c")]
-transform = Transform3D(0.9396926, 0, -0.34202012, 0, 1, 0, 0.34202012, 0, 0.9396926, -1.4, 0, 3.8)
+[node name="DeskDivider" type="Node3D" parent="Props" unique_id=1109579259 instance=ExtResource("16_divider")]
 
 [node name="PosterTexts" type="Node3D" parent="." unique_id=1289747356]
+auto_translate_mode = 2
 
 [node name="ImprimerText" type="Label3D" parent="PosterTexts" unique_id=267109281]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6.2, 1.75, 5.488)
 pixel_size = 0.002
 double_sided = false
 modulate = Color(0.3, 0.15, 0, 1)
-text = "10 cents"
+text = "B&W ONLY"
 font = ExtResource("14_i664e")
-font_size = 80
+font_size = 64
 outline_size = 0
 autowrap_mode = 3
 width = 413.99997
@@ -300,29 +292,40 @@ outline_size = 0
 autowrap_mode = 3
 width = 413.99997
 
-[node name="LireText" type="Label3D" parent="PosterTexts" unique_id=976920703]
-transform = Transform3D(1, 0, -6.3573026e-08, 0, 1, 0, 6.3573026e-08, 0, 1, 1.55, 1.4, -5.488)
+[node name="TeamworkText" type="Label3D" parent="PosterTexts" unique_id=976920703]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.95, 1.48, -5.488)
 pixel_size = 0.002
 double_sided = false
-modulate = Color(0.05, 0.2, 0.45, 1)
-text = "READ!"
+text = "TEAMWORK"
 font = ExtResource("14_i664e")
-font_size = 70
+font_size = 42
 outline_size = 0
 autowrap_mode = 3
-width = 368.0
+width = 330.0
 
-[node name="SilenceText" type="Label3D" parent="PosterTexts" unique_id=1406539320]
-transform = Transform3D(1, 0, -6.3573026e-08, 0, 1, 0, 6.3573026e-08, 0, 1, -1.8119497e-09, 2.3, -5.488)
+[node name="HydrateText" type="Label3D" parent="PosterTexts" unique_id=1580233917]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.95, 2.3, -5.488)
 pixel_size = 0.002
 double_sided = false
-modulate = Color(0.85, 0.1, 0.12, 1)
-text = "SILENCE!"
+modulate = Color(0.05, 0.25, 0.6, 1)
+text = "STAY HYDRATED"
 font = ExtResource("14_i664e")
-font_size = 210
+font_size = 54
 outline_size = 0
 autowrap_mode = 3
-width = 1195.9999
+width = 370.0
+
+[node name="WhiteboardTitle" type="Label3D" parent="PosterTexts" unique_id=1406539320]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 2.0, -5.465)
+pixel_size = 0.002
+double_sided = false
+modulate = Color(0.1, 0.22, 0.78, 1)
+text = "Q4 GOALS"
+font = ExtResource("15_h23a5")
+font_size = 100
+outline_size = 0
+horizontal_alignment = 0
+width = 700.0
 
 [node name="SortieText" type="Label3D" parent="PosterTexts" unique_id=1179179413]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -5, 2.36, 5.448)
@@ -335,17 +338,19 @@ outline_size = 0
 autowrap_mode = 3
 width = 193.19998
 
-[node name="RetourText" type="Label3D" parent="PosterTexts" unique_id=773279590]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2.7499998, 0.28, 3.1859999)
+[node name="WhiteboardList" type="Label3D" parent="PosterTexts" unique_id=773279590]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.56, 1.42, -5.465)
 pixel_size = 0.002
 double_sided = false
-modulate = Color(0.1, 0.2, 0.5, 1)
-text = "RETURNS"
-font = ExtResource("14_i664e")
-font_size = 30
+modulate = Color(0.08, 0.08, 0.12, 1)
+text = "1. Synergy
+2. ???
+3. Profit!"
+font = ExtResource("15_h23a5")
+font_size = 86
 outline_size = 0
-autowrap_mode = 3
-width = 165.6
+horizontal_alignment = 0
+width = 560.0
 
 [node name="PanneText" type="Label3D" parent="PosterTexts" unique_id=169965820]
 transform = Transform3D(-0.997564, -0.06975655, -8.720981e-08, -0.06975655, 0.997564, -6.0983116e-09, 8.742278e-08, 0, -1, 6.1499996, 0.83, 4.8869996)

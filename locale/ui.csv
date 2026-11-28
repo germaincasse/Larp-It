@@ -451,3 +451,17 @@ Music,Musique,音乐,Музыка,Música,Música,Musik,音楽,Muzyka,음악
 Sounds,Sons,音效,Звуки,Sonidos,Sons,Sounds,効果音,Dźwięki,효과음
 Mouse speed,Vitesse de la souris,鼠标速度,Скорость мыши,Velocidad del ratón,Velocidade do mouse,Mausgeschwindigkeit,マウス速度,Szybkość myszy,마우스 속도
 Fullscreen,Plein écran,全屏,Полный экран,Pantalla completa,Tela cheia,Vollbild,フルスクリーン,Pełny ekran,전체 화면
+Credits,Crédits,制作人员,Титры,Créditos,Créditos,Credits,クレジット,Twórcy,크레딧
+Game settings,Réglages de la partie,游戏设置,Настройки игры,Ajustes de la partida,Configurações da partida,Spieleinstellungen,ゲーム設定,Ustawienia gry,게임 설정
+Timers,Durées,时长,Время,Tiempos,Tempos,Zeiten,時間,Czasy,시간
+Hacks,Hacks,黑客攻击,Хаки,Hacks,Hacks,Hacks,ハック,Hacki,해킹
+Topics,Thèmes,主题,Темы,Temáticas,Temas,Themen,テーマ,Tematy,테마
+Theme announcement,Annonce du thème,公布主题,Объявление темы,Anuncio de la temática,Anúncio do tema,Themenansage,テーマ発表,Ogłoszenie tematu,테마 발표
+Research,Recherche,搜集资料,Поиск информации,Investigación,Pesquisa,Recherche,リサーチ,Szukanie informacji,조사
+Larper gets their PC back,Le larpeur récupère son PC,冒牌货拿回电脑,Ларпер получает свой ПК,El larper recupera su PC,O larper recupera o PC,Der Larper bekommt seinen PC zurück,ニセモノがPCを取り戻す,Larper odzyskuje komputer,가짜가 PC를 되찾음
+Next speaker announcement,Annonce de l'orateur suivant,公布下一位演讲者,Объявление следующего докладчика,Anuncio del siguiente orador,Anúncio do próximo apresentador,Ansage des nächsten Vortrags,次の発表者の紹介,Zapowiedź kolejnego mówcy,다음 발표자 소개
+Talk,Exposé,演讲,Доклад,Charla,Apresentação,Vortrag,発表,Wystąpienie,발표
+Between any two hacks,Entre deux hacks,两次攻击之间,Между двумя хаками,Entre dos hacks,Entre dois hacks,Zwischen zwei Hacks,ハックとハックの間,Między dwoma hackami,해킹 사이 간격
+Before the larper can use the same hack again:,Avant que le larpeur puisse réutiliser le même hack :,冒牌货再次使用同一攻击前的等待：,До повторного использования того же хака ларпером:,Antes de que el larper pueda repetir el mismo hack:,Antes que o larper possa repetir o mesmo hack:,Bis der Larper denselben Hack wieder nutzen kann:,ニセモノが同じハックを再び使えるまで：,Zanim larper ponownie użyje tego samego hacka:,가짜가 같은 해킹을 다시 쓰기까지:
+Unchecked themes and subjects are never drawn. A theme needs at least one subject per player.,Les thèmes et sujets décochés ne sont jamais tirés. Un thème doit avoir au moins un sujet par joueur.,未勾选的主题和题目不会被抽到。每个主题至少要有与玩家人数相同的题目。,Неотмеченные темы и сюжеты никогда не выпадают. В теме должно быть хотя бы по одному сюжету на игрока.,Las temáticas y temas desmarcados nunca salen. Una temática necesita al menos un tema por jugador.,Temas e assuntos desmarcados nunca são sorteados. Um tema precisa de pelo menos um assunto por jogador.,Abgewählte Themen und Unterthemen werden nie gezogen. Ein Thema braucht mindestens ein Unterthema pro Spieler.,チェックを外したテーマとお題は選ばれません。テーマにはプレイヤー1人につき1つ以上のお題が必要です。,Odznaczone tematy i zagadnienia nigdy nie są losowane. Temat potrzebuje co najmniej jednego zagadnienia na gracza.,선택 해제한 테마와 주제는 뽑히지 않습니다. 테마에는 플레이어 수 이상의 주제가 필요합니다.
+Reset to defaults,Valeurs par défaut,恢复默认,Сбросить по умолчанию,Restablecer valores,Restaurar padrões,Auf Standard zurücksetzen,初期設定に戻す,Przywróć domyślne,기본값으로 재설정

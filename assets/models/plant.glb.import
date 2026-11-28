@@ -46,6 +46,11 @@ _subresources={
 "use_external/fallback_path": "res://assets/materials/bean_body.tres",
 "use_external/path": "res://assets/materials/bean_body.tres"
 },
+"CarpetRed": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/model_carpet_red.tres",
+"use_external/path": "res://assets/materials/model_carpet_red.tres"
+},
 "EmitCyan": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/model_emit_cyan.tres",
@@ -85,6 +90,16 @@ _subresources={
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/model_glossy.tres",
 "use_external/path": "res://assets/materials/model_glossy.tres"
+},
+"Letters": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/model_letters.tres",
+"use_external/path": "res://assets/materials/model_letters.tres"
+},
+"LettersWhite": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/model_letters_white.tres",
+"use_external/path": "res://assets/materials/model_letters_white.tres"
 },
 "Matte": {
 "use_external/enabled": true,

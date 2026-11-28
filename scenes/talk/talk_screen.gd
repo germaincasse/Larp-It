@@ -33,15 +33,11 @@ func _on_phase_changed(phase: Game.Phase) -> void:
 	_pointer.visible = false
 	match phase:
 		Game.Phase.TALK_INTRO:
-			_idle.visible = false
 			_whiteboard.clear()
-			_speaker.text = Net.player_name(Game.speaker_id)
-			_subject.text = Game.speaker_subject
-			_image.texture = Game.speaker_image
-			_no_image.visible = Game.speaker_image == null
+			_show_speaker()
 			_timer.text = ""
 		Game.Phase.TALK:
-			_idle.visible = false
+			_show_speaker()  # aussi ici : l'ecran peut naitre en plein expose (partie de test)
 		Game.Phase.VOTE:
 			_show_idle("Vote")
 		Game.Phase.RESULTS:
@@ -50,6 +46,14 @@ func _on_phase_changed(phase: Game.Phase) -> void:
 			_show_idle("")
 		_:
 			_show_idle("")
+
+
+func _show_speaker() -> void:
+	_idle.visible = false
+	_speaker.text = Net.player_name(Game.speaker_id)
+	_subject.text = Game.speaker_subject
+	_image.texture = Game.speaker_image
+	_no_image.visible = Game.speaker_image == null
 
 
 func _show_idle(text: String) -> void:

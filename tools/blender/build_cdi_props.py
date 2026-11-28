@@ -1,13 +1,18 @@
 """Construit assets/models/blend/cdi_props.blend et exporte un .glb par objet racine :
-cdi_room_shell, bookshelf, bookshelf_b, wall_clock, librarian_desk, globe, plant,
-printer, magazine_rack, trash_bin (dans assets/models/).
+cdi_room_shell, binder_shelf, storage_cabinet, wall_clock, kitchenette, water_cooler,
+lounge, ping_pong_table, desk_divider, plant, printer, trash_bin (dans assets/models/).
+
+La salle des PC est un open space de bureau (le fichier garde son nom historique "CDI").
 
 Commande (depuis la racine du depot) :
   "C:/Program Files (x86)/Steam/steamapps/common/Blender/blender.exe" --background --factory-startup --python tools/blender/build_cdi_props.py
+  (ajouter "-- Kitchenette WaterCooler" pour n'exporter que ces objets)
 
 Les objets "Poster_*" et "Sign_*" sont des supports vierges : scenes/world/cdi_room.tscn
 pose un Label3D devant chacun (le texte reste editable dans Godot). Leur avant (-Z Godot)
-regarde la salle. CdiRoomShell : interieur de x -7 a 7, z -5.5 a 5.5, plafond a 3.2 m.
+regarde la salle. Le tableau blanc fait pareil (texte au feutre en Label3D). Les meubles
+ont leur avant vers -Z et sont tournes dans la scene. CdiRoomShell : interieur de x -7 a 7,
+z -5.5 a 5.5, plafond a 3.2 m.
 """
 
 import math
@@ -35,18 +40,25 @@ METAL_LO = (0.45, 0.47, 0.52)
 METAL_HI = (0.82, 0.84, 0.9)
 ALU_LO = (0.56, 0.58, 0.63)
 ALU_HI = (0.86, 0.87, 0.91)
+GREY_LO = (0.55, 0.57, 0.6)
+GREY_HI = (0.74, 0.76, 0.79)
 DARK = (0.08, 0.08, 0.1)
+WALL_LO = (0.84, 0.85, 0.88)
+WALL_HI = (0.95, 0.95, 0.97)
+ACCENT_LO = (0.24, 0.24, 0.5)   # mur du fond, indigo
+ACCENT_HI = (0.34, 0.34, 0.66)
+FABRIC_LO = (0.3, 0.33, 0.55)
+FABRIC_HI = (0.4, 0.43, 0.68)
 
-BOOK_COLORS = [
-    (0.95, 0.2, 0.2), (0.15, 0.45, 0.95), (1.0, 0.8, 0.1), (0.15, 0.75, 0.35), (0.95, 0.45, 0.1),
-    (0.6, 0.25, 0.85), (0.1, 0.75, 0.8), (0.95, 0.4, 0.65), (0.9, 0.9, 0.85), (0.2, 0.2, 0.3),
+BINDER_COLORS = [
+    (0.15, 0.3, 0.75), (0.12, 0.12, 0.15), (0.85, 0.15, 0.15), (0.55, 0.57, 0.6), (0.15, 0.6, 0.3),
+    (0.95, 0.75, 0.1),
 ]
 
 # (id, position du centre sur le mur, rotation Y, taille, couleur du papier)
 POSTERS = [
-    ("Silence", (0.0, 2.3, -ROOM_Z), 180, (2.6, 0.8), (1.0, 0.9, 0.3)),
-    ("Manger", (-1.55, 1.4, -ROOM_Z), 180, (0.8, 0.62), (1.0, 0.62, 0.78)),
-    ("Lire", (1.55, 1.4, -ROOM_Z), 180, (0.8, 0.62), (0.55, 0.9, 1.0)),
+    ("Teamwork", (-1.95, 1.75, -ROOM_Z), 180, (0.7, 0.95), (0.07, 0.07, 0.09)),
+    ("Hydrate", (1.95, 2.3, -ROOM_Z), 180, (0.8, 0.45), (0.55, 0.9, 1.0)),
     ("Wiki", (-ROOM_X, 2.55, -2.35), -90, (1.6, 0.6), (1.0, 1.0, 0.97)),
     ("Msn", (-ROOM_X, 2.55, 0.15), -90, (1.4, 0.6), (0.65, 1.0, 0.55)),
     ("Ferme", (-2.4, 1.7, ROOM_Z), 0, (1.0, 0.7), (1.0, 0.7, 0.35)),
@@ -60,11 +72,11 @@ POSTERS = [
 def build_shell():
     root = L.empty("CdiRoomShell", None, (0, 0, 0), size=0.5)
 
-    # Sol en lino a damier, plafond en dalles
+    # Moquette en dalles, plafond en dalles
     b = L.MeshBuilder()
     cx, cz = 28, 22
-    c1, c2 = (0.72, 0.8, 0.78), (0.56, 0.66, 0.68)
-    b.add(L.prim_grid(ROOM_X * 2, ROOM_Z * 2, cx, cz), L.gxform(), c1, mat="Glossy",
+    c1, c2 = (0.36, 0.4, 0.48), (0.31, 0.35, 0.43)
+    b.add(L.prim_grid(ROOM_X * 2, ROOM_Z * 2, cx, cz), L.gxform(), c1, mat="Matte",
           face_colors=lambda f: c1 if ((f.index % cx) + (f.index // cx)) % 2 == 0 else c2)
     b.to_object("Floor", root)
 
@@ -75,10 +87,9 @@ def build_shell():
           face_colors=lambda f: t1 if ((f.index % cx2) + (f.index // cx2)) % 2 == 0 else t2)
     b.to_object("Ceiling", root)
 
-    # Murs : peinture pastel, soubassement bleu-vert, cimaise bois, plinthe
+    # Murs gris clair, mur du fond indigo, plinthe sombre
     b = L.MeshBuilder()
-    paint_lo, paint_hi = (0.96, 0.8, 0.5), (1.0, 0.94, 0.76)
-    band_lo, band_hi = (0.3, 0.58, 0.68), (0.45, 0.72, 0.8)
+    plinth = (0.18, 0.19, 0.23)
     walls = [
         ((ROOM_X * 2 + 0.4, ROOM_H + 0.1, 0.2), (0, ROOM_H / 2, -ROOM_Z - 0.1), "z", -1),
         ((ROOM_X * 2 + 0.4, ROOM_H + 0.1, 0.2), (0, ROOM_H / 2, ROOM_Z + 0.1), "z", 1),
@@ -86,43 +97,40 @@ def build_shell():
         ((0.2, ROOM_H + 0.1, ROOM_Z * 2), (ROOM_X + 0.1, ROOM_H / 2, 0), "x", 1),
     ]
     for size, pos, axis, sign in walls:
-        b.box(size, pos, paint_lo, paint_hi, "Matte", bevel=0.0)
+        back = axis == "z" and sign < 0
+        b.box(size, pos, ACCENT_LO if back else WALL_LO, ACCENT_HI if back else WALL_HI, "Matte", bevel=0.0)
         if axis == "z":
-            length = ROOM_X * 2
-            z = sign * (ROOM_Z - 0.01)
-            b.box((length, 1.0, 0.02), (0, 0.5, z), band_lo, band_hi, "Satin", bevel=0.0)
-            b.box((length, 0.05, 0.04), (0, 1.0, sign * (ROOM_Z - 0.02)), WOOD_LO, WOOD_HI, "Satin", bevel=0.01)
-            b.box((length, 0.1, 0.03), (0, 0.05, sign * (ROOM_Z - 0.02)), (0.15, 0.25, 0.35), None, "Satin",
-                  bevel=0.0)
+            b.box((ROOM_X * 2, 0.1, 0.03), (0, 0.05, sign * (ROOM_Z - 0.02)), plinth, None, "Satin", bevel=0.0)
         else:
-            length = ROOM_Z * 2
-            x = sign * (ROOM_X - 0.01)
-            b.box((0.02, 1.0, length), (x, 0.5, 0), band_lo, band_hi, "Satin", bevel=0.0)
-            b.box((0.04, 0.05, length), (sign * (ROOM_X - 0.02), 1.0, 0), WOOD_LO, WOOD_HI, "Satin", bevel=0.01)
-            b.box((0.03, 0.1, length), (sign * (ROOM_X - 0.02), 0.05, 0), (0.15, 0.25, 0.35), None, "Satin",
-                  bevel=0.0)
+            b.box((0.03, 0.1, ROOM_Z * 2), (sign * (ROOM_X - 0.02), 0.05, 0), plinth, None, "Satin", bevel=0.0)
     b.to_object("Walls", root)
 
-    # Fenetres (mur de droite) : ciel emissif, chassis blanc, appui, radiateur
+    # Grandes baies (mur de droite) sur une ville : ciel emissif, immeubles, chassis alu
+    rng = random.Random(3)
     b = L.MeshBuilder()
     sky = L.MeshBuilder()
+    bottom, top, half = 0.5, 2.8, 1.0
+    yc = (bottom + top) / 2
     for z in WINDOWS_Z:
         x = ROOM_X - 0.015
-        sky.box((0.02, 1.4, 1.8), (x, 1.85, z), (0.95, 0.97, 1.0), (0.5, 0.75, 1.0), "EmitSky", bevel=0.0)
-        # Collines vertes au bas de la vue : la fenetre ne donne pas sur du vide
-        sky.box((0.022, 0.3, 1.8), (x - 0.002, 1.3, z), (0.35, 0.7, 0.3), (0.55, 0.85, 0.4), "Matte", bevel=0.0)
-        for dy in (-0.74, 0.74):
-            b.box((0.1, 0.08, 1.96), (ROOM_X - 0.04, 1.85 + dy, z), WHITE_LO, WHITE_HI, "Satin", bevel=0.01)
-        for dz in (-0.94, 0.94):
-            b.box((0.1, 1.56, 0.08), (ROOM_X - 0.04, 1.85, z + dz), WHITE_LO, WHITE_HI, "Satin", bevel=0.01)
-        b.box((0.06, 1.4, 0.05), (ROOM_X - 0.04, 1.85, z), WHITE_LO, WHITE_HI, "Satin", bevel=0.008)
-        b.box((0.06, 0.05, 1.8), (ROOM_X - 0.04, 2.25, z), WHITE_LO, WHITE_HI, "Satin", bevel=0.008)
-        b.box((0.26, 0.04, 2.1), (ROOM_X - 0.12, 1.07, z), WHITE_LO, WHITE_HI, "Satin", bevel=0.01)
-        b.box((0.08, 0.5, 1.3), (ROOM_X - 0.1, 0.55, z), WHITE_LO, WHITE_HI, "Satin", bevel=0.015)
-        for k in range(9):
-            b.box((0.12, 0.46, 0.04), (ROOM_X - 0.1, 0.55, z - 0.6 + 0.15 * k), WHITE_LO, WHITE_HI, "Satin",
-                  bevel=0.012)
-        b.cylinder(0.02, 0.02, 0.3, (ROOM_X - 0.1, 0.15, z + 0.7), METAL_LO, METAL_HI, "Metal", segments=10)
+        sky.box((0.02, top - bottom, half * 2), (x, yc, z), (1.0, 0.86, 0.72), (0.45, 0.7, 1.0), "EmitSky",
+                bevel=0.0)
+        # devant la face avant du ciel (x - 0.01) : sinon les immeubles scintillent dedans
+        for layer, (lo, hi, dx) in enumerate((((0.5, 0.58, 0.72), (0.62, 0.7, 0.84), 0.014),
+                                               ((0.22, 0.27, 0.38), (0.32, 0.38, 0.5), 0.02))):
+            zz = z - half
+            while zz < z + half - 0.05:
+                w = rng.uniform(0.14, 0.34)
+                w = min(w, z + half - zz)
+                h = rng.uniform(0.35, 1.25) if layer == 0 else rng.uniform(0.2, 0.85)
+                sky.box((0.004, h, w), (x - dx, bottom + h / 2, zz + w / 2), lo, hi, "Matte", bevel=0.0)
+                zz += w + rng.uniform(0.0, 0.06)
+        for y in (bottom, top):
+            b.box((0.1, 0.06, half * 2 + 0.12), (ROOM_X - 0.04, y, z), ALU_LO, ALU_HI, "Metal", bevel=0.008)
+        for dz in (-half, 0.0, half):
+            b.box((0.1, top - bottom, 0.06), (ROOM_X - 0.04, yc, z + dz), ALU_LO, ALU_HI, "Metal", bevel=0.008)
+        b.box((0.22, 0.03, half * 2 + 0.2), (ROOM_X - 0.1, bottom - 0.03, z), WHITE_LO, WHITE_HI, "Satin",
+              bevel=0.008)
     b.to_object("Windows", root)
     sky.to_object("WindowSky", root)
 
@@ -152,6 +160,8 @@ def build_shell():
                            rot=(0, 0, 90), segments=10, bevel=0.0)
     b.to_object("CeilingLights", root)
 
+    build_whiteboard(root)
+
     # Supports d'affiches
     for pid, pos, rot_y, size, paper in POSTERS:
         b = L.MeshBuilder()
@@ -165,46 +175,95 @@ def build_shell():
     return root
 
 
-def build_bookshelf(name, seed):
-    rng = random.Random(seed)
+def build_whiteboard(root):
+    """Tableau blanc du mur du fond : le texte au feutre est un Label3D de la scene (moitie
+    gauche) ; a droite, un graphique en barres qui monte, et des feutres sur l'auget."""
+    b = L.MeshBuilder()
+    w, h, yc, z = 2.6, 1.25, 1.6, -ROOM_Z + 0.02  # la salle est vers +Z : le dessin est en z + ...
+    b.box((w, h, 0.02), (0, yc, z), (0.93, 0.94, 0.95), (0.99, 0.99, 1.0), "Glossy", bevel=0.0)
+    for sy in (-1, 1):
+        b.box((w + 0.06, 0.03, 0.04), (0, yc + sy * (h / 2 + 0.015), z + 0.005), ALU_LO, ALU_HI, "Metal",
+              bevel=0.006)
+    for sx in (-1, 1):
+        b.box((0.03, h + 0.06, 0.04), (sx * (w / 2 + 0.015), yc, z + 0.005), ALU_LO, ALU_HI, "Metal", bevel=0.006)
+    b.box((1.0, 0.025, 0.08), (0.4, yc - h / 2 - 0.04, z + 0.04), ALU_LO, ALU_HI, "Metal", bevel=0.006)
+    for k, col in enumerate(((0.1, 0.25, 0.85), (0.85, 0.12, 0.12), (0.1, 0.6, 0.25))):
+        b.cylinder(0.011, 0.011, 0.13, (0.1 + 0.18 * k, yc - h / 2 - 0.015, z + 0.045), col, None, "Glossy",
+                   rot=(0, 0, 90), segments=8, bevel=0.0)
+    # Graphique : axes noirs, barres colorees de plus en plus hautes, fleche rouge
+    gx, gy = 0.35, yc - 0.42
+    ink = (0.05, 0.05, 0.08)
+    b.box((0.85, 0.012, 0.004), (gx + 0.42, gy, z + 0.012), ink, None, "Matte", bevel=0.0)
+    b.box((0.012, 0.75, 0.004), (gx, gy + 0.37, z + 0.012), ink, None, "Matte", bevel=0.0)
+    for k, (hh, col) in enumerate(((0.18, (0.1, 0.25, 0.85)), (0.32, (0.1, 0.6, 0.25)),
+                                   (0.48, (0.1, 0.25, 0.85)), (0.66, (0.1, 0.6, 0.25)))):
+        b.box((0.11, hh, 0.003), (gx + 0.14 + 0.19 * k, gy + hh / 2 + 0.01, z + 0.012), col, None, "Matte",
+              bevel=0.0)
+    b.box((0.85, 0.014, 0.003), (gx + 0.44, gy + 0.42, z + 0.014), (0.85, 0.12, 0.12), None, "Matte",
+          rot=(0, 0, 38), bevel=0.0)
+    # Pointe de fleche : deux traits qui repartent du bout de la ligne, a +/-28 degres
+    tip_x, tip_y = gx + 0.44 + 0.425 * math.cos(math.radians(38)), gy + 0.42 + 0.425 * math.sin(math.radians(38))
+    for side in (1, -1):
+        a = 38 + 180 + 28 * side
+        b.box((0.13, 0.014, 0.003), (tip_x + 0.06 * math.cos(math.radians(a)), tip_y + 0.06 * math.sin(math.radians(a)),
+                                     z + 0.014), (0.85, 0.12, 0.12), None, "Matte", rot=(0, 0, a), bevel=0.0)
+    b.to_object("Whiteboard", root)
+
+
+def build_binder_shelf():
+    """Etagere metal ouverte pleine de classeurs (meme gabarit que l'ancienne bibliotheque :
+    1.2 x 2.0 x 0.35 m, avant vers -Z)."""
+    rng = random.Random(7)
     root = L.MeshBuilder()
     for side in (-1, 1):
-        root.box((0.03, 2.0, 0.35), (0.585 * side, 1.0, 0), WOOD_LO, WOOD_HI, "Satin", bevel=0.006)
-    root.box((1.2, 0.03, 0.35), (0, 1.985, 0), WOOD_LO, WOOD_HI, "Satin", bevel=0.006)
-    root.box((1.14, 1.97, 0.02), (0, 0.985, 0.165), (0.5, 0.3, 0.18), WOOD_LO, "Satin", bevel=0.0)
-    root.box((1.14, 0.08, 0.02), (0, 0.04, -0.165), (0.5, 0.3, 0.18), None, "Satin", bevel=0.004)
+        root.box((0.03, 2.0, 0.35), (0.585 * side, 1.0, 0), GREY_LO, GREY_HI, "Metal", bevel=0.005)
+    root.box((1.2, 0.03, 0.35), (0, 1.985, 0), GREY_LO, GREY_HI, "Metal", bevel=0.005)
+    root.box((1.14, 1.97, 0.02), (0, 0.985, 0.165), (0.4, 0.42, 0.45), GREY_LO, "Metal", bevel=0.0)
     levels = (0.08, 0.52, 0.96, 1.40)
     for y in levels:
-        root.box((1.14, 0.03, 0.33), (0, y, 0), WOOD_LO, WOOD_HI, "Satin", bevel=0.005)
-    books = L.MeshBuilder()
+        root.box((1.14, 0.025, 0.33), (0, y, 0), GREY_LO, GREY_HI, "Metal", bevel=0.004)
+    stuff = L.MeshBuilder()
     for y in levels:
         x = -0.56
-        while x < 0.52:
-            if rng.random() < 0.08:
-                x += rng.uniform(0.05, 0.14)
-                continue
-            w = rng.uniform(0.03, 0.07)
+        if rng.random() < 0.45:
+            # Boites d'archives en carton
+            for _ in range(2):
+                stuff.box((0.26, 0.26, 0.3), (x + 0.13, y + 0.0125 + 0.13, -0.01), (0.62, 0.46, 0.28),
+                          (0.78, 0.6, 0.38), "Matte", bevel=0.006)
+                stuff.box((0.12, 0.06, 0.003), (x + 0.13, y + 0.2, -0.161), (1, 1, 0.97), None, "Matte", bevel=0.0)
+                x += 0.27
+        col = rng.choice(BINDER_COLORS)
+        while x < 0.5:
+            if rng.random() < 0.25:
+                col = rng.choice(BINDER_COLORS)
+            w = 0.075
             if x + w > 0.56:
                 break
-            h = rng.uniform(0.2, 0.34)
-            d = rng.uniform(0.21, 0.27)
-            col = rng.choice(BOOK_COLORS)
-            lo = tuple(c * 0.65 for c in col)
-            books.box((w, h, d), (x + w / 2, y + 0.015 + h / 2, -0.16 + d / 2), lo, col, "Satin", bevel=0.004)
-            # Bande de titre claire sur le dos d'un livre sur trois
-            if rng.random() < 0.35:
-                books.box((w * 0.8, 0.03, 0.004), (x + w / 2, y + 0.015 + h * 0.7, -0.161), (1, 0.95, 0.8), None,
-                          "Matte", bevel=0.0)
-            x += w + 0.002
-        # Un livre penche en bout de rayon
-        if rng.random() < 0.6 and x < 0.48:
-            h = rng.uniform(0.22, 0.3)
-            col = rng.choice(BOOK_COLORS)
-            books.box((0.04, h, 0.24), (x + 0.07, y + 0.015 + h / 2 * 0.97, -0.04), tuple(c * 0.65 for c in col),
-                      col, "Satin", rot=(0, 0, -14), bevel=0.004)
-    shelf = root.to_object(name)
-    books.to_object(name + "Books", shelf)
+            lo = tuple(c * 0.7 for c in col)
+            stuff.box((w, 0.31, 0.28), (x + w / 2, y + 0.0125 + 0.155, -0.02), lo, col, "Satin", bevel=0.005)
+            stuff.box((w * 0.7, 0.09, 0.003), (x + w / 2, y + 0.2, -0.161), (1, 1, 0.97), None, "Matte", bevel=0.0)
+            stuff.cylinder(0.011, 0.011, 0.003, (x + w / 2, y + 0.07, -0.161), (0.9, 0.9, 0.9), None, "Metal",
+                           rot=(90, 0, 0), segments=8, bevel=0.0)
+            x += w + 0.003
+    shelf = root.to_object("BinderShelf")
+    stuff.to_object("BinderShelfBinders", shelf)
     return shelf
+
+
+def build_storage_cabinet():
+    """Grande armoire metal a deux portes (1.2 x 2.0 x 0.35 m, avant vers -Z), cartons dessus."""
+    b = L.MeshBuilder()
+    b.box((1.2, 1.98, 0.35), (0, 0.99, 0), GREY_LO, GREY_HI, "Satin", bevel=0.01)
+    b.box((0.006, 1.86, 0.004), (0, 1.0, -0.176), (0.25, 0.26, 0.3), None, "Matte", bevel=0.0)
+    for side in (-1, 1):
+        b.box((0.02, 0.22, 0.025), (0.05 * side, 1.05, -0.185), METAL_LO, METAL_HI, "Metal", bevel=0.006)
+        for y in (0.4, 1.0, 1.6):
+            b.box((0.4, 0.01, 0.003), (0.3 * side, y + 0.25, -0.176), (0.5, 0.52, 0.56), None, "Matte", bevel=0.0)
+    b.cylinder(0.016, 0.016, 0.01, (0.0, 1.25, -0.18), METAL_LO, METAL_HI, "Metal", rot=(90, 0, 0), segments=10)
+    for k, (x, w) in enumerate(((-0.32, 0.4), (0.18, 0.36))):
+        b.box((w, 0.2, 0.3), (x, 2.08, 0), (0.62, 0.46, 0.28), (0.78, 0.6, 0.38), "Matte", rot=(0, 4 - 8 * k, 0),
+              bevel=0.006)
+    return b.to_object("StorageCabinet")
 
 
 def build_clock():
@@ -221,7 +280,7 @@ def build_clock():
               "Matte", rot=(0, 0, -30 * k), bevel=0.0)
     b.sphere((0.016, 0.016, 0.01), (0, 0, -0.055), DARK, None, "Glossy", segments=10, rings=5)
     clock = b.to_object("WallClock")
-    # 16h25 : bientot la sonnerie. Rotation +Z = sens horaire vu depuis l'avant.
+    # 16h25 : bientot la fin de la journee. Rotation +Z = sens horaire vu depuis l'avant.
     for name, angle, length, width, z, col in (("HourHand", 132.5, 0.11, 0.022, -0.042, DARK),
                                                ("MinuteHand", 150.0, 0.16, 0.014, -0.046, DARK),
                                                ("SecondHand", 60.0, 0.17, 0.005, -0.05, (0.9, 0.1, 0.1))):
@@ -231,76 +290,148 @@ def build_clock():
     return clock
 
 
-def build_office_chair(b, pos):
-    x, y, z = pos
-    b.box((0.48, 0.08, 0.46), (x, 0.48, z), (0.1, 0.15, 0.4), (0.2, 0.3, 0.65), "Matte", bevel=0.03)
-    b.box((0.44, 0.5, 0.06), (x, 0.86, z + 0.24), (0.1, 0.15, 0.4), (0.2, 0.3, 0.65), "Matte", rot=(6, 0, 0),
-          bevel=0.025)
-    b.cylinder(0.025, 0.025, 0.36, (x, 0.27, z), METAL_LO, METAL_HI, "Metal", segments=12)
-    for k in range(5):
-        a = math.radians(72 * k)
-        b.box((0.05, 0.03, 0.3), (x + math.sin(a) * 0.15, 0.07, z - math.cos(a) * 0.15), DARK, (0.25, 0.25, 0.3),
-              "Satin", rot=(0, -72 * k, 0), bevel=0.01)
-        b.sphere((0.03, 0.03, 0.03), (x + math.sin(a) * 0.29, 0.03, z - math.cos(a) * 0.29), DARK, None, "Satin",
-                 segments=10, rings=5)
-
-
-def build_librarian_desk():
+def build_kitchenette():
+    """Coin cafe : meubles bas et hauts sur 3.2 m, evier, machine a cafe, micro-ondes, tasses,
+    et le frigo au bout (+X local). Origine au sol, au centre du plan de travail ; profondeur
+    0.6 m (dos en z +0.3), avant vers -Z."""
     b = L.MeshBuilder()
-    b.box((2.0, 1.05, 0.05), (0, 0.525, -0.3), WOOD_LO, WOOD_HI, "Satin", bevel=0.012)
-    for side in (-1, 1):
-        b.box((0.05, 1.05, 0.9), (1.0 * side, 0.525, 0.12), WOOD_LO, WOOD_HI, "Satin", bevel=0.012)
-    b.box((2.12, 0.04, 0.42), (0, 1.07, -0.18), WOOD_LIGHT_LO, WOOD_LIGHT_HI, "Satin", bevel=0.012)
-    b.box((1.95, 0.04, 0.62), (0, 0.73, 0.22), WOOD_LIGHT_LO, WOOD_LIGHT_HI, "Satin", bevel=0.01)
-    # Ecran plat tout-en-un tourne vers la documentaliste, clavier fin
-    b.box((0.2, 0.012, 0.14), (0.5, 0.756, 0.16), ALU_LO, ALU_HI, "Metal", bevel=0.005)
-    b.box((0.05, 0.14, 0.016), (0.5, 0.82, 0.14), ALU_LO, ALU_HI, "Metal", bevel=0.004)
-    b.slab((0.5, 0.31, 0.02), 0.018, (0.5, 0.99, 0.16), ALU_LO, ALU_HI, "Metal", bevel=0.004)
-    b.slab((0.49, 0.3, 0.002), 0.015, (0.5, 0.99, 0.171), (0.015, 0.015, 0.02), None, "Glossy")
-    b.box((0.466, 0.276, 0.001), (0.5, 0.99, 0.1725), (0.3, 0.14, 0.52), (0.75, 0.25, 0.65), "Glossy", bevel=0.0)
-    b.slab((0.36, 0.012, 0.12), 0.01, (0.5, 0.756, 0.45), ALU_LO, ALU_HI, "Metal", bevel=0.003, flat=True)
-    for row in range(4):
-        b.box((0.33, 0.003, 0.02), (0.5, 0.7635, 0.411 + 0.026 * row), DARK, (0.16, 0.16, 0.2), "Satin", bevel=0.0)
-    # Plante, pile de livres, sonnette, tampon
-    b.cylinder(0.09, 0.07, 0.14, (-0.8, 1.16, -0.18), (0.72, 0.32, 0.18), (0.9, 0.5, 0.3), "Satin", segments=16)
-    for (lx, ly, lz, r) in ((-0.8, 1.33, -0.18, 0.13), (-0.9, 1.42, -0.12, 0.09), (-0.7, 1.4, -0.24, 0.1)):
-        b.sphere((r, r, r), (lx, ly, lz), (0.1, 0.45, 0.15), (0.35, 0.8, 0.3), "Satin", segments=14, rings=7)
-    for k, col in enumerate(((0.95, 0.2, 0.2), (0.15, 0.45, 0.95), (1.0, 0.8, 0.1))):
-        b.box((0.24 - 0.02 * k, 0.05, 0.17), (0.55, 1.115 + 0.05 * k, -0.2), tuple(c * 0.65 for c in col), col,
-              "Satin", rot=(0, 8 * k - 6, 0), bevel=0.005)
-    b.cylinder(0.04, 0.045, 0.012, (-0.35, 1.096, -0.24), DARK, None, "Satin", segments=16)
-    b.sphere((0.04, 0.035, 0.04), (-0.35, 1.102, -0.24), (0.85, 0.6, 0.1), (1.0, 0.85, 0.3), "Metal",
-             hemisphere=True, segments=16, rings=8)
-    b.cylinder(0.025, 0.03, 0.05, (0.0, 1.115, -0.15), (0.2, 0.2, 0.25), None, "Satin", segments=12)
-    build_office_chair(b, (0, 0, 0.85))
-    # Boite de retour des livres
-    b.box((0.5, 0.5, 0.4), (-1.45, 0.25, -0.5), (0.1, 0.3, 0.75), (0.25, 0.5, 0.95), "Satin", bevel=0.02)
-    b.box((0.3, 0.03, 0.01), (-1.45, 0.42, -0.701), DARK, None, "Matte", bevel=0.0)
-    desk = b.to_object("LibrarianDesk")
-    s = L.MeshBuilder()
-    s.box((0.95, 0.2, 0.012), (0, 0, -0.006), (0.95, 0.95, 0.92), None, "Matte", bevel=0.003)
-    s.to_object("Sign_Documentaliste", desk, (0, 0.8, -0.326))
-    s = L.MeshBuilder()
-    s.box((0.36, 0.12, 0.004), (0, 0, -0.002), (1.0, 1.0, 0.97), None, "Matte", bevel=0.0)
-    s.to_object("Sign_Retour", desk, (-1.45, 0.28, -0.702))
-    return desk
-
-
-def build_globe():
-    b = L.MeshBuilder()
-    b.box((0.7, 0.8, 0.45), (0, 0.4, 0), WOOD_LO, WOOD_HI, "Satin", bevel=0.015)
-    b.box((0.6, 0.3, 0.01), (0, 0.45, -0.226), (0.5, 0.3, 0.18), WOOD_LO, "Satin", bevel=0.003)
-    b.cylinder(0.08, 0.11, 0.03, (0, 0.815, 0), DARK, (0.3, 0.3, 0.35), "Satin", segments=20)
-    b.cylinder(0.012, 0.012, 0.22, (0, 0.93, 0), (0.85, 0.6, 0.1), (1.0, 0.85, 0.3), "Metal", segments=8)
-    b.torus(0.225, 0.01, (0, 1.25, 0), (0.85, 0.6, 0.1), (1.0, 0.85, 0.3), "Metal", rot=(90, 0, 20), segments=32,
+    w = 3.2
+    b.box((w, 0.1, 0.52), (0, 0.05, 0.04), (0.18, 0.19, 0.23), None, "Satin", bevel=0.0)
+    b.box((w, 0.78, 0.58), (0, 0.49, 0.01), WHITE_LO, WHITE_HI, "Satin", bevel=0.008)
+    doors = 5
+    for k in range(doors + 1):
+        x = -w / 2 + w * k / doors
+        if 0 < k < doors:
+            b.box((0.006, 0.74, 0.003), (x, 0.49, -0.281), (0.6, 0.62, 0.66), None, "Matte", bevel=0.0)
+        if k < doors:
+            b.box((0.16, 0.018, 0.025), (x + w / doors / 2, 0.82, -0.295), METAL_LO, METAL_HI, "Metal", bevel=0.005)
+    b.box((w + 0.04, 0.04, 0.62), (0, 0.9, 0.0), (0.16, 0.16, 0.19), (0.3, 0.3, 0.34), "Glossy", bevel=0.006)
+    # Credence en carreaux turquoise
+    b.box((w, 0.55, 0.01), (0, 1.195, 0.295), (0.6, 0.82, 0.84), (0.72, 0.9, 0.92), "Glossy", bevel=0.0)
+    # Evier et robinet
+    b.box((0.55, 0.008, 0.38), (-0.8, 0.922, 0.02), ALU_LO, ALU_HI, "Metal", bevel=0.004)
+    b.box((0.47, 0.004, 0.3), (-0.8, 0.927, 0.02), (0.3, 0.31, 0.34), (0.4, 0.41, 0.45), "Metal", bevel=0.0)
+    b.cylinder(0.016, 0.02, 0.26, (-0.8, 1.05, 0.22), ALU_LO, ALU_HI, "Metal", segments=10)
+    b.torus(0.08, 0.013, (-0.8, 1.18, 0.14), ALU_LO, ALU_HI, "Metal", rot=(90, 90, 0), arc_deg=180, segments=12,
             sides=6)
-    b.sphere((0.2, 0.2, 0.2), (0, 1.25, 0), (0.1, 0.35, 0.85), (0.35, 0.65, 1.0), "Glossy", segments=24, rings=12)
-    for (dx, dy, dz, r) in ((0.6, 0.5, -0.6, 0.09), (-0.7, 0.2, -0.5, 0.08), (0.1, -0.5, -0.85, 0.07),
-                            (-0.3, 0.75, 0.55, 0.08), (0.8, -0.2, 0.5, 0.07)):
-        n = math.sqrt(dx * dx + dy * dy + dz * dz)
-        b.sphere((r, r, r), (dx / n * 0.15, 1.25 + dy / n * 0.15, dz / n * 0.15), (0.2, 0.65, 0.25),
-                 (0.5, 0.85, 0.3), "Satin", segments=12, rings=6)
-    return b.to_object("Globe")
+    # Machine a cafe (noire, voyant rouge) avec une tasse sous la buse
+    b.box((0.3, 0.42, 0.36), (0.25, 1.13, 0.06), (0.06, 0.06, 0.08), (0.2, 0.2, 0.24), "Glossy", bevel=0.02)
+    b.box((0.2, 0.08, 0.02), (0.25, 1.26, -0.12), (0.3, 0.3, 0.35), None, "Metal", bevel=0.005)
+    b.box((0.02, 0.02, 0.006), (0.36, 1.28, -0.125), (1, 0.1, 0.1), None, "EmitRed", bevel=0.0)
+    b.cylinder(0.04, 0.035, 0.08, (0.25, 0.96, -0.06), (0.95, 0.95, 0.95), None, "Glossy", segments=12)
+    # Micro-ondes
+    b.box((0.52, 0.3, 0.36), (1.05, 1.07, 0.06), WHITE_LO, (0.92, 0.93, 0.95), "Satin", bevel=0.015)
+    b.box((0.34, 0.22, 0.004), (0.98, 1.07, -0.121), (0.04, 0.04, 0.06), (0.12, 0.12, 0.16), "Glossy", bevel=0.0)
+    b.box((0.1, 0.06, 0.004), (1.22, 1.14, -0.121), (0.1, 0.5, 0.2), None, "EmitGreen", bevel=0.0)
+    # Tasses, bouilloire
+    for k, col in enumerate(((0.95, 0.3, 0.25), (0.2, 0.5, 0.95), (1.0, 0.8, 0.15), (0.95, 0.95, 0.95))):
+        b.cylinder(0.04, 0.036, 0.09, (-0.3 + 0.1 * k, 0.965, -0.1 + 0.04 * (k % 2)), col, None, "Glossy",
+                   segments=12)
+    b.cylinder(0.08, 0.09, 0.22, (-0.35, 1.03, 0.15), (0.75, 0.77, 0.8), ALU_HI, "Metal", segments=16)
+    # Meubles hauts
+    b.box((w, 0.7, 0.35), (0, 1.82, 0.125), WHITE_LO, WHITE_HI, "Satin", bevel=0.008)
+    for k in range(doors + 1):
+        x = -w / 2 + w * k / doors
+        if 0 < k < doors:
+            b.box((0.006, 0.66, 0.003), (x, 1.82, -0.051), (0.6, 0.62, 0.66), None, "Matte", bevel=0.0)
+        if k < doors:
+            b.box((0.16, 0.018, 0.025), (x + w / doors / 2, 1.51, -0.065), METAL_LO, METAL_HI, "Metal", bevel=0.005)
+    # Frigo au bout, post-it colles dessus
+    fx = w / 2 + 0.33
+    b.box((0.6, 1.85, 0.6), (fx, 0.925, 0.0), (0.82, 0.84, 0.87), WHITE_HI, "Satin", bevel=0.02)
+    b.box((0.58, 0.008, 0.004), (fx, 1.25, -0.302), (0.55, 0.57, 0.6), None, "Matte", bevel=0.0)
+    for y in (0.85, 1.55):
+        b.box((0.025, 0.3, 0.03), (fx - 0.24, y, -0.315), METAL_LO, METAL_HI, "Metal", bevel=0.008)
+    for (nx, ny, col) in ((0.05, 1.6, (1.0, 0.92, 0.3)), (0.15, 1.45, (1.0, 0.55, 0.7)), (-0.02, 0.95, (0.55, 0.9, 1.0))):
+        b.box((0.09, 0.09, 0.002), (fx + nx, ny, -0.302), col, None, "Matte", rot=(0, 0, 6), bevel=0.0)
+    return b.to_object("Kitchenette")
+
+
+def build_water_cooler():
+    """Fontaine a eau a bonbonne bleue, avant vers -Z."""
+    b = L.MeshBuilder()
+    b.box((0.32, 0.95, 0.32), (0, 0.475, 0), WHITE_LO, WHITE_HI, "Satin", bevel=0.02)
+    b.box((0.2, 0.012, 0.1), (0, 0.6, -0.2), (0.3, 0.31, 0.34), None, "Satin", bevel=0.004)
+    for side, col in ((-1, (0.15, 0.35, 0.95)), (1, (0.9, 0.15, 0.15))):
+        b.box((0.035, 0.05, 0.04), (0.06 * side, 0.76, -0.175), col, None, "Glossy", bevel=0.006)
+    b.cylinder(0.05, 0.05, 0.18, (0.21, 0.72, 0.0), (0.92, 0.93, 0.95), None, "Satin", segments=12)
+    b.cylinder(0.06, 0.03, 0.08, (0, 0.99, 0), (0.55, 0.75, 0.95), None, "Glossy", segments=16)
+    b.cylinder(0.14, 0.14, 0.34, (0, 1.2, 0), (0.35, 0.6, 0.95), (0.6, 0.8, 1.0), "Glossy", segments=24, bevel=0.03)
+    b.sphere((0.14, 0.05, 0.14), (0, 1.37, 0), (0.6, 0.8, 1.0), None, "Glossy", segments=24, rings=6,
+             hemisphere=True)
+    return b.to_object("WaterCooler")
+
+
+def build_lounge():
+    """Coin detente : canape trois places (dos en z +0.9, face vers -Z) et table basse
+    devant. Origine au sol, entre les deux."""
+    b = L.MeshBuilder()
+    sz = 0.5
+    fab_lo, fab_hi = (0.12, 0.42, 0.5), (0.2, 0.58, 0.66)
+    b.box((2.0, 0.3, 0.85), (0, 0.2, sz), fab_lo, fab_hi, "Velvet", bevel=0.03)
+    for k in range(3):
+        b.box((0.6, 0.13, 0.66), (-0.62 + 0.62 * k, 0.41, sz - 0.07), fab_lo, fab_hi, "Velvet", bevel=0.04)
+    b.box((2.0, 0.45, 0.2), (0, 0.6, sz + 0.33), fab_lo, fab_hi, "Velvet", bevel=0.05)
+    for side in (-1, 1):
+        b.box((0.18, 0.55, 0.85), (0.93 * side, 0.32, sz), fab_lo, fab_hi, "Velvet", bevel=0.05)
+        for depth in (-1, 1):
+            b.cylinder(0.02, 0.015, 0.06, (0.85 * side, 0.03, sz + 0.33 * depth), DARK, None, "Satin", segments=8)
+    b.box((0.36, 0.34, 0.12), (-0.62, 0.62, sz + 0.12), (0.95, 0.72, 0.15), (1.0, 0.85, 0.35), "Velvet",
+          rot=(-12, 15, 4), bevel=0.05)
+    # Table basse, mug et magazine
+    tz = -0.55
+    b.box((1.0, 0.04, 0.55), (0, 0.42, tz), WOOD_LIGHT_LO, WOOD_LIGHT_HI, "Satin", bevel=0.01)
+    for sx in (-1, 1):
+        for sz2 in (-1, 1):
+            b.cylinder(0.018, 0.018, 0.4, (0.44 * sx, 0.2, tz + 0.22 * sz2), DARK, None, "Satin", segments=8)
+    b.cylinder(0.04, 0.036, 0.09, (0.25, 0.485, tz - 0.05), (0.95, 0.3, 0.25), None, "Glossy", segments=12)
+    b.box((0.3, 0.008, 0.22), (-0.2, 0.444, tz + 0.03), (0.2, 0.5, 0.95), (0.95, 0.95, 0.95), "Glossy",
+          rot=(0, 12, 0), bevel=0.0)
+    return b.to_object("Lounge")
+
+
+def build_ping_pong_table():
+    """Table de ping-pong (2.74 x 1.525 m, longueur sur X), raquettes et balle posees dessus."""
+    b = L.MeshBuilder()
+    top = 0.76
+    b.box((2.74, 0.03, 1.525), (0, top - 0.015, 0), (0.05, 0.28, 0.45), (0.08, 0.38, 0.6), "Satin", bevel=0.005)
+    line = (0.95, 0.95, 0.95)
+    for sz in (-1, 1):
+        b.box((2.74, 0.003, 0.02), (0, top + 0.0015, sz * 0.7525), line, None, "Matte", bevel=0.0)
+    for sx in (-1, 1):
+        b.box((0.02, 0.003, 1.525), (sx * 1.36, top + 0.0015, 0), line, None, "Matte", bevel=0.0)
+    b.box((2.74, 0.003, 0.006), (0, top + 0.0015, 0), line, None, "Matte", bevel=0.0)
+    # Filet et poteaux
+    b.box((0.004, 0.14, 1.6), (0, top + 0.07, 0), (0.12, 0.12, 0.15), None, "Matte", bevel=0.0)
+    b.box((0.008, 0.02, 1.6), (0, top + 0.145, 0), line, None, "Matte", bevel=0.0)
+    for sz in (-1, 1):
+        b.cylinder(0.012, 0.012, 0.17, (0, top + 0.07, sz * 0.8), DARK, None, "Metal", segments=8)
+    # Pietement
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            b.box((0.05, top - 0.03, 0.05), (sx * 1.1, (top - 0.03) / 2, sz * 0.6), DARK, (0.25, 0.25, 0.3),
+                  "Satin", bevel=0.006)
+        b.box((0.05, 0.05, 1.25), (sx * 1.1, 0.12, 0), DARK, None, "Satin", bevel=0.006)
+    # Raquettes et balle
+    for (x, z, ry, col) in ((-0.8, 0.3, 30, (0.85, 0.1, 0.12)), (0.7, -0.35, -140, (0.1, 0.1, 0.12))):
+        b.cylinder(0.075, 0.075, 0.012, (x, top + 0.006, z), col, None, "Satin", segments=20, bevel=0.002)
+        hx, hz = x + 0.11 * math.cos(math.radians(ry)), z - 0.11 * math.sin(math.radians(ry))
+        b.box((0.1, 0.02, 0.03), (hx, top + 0.01, hz), WOOD_LO, WOOD_HI, "Satin", rot=(0, ry, 0), bevel=0.006)
+    b.sphere((0.02, 0.02, 0.02), (0.2, top + 0.02, 0.4), (1.0, 0.55, 0.1), None, "Glossy", segments=12, rings=6)
+    return b.to_object("PingPongTable")
+
+
+def build_desk_divider():
+    """Cloison acoustique entre les deux rangees de bureaux, posee sur leurs bords arriere.
+    Origine au sol au centre de l'ilot (x de -3.33 a 3.33 m, en z 0)."""
+    b = L.MeshBuilder()
+    length, bottom, top = 6.65, 0.76, 1.16
+    b.box((length, top - bottom, 0.03), (0, (top + bottom) / 2, 0), FABRIC_LO, FABRIC_HI, "Velvet", bevel=0.008)
+    b.box((length + 0.02, 0.02, 0.04), (0, top + 0.01, 0), ALU_LO, ALU_HI, "Metal", bevel=0.005)
+    for sx in (-1, 1):
+        b.box((0.02, top - bottom, 0.04), (sx * (length / 2 + 0.01), (top + bottom) / 2, 0), ALU_LO, ALU_HI,
+              "Metal", bevel=0.004)
+    return b.to_object("DeskDivider")
 
 
 def build_plant():
@@ -336,25 +467,6 @@ def build_printer():
     return printer
 
 
-def build_magazine_rack():
-    b = L.MeshBuilder()
-    for side in (-1, 1):
-        b.box((0.04, 1.0, 0.35), (0.6 * side, 0.5, 0), WOOD_LO, WOOD_HI, "Satin", bevel=0.008)
-    b.box((1.16, 1.0, 0.02), (0, 0.5, 0.165), (0.5, 0.3, 0.18), WOOD_LO, "Satin", bevel=0.0)
-    mag_colors = [(0.95, 0.3, 0.2), (0.2, 0.6, 1.0), (1.0, 0.85, 0.2), (0.3, 0.85, 0.4), (0.9, 0.4, 0.8),
-                  (1.0, 0.6, 0.15)]
-    k = 0
-    for row, y in enumerate((0.12, 0.45, 0.78)):
-        b.box((1.16, 0.02, 0.3), (0, y, 0), WOOD_LO, WOOD_HI, "Satin", bevel=0.004)
-        b.box((1.16, 0.06, 0.02), (0, y + 0.03, -0.15), WOOD_LO, WOOD_HI, "Satin", bevel=0.004)
-        for i in range(4):
-            col = mag_colors[k % len(mag_colors)]
-            k += 1
-            b.box((0.22, 0.28, 0.008), (-0.42 + 0.28 * i, y + 0.15, -0.08), tuple(c * 0.7 for c in col), col,
-                  "Glossy", rot=(-15, 0, 0), bevel=0.0)
-    return b.to_object("MagazineRack")
-
-
 def build_trash_bin():
     b = L.MeshBuilder()
     b.ring(0.17, 0.16, 0.4, (0, 0.2, 0), (0.1, 0.4, 0.25), (0.2, 0.6, 0.35), "Satin", segments=20)
@@ -364,69 +476,27 @@ def build_trash_bin():
     return b.to_object("TrashBin")
 
 
-def _rot_y(x: float, z: float, deg: float) -> tuple:
-    a = math.radians(deg)
-    return (x * math.cos(a) + z * math.sin(a), -x * math.sin(a) + z * math.cos(a))
-
-
-def school_chair(b, pos, rot_y, lo, hi):
-    """Chaise de college (meme gabarit que celle du poste PC), avant vers -Z avant rotation."""
-    px, pz = pos
-
-    def at(x, y, z):
-        dx, dz = _rot_y(x, z, rot_y)
-        return (px + dx, y, pz + dz)
-
-    b.box((0.44, 0.04, 0.42), at(0, 0.43, 0), lo, hi, "Glossy", rot=(0, rot_y, 0), bevel=0.015)
-    b.box((0.42, 0.32, 0.03), at(0, 0.74, 0.22), lo, hi, "Glossy", rot=(8, rot_y, 0), bevel=0.012)
-    for side in (-1, 1):
-        b.cylinder(0.012, 0.012, 0.3, at(0.17 * side, 0.6, 0.215), METAL_LO, METAL_HI, "Metal", segments=10,
-                   bevel=0.0)
-        for depth in (-1, 1):
-            b.cylinder(0.014, 0.014, 0.41, at(0.19 * side, 0.205, 0.17 * depth), METAL_LO, METAL_HI, "Metal",
-                       segments=10, bevel=0.0)
-
-
-def build_reading_table():
-    b = L.MeshBuilder()
-    b.cylinder(0.62, 0.62, 0.04, (0, 0.73, 0), WOOD_LIGHT_LO, WOOD_LIGHT_HI, "Satin", segments=40, bevel=0.012)
-    b.ring(0.625, 0.6, 0.03, (0, 0.73, 0), (0.15, 0.55, 0.4), (0.25, 0.7, 0.5), "Satin", segments=40)
-    b.cylinder(0.05, 0.05, 0.7, (0, 0.36, 0), METAL_LO, METAL_HI, "Metal", segments=12)
-    b.cylinder(0.3, 0.32, 0.03, (0, 0.015, 0), (0.2, 0.2, 0.25), None, "Satin", segments=28)
-    chair_cols = [((0.08, 0.3, 0.85), (0.3, 0.55, 1.0)), ((0.95, 0.4, 0.05), (1.0, 0.6, 0.2)),
-                  ((0.1, 0.6, 0.25), (0.3, 0.85, 0.4)), ((0.85, 0.1, 0.15), (1.0, 0.35, 0.3))]
-    for k in range(4):
-        a = 45 + 90 * k
-        x, z = math.sin(math.radians(a)) * 0.8, math.cos(math.radians(a)) * 0.8
-        school_chair(b, (x, z), a, *chair_cols[k])
-    # Livres ouverts et pile oubliee sur la table
-    b.box((0.36, 0.02, 0.25), (0.15, 0.76, 0.1), (0.95, 0.95, 0.9), None, "Matte", rot=(0, 20, 0), bevel=0.004)
-    b.box((0.02, 0.025, 0.25), (0.15, 0.765, 0.1), (0.9, 0.2, 0.2), None, "Satin", rot=(0, 20, 0), bevel=0.0)
-    for k, col in enumerate(((0.15, 0.45, 0.95), (1.0, 0.8, 0.1), (0.6, 0.25, 0.85))):
-        b.box((0.22, 0.045, 0.16), (-0.2, 0.775 + 0.045 * k, -0.15), tuple(c * 0.65 for c in col), col, "Satin",
-              rot=(0, 15 * k - 10, 0), bevel=0.005)
-    return b.to_object("ReadingTable")
-
-
 def main():
     L.reset_scene()
     build_shell()
-    build_bookshelf("Bookshelf", 7)
-    build_bookshelf("BookshelfB", 42)
+    build_binder_shelf()
+    build_storage_cabinet()
     build_clock()
-    build_librarian_desk()
-    build_globe()
+    build_kitchenette()
+    build_water_cooler()
+    build_lounge()
+    build_ping_pong_table()
+    build_desk_divider()
     build_plant()
     build_printer()
-    build_magazine_rack()
     build_trash_bin()
-    build_reading_table()
     L.save_blend("cdi_props")
-    L.export_roots()
+    # Apres "--" : noms des racines a exporter (toutes sinon)
+    L.export_roots(sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else None)
     # Dans le .blend, les props sont alignes a cote de la salle pour etre editables.
     roots = [o for o in bpy.context.scene.objects if o.parent is None and o.name != "CdiRoomShell"]
     for i, r in enumerate(roots):
-        r.location = L.g(9.0 + 2.5 * (i % 3), 0, -4.0 + 3.0 * (i // 3))
+        r.location = L.g(9.0 + 3.5 * (i % 3), 0, -4.0 + 3.0 * (i // 3))
     L.save_blend("cdi_props")
 
 

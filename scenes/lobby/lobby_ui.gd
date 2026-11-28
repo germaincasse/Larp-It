@@ -1,7 +1,8 @@
 extends Control
 ## Salle d'attente, facon application de messagerie.
 ## Liste des joueurs, choix de la couleur, du chapeau et de l'emoji, invitations Steam,
-## et pour l'hote : nombre de manches, role de test (avec des bots) et lancement.
+## et pour l'hote : nombre de manches, reglages de partie (GameSettingsWindow), role de test
+## (avec des bots) et lancement.
 
 @onready var _count: Label = %CountLabel
 @onready var _players: VBoxContainer = %Players
@@ -18,6 +19,8 @@ extends Control
 @onready var _invite_selected: Button = %InviteSelectedButton
 @onready var _overlay_button: Button = %OverlayButton
 @onready var _role_row: Control = %RoleRow
+@onready var _game_settings: Button = %GameSettingsButton
+@onready var _game_settings_window: GameSettingsWindow = %GameSettingsWindow
 ## Meme ordre que Game.TestRole : hasard, larpeur, normal.
 @onready var _role_buttons: Array[Button] = [%RoleRandom as Button, %RoleLarper as Button, %RoleNormal as Button]
 
@@ -32,6 +35,9 @@ func _ready() -> void:
 	_invite_selected.pressed.connect(_invite_selected_friend)
 	_overlay_button.pressed.connect(SteamService.open_invite_overlay)
 	_start.pressed.connect(Game.start_game)
+	_game_settings.pressed.connect(func() -> void:
+		Sfx.play("ui_click")
+		_game_settings_window.open())
 	_leave.pressed.connect(Net.leave)
 	_rounds.value_changed.connect(func(value: float) -> void: Game.set_rounds(int(value)))
 	_hat_option.item_selected.connect(_on_hat_selected)
@@ -83,6 +89,7 @@ func _refresh() -> void:
 	_rounds.set_value_no_signal(Game.rounds_total)
 	_start.visible = is_host
 	_start.disabled = not Game.can_start()
+	_game_settings.visible = is_host
 	_invite.visible = Net.transport == Net.Transport.STEAM
 	# Choisir son role n'a de sens que pour tester : seulement pour l'hote, avec des bots.
 	_role_row.visible = is_host and Net.has_bots()

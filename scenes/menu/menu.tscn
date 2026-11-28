@@ -17,6 +17,7 @@
 [ext_resource type="Material" path="res://assets/ui/circle_material.tres" id="15_circle"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/circle-help.svg" id="16_help"]
 [ext_resource type="Texture2D" path="res://assets/icons/apps/info.svg" id="17_info"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/heart.svg" id="19_credits"]
 
 [sub_resource type="ShaderMaterial" id="mat_wallpaper"]
 shader = ExtResource("11_wallpaper")
@@ -211,7 +212,7 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -560.0
+offset_left = -494.0
 offset_top = -104.0
 offset_right = -48.0
 offset_bottom = -30.0
@@ -423,6 +424,56 @@ size_flags_vertical = 3
 theme_override_font_sizes/normal_font_size = 22
 theme_override_font_sizes/bold_font_size = 24
 bbcode_enabled = true
+
+[node name="CreditsButton" type="Button" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -790.0
+offset_top = -104.0
+offset_right = -510.0
+offset_bottom = -34.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_type_variation = &"WelcomeTile"
+theme_override_font_sizes/font_size = 24
+text = "Credits"
+icon = ExtResource("19_credits")
+expand_icon = true
+
+[node name="CreditsWindow" parent="." instance=ExtResource("3_window")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 480.0
+offset_top = 110.0
+offset_right = 1440.0
+offset_bottom = 930.0
+title = "Credits"
+icon = ExtResource("17_info")
+resizable = false
+
+[node name="CreditsText" type="RichTextLabel" parent="CreditsWindow/VBox/Content" index="0"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 20
+theme_override_font_sizes/bold_font_size = 24
+bbcode_enabled = true
+
+[node name="DevScenesButton" type="Button" parent="."]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 184.0
+offset_bottom = 64.0
+text = "Scenes (F10)"
 
 [node name="SettingsWindow" parent="." instance=ExtResource("18_settings_window")]
 unique_name_in_owner = true

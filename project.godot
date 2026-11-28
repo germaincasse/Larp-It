@@ -25,6 +25,7 @@ Sfx="*res://autoloads/sfx.gd"
 Net="*res://autoloads/net.gd"
 Game="*res://autoloads/game.gd"
 HiddenBrowser="*res://autoloads/hidden_browser.gd"
+DevScenes="*res://scenes/dev/scene_picker.gd"
 
 [display]
 

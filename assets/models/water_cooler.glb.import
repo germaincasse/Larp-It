@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://eyctjyxkknkd"
-path="res://.godot/imported/librarian_desk.glb-7de5d52e19b18d0304f9f6aa6dcf6477.scn"
+uid="uid://l4mblh774381"
+path="res://.godot/imported/water_cooler.glb-d516a743800b1a603ab17ac31ab6fbf1.scn"
 
 [deps]
 
-source_file="res://assets/models/librarian_desk.glb"
-dest_files=["res://.godot/imported/librarian_desk.glb-7de5d52e19b18d0304f9f6aa6dcf6477.scn"]
+source_file="res://assets/models/water_cooler.glb"
+dest_files=["res://.godot/imported/water_cooler.glb-d516a743800b1a603ab17ac31ab6fbf1.scn"]
 
 [params]
 
@@ -96,6 +96,11 @@ _subresources={
 "use_external/fallback_path": "res://assets/materials/model_letters.tres",
 "use_external/path": "res://assets/materials/model_letters.tres"
 },
+"LettersWhite": {
+"use_external/enabled": true,
+"use_external/fallback_path": "res://assets/materials/model_letters_white.tres",
+"use_external/path": "res://assets/materials/model_letters_white.tres"
+},
 "Matte": {
 "use_external/enabled": true,
 "use_external/fallback_path": "res://assets/materials/model_matte.tres",
@@ -120,4 +125,4 @@ _subresources={
 }
 gltf/naming_version=2
 gltf/embedded_image_handling=1
-gltf/texture_map_mode=1
+gltf/texture_map_mode=0

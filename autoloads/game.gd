@@ -118,6 +118,9 @@ var _srv_hack_ready: Dictionary = {}
 var _srv_hack_global_ready := 0
 var _srv_watched_id := 0  ## joueur dont le larpeur regarde l'ecran en grand
 var _srv_last_throw: Dictionary = {}  ## id du joueur -> instant (ms) de son dernier lancer
+## Themes et sujets ecartes par l'hote dans les reglages du lobby (cles : topic_key()).
+var _disabled_topics: Dictionary = {}
+var _default_cooldowns: Dictionary = {}  ## id du hack -> recharge d'origine (hack_catalog.tres)
 
 @onready var _image_fetcher: SubjectImageFetcher = SubjectImageFetcher.new()
 
@@ -126,6 +129,10 @@ func _ready() -> void:
 	rules = (load(RULES_PATH) as GameRules).duplicate()
 	catalog = load(CATALOG_PATH) as HackCatalog if ResourceLoader.exists(CATALOG_PATH) else HackCatalog.new()
 	throwables = load(THROWABLES_PATH) as ThrowableCatalog if ResourceLoader.exists(THROWABLES_PATH) else ThrowableCatalog.new()
+	for hack in catalog.hacks:
+		if hack != null:
+			_default_cooldowns[hack.id] = hack.cooldown
+	_load_settings()
 	if Args.has("fast"):
 		_apply_fast_rules()
 	if Args.has("rounds"):
@@ -324,8 +331,8 @@ func on_player_left(id: int) -> void:
 			_check_all_voted()
 
 
-func _load_topics() -> void:
-	_themes = []
+## Tous les themes de la langue de l'hote (et de topics_custom.txt), sans aucun filtre.
+func topic_entries() -> Array:
 	# Sans sujets dans la langue de l'hote, toute la partie (sujets, recherche) passe en anglais.
 	content_lang = Profile.language if FileAccess.file_exists(TOPICS_PATH % Profile.language) else "en"
 	var topics_path := TOPICS_PATH % content_lang
@@ -335,18 +342,113 @@ func _load_topics() -> void:
 		if parsed is Dictionary:
 			entries.append_array((parsed as Dictionary).get("themes", []))
 	if FileAccess.file_exists(CUSTOM_TOPICS_PATH):
-		entries.append_array(parse_custom_topics(FileAccess.get_file_as_string(CUSTOM_TOPICS_PATH)))
-	for entry: Variant in entries:
-		if entry is Dictionary and (entry.get("subjects", []) as Array).size() >= Net.players.size():
-			_themes.append(entry)
+		entries.append_array(parse_custom_topics(FileAccess.get_file_as_string(CUSTOM_TOPICS_PATH), content_lang))
+	return entries.filter(func(entry: Variant) -> bool: return entry is Dictionary)
+
+
+func _load_topics() -> void:
+	_themes = []
+	for entry: Dictionary in topic_entries():
+		var theme_id := str(entry.get("id", ""))
+		if not is_topic_enabled(topic_key(theme_id)):
+			continue
+		var subjects: Array = (entry.get("subjects", []) as Array).filter(func(s: Dictionary) -> bool:
+			return is_topic_enabled(topic_key(theme_id, str(s["name"]))))
+		if subjects.size() >= Net.players.size():
+			var kept := entry.duplicate()
+			kept["subjects"] = subjects
+			_themes.append(kept)
 	if _themes.is_empty():
-		push_warning("Aucun theme utilisable dans %s : theme de secours." % topics_path)
+		push_warning("Aucun theme utilisable (langue %s, reglages du lobby) : theme de secours." % content_lang)
 		_themes = [_fallback_theme()]
+
+
+# =============================================================================
+# Reglages de partie choisis par l'hote dans le lobby (enregistres sur sa machine)
+# =============================================================================
+
+## Durees reglables (proprietes de GameRules, en secondes).
+const TIMER_RULES: PackedStringArray = ["intro_time", "research_time", "larper_window", "talk_intro_time",
+	"talk_time", "vote_time", "results_time", "hack_global_cooldown"]
+const SETTINGS_PATH := "user://game_settings.cfg"
+
+
+## Cle d'un theme (`subject_name` vide) ou d'un sujet. Les sujets sont propres a une langue.
+static func topic_key(theme_id: String, subject_name: String = "") -> String:
+	return theme_id if subject_name.is_empty() else "%s/%s" % [theme_id, subject_name]
+
+
+func is_topic_enabled(key: String) -> bool:
+	return not _disabled_topics.has(key)
+
+
+func set_topic_enabled(key: String, enabled: bool) -> void:
+	if enabled:
+		_disabled_topics.erase(key)
+	else:
+		_disabled_topics[key] = true
+	_save_settings()
+
+
+func set_rule(rule: String, seconds: float) -> void:
+	if rule in TIMER_RULES:
+		rules.set(rule, maxf(seconds, rule_minimum(rule)))
+		_save_settings()
+
+
+## Une phase de 0 s ne finirait jamais (Game._process ignore un chrono a 0) : 1 s minimum.
+static func rule_minimum(rule: String) -> float:
+	return 0.0 if rule in ["larper_window", "hack_global_cooldown"] else 1.0
+
+
+func set_hack_cooldown(hack_id: StringName, seconds: float) -> void:
+	var def := catalog.find(hack_id)
+	if def != null:
+		def.cooldown = maxf(seconds, 0.0)  # en memoire seulement : hack_catalog.tres ne change pas
+		_save_settings()
+
+
+## Remet durees, recharges et themes comme dans les fichiers du jeu.
+func reset_settings() -> void:
+	var defaults := load(RULES_PATH) as GameRules
+	for rule in TIMER_RULES:
+		rules.set(rule, defaults.get(rule))
+	for hack in catalog.hacks:
+		if hack != null:
+			hack.cooldown = float(_default_cooldowns.get(hack.id, hack.cooldown))
+	_disabled_topics.clear()
+	_save_settings()
+
+
+func _save_settings() -> void:
+	var cfg := ConfigFile.new()
+	for rule in TIMER_RULES:
+		cfg.set_value("timers", rule, rules.get(rule))
+	for hack in catalog.hacks:
+		if hack != null:
+			cfg.set_value("hack_cooldowns", String(hack.id), hack.cooldown)
+	cfg.set_value("topics", "disabled", PackedStringArray(_disabled_topics.keys()))
+	cfg.save(SETTINGS_PATH)
+	config_changed.emit()
+
+
+func _load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SETTINGS_PATH) != OK:
+		return
+	for rule in TIMER_RULES:
+		rules.set(rule, maxf(float(cfg.get_value("timers", rule, rules.get(rule))), rule_minimum(rule)))
+	for hack in catalog.hacks:
+		if hack != null:
+			hack.cooldown = maxf(float(cfg.get_value("hack_cooldowns", String(hack.id), hack.cooldown)), 0.0)
+	for key: String in cfg.get_value("topics", "disabled", PackedStringArray()):
+		_disabled_topics[key] = true
 
 
 ## Liste de themes ecrite a la main (voir l'en-tete de topics_custom.txt) :
 ## "[Theme]" ouvre un theme, chaque ligne dessous est un sujet, "Nom | Titre wiki" si besoin.
-static func parse_custom_topics(text: String) -> Array:
+## "@fr Nom" sous un theme : son nom quand la partie est dans cette langue (`lang`).
+static func parse_custom_topics(text: String, lang: String = "en") -> Array:
 	var themes: Array = []
 	for raw: String in text.split("\n"):
 		var line := raw.strip_edges()
@@ -355,7 +457,13 @@ static func parse_custom_topics(text: String) -> Array:
 		if line.begins_with("[") and line.ends_with("]"):
 			var theme_name := line.substr(1, line.length() - 2).strip_edges()
 			themes.append({"id": "custom:" + theme_name, "name": theme_name, "subjects": []})
-		elif not themes.is_empty():
+		elif themes.is_empty():
+			continue
+		elif line.begins_with("@"):
+			var parts := line.substr(1).split(" ", true, 1)
+			if parts.size() == 2 and parts[0] == lang:
+				themes.back()["name"] = parts[1].strip_edges()
+		else:
 			var parts := line.split("|", true, 1)
 			var subject_name := parts[0].strip_edges()
 			var wiki := parts[1].strip_edges() if parts.size() > 1 else subject_name

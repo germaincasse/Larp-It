@@ -113,6 +113,13 @@ theme_override_font_sizes/font_size = 96
 text = "1:30"
 horizontal_alignment = 1
 
+[node name="SlideLogo" type="TextureRect" parent="Side/VBox"]
+custom_minimum_size = Vector2(0, 84)
+layout_mode = 2
+texture = ExtResource("4_logo")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Whiteboard" type="Control" parent="."]
 unique_name_in_owner = true
 layout_mode = 1

@@ -3,12 +3,22 @@
 #   [Theme name]          starts a theme
 #   Subject               one subject per line, under its theme
 #   Subject | Wiki title  when the Wikipedia article has a different title
+#   @fr Nom du thème      the theme's name in that language (fr, zh_CN, ru, es, pt_BR, de, ja, pl, ko)
 #
 # Lines starting with # are ignored. A theme needs at least as many subjects as
 # there are players (up to 8), or it is skipped, so give each one 8 or more.
 # Subjects are looked up on the English Wikipedia (or French, if the host plays in French).
 
 [Internet memes]
+@fr Mèmes d'Internet
+@zh_CN 网络迷因
+@ru Интернет-мемы
+@es Memes de internet
+@pt_BR Memes da internet
+@de Internet-Memes
+@ja ネットミーム
+@pl Memy internetowe
+@ko 인터넷 밈
 Rickrolling
 Doge | Doge (meme)
 Nyan Cat
@@ -24,6 +34,15 @@ Wojak
 Loss | Loss (Ctrl+Alt+Del)
 
 [Viral videos]
+@fr Vidéos virales
+@zh_CN 病毒式视频
+@ru Вирусные видео
+@es Vídeos virales
+@pt_BR Vídeos virais
+@de Virale Videos
+@ja バズった動画
+@pl Wiralowe filmy
+@ko 바이럴 영상
 Charlie Bit My Finger
 Gangnam Style
 Me at the zoo
@@ -38,6 +57,15 @@ Baby Shark Dance
 Hampster Dance
 
 [Internet events and challenges]
+@fr Événements et défis d'Internet
+@zh_CN 网络事件与挑战
+@ru Интернет-события и челленджи
+@es Eventos y retos de internet
+@pt_BR Eventos e desafios da internet
+@de Internet-Ereignisse und Challenges
+@ja ネットの事件とチャレンジ
+@pl Internetowe wydarzenia i wyzwania
+@ko 인터넷 사건과 챌린지
 Ice Bucket Challenge
 Twitch Plays Pokémon
 r/place | Place (Reddit)
@@ -51,6 +79,15 @@ Harlem Shake | Harlem Shake (meme)
 GameStop short squeeze
 
 [Video game myths and legends]
+@fr Mythes et légendes du jeu vidéo
+@zh_CN 电子游戏的传说与谣言
+@ru Мифы и легенды видеоигр
+@es Mitos y leyendas de los videojuegos
+@pt_BR Mitos e lendas dos videogames
+@de Mythen und Legenden der Videospiele
+@ja ゲームの都市伝説
+@pl Mity i legendy gier wideo
+@ko 비디오 게임의 전설과 괴담
 Polybius | Polybius (urban legend)
 MissingNo.
 Herobrine
@@ -63,6 +100,15 @@ Corrupted Blood incident
 Ben Drowned
 
 [Weird video games]
+@fr Jeux vidéo bizarres
+@zh_CN 奇怪的电子游戏
+@ru Странные видеоигры
+@es Videojuegos raros
+@pt_BR Videogames esquisitos
+@de Seltsame Videospiele
+@ja 変なゲーム
+@pl Dziwne gry wideo
+@ko 이상한 비디오 게임
 Goat Simulator
 Octodad: Dadliest Catch
 Katamari Damacy
@@ -77,6 +123,15 @@ Noby Noby Boy
 Surgeon Simulator
 
 [Early internet history]
+@fr Les débuts d'Internet
+@zh_CN 互联网早期历史
+@ru Ранняя история интернета
+@es Los inicios de internet
+@pt_BR Os primórdios da internet
+@de Die Anfänge des Internets
+@ja インターネット黎明期
+@pl Początki internetu
+@ko 초창기 인터넷의 역사
 ARPANET
 Creeper | Creeper and Reaper
 ILOVEYOU
@@ -91,6 +146,15 @@ Trojan Room coffee pot
 Dot-com bubble
 
 [Games that changed everything]
+@fr Les jeux qui ont tout changé
+@zh_CN 改变一切的游戏
+@ru Игры, которые изменили всё
+@es Juegos que lo cambiaron todo
+@pt_BR Jogos que mudaram tudo
+@de Spiele, die alles verändert haben
+@ja すべてを変えたゲーム
+@pl Gry, które zmieniły wszystko
+@ko 모든 것을 바꾼 게임
 Pong
 Space Invaders
 Pac-Man
@@ -107,6 +171,15 @@ Grand Theft Auto III
 Wii Sports
 
 [Video game consoles]
+@fr Consoles de jeu vidéo
+@zh_CN 游戏主机
+@ru Игровые приставки
+@es Consolas de videojuegos
+@pt_BR Consoles de videogame
+@de Spielkonsolen
+@ja ゲーム機
+@pl Konsole do gier
+@ko 게임기
 Atari 2600
 Nintendo Entertainment System
 Sega Genesis
@@ -123,6 +196,15 @@ Nintendo Switch
 Neo Geo
 
 [Video game characters]
+@fr Personnages de jeu vidéo
+@zh_CN 游戏角色
+@ru Персонажи видеоигр
+@es Personajes de videojuegos
+@pt_BR Personagens de videogame
+@de Videospielfiguren
+@ja ゲームキャラクター
+@pl Postacie z gier wideo
+@ko 게임 캐릭터
 Mario
 Sonic the Hedgehog | Sonic the Hedgehog (character)
 Pikachu
@@ -139,6 +221,15 @@ Pac-Man | Pac-Man (character)
 GLaDOS
 
 [Arcade classics]
+@fr Classiques de l'arcade
+@zh_CN 街机经典
+@ru Классика аркадных автоматов
+@es Clásicos de recreativa
+@pt_BR Clássicos do fliperama
+@de Arcade-Klassiker
+@ja アーケードの名作
+@pl Klasyka automatów
+@ko 고전 아케이드 게임
 Galaga
 Donkey Kong | Donkey Kong (1981 video game)
 Asteroids | Asteroids (video game)
@@ -153,6 +244,15 @@ Joust | Joust (video game)
 Street Fighter | Street Fighter (video game)
 
 [Esports and competitive gaming]
+@fr Esport et compétition
+@zh_CN 电子竞技
+@ru Киберспорт
+@es Esports y competición
+@pt_BR Esports e competições
+@de E-Sport und Wettkampf-Gaming
+@ja eスポーツと対戦ゲーム
+@pl E-sport i rywalizacja
+@ko e스포츠와 경쟁 게임
 Evo Moment 37
 Evo Championship Series | Evolution Championship Series
 The International | The International (esports)
@@ -167,6 +267,15 @@ Dota 2
 StarCraft | StarCraft (video game)
 
 [Gaming flops and disasters]
+@fr Flops et fiascos du jeu vidéo
+@zh_CN 游戏界的失败与灾难
+@ru Провалы и катастрофы игровой индустрии
+@es Fracasos y desastres de los videojuegos
+@pt_BR Fracassos e desastres dos games
+@de Flops und Desaster der Spielewelt
+@ja ゲーム業界の大失敗
+@pl Klapy i katastrofy gamingu
+@ko 게임계의 실패와 참사
 E.T. the Extra-Terrestrial | E.T. the Extra-Terrestrial (video game)
 Cyberpunk 2077
 No Man's Sky
@@ -182,6 +291,15 @@ Power Glove
 Anthem | Anthem (video game)
 
 [Gaming culture and slang]
+@fr Culture et argot des joueurs
+@zh_CN 游戏文化与黑话
+@ru Игровая культура и сленг
+@es Cultura y jerga gamer
+@pt_BR Cultura e gírias gamer
+@de Gaming-Kultur und Jargon
+@ja ゲーム文化とスラング
+@pl Kultura i slang graczy
+@ko 게임 문화와 은어
 Let's Play
 Loot box
 Noob | Newbie
@@ -195,6 +313,15 @@ Achievement | Achievement (video games)
 Nerfs and buffs | Game balance
 
 [Game companies]
+@fr Éditeurs et studios de jeux
+@zh_CN 游戏公司
+@ru Игровые компании
+@es Compañías de videojuegos
+@pt_BR Empresas de games
+@de Spielefirmen
+@ja ゲーム会社
+@pl Firmy produkujące gry
+@ko 게임 회사
 Nintendo
 Sega
 Atari
@@ -209,6 +336,15 @@ Konami
 Bandai Namco Entertainment
 
 [Legendary athletes]
+@fr Sportifs légendaires
+@zh_CN 传奇运动员
+@ru Легендарные спортсмены
+@es Deportistas legendarios
+@pt_BR Atletas lendários
+@de Legendäre Sportler
+@ja 伝説のアスリート
+@pl Legendarni sportowcy
+@ko 전설적인 운동선수
 Michael Jordan
 Usain Bolt
 Serena Williams
@@ -225,6 +361,15 @@ Nadia Comăneci
 Jesse Owens
 
 [Legendary sports moments]
+@fr Moments de sport légendaires
+@zh_CN 传奇体育时刻
+@ru Легендарные спортивные моменты
+@es Momentos deportivos legendarios
+@pt_BR Momentos lendários do esporte
+@de Legendäre Sportmomente
+@ja スポーツの伝説的瞬間
+@pl Legendarne chwile w sporcie
+@ko 전설적인 스포츠 순간
 Miracle on Ice
 The Rumble in the Jungle
 Hand of God goal | Argentina v England (1986 FIFA World Cup)
@@ -236,6 +381,15 @@ Derek Redmond
 Dick Fosbury
 
 [Olympic trivia]
+@fr Anecdotes olympiques
+@zh_CN 奥运冷知识
+@ru Олимпийские курьёзы
+@es Curiosidades olímpicas
+@pt_BR Curiosidades olímpicas
+@de Olympische Kuriositäten
+@ja オリンピック雑学
+@pl Olimpijskie ciekawostki
+@ko 올림픽 잡학
 Ancient Olympic Games
 Olympic flame
 Art competitions at the Summer Olympics
@@ -249,6 +403,15 @@ Winter Olympic Games
 Olympic symbols
 
 [Big tournaments and leagues]
+@fr Grands tournois et championnats
+@zh_CN 大型赛事与联赛
+@ru Крупные турниры и лиги
+@es Grandes torneos y ligas
+@pt_BR Grandes torneios e ligas
+@de Große Turniere und Ligen
+@ja 大きな大会とリーグ
+@pl Wielkie turnieje i ligi
+@ko 큰 대회와 리그
 FIFA World Cup
 Super Bowl
 Tour de France
@@ -264,6 +427,15 @@ UEFA Champions League
 America's Cup
 
 [Sports cheaters]
+@fr Tricheurs du sport
+@zh_CN 体育作弊者
+@ru Спортивные обманщики
+@es Tramposos del deporte
+@pt_BR Trapaceiros do esporte
+@de Betrüger im Sport
+@ja スポーツの不正
+@pl Oszuści w sporcie
+@ko 스포츠 부정행위
 Lance Armstrong doping case
 Black Sox Scandal
 Deflategate
@@ -276,6 +448,15 @@ Calciopoli
 Boris Onishchenko
 
 [Legendary movie flops]
+@fr Flops de cinéma légendaires
+@zh_CN 传奇级票房惨败
+@ru Легендарные кинопровалы
+@es Fracasos legendarios del cine
+@pt_BR Fracassos lendários do cinema
+@de Legendäre Kinoflops
+@ja 伝説の大コケ映画
+@pl Legendarne klapy filmowe
+@ko 전설적인 흥행 참패 영화
 Cats | Cats (2019 film)
 The Room
 Battlefield Earth | Battlefield Earth (film)
@@ -291,6 +472,15 @@ Plan 9 from Outer Space
 Morbius | Morbius (film)
 
 [Silly conspiracy theories]
+@fr Théories du complot farfelues
+@zh_CN 离谱的阴谋论
+@ru Нелепые теории заговора
+@es Teorías conspirativas absurdas
+@pt_BR Teorias da conspiração absurdas
+@de Absurde Verschwörungstheorien
+@ja ばかげた陰謀論
+@pl Niedorzeczne teorie spiskowe
+@ko 황당한 음모론
 Flat Earth
 Moon landing conspiracy theories
 Birds Aren't Real
@@ -302,6 +492,15 @@ Hollow Earth
 Atlantis
 
 [Surprising food origins]
+@fr Origines surprenantes de plats
+@zh_CN 食物的意外起源
+@ru Неожиданное происхождение блюд
+@es Orígenes sorprendentes de comidas
+@pt_BR Origens surpreendentes de comidas
+@de Überraschende Ursprünge von Speisen
+@ja 意外な食べ物の起源
+@pl Zaskakujące pochodzenie potraw
+@ko 음식의 의외의 기원
 Fortune cookie
 Hawaiian pizza
 Caesar salad
@@ -317,6 +516,15 @@ Jell-O
 Balut | Balut (food)
 
 [Space oddities]
+@fr Bizarreries de l'espace
+@zh_CN 太空奇闻
+@ru Космические странности
+@es Rarezas del espacio
+@pt_BR Esquisitices do espaço
+@de Kuriositäten aus dem All
+@ja 宇宙の奇妙な話
+@pl Kosmiczne osobliwości
+@ko 우주의 기이한 것들
 Fisher Space Pen
 Voyager Golden Record
 ʻOumuamua
@@ -330,6 +538,15 @@ Moon trees
 Great Red Spot
 
 [Famous animals]
+@fr Animaux célèbres
+@zh_CN 著名动物
+@ru Знаменитые животные
+@es Animales famosos
+@pt_BR Animais famosos
+@de Berühmte Tiere
+@ja 有名な動物
+@pl Słynne zwierzęta
+@ko 유명한 동물
 Hachikō
 Dolly | Dolly (sheep)
 Koko | Koko (gorilla)
@@ -344,6 +561,15 @@ Larry | Larry (cat)
 Clever Hans
 
 [Toys and fads]
+@fr Jouets et modes
+@zh_CN 玩具与潮流
+@ru Игрушки и повальные увлечения
+@es Juguetes y modas
+@pt_BR Brinquedos e modismos
+@de Spielzeuge und Modeerscheinungen
+@ja おもちゃと流行
+@pl Zabawki i mody
+@ko 장난감과 유행
 Tamagotchi
 Furby
 Beanie Babies
@@ -359,6 +585,15 @@ Lava lamp
 Cabbage Patch Kids
 
 [Weird music history]
+@fr Histoire bizarre de la musique
+@zh_CN 音乐史奇闻
+@ru Странная история музыки
+@es Historia rara de la música
+@pt_BR História esquisita da música
+@de Seltsame Musikgeschichte
+@ja 音楽史の珍事
+@pl Dziwna historia muzyki
+@ko 음악사의 기묘한 이야기
 Macarena | Macarena (song)
 Crazy Frog
 Sandstorm | Sandstorm (instrumental)
@@ -372,6 +607,15 @@ Auto-Tune
 Sleepify
 
 [Cartoons and TV trivia]
+@fr Dessins animés et séries télé
+@zh_CN 动画与电视冷知识
+@ru Мультфильмы и телевидение
+@es Curiosidades de dibujos animados y tele
+@pt_BR Curiosidades de desenhos e TV
+@de Zeichentrick- und TV-Wissen
+@ja アニメとテレビの雑学
+@pl Ciekawostki o kreskówkach i telewizji
+@ko 만화와 TV 잡학
 SpongeBob SquarePants
 The Simpsons
 Teletubbies
@@ -384,6 +628,15 @@ Who Shot Mr. Burns?
 Jumping the shark
 
 [Brand mascots]
+@fr Mascottes de marques
+@zh_CN 品牌吉祥物
+@ru Талисманы брендов
+@es Mascotas de marcas
+@pt_BR Mascotes de marcas
+@de Markenmaskottchen
+@ja 企業マスコット
+@pl Maskotki marek
+@ko 브랜드 마스코트
 Mr. Peanut
 Ronald McDonald
 Tony the Tiger
@@ -398,6 +651,15 @@ Geico Gecko | GEICO Gecko
 Duo the Owl | Duolingo
 
 [Invented languages]
+@fr Langues inventées
+@zh_CN 人造语言
+@ru Искусственные языки
+@es Lenguas inventadas
+@pt_BR Línguas inventadas
+@de Erfundene Sprachen
+@ja 人工言語
+@pl Języki sztuczne
+@ko 인공어
 Klingon | Klingon language
 Esperanto
 Toki Pona

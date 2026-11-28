@@ -97,6 +97,7 @@ MATERIALS = {
     "BeanBody": {"roughness": 0.3, "specular": 0.6},
     # Lettres et moquette TED : legere emission pour garder leur rouge sous les projecteurs.
     "Letters": {"roughness": 0.3, "specular": 0.3, "emission": (1.0, 0.05, 0.05), "strength": 0.5},
+    "LettersWhite": {"roughness": 0.4, "specular": 0.3, "emission": (1.0, 1.0, 1.0), "strength": 0.25},
     "CarpetRed": {"roughness": 1.0, "specular": 0.0, "emission": (0.7, 0.02, 0.05), "strength": 0.3},
     "EmitNeon": {"roughness": 0.5, "emission": (1.0, 0.98, 0.92), "strength": 4.0},
     "EmitSky": {"roughness": 0.5, "emission": (0.78, 0.9, 1.0), "strength": 1.6},
@@ -345,13 +346,15 @@ def prim_tube(points: list, radii: list, sides: int = 8) -> bmesh.types.BMesh:
     return bm
 
 
-def prim_text(text: str, font_file: str, size: float, depth: float, bevel: float = 0.0) -> bmesh.types.BMesh:
+def prim_text(text: str, font_file: str, size: float, depth: float, bevel: float = 0.0,
+              offset: float = 0.0) -> bmesh.types.BMesh:
     """Texte en relief, posé debout, lisible depuis l'avant (+Y Blender = -Z Godot),
-    centre en X et base a z = 0."""
+    centre en X et base a z = 0. `offset` epaissit les lettres (contour)."""
     curve = bpy.data.curves.new("TmpText", type="FONT")
     curve.body = text
     curve.font = bpy.data.fonts.load(os.path.join(FONT_DIR, font_file), check_existing=True)
     curve.size = size
+    curve.offset += offset
     curve.extrude = depth / 2.0
     curve.bevel_depth = bevel
     curve.bevel_resolution = 2
@@ -476,8 +479,9 @@ class MeshBuilder:
         """Tore a plat (plan horizontal Godot) avant rotation."""
         self.add(prim_torus(major, minor, segments, sides, arc_deg), gxform(pos, rot), bottom, top, mat)
 
-    def text(self, text, font_file, size, depth, pos, bottom, top=None, mat="Matte", rot=(0, 0, 0), bevel=0.0):
-        self.add(prim_text(text, font_file, size, depth, bevel), gxform(pos, rot), bottom, top, mat)
+    def text(self, text, font_file, size, depth, pos, bottom, top=None, mat="Matte", rot=(0, 0, 0), bevel=0.0,
+             offset=0.0):
+        self.add(prim_text(text, font_file, size, depth, bevel, offset), gxform(pos, rot), bottom, top, mat)
 
     def lathe(self, profile, pos, bottom, top=None, mat="Matte", rot=(0, 0, 0), segments=24):
         self.add(prim_lathe(profile, segments), gxform(pos, rot), bottom, top, mat)
@@ -648,6 +652,7 @@ GODOT_MATERIALS = {
     "Metal": "res://assets/materials/model_metal.tres",
     "Velvet": "res://assets/materials/model_velvet.tres",
     "Letters": "res://assets/materials/model_letters.tres",
+    "LettersWhite": "res://assets/materials/model_letters_white.tres",
     "CarpetRed": "res://assets/materials/model_carpet_red.tres",
     "EmitNeon": "res://assets/materials/model_emit_neon.tres",
     "EmitSky": "res://assets/materials/model_emit_sky.tres",

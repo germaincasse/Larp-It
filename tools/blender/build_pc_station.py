@@ -5,7 +5,8 @@ Commande (depuis la racine du depot) :
 
 Poste de travail moderne : bureau a plateau clair et pietement metal noir, laptop ouvert
 (volontairement plus grand que nature pour se lire de loin), souris sans fil, gobelet,
-casque audio, telephone pose a plat (le meme que celui du pion, larp_lib.build_phone), chaise.
+casque audio, telephone pose a plat (le meme que celui du pion, larp_lib.build_phone), fauteuil
+de bureau a roulettes.
 
 Origine = le SeatPoint de scenes/world/pc_station.tscn : au sol, sous l'assise de la
 chaise, l'ecran est vers l'avant (-Z Godot, +Y Blender). Cotes cle reprises dans la scene :
@@ -154,18 +155,22 @@ def build_headphones(root):
 
 
 def build_chair(root):
+    """Fauteuil de bureau a roulettes, sans accoudoirs (le pion y pose ses bras) : assise
+    en tissu gris anthracite dont le dessus reste a 0.45 m."""
     b = L.MeshBuilder()
-    blue_lo, blue_hi = (0.08, 0.3, 0.85), (0.3, 0.55, 1.0)
-    b.box((0.44, 0.04, 0.42), (0, 0.43, 0), blue_lo, blue_hi, "Glossy", bevel=0.018)
-    b.box((0.42, 0.32, 0.03), (0, 0.74, 0.22), blue_lo, blue_hi, "Glossy", rot=(8, 0, 0), bevel=0.014)
-    for side in (-1, 1):
-        b.cylinder(0.012, 0.012, 0.3, (0.17 * side, 0.6, 0.215), BLACK_LO, BLACK_HI, "Satin", segments=10,
-                   bevel=0.0)
-        for depth in (-1, 1):
-            b.cylinder(0.014, 0.014, 0.41, (0.19 * side, 0.205, 0.17 * depth), BLACK_LO, BLACK_HI, "Satin",
-                       segments=10, bevel=0.0)
-            b.sphere((0.02, 0.012, 0.02), (0.19 * side, 0.006, 0.17 * depth), BLACK_LO, None, "Matte", segments=10,
-                     rings=5, hemisphere=True)
+    fab_lo, fab_hi = (0.14, 0.15, 0.18), (0.3, 0.31, 0.36)
+    b.box((0.48, 0.07, 0.46), (0, 0.415, 0), fab_lo, fab_hi, "Velvet", bevel=0.03)
+    b.box((0.44, 0.5, 0.06), (0, 0.8, 0.25), fab_lo, fab_hi, "Velvet", rot=(8, 0, 0), bevel=0.03)
+    b.box((0.05, 0.3, 0.025), (0, 0.5, 0.25), BLACK_LO, BLACK_HI, "Satin", rot=(8, 0, 0), bevel=0.006)
+    b.box((0.2, 0.03, 0.2), (0, 0.37, 0), BLACK_LO, BLACK_HI, "Satin", bevel=0.006)
+    b.cylinder(0.026, 0.026, 0.28, (0, 0.22, 0), (0.5, 0.52, 0.56), (0.75, 0.77, 0.8), "Metal", segments=12)
+    b.cylinder(0.04, 0.04, 0.06, (0, 0.1, 0), BLACK_LO, None, "Satin", segments=12)
+    for k in range(5):
+        a = math.radians(72 * k)
+        b.box((0.05, 0.03, 0.3), (math.sin(a) * 0.15, 0.08, -math.cos(a) * 0.15), BLACK_LO, BLACK_HI, "Satin",
+              rot=(0, -72 * k, 0), bevel=0.01)
+        b.sphere((0.03, 0.03, 0.03), (math.sin(a) * 0.29, 0.03, -math.cos(a) * 0.29), BLACK_LO, None, "Satin",
+                 segments=10, rings=5)
     b.to_object("Chair", root, (0, 0, 0.05))
 
 

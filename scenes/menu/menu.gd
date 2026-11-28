@@ -27,6 +27,9 @@ extends Control
 @onready var _help: Button = %HelpButton
 @onready var _tutorial_window: OsWindow = %TutorialWindow
 @onready var _tutorial_text: RichTextLabel = %TutorialText
+@onready var _credits: Button = %CreditsButton
+@onready var _credits_window: OsWindow = %CreditsWindow
+@onready var _credits_text: RichTextLabel = %CreditsText
 
 const _GREY := Color(0.55, 0.55, 0.62)
 ## Etat Steam (SteamService.get_persona_state) -> texte et couleur de la pastille.
@@ -59,6 +62,10 @@ func _ready() -> void:
 	_friends_join.pressed.connect(_on_friends_join)
 	_friends_refresh.pressed.connect(_fill_friends)
 	_help.pressed.connect(_open_tutorial)
+	_credits.pressed.connect(_open_credits)
+	var dev_button: Button = %DevScenesButton
+	dev_button.visible = OS.is_debug_build()
+	dev_button.pressed.connect(DevScenes.toggle)
 	_host_steam.disabled = not SteamService.available
 	_join_friend.disabled = not SteamService.available
 	_set_status("")
@@ -203,3 +210,57 @@ func _open_tutorial() -> void:
 		r.rank_points[0], r.rank_points[1], r.rank_points[2], r.found_larper_points,
 		r.larper_fooled_points, r.larper_survive_bonus, r.rounds, r.min_players, Net.MAX_PLAYERS]
 	_tutorial_window.open()
+
+
+## Credits des assets tiers (sources : les CREDITS.md / LICENSE.txt de assets/ et addons/).
+const CREDITS := """[center][img width=420]res://assets/ui/logo.svg[/img][/center]
+
+[b]Music[/b]
+"Backed Vibes", "Bass Vibes", "Hard Boiled", "Ultralounge", "Spy Glass", "On the Ground", "George Street Shuffle", "Mining by Moonlight"
+Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+
+[b]Sound effects[/b] (CC0 / public domain)
+Kenney (kenney.nl) · Juhani Junkala (SubspaceAudio) · Drozerix
+Freesound: Bratok999, Eneasz, FunWithSound, I.fekry, Lumineve, RadioCounseling, Sadiquecat, WasabiWielder, deleted_user_6479820, dr_skitz, jimhancock, nebulasnails, nervousneal, plasterbrain, snakebarney, starnezio, xkeril
+Wikimedia Commons: Anonimski, United States Air Force Band, ezwa and natalie (pdsounds.org)
+
+[b]Emojis[/b]
+All emojis designed by OpenMoji (openmoji.org), the open-source emoji and icon project.
+Emily Jäger, Mariella Steeb, Antonia Wagner
+License: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
+
+[b]Images[/b] (Wikimedia Commons, CC0 / public domain)
+Daiima, Benoît Prieur, Romainbehar, Tangopaso, Pearson Scott Foresman, Snowmanradio, The Metropolitan Museum of Art, Marko Blažević, Mikhail Vasilyev, Stefan Ivanov, Cristian Grecu, Brian Holdsworth, Francisco de Goya
+
+[b]Icons[/b]
+Lucide (lucide.dev), ISC License, Copyright (c) 2026 Lucide Icons and Contributors
+Tango Desktop Project (tango.freedesktop.org), public domain
+
+[b]Fonts[/b] (SIL Open Font License 1.1)
+Archivo Black, Copyright 2017 The Archivo Black Project Authors
+Inter, Copyright 2020 The Inter Project Authors
+Noto Sans JP / KR / SC, Copyright 2014-2021 Adobe, with Reserved Font Name 'Source'
+Patrick Hand, Copyright (c) 2010-2012 Patrick Wagesreiter
+VT323, Copyright 2011 The VT323 Project Authors
+
+[b]Web[/b]
+The in-game browser shows live pages from the web; their content belongs to their authors.
+Search by DuckDuckGo and Brave Search. Encyclopedias: Wikipedia and Vikidia (CC BY-SA). Images via Bing and Wikipedia.
+
+[b]Software[/b]
+GodotSteam, MIT License, Copyright (c) 2015-Current GP Garcia, Chris Ridenour, and Contributors
+Steamworks SDK (c) Valve Corporation. Steam and the Steam logo are trademarks of Valve Corporation.
+Portions of this software are copyright (c) The FreeType Project (www.freetype.org). All rights reserved.
+ENet, Copyright (c) 2002-2020 Lee Salzman
+Mbed TLS, Copyright The Mbed TLS Contributors, Apache License 2.0
+
+[b]Made with Godot Engine[/b] (godotengine.org)
+"""
+
+
+func _open_credits() -> void:
+	Sfx.play("ui_click")
+	_credits_text.text = CREDITS + Engine.get_license_text()
+	_credits_window.open()
