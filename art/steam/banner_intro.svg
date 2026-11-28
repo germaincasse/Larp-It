@@ -21,7 +21,7 @@
   </g>
   <rect x="10" y="10" width="1212" height="280" rx="48" fill="none" stroke="#FFFFFF" stroke-width="8"/>
   <g fill-rule="evenodd">
-    <g transform="translate(98 146) scale(0.55)"><use xlink:href="#a" transform="translate(0 16)" fill="#1E1250"/><use xlink:href="#a" fill="#FFFFFF"/></g>
-    <g transform="translate(100 228) scale(0.382)"><use xlink:href="#b" transform="translate(0 22)" fill="#1E1250"/><use xlink:href="#b" fill="#FFFFFF"/></g>
+    <g transform="translate(106 146) scale(0.55)"><use xlink:href="#a" transform="translate(0 16)" fill="#1E1250"/><use xlink:href="#a" fill="#FFFFFF"/></g>
+    <g transform="translate(108 228) scale(0.382)"><use xlink:href="#b" transform="translate(0 22)" fill="#1E1250"/><use xlink:href="#b" fill="#FFFFFF"/></g>
   </g>
 </svg>

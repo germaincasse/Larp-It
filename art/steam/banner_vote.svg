@@ -22,6 +22,7 @@
     </g>
   </g>
   <rect x="10" y="10" width="1212" height="236" rx="44" fill="none" stroke="#FFFFFF" stroke-width="8"/>
+  <g transform="translate(261 0)">
   <rect x="52" y="62" width="152" height="152" rx="38" fill="#1E1250"/>
   <rect x="52" y="52" width="152" height="152" rx="38" fill="#FFFFFF"/>
   <g transform="translate(76 76) scale(4.33)" fill="none" stroke="#5B34D9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -37,4 +38,5 @@
     <use xlink:href="#t" fill="#FFFFFF"/>
   </g>
 
+  </g>
 </svg>
