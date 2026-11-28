@@ -58,15 +58,6 @@ theme_type_variation = &"SegmentButton"
 toggle_mode = true
 text = "2nd"
 
-[node name="Rank3" type="Button" parent="HBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(96, 0)
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"SegmentButton"
-toggle_mode = true
-text = "3rd"
-
 [node name="Gap" type="Control" parent="HBox"]
 custom_minimum_size = Vector2(24, 0)
 layout_mode = 2

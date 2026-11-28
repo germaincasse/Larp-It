@@ -301,6 +301,50 @@ def prim_torus(major: float, minor: float, segments: int = 32, sides: int = 10,
     return bm
 
 
+def prim_tube(points: list, radii: list, sides: int = 8) -> bmesh.types.BMesh:
+    """Tube le long d'une ligne brisee de points Blender, un rayon par point (tige, banane).
+    Un rayon nul ferme le tube par un sommet unique."""
+    bm = bmesh.new()
+    pts = [Vector(p) for p in points]
+    count = len(pts)
+    normal = None
+    rings = []
+    for i, p in enumerate(pts):
+        tangent = (pts[min(i + 1, count - 1)] - pts[max(i - 1, 0)]).normalized()
+        if normal is None:
+            helper = Vector((0, 0, 1)) if abs(tangent.z) < 0.9 else Vector((1, 0, 0))
+            normal = tangent.cross(helper).normalized()
+        else:
+            # Transport parallele : le repere suit la courbe sans vriller.
+            normal = (normal - tangent * normal.dot(tangent)).normalized()
+        binormal = tangent.cross(normal)
+        if radii[i] <= 1e-6:
+            rings.append([bm.verts.new(p)])
+            continue
+        ring = []
+        for k in range(sides):
+            a = math.tau * k / sides
+            ring.append(bm.verts.new(p + (normal * math.cos(a) + binormal * math.sin(a)) * radii[i]))
+        rings.append(ring)
+    for k in range(count - 1):
+        r0, r1 = rings[k], rings[k + 1]
+        for i in range(sides):
+            j = (i + 1) % sides
+            if len(r0) == 1 and len(r1) == 1:
+                continue
+            if len(r0) == 1:
+                bm.faces.new((r0[0], r1[i], r1[j]))
+            elif len(r1) == 1:
+                bm.faces.new((r0[i], r0[j], r1[0]))
+            else:
+                bm.faces.new((r0[i], r0[j], r1[j], r1[i]))
+    for ring in (rings[0], rings[-1]):
+        if len(ring) > 1:
+            bm.faces.new(ring)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return bm
+
+
 def prim_text(text: str, font_file: str, size: float, depth: float, bevel: float = 0.0) -> bmesh.types.BMesh:
     """Texte en relief, posé debout, lisible depuis l'avant (+Y Blender = -Z Godot),
     centre en X et base a z = 0."""
@@ -437,6 +481,10 @@ class MeshBuilder:
 
     def lathe(self, profile, pos, bottom, top=None, mat="Matte", rot=(0, 0, 0), segments=24):
         self.add(prim_lathe(profile, segments), gxform(pos, rot), bottom, top, mat)
+
+    def tube(self, points, radii, pos, bottom, top=None, mat="Matte", rot=(0, 0, 0), sides=8, face_colors=None):
+        """Tube le long de `points` Godot (relatifs a `pos`), un rayon par point."""
+        self.add(prim_tube([g(*p) for p in points], radii, sides), gxform(pos, rot), bottom, top, mat, face_colors)
 
     def to_object(self, name: str, parent=None, pos=(0, 0, 0), rot=(0, 0, 0), scale: float = 1.0) -> bpy.types.Object:
         """`scale` agit sur la geometrie (appliquee), jamais sur l'objet : son echelle reste 1."""
@@ -616,16 +664,26 @@ EXTRA_MESHES = {
 }
 
 
+def write_import_stub(glb_path: str) -> str:
+    """Cree le <glb>.import minimal d'un nouveau modele : Godot le complete (uid, chemins,
+    autres reglages) a son premier import, en gardant les reglages deja ecrits."""
+    imp = glb_path + ".import"
+    with open(imp, "w", encoding="utf-8", newline="\n") as f:
+        f.write('[remap]\n\nimporter="scene"\nimporter_version=1\ntype="PackedScene"\n\n'
+                '[deps]\n\n[params]\n\n_subresources={\n}\n')
+    print("[larp] nouveau .import :", imp)
+    return imp
+
+
 def patch_import(glb_path: str) -> bool:
     """Ecrit dans <glb>.import le remplacement des materiaux (et l'extraction de maillage).
 
-    Le fichier .import n'existe qu'apres le premier import par Godot : pour un nouveau
-    .glb, lancer l'import Godot puis relancer export_all.py.
+    Pour un nouveau .glb, le fichier .import est cree ici (write_import_stub) : un seul
+    import Godot suffit ensuite.
     """
     imp = glb_path + ".import"
     if not os.path.exists(imp):
-        print("[larp] pas encore de .import (importer dans Godot puis relancer) :", imp)
-        return False
+        write_import_stub(glb_path)
     name = os.path.splitext(os.path.basename(glb_path))[0]
     lines = ['"materials": {']
     entries = []

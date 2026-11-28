@@ -8,10 +8,6 @@ extends Node3D
 
 ## Duree du travelling de la vue d'ensemble vers le poste du joueur, en secondes.
 @export var camera_move_time: float = 1.8
-## Decalage lateral de la camera dans la salle d'attente, en metres, pour que la salle
-## ne soit pas cachee par la fenetre du lobby (a droite de l'ecran).
-@export var lobby_camera_shift: float = 1.8
-
 @onready var _room: Node3D = %Room
 @onready var _camera: Camera3D = %Camera
 @onready var _lobby_ui: Control = %LobbyUI
@@ -41,10 +37,9 @@ func _apply_phase(phase: Game.Phase) -> void:
 	_desktop.visible = researching
 	# Le bureau couvre tout l'ecran : inutile de dessiner la salle derriere.
 	_room.visible = not researching
-	_camera.h_offset = lobby_camera_shift if phase == Game.Phase.LOBBY else 0.0
 	match phase:
 		Game.Phase.LOBBY:
-			_place_camera(_overview_transform())
+			_place_camera(_lobby_transform())
 		Game.Phase.INTRO:
 			_fill_intro()
 			_move_camera(_seat_camera_transform())
@@ -96,6 +91,13 @@ func _refresh_avatars() -> void:
 func _overview_transform() -> Transform3D:
 	var overview := _room.get_node_or_null("OverviewCamera") as Node3D
 	return overview.global_transform if overview != null else _camera.global_transform
+
+
+## Vue de la salle d'attente : la salle cadree a gauche, la fenetre du lobby etant a droite
+## de l'ecran (noeud LobbyCamera de la salle, reglable dans l'editeur).
+func _lobby_transform() -> Transform3D:
+	var lobby := _room.get_node_or_null("LobbyCamera") as Node3D
+	return lobby.global_transform if lobby != null else _overview_transform()
 
 
 func _seat_camera_transform() -> Transform3D:

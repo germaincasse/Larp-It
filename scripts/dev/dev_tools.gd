@@ -15,6 +15,8 @@ extends Node
 
 ## Chance qu'un bot sorte ou range son telephone a chaque action pendant un expose.
 @export_range(0.0, 1.0) var bot_phone_chance: float = 0.3
+## Chance qu'un bot du public lance un objet sur l'orateur, a chacune de ses actions.
+@export_range(0.0, 1.0) var bot_throw_chance: float = 0.6
 
 var _shot_dir := ""
 var _shot_index := 0
@@ -167,13 +169,16 @@ func _bot_talk() -> void:
 		var origin := Vector2(_bot_rng.randf_range(0.2, 0.6), _bot_rng.randf_range(0.3, 0.7))
 		for i in 12:
 			points.append(origin + Vector2(i * 0.02, sin(i * 0.9) * 0.05))
-		Game.whiteboard_stroke.emit(points, _bot_rng.randi() % 4, 6.0, true)
-		Game.send_stroke(points, _bot_rng.randi() % 4, 6.0, true)
+		var marker := _bot_rng.randi() % Whiteboard.MARKER_COLORS.size()
+		Game.whiteboard_stroke.emit(points, marker, 6.0, true)
+		Game.send_stroke(points, marker, 6.0, true)
 		if Game.time_left < Game.rules.talk_time - 6.0:
 			Game.end_talk()
-	else:
-		var emote := StringName(Game.EMOTES[_bot_rng.randi() % Game.EMOTES.size()])
-		Game.send_emote(emote)
+	elif _bot_rng.randf() < bot_throw_chance:
+		# Un bot du public lance un objet sur l'orateur (la scene de conference vise pour lui).
+		var stage := get_tree().root.find_child("StagePhase", true, false)
+		if stage != null and stage.has_method(&"throw_at_speaker"):
+			stage.call(&"throw_at_speaker")
 
 
 func _bot_vote() -> void:
@@ -186,6 +191,8 @@ func _bot_vote() -> void:
 	candidates.shuffle()
 	var others := Net.player_ids().filter(func(id: int) -> bool: return id != Net.local_id())
 	var suspect: int = others[_bot_rng.randi() % others.size()] if not others.is_empty() else 0
+	# Le suspect a deja sa place (la derniere) : il n'est pas classe en plus.
+	candidates.erase(suspect)
 	Game.submit_vote(candidates.slice(0, Game.vote_picks), suspect)
 
 

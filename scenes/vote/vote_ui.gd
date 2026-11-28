@@ -1,10 +1,14 @@
 extends Control
-## Ecran de vote. Chaque joueur classe les meilleurs exposes (pas le sien) et
-## designe celui qu'il pense etre le larpeur. Le vote part quand il valide,
-## ou tout seul a la fin du chrono avec ce qui est coche.
+## Ecran de vote. Chaque joueur attribue trois places aux autres exposes (pas le sien) :
+## 1er, 2e, et le larpeur, qui compte comme le 3e. Un expose n'a qu'une place.
+##
+## Les places forment une file : cliquer une place deja prise ne fait perdre son choix a
+## personne, ceux qui etaient la se decalent d'un cran (voir _assign). Le vote part quand
+## le joueur valide, ou tout seul a la fin du chrono avec ce qui est coche.
 
-var _ranks: Dictionary = {}  ## place (0 = premier) -> id du joueur
-var _suspect := 0
+## Places attribuees, dans l'ordre 1er, 2e..., la derniere etant celle du larpeur.
+## 0 = place libre, sinon l'id du joueur.
+var _slots: Array[int] = []
 var _sent := false
 
 @onready var _rows: VBoxContainer = %VoteRows
@@ -35,11 +39,13 @@ func _process(_delta: float) -> void:
 func _on_phase_changed(phase: Game.Phase) -> void:
 	if phase != Game.Phase.VOTE:
 		return
-	_ranks.clear()
-	_suspect = 0
 	_sent = false
 	_progress.text = ""
 	var others: Array = Game.talks.filter(func(talk: Dictionary) -> bool: return int(talk["id"]) != Net.local_id())
+	# Game.vote_picks places de classement, plus celle du larpeur.
+	_slots.clear()
+	_slots.resize(Game.vote_picks + 1)
+	_slots.fill(0)
 	var rows := _rows.get_children()
 	for i in rows.size():
 		var row := rows[i] as VoteRow
@@ -52,20 +58,42 @@ func _on_phase_changed(phase: Game.Phase) -> void:
 
 func _on_rank_pressed(player_id: int, rank: int) -> void:
 	Sfx.play("ui_click")
-	var already_here: bool = _ranks.get(rank, 0) == player_id
-	# Un expose n'occupe qu'une place a la fois.
-	for other_rank: int in _ranks.keys():
-		if _ranks[other_rank] == player_id:
-			_ranks.erase(other_rank)
-	if not already_here:
-		_ranks[rank] = player_id
+	_assign(player_id, rank)
 	_refresh()
 
 
 func _on_suspect_pressed(player_id: int) -> void:
 	Sfx.play("ui_click")
-	_suspect = 0 if _suspect == player_id else player_id
+	_assign(player_id, _suspect_slot())
 	_refresh()
+
+
+## La place du larpeur est la derniere de la file.
+func _suspect_slot() -> int:
+	return _slots.size() - 1
+
+
+## Donne la place `slot` a ce joueur. Celui qui l'occupait n'est pas efface : il se
+## decale d'un cran, et pousse a son tour le suivant, jusqu'a la premiere place libre.
+## Le decalage va vers la place que le joueur vient de quitter (s'il montait, les autres
+## descendent, et inversement) ; s'il n'avait pas de place, tout le monde descend, et
+## seul celui qui etait en bout de file perd la sienne.
+func _assign(player_id: int, slot: int) -> void:
+	if slot < 0 or slot >= _slots.size():
+		return
+	var from := _slots.find(player_id)
+	if from == slot:
+		return
+	if from >= 0:
+		_slots[from] = 0
+	var step := -1 if (from >= 0 and from < slot) else 1
+	var carried := player_id
+	var index := slot
+	while carried != 0 and index >= 0 and index < _slots.size():
+		var occupant := _slots[index]
+		_slots[index] = carried
+		carried = occupant
+		index += step
 
 
 func _refresh() -> void:
@@ -74,13 +102,12 @@ func _refresh() -> void:
 		if not row.visible:
 			continue
 		shown += 1
-		var rank := -1
-		for candidate: int in _ranks:
-			if _ranks[candidate] == row.player_id:
-				rank = candidate
-		row.show_choice(rank, row.player_id == _suspect)
+		var slot := _slots.find(row.player_id)
+		row.show_choice(slot if slot < _suspect_slot() else -1, slot == _suspect_slot() and slot >= 0)
 		row.set_locked(_sent)
-	var complete := _ranks.size() >= mini(Game.vote_picks, shown) and _suspect != 0
+	# Complet : le larpeur est designe, et toutes les places possibles sont donnees.
+	var filled := _slots.filter(func(id: int) -> bool: return id != 0).size()
+	var complete := not _slots.is_empty() and _slots[_suspect_slot()] != 0 and filled >= mini(_slots.size(), shown)
 	_submit.disabled = _sent or not complete
 	_submit.text = "Sent" if _sent else "Submit"
 
@@ -90,9 +117,9 @@ func _send() -> void:
 		return
 	_sent = true
 	var ranking: Array = []
-	for rank in Game.vote_picks:
-		if _ranks.has(rank):
-			ranking.append(_ranks[rank])
-	Game.submit_vote(ranking, _suspect)
+	for slot in _suspect_slot():
+		if _slots[slot] != 0:
+			ranking.append(_slots[slot])
+	Game.submit_vote(ranking, _slots[_suspect_slot()] if not _slots.is_empty() else 0)
 	Sfx.play("vote_cast")
 	_refresh()

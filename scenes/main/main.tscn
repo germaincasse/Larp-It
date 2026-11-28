@@ -6,12 +6,14 @@
 [ext_resource type="PackedScene" path="res://scenes/phases/stage_phase.tscn" id="4_stage"]
 [ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="5_theme"]
 [ext_resource type="Script" path="res://scripts/dev/dev_tools.gd" id="6_dev"]
+[ext_resource type="Resource" path="res://assets/ui/cursor_theme.tres" id="7_cursors"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_script")
 menu_scene = ExtResource("2_menu")
 cdi_scene = ExtResource("3_cdi")
 stage_scene = ExtResource("4_stage")
+cursor_theme = ExtResource("7_cursors")
 
 [node name="Screen" type="Node" parent="."]
 unique_name_in_owner = true

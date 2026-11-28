@@ -7,11 +7,14 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/eye.svg" id="5_eye"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/timer.svg" id="6_timer"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/message-square.svg" id="7_chat"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/party-popper.svg" id="8_clap"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/laugh.svg" id="9_laugh"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/thumbs-down.svg" id="10_boo"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/circle-help.svg" id="11_what"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/smartphone.svg" id="12_phone"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/footprints.svg" id="13_walk"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse.svg" id="14_mouse"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/armchair.svg" id="15_sit"]
+[ext_resource type="Texture2D" path="res://assets/icons/throw/tomato.svg" id="16_tomato"]
+[ext_resource type="Texture2D" path="res://assets/icons/throw/rose.svg" id="17_rose"]
+[ext_resource type="Texture2D" path="res://assets/icons/throw/paper_ball.svg" id="18_paper"]
+[ext_resource type="Texture2D" path="res://assets/icons/throw/banana.svg" id="19_banana"]
 
 [sub_resource type="Gradient" id="grad_shade"]
 colors = PackedColorArray(0, 0, 0, 0.55, 0, 0, 0, 0)
@@ -28,6 +31,18 @@ width = 8
 height = 64
 fill_from = Vector2(0, 1)
 fill_to = Vector2(0, 0)
+
+[sub_resource type="StyleBoxFlat" id="crosshair"]
+bg_color = Color(1, 1, 1, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 0.55)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [node name="StreamOverlay" type="Control"]
 layout_mode = 3
@@ -258,16 +273,32 @@ grow_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Reactions" type="HBoxContainer" parent="."]
+[node name="Crosshair" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -6.0
+offset_top = -6.0
+offset_right = 6.0
+offset_bottom = 6.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("crosshair")
+
+[node name="Actions" type="HBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -330.0
+offset_left = -560.0
 offset_top = -92.0
-offset_right = 330.0
+offset_right = 560.0
 offset_bottom = -32.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -275,148 +306,215 @@ mouse_filter = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="Clap" type="PanelContainer" parent="Reactions"]
+[node name="Move" type="PanelContainer" parent="Actions"]
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudPill"
 
-[node name="HBox" type="HBoxContainer" parent="Reactions/Clap"]
+[node name="HBox" type="HBoxContainer" parent="Actions/Move"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Key" type="PanelContainer" parent="Reactions/Clap/HBox"]
+[node name="Key" type="PanelContainer" parent="Actions/Move/HBox"]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudKey"
 
-[node name="Label" type="Label" parent="Reactions/Clap/HBox/Key"]
+[node name="Label" type="Label" parent="Actions/Move/HBox/Key"]
+layout_mode = 2
+theme_type_variation = &"HudKeyLabel"
+text = "WASD"
+
+[node name="Icon" type="TextureRect" parent="Actions/Move/HBox"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("13_walk")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Throw" type="PanelContainer" parent="Actions"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="Actions/Throw"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="Actions/Throw/HBox"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("14_mouse")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Items" type="HBoxContainer" parent="Actions/Throw/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Item0" type="HBoxContainer" parent="Actions/Throw/HBox/Items"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Key" type="PanelContainer" parent="Actions/Throw/HBox/Items/Item0"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKey"
+
+[node name="Label" type="Label" parent="Actions/Throw/HBox/Items/Item0/Key"]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
 text = "1"
 
-[node name="Icon" type="TextureRect" parent="Reactions/Clap/HBox"]
-custom_minimum_size = Vector2(34, 34)
+[node name="Icon" type="TextureRect" parent="Actions/Throw/HBox/Items/Item0"]
+custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-texture = ExtResource("8_clap")
+texture = ExtResource("16_tomato")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Laugh" type="PanelContainer" parent="Reactions"]
+[node name="Item1" type="HBoxContainer" parent="Actions/Throw/HBox/Items"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"HudPill"
+theme_override_constants/separation = 6
 
-[node name="HBox" type="HBoxContainer" parent="Reactions/Laugh"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 10
-
-[node name="Key" type="PanelContainer" parent="Reactions/Laugh/HBox"]
+[node name="Key" type="PanelContainer" parent="Actions/Throw/HBox/Items/Item1"]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudKey"
 
-[node name="Label" type="Label" parent="Reactions/Laugh/HBox/Key"]
+[node name="Label" type="Label" parent="Actions/Throw/HBox/Items/Item1/Key"]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
 text = "2"
 
-[node name="Icon" type="TextureRect" parent="Reactions/Laugh/HBox"]
-custom_minimum_size = Vector2(34, 34)
+[node name="Icon" type="TextureRect" parent="Actions/Throw/HBox/Items/Item1"]
+custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-texture = ExtResource("9_laugh")
+texture = ExtResource("17_rose")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Boo" type="PanelContainer" parent="Reactions"]
+[node name="Item2" type="HBoxContainer" parent="Actions/Throw/HBox/Items"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"HudPill"
+theme_override_constants/separation = 6
 
-[node name="HBox" type="HBoxContainer" parent="Reactions/Boo"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 10
-
-[node name="Key" type="PanelContainer" parent="Reactions/Boo/HBox"]
+[node name="Key" type="PanelContainer" parent="Actions/Throw/HBox/Items/Item2"]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudKey"
 
-[node name="Label" type="Label" parent="Reactions/Boo/HBox/Key"]
+[node name="Label" type="Label" parent="Actions/Throw/HBox/Items/Item2/Key"]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
 text = "3"
 
-[node name="Icon" type="TextureRect" parent="Reactions/Boo/HBox"]
-custom_minimum_size = Vector2(34, 34)
+[node name="Icon" type="TextureRect" parent="Actions/Throw/HBox/Items/Item2"]
+custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-texture = ExtResource("10_boo")
+texture = ExtResource("18_paper")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="What" type="PanelContainer" parent="Reactions"]
+[node name="Item3" type="HBoxContainer" parent="Actions/Throw/HBox/Items"]
 layout_mode = 2
 mouse_filter = 2
-theme_type_variation = &"HudPill"
+theme_override_constants/separation = 6
 
-[node name="HBox" type="HBoxContainer" parent="Reactions/What"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 10
-
-[node name="Key" type="PanelContainer" parent="Reactions/What/HBox"]
+[node name="Key" type="PanelContainer" parent="Actions/Throw/HBox/Items/Item3"]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudKey"
 
-[node name="Label" type="Label" parent="Reactions/What/HBox/Key"]
+[node name="Label" type="Label" parent="Actions/Throw/HBox/Items/Item3/Key"]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
 text = "4"
 
-[node name="Icon" type="TextureRect" parent="Reactions/What/HBox"]
-custom_minimum_size = Vector2(34, 34)
+[node name="Icon" type="TextureRect" parent="Actions/Throw/HBox/Items/Item3"]
+custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-texture = ExtResource("11_what")
+texture = ExtResource("19_banana")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Phone" type="PanelContainer" parent="Reactions"]
+[node name="SitHint" type="PanelContainer" parent="Actions"]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudPill"
 
-[node name="HBox" type="HBoxContainer" parent="Reactions/Phone"]
+[node name="HBox" type="HBoxContainer" parent="Actions/SitHint"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Key" type="PanelContainer" parent="Reactions/Phone/HBox"]
+[node name="Key" type="PanelContainer" parent="Actions/SitHint/HBox"]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudKey"
 
-[node name="Label" type="Label" parent="Reactions/Phone/HBox/Key"]
+[node name="Label" type="Label" parent="Actions/SitHint/HBox/Key"]
+layout_mode = 2
+theme_type_variation = &"HudKeyLabel"
+text = "C"
+
+[node name="Icon" type="TextureRect" parent="Actions/SitHint/HBox"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("15_sit")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Phone" type="PanelContainer" parent="Actions"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="Actions/Phone"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Key" type="PanelContainer" parent="Actions/Phone/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKey"
+
+[node name="Label" type="Label" parent="Actions/Phone/HBox/Key"]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
 text = "Tab"
 
-[node name="Icon" type="TextureRect" parent="Reactions/Phone/HBox"]
+[node name="Icon" type="TextureRect" parent="Actions/Phone/HBox"]
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4

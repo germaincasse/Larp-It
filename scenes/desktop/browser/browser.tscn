@@ -12,12 +12,14 @@
 [ext_resource type="PackedScene" path="res://scenes/desktop/browser/page_article.tscn" id="10_article"]
 [ext_resource type="PackedScene" path="res://scenes/desktop/browser/page_message.tscn" id="11_message"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/search.svg" id="12_go"]
+[ext_resource type="Resource" path="res://data/web_filter.tres" id="13_filter"]
 
 [node name="Browser" type="VBoxContainer"]
 offset_right = 1290.0
 offset_bottom = 840.0
 theme_override_constants/separation = 8
 script = ExtResource("1_script")
+filter = ExtResource("13_filter")
 
 [node name="Search" type="Node" parent="."]
 unique_name_in_owner = true

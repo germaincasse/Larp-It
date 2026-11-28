@@ -150,49 +150,65 @@ omni_range = 4.5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.625, 0, 1.26)
 
 [node name="Avatar" parent="Stations/Station0" index="5" unique_id=327681053]
-player_color = Color(1, 0.45, 0.1, 1)
+player_color = Color(1, 0.3019608, 0.3019608, 1)
+emoji = "grin"
+display_name = "Player 1"
 
 [node name="Station1" parent="Stations" unique_id=1000544168 instance=ExtResource("2_encr2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.125, 0, 1.26)
 
 [node name="Avatar" parent="Stations/Station1" index="5" unique_id=327681053]
-player_color = Color(0.2, 0.55, 1, 1)
+player_color = Color(0.3019608, 0.5529412, 1, 1)
+emoji = "cool"
+display_name = "Player 2"
 
 [node name="Station2" parent="Stations" unique_id=1979622571 instance=ExtResource("2_encr2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.375, 0, 1.26)
 
 [node name="Avatar" parent="Stations/Station2" index="5" unique_id=327681053]
-player_color = Color(0.3, 0.85, 0.3, 1)
+player_color = Color(0.3019608, 0.8509804, 0.39215687, 1)
+emoji = "nerd"
+display_name = "Player 3"
 
 [node name="Station3" parent="Stations" unique_id=1836769663 instance=ExtResource("2_encr2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.875, 0, 1.26)
 
 [node name="Avatar" parent="Stations/Station3" index="5" unique_id=327681053]
-player_color = Color(0.95, 0.25, 0.55, 1)
+player_color = Color(1, 0.8, 0.2, 1)
+emoji = "starstruck"
+display_name = "Player 4"
 
 [node name="Station4" parent="Stations" unique_id=1330139911 instance=ExtResource("2_encr2")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.875, 0, -1.26)
 
 [node name="Avatar" parent="Stations/Station4" index="5" unique_id=327681053]
-player_color = Color(0.65, 0.35, 1, 1)
+player_color = Color(0.69803923, 0.4, 1, 1)
+emoji = "zany"
+display_name = "Player 5"
 
 [node name="Station5" parent="Stations" unique_id=563854809 instance=ExtResource("2_encr2")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.375, 0, -1.26)
 
 [node name="Avatar" parent="Stations/Station5" index="5" unique_id=327681053]
-player_color = Color(1, 0.85, 0.15, 1)
+player_color = Color(1, 0.5411765, 0.23921569, 1)
+emoji = "smug"
+display_name = "Player 6"
 
 [node name="Station6" parent="Stations" unique_id=228376188 instance=ExtResource("2_encr2")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.125, 0, -1.26)
 
 [node name="Avatar" parent="Stations/Station6" index="5" unique_id=327681053]
-player_color = Color(0.1, 0.85, 0.85, 1)
+player_color = Color(0.2, 0.8392157, 0.8392157, 1)
+emoji = "eyeroll"
+display_name = "Player 7"
 
 [node name="Station7" parent="Stations" unique_id=1479133986 instance=ExtResource("2_encr2")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 2.625, 0, -1.26)
 
 [node name="Avatar" parent="Stations/Station7" index="5" unique_id=327681053]
-player_color = Color(0.95, 0.2, 0.2, 1)
+player_color = Color(1, 0.43529412, 0.70980394, 1)
+emoji = "clown"
+display_name = "Player 8"
 
 [node name="Shelves" type="Node3D" parent="." unique_id=1703482089]
 
@@ -355,3 +371,7 @@ fov = 68.0
 [editable path="Stations/Station5"]
 [editable path="Stations/Station6"]
 [editable path="Stations/Station7"]
+
+[node name="LobbyCamera" type="Camera3D" parent="." unique_id=1742093315]
+transform = Transform3D(0.4124281, 0.2738169, -0.8688656, 0, 0.9537596, 0.3005706, 0.9109902, -0.1239638, 0.3933572, -6.2, 2.9, 5)
+fov = 68.0

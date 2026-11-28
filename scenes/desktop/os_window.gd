@@ -1,12 +1,20 @@
 class_name OsWindow
 extends PanelContainer
 ## Fenetre du systeme du laptop : barre de titre, deplacement a la souris, reduire,
-## agrandir, fermer. Le contenu se place sous le noeud `Content`.
+## agrandir, fermer, et redimensionnement en tirant un bord ou un coin (noeud
+## `ResizeHandles`). Le contenu se place sous le noeud `Content`.
 ## Pour creer une nouvelle fenetre : "Nouvelle scene heritee" depuis os_window.tscn.
 
 signal opened
 signal closed
 signal minimized
+
+## Bord saisi par chaque poignee (x : -1 gauche, 1 droite ; y : -1 haut, 1 bas).
+const _HANDLE_EDGES := {
+	"Left": Vector2i(-1, 0), "Right": Vector2i(1, 0), "Top": Vector2i(0, -1), "Bottom": Vector2i(0, 1),
+	"TopLeft": Vector2i(-1, -1), "TopRight": Vector2i(1, -1),
+	"BottomLeft": Vector2i(-1, 1), "BottomRight": Vector2i(1, 1),
+}
 
 @export var title: String = "Window":
 	set(value):
@@ -21,8 +29,10 @@ signal minimized
 			_icon_rect.visible = value != null
 ## Affiche le bouton de fermeture.
 @export var closable: bool = true
-## Affiche les boutons reduire et agrandir.
+## Affiche les boutons reduire et agrandir, et permet de tirer les bords pour redimensionner.
 @export var resizable: bool = true
+## Plus petite taille qu'on peut donner a la fenetre en tirant ses bords, en pixels.
+@export var min_window_size: Vector2 = Vector2(340, 240)
 ## La fenetre peut etre deplacee par sa barre de titre.
 @export var draggable: bool = true
 ## Ouvre la fenetre des le chargement de la scene.
@@ -31,6 +41,8 @@ signal minimized
 var _dragging := false
 var _maximized := false
 var _restore_rect := Rect2()
+var _resize_from := Rect2()
+var _resize_mouse := Vector2.ZERO
 
 @onready var _title_label: Label = %Title
 @onready var _icon_rect: TextureRect = %Icon
@@ -38,6 +50,7 @@ var _restore_rect := Rect2()
 @onready var _minimize_button: Button = %MinimizeButton
 @onready var _maximize_button: Button = %MaximizeButton
 @onready var _close_button: Button = %CloseButton
+@onready var _handles: Control = %ResizeHandles
 
 
 func _ready() -> void:
@@ -47,6 +60,9 @@ func _ready() -> void:
 	_close_button.visible = closable
 	_minimize_button.visible = resizable
 	_maximize_button.visible = resizable
+	_handles.visible = resizable
+	for handle: Control in _handles.get_children():
+		handle.gui_input.connect(_on_handle_input.bind(_HANDLE_EDGES.get(String(handle.name), Vector2i.ZERO)))
 	_title_bar.gui_input.connect(_on_title_bar_input)
 	_close_button.pressed.connect(close)
 	_minimize_button.pressed.connect(minimize)
@@ -105,6 +121,7 @@ func toggle_maximized() -> void:
 		position = Vector2.ZERO
 		size = parent_control.size
 	_maximized = not _maximized
+	_handles.visible = resizable and not _maximized
 
 
 ## Place la fenetre a une position au hasard qui tient dans le bureau.
@@ -140,3 +157,35 @@ func _keep_reachable() -> void:
 		return
 	position.x = clampf(position.x, 120.0 - size.x, parent_control.size.x - 120.0)
 	position.y = clampf(position.y, 0.0, parent_control.size.y - 45.0)
+
+
+func _on_handle_input(event: InputEvent, edges: Vector2i) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		_resize_from = Rect2(position, size)
+		_resize_mouse = get_global_mouse_position()
+	elif event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		_resize_to(edges, get_global_mouse_position() - _resize_mouse)
+
+
+## Redimensionne a partir du rectangle de depart : le bord saisi suit la souris, le bord
+## oppose ne bouge pas. La fenetre ne descend pas sous sa taille minimale.
+func _resize_to(edges: Vector2i, moved: Vector2) -> void:
+	var smallest := get_combined_minimum_size().max(min_window_size)
+	var parent_control := get_parent() as Control
+	# La fenetre ne deborde pas du bureau par la droite ni par le bas.
+	var room: Vector2 = parent_control.size - _resize_from.position if parent_control != null else Vector2.INF
+	var rect := _resize_from
+	if edges.x > 0:
+		rect.size.x = clampf(_resize_from.size.x + moved.x, smallest.x, maxf(room.x, smallest.x))
+	elif edges.x < 0:
+		rect.size.x = maxf(_resize_from.size.x - moved.x, smallest.x)
+		rect.position.x = _resize_from.end.x - rect.size.x
+	if edges.y > 0:
+		rect.size.y = clampf(_resize_from.size.y + moved.y, smallest.y, maxf(room.y, smallest.y))
+	elif edges.y < 0:
+		# Le haut ne sort pas du bureau : la barre de titre doit rester attrapable.
+		var top := clampf(_resize_from.position.y + moved.y, 0.0, _resize_from.end.y - smallest.y)
+		rect.position.y = top
+		rect.size.y = _resize_from.end.y - top
+	position = rect.position
+	size = rect.size

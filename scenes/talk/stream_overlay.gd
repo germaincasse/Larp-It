@@ -1,12 +1,13 @@
 class_name StreamOverlay
 extends Control
 ## Habillage "direct" de la vue des spectateurs pendant un expose : pastille LIVE,
-## nombre de spectateurs, chrono, bandeau de l'orateur, colonne de chat et rappel des
-## reactions.
+## nombre de spectateurs, chrono, bandeau de l'orateur, colonne de chat, viseur, et en
+## bas le rappel des touches avec les objets a lancer (noeud Items, un emplacement par
+## objet du catalogue Game.throwables).
 ##
-## Le chat affiche tout ce qui passe par Game.chat_message : aujourd'hui les reactions
-## des joueurs, demain les messages d'un chat Twitch. Pour brancher une autre source,
-## appeler Game.post_chat(auteur, texte, couleur) : rien a changer ici.
+## Le chat affiche tout ce qui passe par Game.chat_message (plus tard les messages d'un
+## chat Twitch). Pour brancher une source, appeler Game.post_chat(auteur, texte, couleur) :
+## rien a changer ici.
 
 ## Scene d'une ligne de chat (res://scenes/talk/chat_message.tscn).
 @export var message_scene: PackedScene
@@ -24,9 +25,20 @@ var _live_tween: Tween
 @onready var _name: Label = %SpeakerName
 @onready var _subject: Label = %SpeakerSubject
 @onready var _messages: VBoxContainer = %Messages
+@onready var _items: HBoxContainer = %Items
+@onready var _sit_hint: Control = %SitHint
 
 
 func _ready() -> void:
+	# Un emplacement par objet du catalogue ; ceux en trop restent caches.
+	var slots := _items.get_children()
+	for i in slots.size():
+		var known: bool = Game.throwables != null and i < Game.throwables.items.size()
+		(slots[i] as Control).visible = known
+		if known:
+			(slots[i].get_node("Icon") as TextureRect).texture = Game.throwables.items[i].icon
+	set_item(0)
+	($Actions/Move/HBox/Key/Label as Label).text = TalkHud.move_keys_label()
 	Game.chat_message.connect(add_message)
 	Game.phase_changed.connect(_on_phase_changed)
 	Net.players_changed.connect(refresh)
@@ -54,6 +66,18 @@ func refresh() -> void:
 ## Nombre affiche a cote de l'oeil (joueurs dans le public, plus tard spectateurs Twitch).
 func set_viewers(count: int) -> void:
 	_viewers.text = str(count)
+
+
+## Met en avant l'objet que le spectateur va lancer (0 = le premier).
+func set_item(index: int) -> void:
+	var slots := _items.get_children()
+	for i in slots.size():
+		(slots[i] as Control).modulate.a = 1.0 if i == index else 0.4
+
+
+## Montre le rappel de la touche pour se rasseoir (le joueur est pres de son siege).
+func set_can_sit(possible: bool) -> void:
+	_sit_hint.visible = possible
 
 
 ## Ajoute une ligne en bas du chat.

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="acc" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8B85FF"/><stop offset="1" stop-color="#5B43F0"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF6B6B"/><stop offset="1" stop-color="#D91A2A"/>
+    </linearGradient>
+    <linearGradient id="sand" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#DC42A8"/><stop offset="1" stop-color="#FF855C"/>
+    </linearGradient>
+  </defs>
+
+  <g opacity="0.45" transform="translate(2 3)">
+    <g transform="translate(30.5 30.5) rotate(0)">
+      <path d="M-25 0 L-13 -11 L-13 -4 L13 -4 L13 -11 L25 0 L13 11 L13 4 L-13 4 L-13 11 Z" fill="#1E1250" stroke="#1E1250" stroke-width="7" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <g transform="translate(30.5 30.5) rotate(0)">
+    <path d="M-25 0 L-13 -11 L-13 -4 L13 -4 L13 -11 L25 0 L13 11 L13 4 L-13 4 L-13 11 Z" fill="#171A21" stroke="#171A21" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M-25 0 L-13 -11 L-13 -4 L13 -4 L13 -11 L25 0 L13 11 L13 4 L-13 4 L-13 11 Z" fill="#FFFFFF"/>
+    <circle cx="0" cy="0" r="3" fill="url(#acc)"/>
+  </g>
+</svg>

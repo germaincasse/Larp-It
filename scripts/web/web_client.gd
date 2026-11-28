@@ -26,7 +26,11 @@ func fetch(url: String, timeout: float = 10.0, max_bytes: int = 3_000_000, form_
 	http.timeout = timeout
 	http.body_size_limit = max_bytes
 	http.max_redirects = 6
-	http.use_threads = true
+	# Surtout pas de thread ici. Avec use_threads, la requete attend la reponse du site en
+	# mode bloquant : si le site accepte la connexion puis ne repond jamais (ca arrive avec
+	# les protections anti-robot), l'expiration du delai attend la fin du thread, qui ne
+	# vient pas, et tout le jeu se fige. Sans thread, le delai coupe proprement.
+	http.use_threads = false
 	add_child(http)
 	var agent := USER_AGENT
 	for wiki_host in WIKI_HOSTS:

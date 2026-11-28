@@ -5,23 +5,27 @@
 [ext_resource type="PackedScene" path="res://assets/models/curtains.glb" id="3_c1n1n"]
 [ext_resource type="ArrayMesh" path="res://assets/models/meshes/larp_it_letters.res" id="4_1cc0n"]
 [ext_resource type="PackedScene" path="res://scenes/world/avatar.tscn" id="5_7sll7"]
+[ext_resource type="PackedScene" path="res://assets/models/stage_rig.glb" id="6_rig"]
 [ext_resource type="PackedScene" path="res://assets/models/screen_frame.glb" id="7_504lu"]
 [ext_resource type="PackedScene" path="res://scenes/talk/talk_screen.tscn" id="8_rstq6"]
+[ext_resource type="PackedScene" path="res://assets/models/seat_row_center.glb" id="9_rowc"]
+[ext_resource type="PackedScene" path="res://assets/models/seat_row_center_front.glb" id="10_rowf"]
 [ext_resource type="PackedScene" path="res://scenes/world/audience_seat.tscn" id="11_ssqml"]
+[ext_resource type="PackedScene" path="res://assets/models/seat_row_side.glb" id="12_rows"]
 
 [sub_resource type="Environment" id="Environment_2hlbt"]
 background_mode = 1
-background_color = Color(0.01, 0.01, 0.03, 1)
+background_color = Color(0, 0, 0, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.5, 0.5, 0.75, 1)
-ambient_light_energy = 0.6
+ambient_light_color = Color(0.45, 0.48, 0.75, 1)
+ambient_light_energy = 0.3
 tonemap_mode = 2
 tonemap_white = 6.0
-ssao_enabled = true
-ssao_radius = 0.8
-ssao_intensity = 1.6
 glow_enabled = true
 glow_intensity = 0.6
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.006
+volumetric_fog_length = 48.0
 adjustment_enabled = true
 adjustment_contrast = 1.05
 adjustment_saturation = 1.15
@@ -32,44 +36,208 @@ viewport_path = NodePath("BigScreen/ScreenViewport")
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ue03i"]
 resource_local_to_scene = true
 shading_mode = 0
+albedo_color = Color(1.2, 1.2, 1.2, 1)
 albedo_texture = SubResource("ViewportTexture_ak5up")
 
 [sub_resource type="QuadMesh" id="QuadMesh_p2gbv"]
-size = Vector2(8, 4.5)
+size = Vector2(16, 7)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_4h57l"]
-size = Vector3(8, 4.5, 0.04)
+size = Vector3(16, 7, 0.04)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_ramp"]
+points = PackedVector3Array(-1.08, 0, 0, 1.08, 0, 0, -1.08, 1, 0, 1.08, 1, 0, -1.08, 0, -1.92, 1.08, 0, -1.92)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(28, 1, 15.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2"]
+size = Vector3(28, 1, 21.32396)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+size = Vector3(26, 1, 9.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4"]
+size = Vector3(1, 14, 33.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5"]
+size = Vector3(28, 14, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6"]
+size = Vector3(28, 1, 33.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7"]
+size = Vector3(0.6, 12, 8.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8"]
+size = Vector3(26, 12, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_9"]
+size = Vector3(16.5, 7.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_10"]
+size = Vector3(7.77, 1.3, 0.56)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_11"]
+size = Vector3(9.88, 1.46, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_12"]
+size = Vector3(4.28, 1.46, 0.6)
 
 [node name="TedStage" type="Node3D" unique_id=353375812]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1094966926]
 environment = SubResource("Environment_2hlbt")
 
-[node name="Hall" type="Node3D" parent="." unique_id=750582622 instance=ExtResource("1_a44tp")]
+[node name="Hall" parent="." unique_id=750582622 instance=ExtResource("1_a44tp")]
 
-[node name="Stage" type="Node3D" parent="." unique_id=750900914 instance=ExtResource("2_cmaqg")]
+[node name="Stage" parent="." unique_id=750900914 instance=ExtResource("2_cmaqg")]
 
-[node name="Curtains" type="Node3D" parent="." unique_id=2026291800 instance=ExtResource("3_c1n1n")]
+[node name="Curtains" parent="." unique_id=2026291800 instance=ExtResource("3_c1n1n")]
+
+[node name="StageRig" parent="." unique_id=1982979709 instance=ExtResource("6_rig")]
 
 [node name="LarpItLetters" type="MeshInstance3D" parent="." unique_id=626460817]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 0.6, 3.8)
+transform = Transform3D(0.9702957, 0, -0.2419219, 0, 1, 0, 0.2419219, 0, 0.9702957, -8.3, 1, 6.2)
 mesh = ExtResource("4_1cc0n")
 
+[node name="SeatRows" type="Node3D" parent="." unique_id=520943916]
+
+[node name="Row01Center" parent="SeatRows" unique_id=2117797750 instance=ExtResource("10_rowf")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.1146125, -4.9)
+
+[node name="Row01Left" parent="SeatRows" unique_id=1801153359 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.68, 0.1146125, -4.9)
+
+[node name="Row01Right" parent="SeatRows" unique_id=290585843 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.68, 0.1146125, -4.9)
+
+[node name="Row02Center" parent="SeatRows" unique_id=1339235819 instance=ExtResource("10_rowf")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.3438376, -6.2)
+
+[node name="Row02Left" parent="SeatRows" unique_id=754651551 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.68, 0.3438376, -6.2)
+
+[node name="Row02Right" parent="SeatRows" unique_id=398823005 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.68, 0.3438376, -6.2)
+
+[node name="Row03Center" parent="SeatRows" unique_id=1772361311 instance=ExtResource("9_rowc")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.5730627, -7.5)
+
+[node name="Row03Left" parent="SeatRows" unique_id=295385135 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.68, 0.5730627, -7.5)
+
+[node name="Row03Right" parent="SeatRows" unique_id=1553554936 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.68, 0.5730627, -7.5)
+
+[node name="Row04Center" parent="SeatRows" unique_id=738404561 instance=ExtResource("9_rowc")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.8022878, -8.8)
+
+[node name="Row04Left" parent="SeatRows" unique_id=599516223 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.68, 0.8022878, -8.8)
+
+[node name="Row04Right" parent="SeatRows" unique_id=1100770624 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.68, 0.8022878, -8.8)
+
+[node name="Row05Center" parent="SeatRows" unique_id=175383397 instance=ExtResource("9_rowc")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1.031513, -10.1)
+
+[node name="Row05Left" parent="SeatRows" unique_id=517721487 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.68, 1.031513, -10.1)
+
+[node name="Row05Right" parent="SeatRows" unique_id=180403941 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.68, 1.031513, -10.1)
+
+[node name="Row06Center" parent="SeatRows" unique_id=1000094200 instance=ExtResource("9_rowc")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1.260738, -11.4)
+
+[node name="Row06Left" parent="SeatRows" unique_id=1501280095 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.68, 1.260738, -11.4)
+
+[node name="Row06Right" parent="SeatRows" unique_id=206883915 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.68, 1.260738, -11.4)
+
+[node name="Row07Center" parent="SeatRows" unique_id=501953100 instance=ExtResource("9_rowc")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1.489963, -12.7)
+
+[node name="Row07Left" parent="SeatRows" unique_id=1679531759 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.68, 1.489963, -12.7)
+
+[node name="Row07Right" parent="SeatRows" unique_id=1191714798 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.68, 1.489963, -12.7)
+
+[node name="Row08Center" parent="SeatRows" unique_id=1805861541 instance=ExtResource("9_rowc")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1.719188, -14)
+
+[node name="Row08Left" parent="SeatRows" unique_id=1716193598 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.68, 1.719188, -14)
+
+[node name="Row08Right" parent="SeatRows" unique_id=912174395 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.68, 1.719188, -14)
+
+[node name="Row09Center" parent="SeatRows" unique_id=1305757969 instance=ExtResource("9_rowc")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1.948413, -15.3)
+
+[node name="Row09Left" parent="SeatRows" unique_id=1529553038 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.68, 1.948413, -15.3)
+
+[node name="Row09Right" parent="SeatRows" unique_id=2097315486 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.68, 1.948413, -15.3)
+
+[node name="Row10Center" parent="SeatRows" unique_id=350620764 instance=ExtResource("9_rowc")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.177638, -16.6)
+
+[node name="Row10Left" parent="SeatRows" unique_id=493326682 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.68, 2.177638, -16.6)
+
+[node name="Row10Right" parent="SeatRows" unique_id=2088379618 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.68, 2.177638, -16.6)
+
+[node name="Row11Center" parent="SeatRows" unique_id=848365544 instance=ExtResource("9_rowc")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.406863, -17.9)
+
+[node name="Row11Left" parent="SeatRows" unique_id=537377002 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.68, 2.406863, -17.9)
+
+[node name="Row11Right" parent="SeatRows" unique_id=925300551 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.68, 2.406863, -17.9)
+
+[node name="Row12Center" parent="SeatRows" unique_id=58269045 instance=ExtResource("9_rowc")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.636088, -19.2)
+
+[node name="Row12Left" parent="SeatRows" unique_id=1739047482 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.68, 2.636088, -19.2)
+
+[node name="Row12Right" parent="SeatRows" unique_id=833783273 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.68, 2.636088, -19.2)
+
+[node name="Row13Center" parent="SeatRows" unique_id=621680321 instance=ExtResource("9_rowc")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.865313, -20.5)
+
+[node name="Row13Left" parent="SeatRows" unique_id=1523051402 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -8.68, 2.865313, -20.5)
+
+[node name="Row13Right" parent="SeatRows" unique_id=2062440012 instance=ExtResource("12_rows")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.68, 2.865313, -20.5)
+
 [node name="SpeakerSpot" type="Marker3D" parent="." unique_id=960370515]
-transform = Transform3D(0.9659258, 0, -0.25881904, 0, 1, 0, 0.25881904, 0, 0.9659258, -4.5, 0.62, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 2.4)
 
 [node name="SpeakerCameraPoint" type="Marker3D" parent="." unique_id=266346379]
-transform = Transform3D(0.9659258, 0.022557564, -0.25783417, 0, 0.9961947, 0.08715574, 0.25881904, -0.08418597, 0.9622502, -4.5, 2.36, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.74, 2.35)
 
-[node name="SpeakerAvatar" type="Node3D" parent="." unique_id=327681053 instance=ExtResource("5_7sll7")]
-transform = Transform3D(0.9659258, 0, -0.25881904, 0, 1, 0, 0.25881904, 0, 0.9659258, -4.5, 0.62, 0)
-player_color = Color(0.2, 0.55, 1, 1)
+[node name="SpeakerAvatar" parent="." unique_id=327681053 instance=ExtResource("5_7sll7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 2.4)
+player_color = Color(0.93, 0.93, 0.97, 1)
+emoji = "smile"
+display_name = "Speaker"
+mic_shown = true
 
 [node name="BigScreen" type="Node3D" parent="." unique_id=675008619]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 4.85, 5.2)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 7.3, 8.3)
 
-[node name="Frame" type="Node3D" parent="BigScreen" unique_id=665043199 instance=ExtResource("7_504lu")]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+[node name="Frame" parent="BigScreen" unique_id=665043199 instance=ExtResource("7_504lu")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
 [node name="ScreenMesh" type="MeshInstance3D" parent="BigScreen" unique_id=574990086]
 material_override = SubResource("StandardMaterial3D_ue03i")
@@ -85,149 +253,635 @@ monitoring = false
 shape = SubResource("BoxShape3D_4h57l")
 
 [node name="ScreenViewport" type="SubViewport" parent="BigScreen" unique_id=1421157439]
-size = Vector2i(1280, 720)
+size = Vector2i(1920, 840)
 render_target_update_mode = 4
 
-[node name="TalkScreen" type="Control" parent="BigScreen/ScreenViewport" unique_id=793980354 instance=ExtResource("8_rstq6")]
+[node name="TalkScreen" parent="BigScreen/ScreenViewport" unique_id=793980354 instance=ExtResource("8_rstq6")]
 
 [node name="Audience" type="Node3D" parent="." unique_id=251305452]
 
 [node name="Seat0" parent="Audience" unique_id=24532709 instance=ExtResource("11_ssqml")]
-transform = Transform3D(-0.99204624, 0, -0.12587415, 0, 1, 0, 0.12587415, 0, -0.99204624, -1.266798, 0, -5.0433345)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.05, 0.1146125, -4.9)
 
 [node name="Avatar" parent="Audience/Seat0" index="3" unique_id=327681053]
-player_color = Color(1, 0.45, 0.1, 1)
+player_color = Color(1, 0.3019608, 0.3019608, 1)
+emoji = "grin"
+display_name = "Player 1"
 
 [node name="Seat1" parent="Audience" unique_id=1928793374 instance=ExtResource("11_ssqml")]
-transform = Transform3D(-0.99992853, 0, 0.011955366, 0, 1, 0, -0.011955366, 0, -0.99992853, -0.42608026, 0, -5.182514)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.35, 0.1146125, -4.9)
 
 [node name="Avatar" parent="Audience/Seat1" index="3" unique_id=327681053]
-player_color = Color(0.2, 0.55, 1, 1)
+player_color = Color(0.3019608, 0.5529412, 1, 1)
+emoji = "cool"
+display_name = "Player 2"
 
 [node name="Seat2" parent="Audience" unique_id=348412106 instance=ExtResource("11_ssqml")]
-transform = Transform3D(-0.98896676, 0, 0.14813766, 0, 1, 0, -0.14813766, 0, -0.98896676, 0.42608026, 0, -5.182514)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.35, 0.1146125, -4.9)
 
 [node name="Avatar" parent="Audience/Seat2" index="3" unique_id=327681053]
-player_color = Color(0.3, 0.85, 0.3, 1)
+player_color = Color(0.3019608, 0.8509804, 0.3921569, 1)
+emoji = "nerd"
+display_name = "Player 3"
 
 [node name="Seat3" parent="Audience" unique_id=1996823232 instance=ExtResource("11_ssqml")]
-transform = Transform3D(-0.95982224, 0, 0.28060874, 0, 1, 0, -0.28060874, 0, -0.95982224, 1.266798, 0, -5.0433345)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.05, 0.1146125, -4.9)
 
 [node name="Avatar" parent="Audience/Seat3" index="3" unique_id=327681053]
-player_color = Color(0.95, 0.25, 0.55, 1)
+player_color = Color(1, 0.8, 0.2, 1)
+emoji = "zany"
+display_name = "Player 4"
 
 [node name="Seat4" parent="Audience" unique_id=1774976655 instance=ExtResource("11_ssqml")]
-transform = Transform3D(-0.9947297, 0, -0.10253204, 0, 1, 0, 0.10253204, 0, -0.9947297, -1.270645, 0.7, -6.4765315)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.05, 0.3438376, -6.2)
 
 [node name="Avatar" parent="Audience/Seat4" index="3" unique_id=327681053]
-player_color = Color(0.65, 0.35, 1, 1)
+player_color = Color(0.6980392, 0.4, 1, 1)
+emoji = "starstruck"
+display_name = "Player 5"
 
 [node name="Seat5" parent="Audience" unique_id=66416109 instance=ExtResource("11_ssqml")]
-transform = Transform3D(-0.9999523, 0, 0.009765382, 0, 1, 0, -0.009765382, 0, -0.9999523, -0.42591324, 0.7, -6.586243)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.35, 0.3438376, -6.2)
 
 [node name="Avatar" parent="Audience/Seat5" index="3" unique_id=327681053]
-player_color = Color(1, 0.85, 0.15, 1)
+player_color = Color(1, 0.5411765, 0.2392157, 1)
+emoji = "eyeroll"
+display_name = "Player 6"
 
 [node name="Seat6" parent="Audience" unique_id=316881020 instance=ExtResource("11_ssqml")]
-transform = Transform3D(-0.99263394, 0, 0.12115246, 0, 1, 0, -0.12115246, 0, -0.99263394, 0.42591324, 0.7, -6.586243)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.35, 0.3438376, -6.2)
 
 [node name="Avatar" parent="Audience/Seat6" index="3" unique_id=327681053]
-player_color = Color(0.1, 0.85, 0.85, 1)
+player_color = Color(0.2, 0.8392157, 0.8392157, 1)
+emoji = "smug"
+display_name = "Player 7"
 
 [node name="Seat7" parent="Audience" unique_id=2020799466 instance=ExtResource("11_ssqml")]
-transform = Transform3D(-0.97308356, 0, 0.2304525, 0, 1, 0, -0.2304525, 0, -0.97308356, 1.270645, 0.7, -6.4765315)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.05, 0.3438376, -6.2)
 
 [node name="Avatar" parent="Audience/Seat7" index="3" unique_id=327681053]
-player_color = Color(0.95, 0.2, 0.2, 1)
+player_color = Color(1, 0.4352941, 0.7098039, 1)
+emoji = "clown"
+display_name = "Player 8"
 
 [node name="Lights" type="Node3D" parent="." unique_id=1334787449]
 
-[node name="KeyLight" type="SpotLight3D" parent="Lights" unique_id=495796804]
-transform = Transform3D(-0.955779, -0.20449182, 0.21135178, 0, 0.7186737, 0.69534737, -0.29408586, 0.6645984, -0.6868933, -2.5, 8, -6.5)
-light_color = Color(1, 0.93, 0.82, 1)
-light_energy = 6.0
+[node name="KeyLeft" type="SpotLight3D" parent="Lights" unique_id=2054915347]
+transform = Transform3D(-0.88148, 0.3183888, -0.3487429, 0, 0.7385157, 0.6742363, 0.4722214, 0.5943258, -0.6509868, -4.395377, 10.79773, -5.804704)
+light_color = Color(1, 0.87, 0.7, 1)
+light_energy = 9
+light_specular = 0.5
+light_volumetric_fog_energy = 1.2
 shadow_enabled = true
-spot_range = 18.0
-spot_angle = 13.0
+spot_range = 24
+spot_angle = 9
 spot_angle_attenuation = 0.6
 
-[node name="FillLeft" type="SpotLight3D" parent="Lights" unique_id=1214872958]
-transform = Transform3D(-0.6643638, 0.4819799, -0.57124084, 0, 0.7642945, 0.6448674, 0.7474093, 0.42842656, -0.50776964, -9, 6.5, -4)
-light_color = Color(0.75, 0.82, 1, 1)
-light_energy = 2.5
-spot_range = 16.0
-spot_angle = 16.0
+[node name="KeyRight" type="SpotLight3D" parent="Lights" unique_id=1931329986]
+transform = Transform3D(-0.88148, -0.3183888, 0.3487429, 0, 0.7385157, 0.6742363, -0.4722214, 0.5943258, -0.6509868, 4.395377, 10.79773, -5.804704)
+light_color = Color(1, 0.87, 0.7, 1)
+light_energy = 9
+light_specular = 0.5
+light_volumetric_fog_energy = 1.2
+shadow_enabled = true
+spot_range = 24
+spot_angle = 9
 spot_angle_attenuation = 0.6
 
-[node name="FillRight" type="SpotLight3D" parent="Lights" unique_id=68328810]
-transform = Transform3D(-0.5547002, -0.47918773, 0.68021095, 0, 0.81751186, 0.57591194, -0.8320503, 0.31945845, -0.45347396, 1.5, 6.5, -4)
-light_color = Color(1, 0.8, 0.9, 1)
-light_energy = 2.5
-spot_range = 16.0
-spot_angle = 16.0
+[node name="WashLeft" type="SpotLight3D" parent="Lights" unique_id=1822942232]
+transform = Transform3D(-0.9984604, 0.0412021, -0.03713907, 0, 0.6695341, 0.7427814, 0.05547002, 0.7416377, -0.6685032, -8.488858, 10.77717, -5.799449)
+light_color = Color(1, 0.87, 0.7, 1)
+light_energy = 14
+light_specular = 0.3
+light_volumetric_fog_energy = 0.6
+spot_range = 22
+spot_angle = 26
 spot_angle_attenuation = 0.6
 
-[node name="LettersLight" type="SpotLight3D" parent="Lights" unique_id=539732219]
-transform = Transform3D(-1, 0, 0, 0, 0.7934314, 0.6086597, 0, 0.6086597, -0.7934314, 2.8, 6.5, -3.5)
-light_color = Color(1, 0.92, 0.9, 1)
+[node name="WashCenter" type="SpotLight3D" parent="Lights" unique_id=1992709544]
+transform = Transform3D(-1, 0, 0, 0, 0.7399401, 0.6726728, 0, 0.6726728, -0.7399401, 0, 10.7982, -5.778018)
+light_color = Color(1, 0.87, 0.7, 1)
+light_energy = 10
+light_specular = 0.3
+light_volumetric_fog_energy = 0.6
+spot_range = 22
+spot_angle = 26
+spot_angle_attenuation = 0.6
+
+[node name="WashRight" type="SpotLight3D" parent="Lights" unique_id=1683604523]
+transform = Transform3D(-0.9984604, -0.0412021, 0.03713907, 0, 0.6695341, 0.7427814, -0.05547002, 0.7416377, -0.6685032, 8.488858, 10.77717, -5.799449)
+light_color = Color(1, 0.87, 0.7, 1)
+light_energy = 14
+light_specular = 0.3
+light_volumetric_fog_energy = 0.6
+spot_range = 22
+spot_angle = 26
+spot_angle_attenuation = 0.6
+
+[node name="LettersLight" type="SpotLight3D" parent="Lights" unique_id=1081296629]
+transform = Transform3D(-0.9889364, -0.09023714, 0.1177376, 0, 0.7936987, 0.6083111, -0.1483405, 0.6015809, -0.7849175, -6.535321, 10.81751, -5.764525)
+light_color = Color(1, 0.93, 0.88, 1)
+light_energy = 5
+light_specular = 0.3
+light_volumetric_fog_energy = 0.3
+spot_range = 20
+spot_angle = 16
+spot_angle_attenuation = 0.6
+
+[node name="TopCircle" type="SpotLight3D" parent="Lights" unique_id=1289818519]
+transform = Transform3D(1, 0, 0, 0, 0.2960988, 0.9551573, 0, -0.9551573, 0.2960988, 0, 10.71345, 5.41117)
+light_color = Color(1, 0.87, 0.7, 1)
+light_energy = 10
+light_specular = 0.5
+light_volumetric_fog_energy = 2
+spot_range = 16
+spot_angle = 13
+spot_angle_attenuation = 0.6
+
+[node name="BackLeft" type="SpotLight3D" parent="Lights" unique_id=478847772]
+transform = Transform3D(0.4910131, 0.7182857, -0.4929218, 0, 0.5658274, 0.8245237, 0.8711522, -0.4048519, 0.2778286, -5.352123, 10.75264, 5.416651)
+light_color = Color(1, 0.1, 0.1, 1)
+light_energy = 5
+light_specular = 0.3
+light_volumetric_fog_energy = 3
+spot_range = 16
+spot_angle = 14
+spot_angle_attenuation = 0.6
+
+[node name="BackRight" type="SpotLight3D" parent="Lights" unique_id=1665412469]
+transform = Transform3D(0.4910131, -0.7182857, 0.4929218, 0, 0.5658274, 0.8245237, -0.8711522, -0.4048519, 0.2778286, 5.352123, 10.75264, 5.416651)
+light_color = Color(1, 0.1, 0.1, 1)
+light_energy = 5
+light_specular = 0.3
+light_volumetric_fog_energy = 3
+spot_range = 16
+spot_angle = 14
+spot_angle_attenuation = 0.6
+
+[node name="BeamLeft" type="SpotLight3D" parent="Lights" unique_id=709743524]
+transform = Transform3D(0.8, 0.5366563, -0.2683282, 0, 0.4472136, 0.8944272, 0.6, -0.7155418, 0.3577709, -9.919502, 10.73167, 5.392669)
+light_color = Color(1, 0.1, 0.1, 1)
+light_energy = 4
+light_specular = 0.3
+light_volumetric_fog_energy = 4
+spot_range = 18
+spot_angle = 16
+spot_angle_attenuation = 0.6
+
+[node name="BeamRight" type="SpotLight3D" parent="Lights" unique_id=650695099]
+transform = Transform3D(0.8, -0.5366563, 0.2683282, 0, 0.4472136, 0.8944272, -0.6, -0.7155418, 0.3577709, 9.919502, 10.73167, 5.392669)
+light_color = Color(1, 0.1, 0.1, 1)
+light_energy = 4
+light_specular = 0.3
+light_volumetric_fog_energy = 4
+spot_range = 18
+spot_angle = 16
+spot_angle_attenuation = 0.6
+
+[node name="Uplight0" type="SpotLight3D" parent="Lights" unique_id=1449501655]
+transform = Transform3D(-1, 0, 0, 0, 0.1089959, -0.9940422, 0, -0.9940422, -0.1089959, -11.4, 1.378689, 8.023979)
+light_color = Color(1, 0.1, 0.1, 1)
+light_energy = 5.0
+light_volumetric_fog_energy = 0.4
+spot_range = 11.0
+spot_angle = 38.0
+spot_angle_attenuation = 0.6
+
+[node name="Uplight1" type="SpotLight3D" parent="Lights" unique_id=560108353]
+transform = Transform3D(-1, 0, 0, 0, 0.1089959, -0.9940422, 0, -0.9940422, -0.1089959, -9.4, 1.378689, 8.023979)
+light_color = Color(1, 0.1, 0.1, 1)
+light_energy = 5.0
+light_volumetric_fog_energy = 0.4
+spot_range = 11.0
+spot_angle = 38.0
+spot_angle_attenuation = 0.6
+
+[node name="Uplight2" type="SpotLight3D" parent="Lights" unique_id=946586363]
+transform = Transform3D(-1, 0, 0, 0, 0.4956305, -0.8685335, 0, -0.8685335, -0.4956305, -5.4, 1.351077, 7.809039)
+light_color = Color(1, 0.1, 0.1, 1)
 light_energy = 3.0
-spot_range = 14.0
-spot_angle = 24.0
+light_volumetric_fog_energy = 0.4
+spot_range = 5.0
+spot_angle = 55.0
 spot_angle_attenuation = 0.6
 
-[node name="CurtainUplight0" type="SpotLight3D" parent="Lights" unique_id=861675055]
-transform = Transform3D(-1, 0, 0, 0, 0.11684127, -0.99315065, 0, -0.99315065, -0.11684127, -8.5, 0.2, 6)
-light_color = Color(0.7, 0.2, 1, 1)
-light_energy = 8.0
-spot_range = 10.0
-spot_angle = 28.0
+[node name="Uplight3" type="SpotLight3D" parent="Lights" unique_id=1332540013]
+transform = Transform3D(-1, 0, 0, 0, 0.4956305, -0.8685335, 0, -0.8685335, -0.4956305, -1.8, 1.351077, 7.809039)
+light_color = Color(1, 0.1, 0.1, 1)
+light_energy = 3.0
+light_volumetric_fog_energy = 0.4
+spot_range = 5.0
+spot_angle = 55.0
 spot_angle_attenuation = 0.6
 
-[node name="CurtainUplight1" type="SpotLight3D" parent="Lights" unique_id=1183780890]
-transform = Transform3D(-1, 0, 0, 0, 0.11684127, -0.99315065, 0, -0.99315065, -0.11684127, -5.5, 0.2, 6)
-light_color = Color(1, 0.25, 0.6, 1)
-light_energy = 8.0
-spot_range = 10.0
-spot_angle = 28.0
+[node name="Uplight4" type="SpotLight3D" parent="Lights" unique_id=1359505358]
+transform = Transform3D(-1, 0, 0, 0, 0.4956305, -0.8685335, 0, -0.8685335, -0.4956305, 1.8, 1.351077, 7.809039)
+light_color = Color(1, 0.1, 0.1, 1)
+light_energy = 3.0
+light_volumetric_fog_energy = 0.4
+spot_range = 5.0
+spot_angle = 55.0
 spot_angle_attenuation = 0.6
 
-[node name="CurtainUplight2" type="SpotLight3D" parent="Lights" unique_id=697853826]
-transform = Transform3D(-1, 0, 0, 0, 0.11684127, -0.99315065, 0, -0.99315065, -0.11684127, 5.5, 0.2, 6)
-light_color = Color(1, 0.25, 0.6, 1)
-light_energy = 8.0
-spot_range = 10.0
-spot_angle = 28.0
+[node name="Uplight5" type="SpotLight3D" parent="Lights" unique_id=638539608]
+transform = Transform3D(-1, 0, 0, 0, 0.4956305, -0.8685335, 0, -0.8685335, -0.4956305, 5.4, 1.351077, 7.809039)
+light_color = Color(1, 0.1, 0.1, 1)
+light_energy = 3.0
+light_volumetric_fog_energy = 0.4
+spot_range = 5.0
+spot_angle = 55.0
 spot_angle_attenuation = 0.6
 
-[node name="CurtainUplight3" type="SpotLight3D" parent="Lights" unique_id=245858782]
-transform = Transform3D(-1, 0, 0, 0, 0.11684127, -0.99315065, 0, -0.99315065, -0.11684127, 8.5, 0.2, 6)
-light_color = Color(0.7, 0.2, 1, 1)
-light_energy = 8.0
-spot_range = 10.0
-spot_angle = 28.0
+[node name="Uplight6" type="SpotLight3D" parent="Lights" unique_id=1057359586]
+transform = Transform3D(-1, 0, 0, 0, 0.1089959, -0.9940422, 0, -0.9940422, -0.1089959, 9.4, 1.378689, 8.023979)
+light_color = Color(1, 0.1, 0.1, 1)
+light_energy = 5.0
+light_volumetric_fog_energy = 0.4
+spot_range = 11.0
+spot_angle = 38.0
 spot_angle_attenuation = 0.6
 
-[node name="ScreenWash" type="OmniLight3D" parent="Lights" unique_id=235966639]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 4.2)
-light_color = Color(0.55, 0.7, 1, 1)
-light_energy = 1.2
-omni_range = 7.0
+[node name="Uplight7" type="SpotLight3D" parent="Lights" unique_id=1208039028]
+transform = Transform3D(-1, 0, 0, 0, 0.1089959, -0.9940422, 0, -0.9940422, -0.1089959, 11.4, 1.378689, 8.023979)
+light_color = Color(1, 0.1, 0.1, 1)
+light_energy = 5.0
+light_volumetric_fog_energy = 0.4
+spot_range = 11.0
+spot_angle = 38.0
+spot_angle_attenuation = 0.6
 
-[node name="AudienceFill" type="OmniLight3D" parent="Lights" unique_id=321381290]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -6)
-light_color = Color(1, 0.85, 0.65, 1)
-light_energy = 1.6
-omni_range = 11.0
+[node name="ScreenGlow" type="SpotLight3D" parent="Lights" unique_id=520709449]
+transform = Transform3D(1, 0, 0, 0, 0.9800561, 0.1987211, 0, -0.1987211, 0.9800561, 0, 6.9, 7.7)
+light_color = Color(0.82, 0.88, 1, 1)
+light_energy = 0.6
+light_specular = 0.2
+light_volumetric_fog_energy = 0.0
+spot_range = 46.0
+spot_attenuation = 0.5
+spot_angle = 70.0
+spot_angle_attenuation = 0.5
 
-[node name="HallFill" type="OmniLight3D" parent="Lights" unique_id=368115439]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, -1)
-light_color = Color(0.75, 0.75, 1, 1)
-light_energy = 1.8
-omni_range = 16.0
+[node name="HouseFill0" type="OmniLight3D" parent="Lights" unique_id=1517385623]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.881635, -9)
+light_color = Color(1, 0.85, 0.7, 1)
+light_energy = 0.6
+light_specular = 0.2
+light_volumetric_fog_energy = 0.0
+omni_range = 20.0
+
+[node name="HouseFill1" type="OmniLight3D" parent="Lights" unique_id=762726145]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.29225, -17)
+light_color = Color(1, 0.85, 0.7, 1)
+light_energy = 0.6
+light_specular = 0.2
+light_volumetric_fog_energy = 0.0
+omni_range = 20.0
+
+[node name="AisleLight0" type="OmniLight3D" parent="Lights" unique_id=1597913796]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.74, 0.4081879, -4.33)
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 0.6
+light_specular = 0.1
+light_volumetric_fog_energy = 0.0
+omni_range = 2.4
+
+[node name="AisleLight1" type="OmniLight3D" parent="Lights" unique_id=674826834]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.74, 0.4081879, -4.33)
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 0.6
+light_specular = 0.1
+light_volumetric_fog_energy = 0.0
+omni_range = 2.4
+
+[node name="AisleLight2" type="OmniLight3D" parent="Lights" unique_id=825252840]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.74, 0.8666381, -6.93)
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 0.6
+light_specular = 0.1
+light_volumetric_fog_energy = 0.0
+omni_range = 2.4
+
+[node name="AisleLight3" type="OmniLight3D" parent="Lights" unique_id=1178037118]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.74, 0.8666381, -6.93)
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 0.6
+light_specular = 0.1
+light_volumetric_fog_energy = 0.0
+omni_range = 2.4
+
+[node name="AisleLight4" type="OmniLight3D" parent="Lights" unique_id=1481899741]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.74, 1.325088, -9.53)
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 0.6
+light_specular = 0.1
+light_volumetric_fog_energy = 0.0
+omni_range = 2.4
+
+[node name="AisleLight5" type="OmniLight3D" parent="Lights" unique_id=794086987]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.74, 1.325088, -9.53)
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 0.6
+light_specular = 0.1
+light_volumetric_fog_energy = 0.0
+omni_range = 2.4
+
+[node name="AisleLight6" type="OmniLight3D" parent="Lights" unique_id=912105457]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.74, 1.783538, -12.13)
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 0.6
+light_specular = 0.1
+light_volumetric_fog_energy = 0.0
+omni_range = 2.4
+
+[node name="AisleLight7" type="OmniLight3D" parent="Lights" unique_id=1096462183]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.74, 1.783538, -12.13)
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 0.6
+light_specular = 0.1
+light_volumetric_fog_energy = 0.0
+omni_range = 2.4
+
+[node name="AisleLight8" type="OmniLight3D" parent="Lights" unique_id=1374008054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.74, 2.241989, -14.73)
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 0.6
+light_specular = 0.1
+light_volumetric_fog_energy = 0.0
+omni_range = 2.4
+
+[node name="AisleLight9" type="OmniLight3D" parent="Lights" unique_id=652378720]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.74, 2.241989, -14.73)
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 0.6
+light_specular = 0.1
+light_volumetric_fog_energy = 0.0
+omni_range = 2.4
+
+[node name="AisleLight10" type="OmniLight3D" parent="Lights" unique_id=1897322227]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.74, 2.700439, -17.33)
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 0.6
+light_specular = 0.1
+light_volumetric_fog_energy = 0.0
+omni_range = 2.4
+
+[node name="AisleLight11" type="OmniLight3D" parent="Lights" unique_id=101836389]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.74, 2.700439, -17.33)
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 0.6
+light_specular = 0.1
+light_volumetric_fog_energy = 0.0
+omni_range = 2.4
+
+[node name="AisleLight12" type="OmniLight3D" parent="Lights" unique_id=521713631]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.74, 3.158889, -19.93)
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 0.6
+light_specular = 0.1
+light_volumetric_fog_energy = 0.0
+omni_range = 2.4
+
+[node name="AisleLight13" type="OmniLight3D" parent="Lights" unique_id=1746896713]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.74, 3.158889, -19.93)
+light_color = Color(1, 0.72, 0.4, 1)
+light_energy = 0.6
+light_specular = 0.1
+light_volumetric_fog_energy = 0.0
+omni_range = 2.4
 
 [node name="OverviewCamera" type="Camera3D" parent="." unique_id=513614567]
-transform = Transform3D(-1, 0, 0, 0, 0.9805807, 0.19611612, 0, 0.19611612, -0.9805807, 0, 4.6, -9)
-fov = 62.0
+transform = Transform3D(-1, 0, 0, 0, 0.9972963, 0.07348499, 0, 0.07348499, -0.9972963, 0, 6, -15)
+fov = 60.0
+
+[node name="Collision" type="Node3D" parent="." unique_id=1164758736]
+
+[node name="Floor" type="StaticBody3D" parent="Collision" unique_id=1544638194]
+
+[node name="Flat" type="CollisionShape3D" parent="Collision/Floor" unique_id=324690562]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 1.65)
+shape = SubResource("BoxShape3D_1")
+
+[node name="Slope" type="CollisionShape3D" parent="Collision/Floor" unique_id=713896648]
+transform = Transform3D(1, 0, 0, 0, 0.9848078, -0.1736482, 0, 0.1736482, 0.9848078, 0, 1.182702, -13.58682)
+shape = SubResource("BoxShape3D_2")
+
+[node name="Stage" type="StaticBody3D" parent="Collision" unique_id=539495349]
+
+[node name="Floor" type="CollisionShape3D" parent="Collision/Stage" unique_id=511863441]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 4.65)
+shape = SubResource("BoxShape3D_3")
+
+[node name="Stairs" type="StaticBody3D" parent="Collision" unique_id=792201631]
+
+[node name="RampLeft" type="CollisionShape3D" parent="Collision/Stairs" unique_id=1318019069]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.74, 0, 0)
+shape = SubResource("ConvexPolygonShape3D_ramp")
+
+[node name="RampRight" type="CollisionShape3D" parent="Collision/Stairs" unique_id=882637415]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.74, 0, 0)
+shape = SubResource("ConvexPolygonShape3D_ramp")
+
+[node name="Walls" type="StaticBody3D" parent="Collision" unique_id=764933393]
+
+[node name="WallLeft" type="CollisionShape3D" parent="Collision/Walls" unique_id=307962091]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 6, -6.85)
+shape = SubResource("BoxShape3D_4")
+
+[node name="WallRight" type="CollisionShape3D" parent="Collision/Walls" unique_id=1083415369]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5, 6, -6.85)
+shape = SubResource("BoxShape3D_4")
+
+[node name="WallRear" type="CollisionShape3D" parent="Collision/Walls" unique_id=79639477]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -23.5)
+shape = SubResource("BoxShape3D_5")
+
+[node name="Ceiling" type="CollisionShape3D" parent="Collision/Walls" unique_id=1817254003]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.5, -6.85)
+shape = SubResource("BoxShape3D_6")
+
+[node name="WingLeft" type="CollisionShape3D" parent="Collision/Walls" unique_id=464322198]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.75, 7, 4.525)
+shape = SubResource("BoxShape3D_7")
+
+[node name="WingRight" type="CollisionShape3D" parent="Collision/Walls" unique_id=1848533270]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.75, 7, 4.525)
+shape = SubResource("BoxShape3D_7")
+
+[node name="Backdrop" type="StaticBody3D" parent="Collision" unique_id=989038369]
+
+[node name="Curtain" type="CollisionShape3D" parent="Collision/Backdrop" unique_id=1779116145]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7, 9.25)
+shape = SubResource("BoxShape3D_8")
+
+[node name="Screen" type="StaticBody3D" parent="Collision" unique_id=1355524951]
+
+[node name="Panel" type="CollisionShape3D" parent="Collision/Screen" unique_id=972737577]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.3, 8.45)
+shape = SubResource("BoxShape3D_9")
+
+[node name="Letters" type="StaticBody3D" parent="Collision" unique_id=671897546]
+
+[node name="Block" type="CollisionShape3D" parent="Collision/Letters" unique_id=84467602]
+transform = Transform3D(0.9702957, 0, -0.2419219, 0, 1, 0, 0.2419219, 0, 0.9702957, -8.3, 1.65, 6.2)
+shape = SubResource("BoxShape3D_10")
+
+[node name="Seats" type="StaticBody3D" parent="Collision" unique_id=1572261772]
+
+[node name="Row01Center" type="CollisionShape3D" parent="Collision/Seats" unique_id=799146560]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6446125, -4.98)
+shape = SubResource("BoxShape3D_11")
+
+[node name="Row01Left" type="CollisionShape3D" parent="Collision/Seats" unique_id=193623801]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.68, 0.6446125, -4.98)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row01Right" type="CollisionShape3D" parent="Collision/Seats" unique_id=858995543]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.68, 0.6446125, -4.98)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row02Center" type="CollisionShape3D" parent="Collision/Seats" unique_id=508172509]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8738376, -6.28)
+shape = SubResource("BoxShape3D_11")
+
+[node name="Row02Left" type="CollisionShape3D" parent="Collision/Seats" unique_id=1277824041]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.68, 0.8738376, -6.28)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row02Right" type="CollisionShape3D" parent="Collision/Seats" unique_id=900155897]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.68, 0.8738376, -6.28)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row03Center" type="CollisionShape3D" parent="Collision/Seats" unique_id=943526761]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.103063, -7.58)
+shape = SubResource("BoxShape3D_11")
+
+[node name="Row03Left" type="CollisionShape3D" parent="Collision/Seats" unique_id=1900684697]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.68, 1.103063, -7.58)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row03Right" type="CollisionShape3D" parent="Collision/Seats" unique_id=2130418268]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.68, 1.103063, -7.58)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row04Center" type="CollisionShape3D" parent="Collision/Seats" unique_id=2107256295]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.332288, -8.88)
+shape = SubResource("BoxShape3D_11")
+
+[node name="Row04Left" type="CollisionShape3D" parent="Collision/Seats" unique_id=1131084169]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.68, 1.332288, -8.88)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row04Right" type="CollisionShape3D" parent="Collision/Seats" unique_id=1677634276]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.68, 1.332288, -8.88)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row05Center" type="CollisionShape3D" parent="Collision/Seats" unique_id=1542268499]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.561513, -10.18)
+shape = SubResource("BoxShape3D_11")
+
+[node name="Row05Left" type="CollisionShape3D" parent="Collision/Seats" unique_id=2114637881]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.68, 1.561513, -10.18)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row05Right" type="CollisionShape3D" parent="Collision/Seats" unique_id=681736513]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.68, 1.561513, -10.18)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row06Center" type="CollisionShape3D" parent="Collision/Seats" unique_id=1778728142]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.790738, -11.48)
+shape = SubResource("BoxShape3D_11")
+
+[node name="Row06Left" type="CollisionShape3D" parent="Collision/Seats" unique_id=967486185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.68, 1.790738, -11.48)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row06Right" type="CollisionShape3D" parent="Collision/Seats" unique_id=775293935]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.68, 1.790738, -11.48)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row07Center" type="CollisionShape3D" parent="Collision/Seats" unique_id=1282553722]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.019963, -12.78)
+shape = SubResource("BoxShape3D_11")
+
+[node name="Row07Left" type="CollisionShape3D" parent="Collision/Seats" unique_id=80380761]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.68, 2.019963, -12.78)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row07Right" type="CollisionShape3D" parent="Collision/Seats" unique_id=1701501002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.68, 2.019963, -12.78)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row08Center" type="CollisionShape3D" parent="Collision/Seats" unique_id=976897939]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.249188, -14.08)
+shape = SubResource("BoxShape3D_11")
+
+[node name="Row08Left" type="CollisionShape3D" parent="Collision/Seats" unique_id=110761096]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.68, 2.249188, -14.08)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row08Right" type="CollisionShape3D" parent="Collision/Seats" unique_id=339503775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.68, 2.249188, -14.08)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row09Center" type="CollisionShape3D" parent="Collision/Seats" unique_id=474827815]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.478413, -15.38)
+shape = SubResource("BoxShape3D_11")
+
+[node name="Row09Left" type="CollisionShape3D" parent="Collision/Seats" unique_id=1006255416]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.68, 2.478413, -15.38)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row09Right" type="CollisionShape3D" parent="Collision/Seats" unique_id=1600174394]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.68, 2.478413, -15.38)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row10Center" type="CollisionShape3D" parent="Collision/Seats" unique_id=1165953386]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.707638, -16.68)
+shape = SubResource("BoxShape3D_11")
+
+[node name="Row10Left" type="CollisionShape3D" parent="Collision/Seats" unique_id=2109115628]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.68, 2.707638, -16.68)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row10Right" type="CollisionShape3D" parent="Collision/Seats" unique_id=1578689350]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.68, 2.707638, -16.68)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row11Center" type="CollisionShape3D" parent="Collision/Seats" unique_id=1661469406]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.936863, -17.98)
+shape = SubResource("BoxShape3D_11")
+
+[node name="Row11Left" type="CollisionShape3D" parent="Collision/Seats" unique_id=1087808860]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.68, 2.936863, -17.98)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row11Right" type="CollisionShape3D" parent="Collision/Seats" unique_id=356790499]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.68, 2.936863, -17.98)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row12Center" type="CollisionShape3D" parent="Collision/Seats" unique_id=1390417987]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.166088, -19.28)
+shape = SubResource("BoxShape3D_11")
+
+[node name="Row12Left" type="CollisionShape3D" parent="Collision/Seats" unique_id=125230988]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.68, 3.166088, -19.28)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row12Right" type="CollisionShape3D" parent="Collision/Seats" unique_id=332415565]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.68, 3.166088, -19.28)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row13Center" type="CollisionShape3D" parent="Collision/Seats" unique_id=1956058103]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.395313, -20.58)
+shape = SubResource("BoxShape3D_11")
+
+[node name="Row13Left" type="CollisionShape3D" parent="Collision/Seats" unique_id=974583356]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.68, 3.395313, -20.58)
+shape = SubResource("BoxShape3D_12")
+
+[node name="Row13Right" type="CollisionShape3D" parent="Collision/Seats" unique_id=1485607400]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.68, 3.395313, -20.58)
+shape = SubResource("BoxShape3D_12")
 
 [editable path="Audience/Seat0"]
 [editable path="Audience/Seat1"]

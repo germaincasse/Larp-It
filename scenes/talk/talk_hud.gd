@@ -1,30 +1,59 @@
+class_name TalkHud
 extends Control
 ## Affichage tete haute pendant un expose.
 ##   - l'orateur a son sujet, son chrono, ses feutres et le rappel de ses touches ;
-##   - le public voit la scene habillee comme un direct (StreamOverlay) ;
-##   - tout le monde peut sortir son telephone (Phone) pour relire ses notes.
+##   - le public voit la scene habillee comme un direct (StreamOverlay), avec les objets
+##     qu'il peut lancer ;
+##   - tout le monde peut sortir son telephone (Phone) pour relire ses notes ;
+##   - une tomate en pleine tete barbouille l'ecran (FaceSplat).
 
 ## Secondes restantes a partir desquelles le chrono passe au rouge.
 @export var panic_seconds: int = 10
 ## Taille de la pastille du feutre choisi, et des autres, en pixels.
-@export var marker_size_selected: float = 40.0
-@export var marker_size_idle: float = 26.0
+@export var marker_size_selected: float = 38.0
+@export var marker_size_idle: float = 24.0
+## Duree de l'effacement de la tache sur l'ecran, en secondes.
+@export var splat_fade_time: float = 0.9
+## Opacite de la tache : elle gene, mais on doit encore deviner la salle derriere.
+@export_range(0.1, 1.0) var splat_opacity: float = 0.82
+## La tache tombe au hasard autour du centre de l'ecran, dans ce rayon en pixels.
+@export var splat_spread: float = 260.0
 
 @onready var _speaker_hud: Control = %SpeakerHud
 @onready var _overlay: StreamOverlay = %StreamOverlay
 @onready var _subject: Label = %HudSubject
 @onready var _timer: Label = %HudTimer
 @onready var _markers: HBoxContainer = %Markers
+@onready var _face_splat: TextureRect = %FaceSplat
 
 var _last_beep_second := -1
+var _splat_tween: Tween
 
 
 func _ready() -> void:
 	Game.phase_changed.connect(func(_phase: Game.Phase) -> void: _refresh())
 	var discs := _markers.get_children()
-	for i in discs.size():
+	for i in mini(discs.size(), Whiteboard.MARKER_COLORS.size()):
 		(discs[i] as ColorRect).color = Whiteboard.MARKER_COLORS[i]
+	($SpeakerHud/Tools/Move/HBox/Key/Label as Label).text = move_keys_label()
 	_refresh()
+
+
+## Lettres des touches de deplacement sur le clavier du joueur : "WASD" en QWERTY,
+## "ZQSD" en AZERTY (les actions sont liees a la position des touches, pas a leur lettre).
+static func move_keys_label() -> String:
+	var text := ""
+	for action: StringName in [&"move_forward", &"move_left", &"move_back", &"move_right"]:
+		for event in InputMap.action_get_events(action):
+			var key := event as InputEventKey
+			if key != null and key.physical_keycode != KEY_NONE:
+				# Sans ecran (bots lances sans fenetre), pas de clavier a interroger.
+				var label := key.physical_keycode
+				if DisplayServer.get_name() != "headless":
+					label = DisplayServer.keyboard_get_label_from_physical(key.physical_keycode)
+				text += OS.get_keycode_string(label)
+				break
+	return text
 
 
 func _process(_delta: float) -> void:
@@ -44,6 +73,7 @@ func _refresh() -> void:
 	_overlay.visible = not speaking
 	_subject.text = Game.speaker_subject
 	_last_beep_second = -1
+	_face_splat.visible = false
 	set_marker_color(0)
 
 
@@ -55,3 +85,29 @@ func set_marker_color(index: int) -> void:
 		var side := marker_size_selected if i == index else marker_size_idle
 		disc.custom_minimum_size = Vector2(side, side)
 		disc.modulate.a = 1.0 if i == index else 0.55
+
+
+## Met en avant l'objet que le spectateur va lancer.
+func set_item(index: int) -> void:
+	_overlay.set_item(index)
+
+
+## Montre (ou cache) le rappel de la touche pour se rasseoir.
+func set_can_sit(possible: bool) -> void:
+	_overlay.set_can_sit(possible)
+
+
+## Barbouille l'ecran du joueur pendant `seconds` secondes, puis la tache s'efface.
+func show_face_splat(color: Color, seconds: float) -> void:
+	if _splat_tween != null:
+		_splat_tween.kill()
+	_face_splat.modulate = Color(color, splat_opacity)
+	_face_splat.rotation = randf() * TAU
+	# offset_transform : deplace l'image sans toucher a la mise en page.
+	_face_splat.offset_transform_enabled = true
+	_face_splat.offset_transform_position = Vector2(randf_range(-1.0, 1.0), randf_range(-0.6, 0.6)) * splat_spread
+	_face_splat.visible = true
+	_splat_tween = create_tween()
+	_splat_tween.tween_interval(seconds)
+	_splat_tween.tween_property(_face_splat, "modulate:a", 0.0, splat_fade_time)
+	_splat_tween.tween_callback(_face_splat.hide)

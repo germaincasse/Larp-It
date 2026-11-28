@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ThrowableDef" format=3]
+
+[ext_resource type="Script" path="res://data/throwable_def.gd" id="1_def"]
+[ext_resource type="Texture2D" path="res://assets/icons/throw/tomato.svg" id="2_icon"]
+[ext_resource type="PackedScene" path="res://assets/models/tomato.glb" id="3_model"]
+[ext_resource type="PackedScene" path="res://assets/models/tomato_splat.glb" id="4_splat"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"tomato"
+display_name = "Tomato"
+icon = ExtResource("2_icon")
+model = ExtResource("3_model")
+speed = 15.0
+gravity_scale = 1.0
+spin = 1.2
+loft = 7.0
+splat = ExtResource("4_splat")
+stay_time = 14.0
+face_splat_time = 3.5
+hit_sounds = PackedStringArray("splat_1", "splat_2")

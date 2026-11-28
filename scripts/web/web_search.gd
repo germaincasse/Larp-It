@@ -142,7 +142,8 @@ func _search_duckduckgo(query: String, page: int) -> Array[Dictionary]:
 			return results
 	var reply: Dictionary
 	if form.is_empty():
-		reply = await _web.fetch("https://html.duckduckgo.com/html/?q=%s&kl=%s" % [query.uri_encode(), search_region])
+		# kp=1 : filtre strict des contenus pour adultes.
+		reply = await _web.fetch("https://html.duckduckgo.com/html/?q=%s&kl=%s&kp=1" % [query.uri_encode(), search_region])
 	else:
 		reply = await _web.fetch("https://html.duckduckgo.com/html/", 10.0, 3_000_000, form)
 	var html := (reply["body"] as PackedByteArray).get_string_from_utf8()
@@ -219,7 +220,7 @@ func _search_brave(query: String, page: int) -> Array[Dictionary]:
 	var results: Array[Dictionary] = []
 	if _is_blocked("brave") or page > 9:
 		return results
-	var url := "https://search.brave.com/search?q=%s&source=web" % query.uri_encode()
+	var url := "https://search.brave.com/search?q=%s&source=web&safesearch=strict" % query.uri_encode()
 	if page > 0:
 		url += "&offset=%d&spellcheck=0" % page
 	var reply := await _web.fetch(url)
@@ -253,7 +254,7 @@ func _search_brave(query: String, page: int) -> Array[Dictionary]:
 
 func _search_bing_news(query: String) -> Array[Dictionary]:
 	var results: Array[Dictionary] = []
-	var reply := await _web.fetch("https://www.bing.com/news/search?q=%s&format=rss&setlang=%s" % [query.uri_encode(), wiki_lang])
+	var reply := await _web.fetch("https://www.bing.com/news/search?q=%s&format=rss&setlang=%s&adlt=strict" % [query.uri_encode(), wiki_lang])
 	if not reply["ok"]:
 		return results
 	var xml := (reply["body"] as PackedByteArray).get_string_from_utf8()
@@ -286,7 +287,11 @@ func _bing_news_target(link: String) -> String:
 	if end >= 0:
 		encoded = encoded.substr(0, end)
 	var url := encoded.uri_decode()
-	return url if url.begins_with("http") else ""
+	# L'adresse est parfois encodee deux fois ("https%3a%2f%2f...") : on decode encore.
+	for i in 2:
+		if url.containsn("%3a%2f%2f"):
+			url = url.uri_decode()
+	return url if url.begins_with("http://") or url.begins_with("https://") else ""
 
 
 # --- Wikis (API MediaWiki) -------------------------------------------------------------------

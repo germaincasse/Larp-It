@@ -12,7 +12,8 @@ extends Control
 @onready var _solo: Button = %SoloButton
 @onready var _address_edit: LineEdit = %AddressEdit
 @onready var _quit: Button = %QuitButton
-@onready var _language: Button = %LanguageButton
+@onready var _settings: Button = %SettingsButton
+@onready var _settings_window: SettingsWindow = %SettingsWindow
 @onready var _status: Label = %StatusLabel
 @onready var _friends_window: OsWindow = %FriendsWindow
 @onready var _friends_list: ItemList = %FriendsList
@@ -51,9 +52,10 @@ func _ready() -> void:
 	_solo.pressed.connect(_on_solo)
 	_address_edit.text_submitted.connect(func(_text: String) -> void: _on_join_local())
 	_quit.pressed.connect(get_tree().quit)
-	_language.pressed.connect(_on_language_pressed)
-	_language.text = Profile.language.left(2).to_upper()
-	_language.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_settings.pressed.connect(func() -> void:
+		Sfx.play("ui_click")
+		_settings_window.open())
+	_settings_window.language_changed.connect(_on_language_changed)
 	_friends_join.pressed.connect(_on_friends_join)
 	_friends_refresh.pressed.connect(_fill_friends)
 	_help.pressed.connect(_open_tutorial)
@@ -99,12 +101,8 @@ func _on_avatar_loaded(user_id: int, texture: Texture2D) -> void:
 		_island_picture.show()
 
 
-## Passe a la langue suivante (ordre de Profile.LANGUAGES).
-func _on_language_pressed() -> void:
-	Sfx.play("ui_click")
-	var index := Profile.LANGUAGES.find(Profile.language)
-	Profile.set_language(Profile.LANGUAGES[(index + 1) % Profile.LANGUAGES.size()])
-	_language.text = Profile.language.left(2).to_upper()
+## La langue vient de changer (fenetre des parametres) : les textes ecrits par code sont refaits.
+func _on_language_changed() -> void:
 	_set_status("")
 	_refresh_island()
 
@@ -183,7 +181,7 @@ The larper watches everyone's screens and fires hacks at them: pop-ups, captchas
 
 [img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Talks (%d s each)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-One by one, everyone goes on stage to present their subject. The speaker can draw on the big screen with markers (keys 1 to 4). The audience reacts live.
+One by one, everyone goes on stage to present their subject. The speaker can draw on the big screen with markers (keys 1 to 8). The audience reacts live.
 
 [img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Vote[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ThrowableDef" format=3]
+
+[ext_resource type="Script" path="res://data/throwable_def.gd" id="1_def"]
+[ext_resource type="Texture2D" path="res://assets/icons/throw/paper_ball.svg" id="2_icon"]
+[ext_resource type="PackedScene" path="res://assets/models/paper_ball.glb" id="3_model"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"paper_ball"
+display_name = "Paper ball"
+icon = ExtResource("2_icon")
+model = ExtResource("3_model")
+speed = 14.0
+gravity_scale = 0.7
+spin = 2.5
+loft = 7.0
+stay_time = 15.0
+face_splat_time = 0.0
+hit_sounds = PackedStringArray("paper_hit")

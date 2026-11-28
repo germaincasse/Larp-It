@@ -17,6 +17,10 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/check.svg" id="15_check"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/smartphone.svg" id="16_phone"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/log-out.svg" id="17_leave"]
+[ext_resource type="Script" path="res://scenes/talk/walker.gd" id="18_walker"]
+[ext_resource type="PackedScene" path="res://scenes/talk/projectile.tscn" id="19_projectile"]
+[ext_resource type="Texture2D" path="res://assets/icons/throw/splat.svg" id="20_splat"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/footprints.svg" id="21_walk"]
 
 [sub_resource type="Gradient" id="grad_shade"]
 colors = PackedColorArray(0, 0, 0, 0.55, 0, 0, 0, 0)
@@ -33,6 +37,10 @@ width = 8
 height = 64
 fill_from = Vector2(0, 1)
 fill_to = Vector2(0, 0)
+
+[sub_resource type="CapsuleShape3D" id="walker_capsule"]
+radius = 0.25
+height = 1.9
 
 [sub_resource type="StyleBoxFlat" id="crosshair"]
 bg_color = Color(1, 1, 1, 0.95)
@@ -52,10 +60,10 @@ content_margin_top = 7.0
 content_margin_right = 16.0
 content_margin_bottom = 7.0
 bg_color = Color(0.96, 0.96, 0.98, 0.95)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 corner_detail = 8
 
 [sub_resource type="StyleBoxFlat" id="light_key"]
@@ -69,13 +77,14 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 3
 border_color = Color(0.09, 0.1, 0.13, 0.3)
-corner_radius_top_left = 9
-corner_radius_top_right = 9
-corner_radius_bottom_right = 9
-corner_radius_bottom_left = 9
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [node name="StagePhase" type="Node3D"]
 script = ExtResource("1_script")
+projectile_scene = ExtResource("19_projectile")
 
 [node name="Stage" parent="." instance=ExtResource("2_stage")]
 unique_name_in_owner = true
@@ -85,6 +94,19 @@ unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 10)
 current = true
 fov = 70.0
+
+[node name="Walker" type="CharacterBody3D" parent="."]
+unique_name_in_owner = true
+collision_layer = 0
+floor_snap_length = 0.3
+script = ExtResource("18_walker")
+
+[node name="Shape" type="CollisionShape3D" parent="Walker"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+shape = SubResource("walker_capsule")
+
+[node name="Projectiles" type="Node3D" parent="."]
+unique_name_in_owner = true
 
 [node name="UI" type="CanvasLayer" parent="."]
 
@@ -100,6 +122,28 @@ grow_vertical = 2
 mouse_filter = 2
 theme = ExtResource("3_theme")
 script = ExtResource("4_hud")
+
+[node name="FaceSplat" type="TextureRect" parent="UI/TalkHud"]
+unique_name_in_owner = true
+visible = false
+modulate = Color(0.86, 0.1, 0.08, 0.82)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -380.0
+offset_top = -380.0
+offset_right = 380.0
+offset_bottom = 380.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(380, 380)
+mouse_filter = 2
+texture = ExtResource("20_splat")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="StreamOverlay" parent="UI/TalkHud" instance=ExtResource("8_overlay")]
 unique_name_in_owner = true
@@ -224,15 +268,45 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -420.0
+offset_left = -640.0
 offset_top = -92.0
-offset_right = 420.0
+offset_right = 640.0
 offset_bottom = -32.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 10
 alignment = 1
+
+[node name="Move" type="PanelContainer" parent="UI/TalkHud/SpeakerHud/Tools"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="UI/TalkHud/SpeakerHud/Tools/Move"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Key" type="PanelContainer" parent="UI/TalkHud/SpeakerHud/Tools/Move/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKey"
+
+[node name="Label" type="Label" parent="UI/TalkHud/SpeakerHud/Tools/Move/HBox/Key"]
+layout_mode = 2
+theme_type_variation = &"HudKeyLabel"
+text = "WASD"
+
+[node name="Icon" type="TextureRect" parent="UI/TalkHud/SpeakerHud/Tools/Move/HBox"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("21_walk")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Draw" type="PanelContainer" parent="UI/TalkHud/SpeakerHud/Tools"]
 layout_mode = 2
@@ -282,7 +356,7 @@ theme_override_styles/panel = SubResource("light_key")
 layout_mode = 2
 theme_type_variation = &"Heading2"
 theme_override_font_sizes/font_size = 20
-text = "1-4"
+text = "1-8"
 
 [node name="Markers" type="HBoxContainer" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox"]
 unique_name_in_owner = true
@@ -316,6 +390,34 @@ mouse_filter = 2
 [node name="Marker3" type="ColorRect" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Markers"]
 material = ExtResource("10_circle")
 custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Marker4" type="ColorRect" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Markers"]
+material = ExtResource("10_circle")
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Marker5" type="ColorRect" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Markers"]
+material = ExtResource("10_circle")
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Marker6" type="ColorRect" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Markers"]
+material = ExtResource("10_circle")
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Marker7" type="ColorRect" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Markers"]
+material = ExtResource("10_circle")
+custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2

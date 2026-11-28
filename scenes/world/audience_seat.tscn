@@ -10,7 +10,10 @@
 [node name="SeatPoint" type="Marker3D" parent="." unique_id=890948369]
 
 [node name="CameraPoint" type="Marker3D" parent="." unique_id=1837020792]
-transform = Transform3D(1, 0, 0, 0, 0.9781476, -0.2079117, 0, 0.2079117, 0.9781476, 0, 1.34, -0.15)
+transform = Transform3D(1, 0, 0, 0, 0.9781476, -0.2079117, 0, 0.2079117, 0.9781476, 0, 1.5, -0.15)
 
 [node name="Avatar" type="Node3D" parent="." unique_id=327681053 instance=ExtResource("2_eydd3")]
 initial_pose = &"sit"
+
+[node name="StandPoint" type="Marker3D" parent="." unique_id=1203347561]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0564, -0.57)

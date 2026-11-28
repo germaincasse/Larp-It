@@ -22,11 +22,21 @@ var unlocked_hats: PackedStringArray = []
 ## langue des sujets et de la recherche (anglais s'il n'y a pas de sujets dans sa langue).
 var language: String = "en"
 
+# --- Parametres (fenetre des parametres du menu) ---
+## Volume de la musique et des effets sonores, de 0 (coupe) a 1.
+var music_volume: float = 0.8
+var sfx_volume: float = 1.0
+## Vitesse du regard a la souris : 1 = normale, 2 = deux fois plus vive.
+var mouse_sensitivity: float = 1.0
+var fullscreen: bool = false
+
 var _read_only := false
 
 
 func _ready() -> void:
 	_load()
+	_apply_audio()
+	_apply_window()
 	if Args.has("lang"):
 		language = Args.get_str("lang")
 	TranslationServer.set_locale(language)
@@ -68,6 +78,54 @@ func set_emoji(new_emoji: String) -> void:
 	save()
 
 
+func set_music_volume(value: float) -> void:
+	music_volume = clampf(value, 0.0, 1.0)
+	_apply_audio()
+	save()
+
+
+func set_sfx_volume(value: float) -> void:
+	sfx_volume = clampf(value, 0.0, 1.0)
+	_apply_audio()
+	save()
+
+
+func set_mouse_sensitivity(value: float) -> void:
+	mouse_sensitivity = clampf(value, 0.2, 3.0)
+	save()
+
+
+func set_fullscreen(enabled: bool) -> void:
+	fullscreen = enabled
+	_apply_window()
+	save()
+
+
+## Regle le volume des bus "Music" et "Sfx" (default_bus_layout.tres).
+func _apply_audio() -> void:
+	for entry: Array in [[&"Music", music_volume], [&"Sfx", sfx_volume]]:
+		var bus := AudioServer.get_bus_index(entry[0])
+		if bus < 0:
+			continue
+		var volume: float = entry[1]
+		# A zero, on coupe le bus : linear_to_db(0) vaut moins l'infini.
+		AudioServer.set_bus_mute(bus, volume <= 0.001)
+		AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(volume, 0.001)))
+
+
+## Passe la fenetre en plein ecran ou la remet en fenetre. Les bots et les fenetres de
+## test gardent leur taille.
+func _apply_window() -> void:
+	if DisplayServer.get_name() == "headless" or Args.has("bot") or Args.has("no-grab"):
+		return
+	var mode := DisplayServer.window_get_mode()
+	var is_full := mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+	if fullscreen and not is_full:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	elif not fullscreen and is_full:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+
+
 func set_language(code: String) -> void:
 	language = code if code in LANGUAGES else "en"
 	TranslationServer.set_locale(language)
@@ -98,6 +156,10 @@ func save() -> void:
 	cfg.set_value("player", "emoji", emoji)
 	cfg.set_value("player", "unlocked_hats", unlocked_hats)
 	cfg.set_value("player", "language", language)
+	cfg.set_value("settings", "music_volume", music_volume)
+	cfg.set_value("settings", "sfx_volume", sfx_volume)
+	cfg.set_value("settings", "mouse_sensitivity", mouse_sensitivity)
+	cfg.set_value("settings", "fullscreen", fullscreen)
 	cfg.save(SAVE_PATH)
 
 
@@ -112,6 +174,10 @@ func _load() -> void:
 	emoji = Emojis.valid(str(cfg.get_value("player", "emoji", Emojis.DEFAULT)))
 	var saved_language := str(cfg.get_value("player", "language", "en"))
 	language = saved_language if saved_language in LANGUAGES else "en"
+	music_volume = clampf(float(cfg.get_value("settings", "music_volume", music_volume)), 0.0, 1.0)
+	sfx_volume = clampf(float(cfg.get_value("settings", "sfx_volume", sfx_volume)), 0.0, 1.0)
+	mouse_sensitivity = clampf(float(cfg.get_value("settings", "mouse_sensitivity", mouse_sensitivity)), 0.2, 3.0)
+	fullscreen = bool(cfg.get_value("settings", "fullscreen", fullscreen))
 	var saved: Variant = cfg.get_value("player", "unlocked_hats", STARTER_HATS)
 	if saved is PackedStringArray or saved is Array:
 		for hat_id: String in saved:

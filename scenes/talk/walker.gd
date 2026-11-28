@@ -1,0 +1,85 @@
+class_name Walker
+extends CharacterBody3D
+## Le corps du joueur local dans la salle de conference : il marche, saute, et bute sur les
+## murs, la scene et les rangees de sieges (noeud Collision de ted_stage.tscn).
+## Il est invisible : ce que les autres voient, c'est l'avatar du joueur, que la scene de
+## conference deplace d'apres la position envoyee par ce corps.
+##
+## Il ne lit que les touches de deplacement. Le regard (souris) est gere par la scene de
+## conference, qui lui donne `yaw`.
+
+## Vitesse de marche, en metres par seconde.
+@export var walk_speed: float = 4.2
+## Rapidite a atteindre la vitesse de marche et a s'arreter, en m/s par seconde.
+@export var acceleration: float = 30.0
+## Vitesse verticale au depart d'un saut, en metres par seconde.
+@export var jump_speed: float = 4.8
+## Pesanteur, en m/s par seconde.
+@export var gravity: float = 14.0
+## Hauteur des yeux au-dessus des pieds, en metres (la tete de l'avatar est a 1.74 m).
+@export var eye_height: float = 1.74
+## En dessous de cette hauteur, le joueur est sorti du decor : on le remet a son depart.
+@export var fall_limit: float = -15.0
+
+## Orientation du regard autour de la verticale, en radians (0 = vers -Z).
+var yaw := 0.0
+## Faux : le joueur ne dirige plus son corps (telephone, souris liberee), mais la
+## pesanteur continue de s'appliquer.
+var controls_enabled := true
+
+var _start := Vector3.ZERO
+
+@onready var _shape: CollisionShape3D = $Shape
+
+
+func _ready() -> void:
+	set_active(false)
+
+
+## Met le corps en service a cet endroit (pieds au sol), ou le range.
+func set_active(active: bool, feet_position: Vector3 = Vector3.ZERO, facing_yaw: float = 0.0) -> void:
+	set_physics_process(active)
+	_shape.disabled = not active
+	velocity = Vector3.ZERO
+	if active:
+		global_position = feet_position
+		yaw = facing_yaw
+		_start = feet_position
+
+
+func is_active() -> bool:
+	return is_physics_processing()
+
+
+## Vrai si le joueur appuie sur une touche de deplacement ou de saut.
+func wants_to_move() -> bool:
+	return Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back").length() > 0.2 \
+			or Input.is_action_pressed(&"jump")
+
+
+func get_eye_position() -> Vector3:
+	return global_position + Vector3.UP * eye_height
+
+
+## Vitesse au sol rapportee a la vitesse de marche (0 = immobile, 1 = pleine allure).
+func get_walk_amount() -> float:
+	return clampf(Vector2(velocity.x, velocity.z).length() / walk_speed, 0.0, 1.0)
+
+
+func _physics_process(delta: float) -> void:
+	var input := Vector2.ZERO
+	if controls_enabled:
+		input = Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
+	var wanted := Basis(Vector3.UP, yaw) * Vector3(input.x, 0.0, input.y) * walk_speed
+	var ground := Vector3(velocity.x, 0.0, velocity.z).move_toward(wanted, acceleration * delta)
+	velocity.x = ground.x
+	velocity.z = ground.z
+	if is_on_floor():
+		if controls_enabled and Input.is_action_just_pressed(&"jump"):
+			velocity.y = jump_speed
+	else:
+		velocity.y -= gravity * delta
+	move_and_slide()
+	if global_position.y < fall_limit:
+		global_position = _start
+		velocity = Vector3.ZERO

@@ -7,6 +7,9 @@ extends Node
 const SFX_DIR := "res://assets/audio/sfx/"
 const EXTENSIONS: PackedStringArray = [".wav", ".ogg", ".mp3"]
 const POOL_SIZE := 12
+## Bus audio (default_bus_layout.tres) : leur volume se regle dans les parametres.
+const SFX_BUS := &"Sfx"
+const MUSIC_BUS := &"Music"
 
 var _pool: Array[AudioStreamPlayer] = []
 var _next := 0
@@ -18,6 +21,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for i in POOL_SIZE:
 		var player := AudioStreamPlayer.new()
+		player.bus = SFX_BUS
 		add_child(player)
 		_pool.append(player)
 
@@ -40,7 +44,8 @@ func play_random(prefix: String, count: int, volume_db: float = 0.0) -> void:
 
 
 ## `fade` : secondes de fondu d'entree (0 = demarre a plein volume).
-func play_loop(sfx_name: String, volume_db: float = 0.0, fade: float = 0.0) -> void:
+## `bus` : MUSIC_BUS pour une musique, sinon c'est un effet sonore.
+func play_loop(sfx_name: String, volume_db: float = 0.0, fade: float = 0.0, bus: StringName = SFX_BUS) -> void:
 	if _loops.has(sfx_name):
 		return
 	var stream := _get_stream(sfx_name)
@@ -59,6 +64,7 @@ func play_loop(sfx_name: String, volume_db: float = 0.0, fade: float = 0.0) -> v
 	var player := AudioStreamPlayer.new()
 	player.stream = looped
 	player.volume_db = volume_db
+	player.bus = bus
 	add_child(player)
 	player.play()
 	_loops[sfx_name] = player

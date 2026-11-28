@@ -1,0 +1,123 @@
+[gd_resource type="Resource" script_class="CursorTheme" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/cursor_theme.gd" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/ui/cursor_shape.gd" id="2_shape"]
+[ext_resource type="Texture2D" path="res://assets/ui/cursors/arrow.svg" id="3_arrow"]
+[ext_resource type="Texture2D" path="res://assets/ui/cursors/ibeam.svg" id="4_ibeam"]
+[ext_resource type="Texture2D" path="res://assets/ui/cursors/pointing_hand.svg" id="5_pointing_hand"]
+[ext_resource type="Texture2D" path="res://assets/ui/cursors/cross.svg" id="6_cross"]
+[ext_resource type="Texture2D" path="res://assets/ui/cursors/wait.svg" id="7_wait"]
+[ext_resource type="Texture2D" path="res://assets/ui/cursors/busy.svg" id="8_busy"]
+[ext_resource type="Texture2D" path="res://assets/ui/cursors/move.svg" id="9_move"]
+[ext_resource type="Texture2D" path="res://assets/ui/cursors/forbidden.svg" id="10_forbidden"]
+[ext_resource type="Texture2D" path="res://assets/ui/cursors/vsize.svg" id="11_vsize"]
+[ext_resource type="Texture2D" path="res://assets/ui/cursors/hsize.svg" id="12_hsize"]
+[ext_resource type="Texture2D" path="res://assets/ui/cursors/bdiagsize.svg" id="13_bdiagsize"]
+[ext_resource type="Texture2D" path="res://assets/ui/cursors/fdiagsize.svg" id="14_fdiagsize"]
+[ext_resource type="Texture2D" path="res://assets/ui/cursors/help.svg" id="15_help"]
+
+[sub_resource type="Resource" id="Resource_arrow"]
+script = ExtResource("2_shape")
+shape = 0
+texture = ExtResource("3_arrow")
+hotspot = Vector2i(5, 3)
+
+[sub_resource type="Resource" id="Resource_ibeam"]
+script = ExtResource("2_shape")
+shape = 1
+texture = ExtResource("4_ibeam")
+hotspot = Vector2i(30, 30)
+
+[sub_resource type="Resource" id="Resource_pointing_hand"]
+script = ExtResource("2_shape")
+shape = 2
+texture = ExtResource("5_pointing_hand")
+hotspot = Vector2i(24, 2)
+
+[sub_resource type="Resource" id="Resource_cross"]
+script = ExtResource("2_shape")
+shape = 3
+texture = ExtResource("6_cross")
+hotspot = Vector2i(30, 30)
+
+[sub_resource type="Resource" id="Resource_wait"]
+script = ExtResource("2_shape")
+shape = 4
+texture = ExtResource("7_wait")
+hotspot = Vector2i(30, 30)
+
+[sub_resource type="Resource" id="Resource_busy"]
+script = ExtResource("2_shape")
+shape = 5
+texture = ExtResource("8_busy")
+hotspot = Vector2i(5, 3)
+
+[sub_resource type="Resource" id="Resource_drag"]
+script = ExtResource("2_shape")
+shape = 6
+texture = ExtResource("9_move")
+hotspot = Vector2i(30, 30)
+
+[sub_resource type="Resource" id="Resource_can_drop"]
+script = ExtResource("2_shape")
+shape = 7
+texture = ExtResource("9_move")
+hotspot = Vector2i(30, 30)
+
+[sub_resource type="Resource" id="Resource_forbidden"]
+script = ExtResource("2_shape")
+shape = 8
+texture = ExtResource("10_forbidden")
+hotspot = Vector2i(30, 30)
+
+[sub_resource type="Resource" id="Resource_vsize"]
+script = ExtResource("2_shape")
+shape = 9
+texture = ExtResource("11_vsize")
+hotspot = Vector2i(30, 30)
+
+[sub_resource type="Resource" id="Resource_hsize"]
+script = ExtResource("2_shape")
+shape = 10
+texture = ExtResource("12_hsize")
+hotspot = Vector2i(30, 30)
+
+[sub_resource type="Resource" id="Resource_bdiagsize"]
+script = ExtResource("2_shape")
+shape = 11
+texture = ExtResource("13_bdiagsize")
+hotspot = Vector2i(30, 30)
+
+[sub_resource type="Resource" id="Resource_fdiagsize"]
+script = ExtResource("2_shape")
+shape = 12
+texture = ExtResource("14_fdiagsize")
+hotspot = Vector2i(30, 30)
+
+[sub_resource type="Resource" id="Resource_move"]
+script = ExtResource("2_shape")
+shape = 13
+texture = ExtResource("9_move")
+hotspot = Vector2i(30, 30)
+
+[sub_resource type="Resource" id="Resource_vsplit"]
+script = ExtResource("2_shape")
+shape = 14
+texture = ExtResource("11_vsize")
+hotspot = Vector2i(30, 30)
+
+[sub_resource type="Resource" id="Resource_hsplit"]
+script = ExtResource("2_shape")
+shape = 15
+texture = ExtResource("12_hsize")
+hotspot = Vector2i(30, 30)
+
+[sub_resource type="Resource" id="Resource_help"]
+script = ExtResource("2_shape")
+shape = 16
+texture = ExtResource("15_help")
+hotspot = Vector2i(5, 3)
+
+[resource]
+script = ExtResource("1_theme")
+shapes = Array[ExtResource("2_shape")]([SubResource("Resource_arrow"), SubResource("Resource_ibeam"), SubResource("Resource_pointing_hand"), SubResource("Resource_cross"), SubResource("Resource_wait"), SubResource("Resource_busy"), SubResource("Resource_drag"), SubResource("Resource_can_drop"), SubResource("Resource_forbidden"), SubResource("Resource_vsize"), SubResource("Resource_hsize"), SubResource("Resource_bdiagsize"), SubResource("Resource_fdiagsize"), SubResource("Resource_move"), SubResource("Resource_vsplit"), SubResource("Resource_hsplit"), SubResource("Resource_help")])

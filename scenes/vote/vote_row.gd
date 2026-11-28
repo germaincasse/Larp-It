@@ -1,6 +1,7 @@
 class_name VoteRow
 extends PanelContainer
-## Une ligne du vote : un expose, ses boutons de classement et le bouton d'accusation.
+## Une ligne du vote : un expose, ses boutons de classement (1er, 2e) et le bouton
+## d'accusation, qui vaut la 3e place. Un seul de ces boutons est enfonce a la fois.
 
 signal rank_pressed(player_id: int, rank: int)
 signal suspect_pressed(player_id: int)
@@ -10,7 +11,7 @@ var player_id := 0
 @onready var _swatch: ColorRect = %Swatch
 @onready var _name: Label = %Name
 @onready var _subject: Label = %Subject
-@onready var _rank_buttons: Array[Button] = [%Rank1 as Button, %Rank2 as Button, %Rank3 as Button]
+@onready var _rank_buttons: Array[Button] = [%Rank1 as Button, %Rank2 as Button]
 @onready var _suspect: Button = %Suspect
 
 
@@ -20,7 +21,7 @@ func _ready() -> void:
 	_suspect.pressed.connect(func() -> void: suspect_pressed.emit(player_id))
 
 
-## `picks` : nombre de places a attribuer (1 a 3), les boutons en trop sont caches.
+## `picks` : nombre de places de classement (0 a 2), les boutons en trop sont caches.
 func setup(id: int, subject: String, picks: int) -> void:
 	player_id = id
 	_swatch.color = Net.player_color(id)
@@ -33,7 +34,7 @@ func setup(id: int, subject: String, picks: int) -> void:
 	visible = true
 
 
-## Reflete le choix courant : `rank` de 0 a 2, ou -1 si cet expose n'est pas classe.
+## Reflete le choix courant : `rank` 0 ou 1, ou -1 si cet expose n'est pas classe.
 func show_choice(rank: int, is_suspect: bool) -> void:
 	for i in _rank_buttons.size():
 		_rank_buttons[i].set_pressed_no_signal(i == rank)

@@ -1,0 +1,160 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/desktop/os_window.tscn" id="1_window"]
+[ext_resource type="Script" path="res://scenes/menu/settings_window.gd" id="2_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/apps/settings.svg" id="3_icon"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/languages.svg" id="4_language"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/radio.svg" id="5_music"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/volume-2.svg" id="6_sounds"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse.svg" id="7_mouse"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/maximize-2.svg" id="8_fullscreen"]
+
+[node name="SettingsWindow" instance=ExtResource("1_window")]
+offset_right = 640.0
+offset_bottom = 400.0
+script = ExtResource("2_script")
+title = "Settings"
+icon = ExtResource("3_icon")
+resizable = false
+
+[node name="Rows" type="VBoxContainer" parent="VBox/Content" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="LanguageRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Rows/LanguageRow"]
+modulate = Color(0.09, 0.1, 0.13, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_language")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="VBox/Content/Rows/LanguageRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Language"
+
+[node name="LanguageOption" type="OptionButton" parent="VBox/Content/Rows/LanguageRow"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+
+[node name="MusicRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Rows/MusicRow"]
+modulate = Color(0.09, 0.1, 0.13, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("5_music")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="VBox/Content/Rows/MusicRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Music"
+
+[node name="MusicSlider" type="HSlider" parent="VBox/Content/Rows/MusicRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+max_value = 1.0
+step = 0.05
+value = 0.8
+
+[node name="SoundsRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Rows/SoundsRow"]
+modulate = Color(0.09, 0.1, 0.13, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("6_sounds")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="VBox/Content/Rows/SoundsRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Sounds"
+
+[node name="SoundsSlider" type="HSlider" parent="VBox/Content/Rows/SoundsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="MouseRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Rows/MouseRow"]
+modulate = Color(0.09, 0.1, 0.13, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("7_mouse")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="VBox/Content/Rows/MouseRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Mouse speed"
+
+[node name="MouseSlider" type="HSlider" parent="VBox/Content/Rows/MouseRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+min_value = 0.3
+max_value = 2.5
+step = 0.05
+value = 1.0
+
+[node name="FullscreenRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Rows/FullscreenRow"]
+modulate = Color(0.09, 0.1, 0.13, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("8_fullscreen")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="VBox/Content/Rows/FullscreenRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Fullscreen"
+
+[node name="FullscreenCheck" type="CheckButton" parent="VBox/Content/Rows/FullscreenRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0

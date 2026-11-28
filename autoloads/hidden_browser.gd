@@ -21,6 +21,15 @@ signal ready_changed
 
 ## Temps maximal de chargement d'une page, en secondes.
 @export var load_timeout: float = 10.0
+## Une fois le texte de la page arrive, temps laisse a ses images et a ses pubs pour finir
+## de charger, en secondes. Beaucoup de sites n'en finissent jamais : on n'attend pas plus.
+@export var dom_grace: float = 1.5
+## Temps laisse a une verification anti-robot ("Just a moment...") pour se resoudre, en secondes.
+@export var challenge_timeout: float = 8.0
+## Une page lue avec moins de texte que ca (en caracteres) est relue une fois, apres
+## `retry_delay` secondes : certains sites n'affichent leur texte qu'apres coup.
+@export var retry_below: int = 300
+@export var retry_delay: float = 2.0
 ## Pause apres le chargement, pour laisser les scripts de la page finir d'afficher.
 @export var settle_time: float = 0.5
 ## Temps maximal pour suivre le lien de redirection d'un resultat Google, en secondes.
@@ -42,6 +51,7 @@ var _starting := false
 var _next_id := 0
 var _replies: Dictionary = {}  ## id de commande -> reponse
 var _load_events := 0
+var _dom_events := 0
 var _ticket := 0
 var _busy := false
 var _google_blocked_until := 0
@@ -195,6 +205,8 @@ func _process(_delta: float) -> void:
 			_replies[int(message["id"])] = message
 		elif str(message.get("method", "")) == "Page.loadEventFired":
 			_load_events += 1
+		elif str(message.get("method", "")) == "Page.domContentEventFired":
+			_dom_events += 1
 		elif str(message.get("method", "")) == "Page.javascriptDialogOpening":
 			# Une page ouvre une boite "alert" ou "confirm" : on la referme aussitot.
 			_send("Page.handleJavaScriptDialog", {"accept": false})
@@ -217,7 +229,8 @@ func search_google(query: String, page: int = 0) -> Dictionary:
 		failure["aborted"] = true
 		return failure
 	var lang := language.get_slice("-", 0)
-	var url := "https://www.google.com/search?q=%s&hl=%s&gl=%s" % [query.uri_encode(), lang, language.get_slice("-", 1).to_lower()]
+	# safe=active : Google retire lui-meme les resultats pour adultes.
+	var url := "https://www.google.com/search?q=%s&hl=%s&gl=%s&safe=active" % [query.uri_encode(), lang, language.get_slice("-", 1).to_lower()]
 	if page > 0:
 		url += "&start=%d" % (page * 10)
 	var loaded := await _navigate(url, ticket)
@@ -242,16 +255,18 @@ func search_google(query: String, page: int = 0) -> Dictionary:
 			results.append({
 				"title": str(entry.get("title", "")), "url": str(entry.get("url", "")),
 				"display": str(entry.get("display", "")), "host": str(entry.get("host", "")),
-				"snippet": str(entry.get("snippet", "")),
+				"snippet": str(entry.get("snippet", "")), "file": bool(entry.get("file", false)),
 			})
 	return {"ok": not results.is_empty(), "results": results, "has_more": bool(data.get("has_more", false)), "aborted": false}
 
 
 ## Contenu lisible d'une page. Renvoie { "ok", "title", "url", "blocks", "text_length",
-## "aborted" } avec des blocs au format de HtmlReader. `url` est l'adresse reellement
-## atteinte, apres redirections (les liens des resultats Google en sont).
+## "wall", "aborted" } avec des blocs au format de HtmlReader. `url` est l'adresse
+## reellement atteinte, apres redirections (les liens des resultats Google en sont).
+## `wall` : "" pour une vraie page, sinon ce qui a ete servi a la place ("consent" : mur de
+## cookies, "blocked" : acces refuse, "challenge" : verification anti-robot jamais resolue).
 func read_page(url: String) -> Dictionary:
-	var failure := {"ok": false, "title": "", "url": url, "blocks": [], "text_length": 0, "aborted": false}
+	var failure := {"ok": false, "title": "", "url": url, "blocks": [], "text_length": 0, "wall": "", "aborted": false}
 	if _starting:
 		await ready_changed
 	if not available:
@@ -273,9 +288,23 @@ func read_page(url: String) -> Dictionary:
 				break
 			await get_tree().create_timer(0.4).timeout
 		if loaded:
-			await get_tree().create_timer(settle_time + 0.6).timeout
+			# On vient d'arriver sur le vrai site : il lui faut le temps d'afficher son texte.
+			await _wait_document(ticket)
 	if loaded:
 		data = JSON.parse_string(str(await _evaluate(WebExtractors.READ_PAGE)))
+		# Verification anti-robot : elle se resout souvent seule, on relit jusqu'a ce qu'elle passe.
+		var challenge_deadline := Time.get_ticks_msec() + int(challenge_timeout * 1000.0)
+		while data is Dictionary and str(data.get("wall", "")) == "challenge" \
+				and Time.get_ticks_msec() < challenge_deadline and ticket == _ticket and available:
+			await get_tree().create_timer(1.0).timeout
+			data = JSON.parse_string(str(await _evaluate(WebExtractors.READ_PAGE)))
+		# Presque rien a lire : la page finissait peut-etre de s'afficher. Une seconde chance.
+		if data is Dictionary and str(data.get("wall", "")).is_empty() and int(data.get("text_length", 0)) < retry_below \
+				and ticket == _ticket and available:
+			await get_tree().create_timer(retry_delay).timeout
+			var again: Variant = JSON.parse_string(str(await _evaluate(WebExtractors.READ_PAGE)))
+			if again is Dictionary and int(again.get("text_length", 0)) > int(data.get("text_length", 0)):
+				data = again
 	_busy = false
 	if ticket != _ticket:
 		failure["aborted"] = true
@@ -291,12 +320,31 @@ func read_page(url: String) -> Dictionary:
 	return {
 		"ok": true, "title": str(data.get("title", "")), "url": str(data.get("url", url)),
 		"blocks": HtmlReader.clean_blocks(blocks),
-		"text_length": int(data.get("text_length", 0)), "aborted": false,
+		"text_length": int(data.get("text_length", 0)), "wall": str(data.get("wall", "")), "aborted": false,
 	}
 
 
 func _is_google_redirect(url: String) -> bool:
-	return url.contains("google.com/goto") or url.contains("google.com/url?")
+	return WebFilter.is_search_redirect(url)
+
+
+## Attend que le document affiche soit pret a etre lu : charge en entier, ou son texte
+## arrive depuis `dom_grace` secondes. Sert apres une redirection, quand la page change
+## toute seule sans que le jeu l'ait demande.
+func _wait_document(ticket: int) -> void:
+	var deadline := Time.get_ticks_msec() + int(load_timeout * 1000.0)
+	var interactive_since := 0
+	while Time.get_ticks_msec() < deadline and ticket == _ticket and available:
+		var state := str(await _evaluate("document.readyState"))
+		if state == "complete":
+			break
+		if state == "interactive":
+			if interactive_since == 0:
+				interactive_since = Time.get_ticks_msec()
+			elif Time.get_ticks_msec() - interactive_since > int(dom_grace * 1000.0):
+				break
+		await get_tree().create_timer(0.2).timeout
+	await get_tree().create_timer(settle_time).timeout
 
 
 # =============================================================================
@@ -321,15 +369,23 @@ func _take_turn() -> int:
 ## Charge une adresse et attend la fin du chargement (ou `load_timeout`).
 func _navigate(url: String, ticket: int) -> bool:
 	var loads_before := _load_events
+	var doms_before := _dom_events
 	var reply := await _command("Page.navigate", {"url": url})
 	if reply.has("error") or (reply.get("result", {}) as Dictionary).has("errorText"):
 		return false
 	var deadline := Time.get_ticks_msec() + int(load_timeout * 1000.0)
+	var dom_deadline := 0
 	while _load_events == loads_before and Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame
 		if ticket != _ticket or not available:
 			return false
-	if _load_events == loads_before:
+		# Le texte de la page est arrive : on n'attend plus ses images et ses pubs bien longtemps.
+		if _dom_events != doms_before:
+			if dom_deadline == 0:
+				dom_deadline = Time.get_ticks_msec() + int(dom_grace * 1000.0)
+			elif Time.get_ticks_msec() > dom_deadline:
+				break
+	if _load_events == loads_before and _dom_events == doms_before:
 		_send("Page.stopLoading")  # page trop lente : on lit ce qui est deja affiche
 	await get_tree().create_timer(settle_time).timeout
 	return available and ticket == _ticket

@@ -26,7 +26,8 @@ extends Resource
 @export var results_time: float = 40.0
 
 @export_group("Bareme")
-## Points donnes a un expose classe 1er, 2e, 3e par un votant.
+## Points donnes a un expose classe 1er, 2e, 3e par un votant. La derniere place n'est pas
+## un bouton du vote : c'est celle du joueur que le votant designe comme larpeur.
 @export var rank_points: Array[int] = [300, 200, 100]
 ## Points pour avoir demasque le larpeur.
 @export var found_larper_points: int = 400

@@ -14,12 +14,19 @@ extends RefCounted
 
 const MAX_BLOCKS := 140
 const MAX_IMAGES := 6
+## Au-dela de cette taille, la fin de la page n'est pas analysee (caracteres de HTML).
+const MAX_HTML_LENGTH := 1_500_000
+## Temps maximal passe a decouper une page en blocs, en millisecondes. Passe ce delai,
+## on garde ce qui est deja lu : mieux vaut un article coupe qu'un chargement sans fin.
+const PARSE_BUDGET_MS := 3000
 
 ## Balises supprimees avec tout leur contenu.
 const _DROPPED_TAGS: PackedStringArray = [
 	"script", "style", "noscript", "svg", "head", "nav", "footer", "form",
 	"iframe", "select", "button", "template", "aside", "canvas", "video", "audio",
 ]
+## Parmi elles, celles dont le contenu est du code ou des donnees, jamais du texte.
+const _CODE_TAGS: PackedStringArray = ["script", "style", "noscript", "svg", "template", "head"]
 ## Balises qui terminent le bloc de texte en cours.
 const _BLOCK_TAGS: PackedStringArray = [
 	"p", "div", "section", "article", "main", "ul", "ol", "table", "tr", "blockquote",
@@ -44,6 +51,11 @@ const _ENTITIES: Dictionary = {
 }
 
 
+# Motifs compiles une seule fois : ils servent a chaque bout de texte d'une page.
+static var _whitespace: RegEx
+static var _entity: RegEx
+
+
 ## Renvoie { "title": String, "blocks": Array[Dictionary], "text_length": int }.
 static func parse(body: PackedByteArray, base_url: String, content_type: String = "") -> Dictionary:
 	var html := decode_text(body, content_type)
@@ -52,9 +64,9 @@ static func parse(body: PackedByteArray, base_url: String, content_type: String 
 	if title_match != null:
 		title = collapse_whitespace(decode_entities(title_match.get_string(1))).strip_edges()
 
-	html = RegEx.create_from_string("(?s)<!--.*?-->").sub(html, " ", true)
-	for tag in _DROPPED_TAGS:
-		html = RegEx.create_from_string("(?is)<%s\\b[^>]*>.*?</%s\\s*>" % [tag, tag]).sub(html, " ", true)
+	var deadline := Time.get_ticks_msec() + PARSE_BUDGET_MS
+	html = _strip_between(html.left(MAX_HTML_LENGTH), "<!--", "-->")
+	html = _strip_dropped_tags(html)
 	html = _main_content(html)
 
 	var blocks: Array[Dictionary] = []
@@ -62,14 +74,25 @@ static func parse(body: PackedByteArray, base_url: String, content_type: String 
 	state.base_url = base_url
 	var tag_pattern := RegEx.create_from_string("<(/?)([a-zA-Z][a-zA-Z0-9]*)\\b([^>]*)>")
 	var cursor := 0
-	for found in tag_pattern.search_all(html):
+	var out_of_time := false
+	var handled := 0
+	# Une balise a la fois (et pas search_all) : on s'arrete des qu'on a assez de blocs,
+	# ou quand le temps accorde est ecoule.
+	var found := tag_pattern.search(html)
+	while found != null:
 		state.add_text(html.substr(cursor, found.get_start() - cursor))
 		cursor = found.get_end()
 		_handle_tag(state, blocks, found.get_string(1) == "/", found.get_string(2).to_lower(), found.get_string(3))
+		handled += 1
 		if blocks.size() >= MAX_BLOCKS:
 			break
+		if handled % 256 == 0 and Time.get_ticks_msec() > deadline:
+			out_of_time = true
+			break
+		found = tag_pattern.search(html, cursor)
 	if blocks.size() < MAX_BLOCKS:
-		state.add_text(html.substr(cursor))
+		if not out_of_time:
+			state.add_text(html.substr(cursor))
 		state.flush(blocks)
 
 	blocks = _drop_empty_sections(blocks)
@@ -127,10 +150,11 @@ static func decode_text(body: PackedByteArray, content_type: String = "") -> Str
 static func decode_entities(text: String) -> String:
 	if text.find("&") < 0:
 		return text
-	var pattern := RegEx.create_from_string("&(#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}|[a-zA-Z]{2,8});")
+	if _entity == null:
+		_entity = RegEx.create_from_string("&(#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}|[a-zA-Z]{2,8});")
 	var out := ""
 	var cursor := 0
-	for found in pattern.search_all(text):
+	for found in _entity.search_all(text):
 		out += text.substr(cursor, found.get_start() - cursor)
 		cursor = found.get_end()
 		var entity := found.get_string(1)
@@ -149,7 +173,9 @@ static func decode_entities(text: String) -> String:
 
 
 static func collapse_whitespace(text: String) -> String:
-	return RegEx.create_from_string("\\s+").sub(text, " ", true)
+	if _whitespace == null:
+		_whitespace = RegEx.create_from_string("\\s+")
+	return _whitespace.sub(text, " ", true)
 
 
 static func strip_tags(html: String) -> String:
@@ -204,6 +230,74 @@ static func host_of(url: String) -> String:
 
 
 # --- Cuisine interne ------------------------------------------------------------------
+
+## Retire tout ce qui se trouve entre `open_mark` et `close_mark`, marques comprises.
+## Parcours d'un bout a l'autre : jamais plus lent que la taille de la page.
+static func _strip_between(html: String, open_mark: String, close_mark: String) -> String:
+	if html.find(open_mark) < 0:
+		return html
+	var kept := PackedStringArray()
+	var cursor := 0
+	while true:
+		var start := html.find(open_mark, cursor)
+		if start < 0:
+			break
+		kept.append(html.substr(cursor, start - cursor))
+		var end := html.find(close_mark, start + open_mark.length())
+		if end < 0:
+			cursor = html.length()
+			break
+		cursor = end + close_mark.length()
+	kept.append(html.substr(cursor))
+	return " ".join(kept)
+
+
+## Retire les balises de _DROPPED_TAGS avec leur contenu (scripts, styles, menus...).
+## Pas d'expression reguliere ici : sur une grosse page aux balises mal fermees, un motif
+## du genre "<svg>.*?</svg>" repart du debut a chaque balise et peut tourner des minutes.
+static func _strip_dropped_tags(html: String) -> String:
+	for tag in _DROPPED_TAGS:
+		var open_mark := "<" + tag
+		var close_mark := "</" + tag
+		if html.findn(open_mark) < 0:
+			continue
+		var kept := PackedStringArray()
+		var cursor := 0
+		var has_closing := true
+		while true:
+			var start := html.findn(open_mark, cursor)
+			if start < 0:
+				break
+			var after := start + open_mark.length()
+			# "<head" ne doit pas attraper "<header" : la balise s'arrete ici, ou ce n'est pas elle.
+			if after < html.length() and not html[after] in [" ", ">", "/", "\n", "\t", "\r"]:
+				kept.append(html.substr(cursor, after - cursor))
+				cursor = after
+				continue
+			kept.append(html.substr(cursor, start - cursor))
+			var open_end := html.find(">", after)
+			if open_end < 0:
+				cursor = html.length()
+				break
+			cursor = open_end + 1
+			# Balise fermee sur elle-meme ("<svg ... />") ou jamais fermee : on ne retire qu'elle.
+			if html[open_end - 1] == "/" or not has_closing:
+				continue
+			var close_start := html.findn(close_mark, cursor)
+			if close_start < 0:
+				# Jamais refermee. Pour un script ou un style, c'est que la page a ete coupee
+				# en plein milieu : tout ce qui suit est du code, pas du texte a lire.
+				if tag in _CODE_TAGS:
+					cursor = html.length()
+					break
+				has_closing = false
+				continue
+			var close_end := html.find(">", close_start)
+			cursor = html.length() if close_end < 0 else close_end + 1
+		kept.append(html.substr(cursor))
+		html = " ".join(kept)
+	return html
+
 
 ## Garde la zone d'article si la page en declare une, sinon le corps de la page.
 static func _main_content(html: String) -> String:

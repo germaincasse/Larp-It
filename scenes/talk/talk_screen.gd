@@ -1,6 +1,7 @@
 extends Control
-## Contenu de l'ecran geant de la scene (affiche dans un SubViewport de 1280x720).
-## Pendant un expose : le sujet, son image, et le tableau blanc par-dessus.
+## Contenu de l'ecran geant de la scene (affiche dans le SubViewport de ted_stage.tscn).
+## Pendant un expose : a gauche une colonne avec l'orateur, son sujet, l'image du sujet et
+## le chrono ; tout le reste est blanc, pour ecrire. Le tableau blanc couvre tout l'ecran.
 ## Entre les exposes : un ecran d'attente.
 
 @onready var _speaker: Label = %SpeakerLabel

@@ -6,6 +6,7 @@
 [ext_resource type="FontFile" path="res://assets/fonts/Inter-Variable.ttf" id="3_nnj6h"]
 [ext_resource type="Shader" path="res://assets/shaders/emoji_head.gdshader" id="4_1jp1v"]
 [ext_resource type="Texture2D" path="res://assets/emojis/1F600.png" id="5_egvv4"]
+[ext_resource type="PackedScene" path="res://assets/models/microphone.glb" id="6_mic"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_nnj6h"]
 resource_local_to_scene = true
@@ -44,6 +45,10 @@ mesh = null
 material_override = SubResource("ShaderMaterial_nnj6h")
 mesh = SubResource("SphereMesh_6iw41")
 
+[node name="Mic" parent="Model/Avatar/Body/Head" unique_id=1629384751 instance=ExtResource("6_mic")]
+transform = Transform3D(1.31403, -0.275216, 0.141675, 0.309541, 1.16832, -0.601426, 0, 0.617887, 1.2003, 0.0475216, -0.236832, -0.371789)
+visible = false
+
 [node name="LaserPivot" parent="Model/Avatar/Body" index="2" unique_id=29050810]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
 
@@ -62,17 +67,6 @@ text = "Player"
 font = SubResource("font_label")
 font_size = 84
 outline_size = 18
-
-[node name="EmoteLabel" type="Label3D" parent="." unique_id=282541360]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, 0)
-visible = false
-pixel_size = 0.002
-billboard = 1
-modulate = Color(1, 0.85, 0.2, 1)
-text = "CLAP CLAP!"
-font = SubResource("font_label")
-font_size = 130
-outline_size = 28
 
 [node name="CameraPoint" type="Marker3D" parent="." unique_id=2145558297]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.74, -0.05)

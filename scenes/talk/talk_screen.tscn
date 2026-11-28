@@ -3,13 +3,25 @@
 [ext_resource type="Script" path="res://scenes/talk/talk_screen.gd" id="1_script"]
 [ext_resource type="Script" path="res://scenes/talk/whiteboard.gd" id="2_whiteboard"]
 [ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="3_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/logo.svg" id="4_logo"]
 
-[sub_resource type="StyleBoxFlat" id="header"]
-content_margin_left = 28.0
-content_margin_top = 10.0
-content_margin_right = 28.0
-content_margin_bottom = 10.0
+[sub_resource type="StyleBoxFlat" id="side"]
+content_margin_left = 30.0
+content_margin_top = 26.0
+content_margin_right = 30.0
+content_margin_bottom = 22.0
 bg_color = Color(0.07, 0.07, 0.11, 1)
+
+[sub_resource type="StyleBoxFlat" id="image_frame"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 1, 1, 0.08)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="pointer"]
 bg_color = Color(1, 0.1, 0.1, 0.9)
@@ -40,75 +52,66 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.965, 0.968, 0.98, 1)
 
-[node name="VBox" type="VBoxContainer" parent="."]
+[node name="Side" type="PanelContainer" parent="."]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
+anchors_preset = 9
 anchor_bottom = 1.0
-grow_horizontal = 2
+offset_right = 440.0
 grow_vertical = 2
-theme_override_constants/separation = 0
+theme_override_styles/panel = SubResource("side")
 
-[node name="Header" type="PanelContainer" parent="VBox"]
+[node name="VBox" type="VBoxContainer" parent="Side"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("header")
+theme_override_constants/separation = 12
 
-[node name="HBox" type="HBoxContainer" parent="VBox/Header"]
-layout_mode = 2
-theme_override_constants/separation = 20
-
-[node name="Texts" type="VBoxContainer" parent="VBox/Header/HBox"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = -6
-
-[node name="SpeakerLabel" type="Label" parent="VBox/Header/HBox/Texts"]
+[node name="SpeakerLabel" type="Label" parent="Side/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MediumWhite"
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 34
 text = "Player"
-
-[node name="SubjectLabel" type="Label" parent="VBox/Header/HBox/Texts"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"BigWhite"
-theme_override_font_sizes/font_size = 64
-text = "Topic"
 text_overrun_behavior = 3
 
-[node name="TimerLabel" type="Label" parent="VBox/Header/HBox"]
+[node name="SubjectLabel" type="Label" parent="Side/VBox"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(380, 0)
 layout_mode = 2
 theme_type_variation = &"BigWhite"
-theme_override_font_sizes/font_size = 80
-text = "1:30"
+theme_override_constants/line_spacing = -8
+theme_override_font_sizes/font_size = 54
+text = "Topic"
+autowrap_mode = 3
+max_lines_visible = 3
 
-[node name="Body" type="MarginContainer" parent="VBox"]
+[node name="ImageFrame" type="PanelContainer" parent="Side/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/margin_left = 30
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 30
-theme_override_constants/margin_bottom = 20
+theme_override_styles/panel = SubResource("image_frame")
 
-[node name="SubjectImage" type="TextureRect" parent="VBox/Body"]
+[node name="SubjectImage" type="TextureRect" parent="Side/VBox/ImageFrame"]
 unique_name_in_owner = true
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="NoImageLabel" type="Label" parent="VBox/Body"]
+[node name="NoImageLabel" type="Label" parent="Side/VBox/ImageFrame"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Heading1"
-theme_override_colors/font_color = Color(0.6, 0.6, 0.6, 1)
-theme_override_font_sizes/font_size = 44
+theme_override_colors/font_color = Color(1, 1, 1, 0.35)
+theme_override_font_sizes/font_size = 30
 text = "No image"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="TimerLabel" type="Label" parent="Side/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"BigWhite"
+theme_override_font_sizes/font_size = 96
+text = "1:30"
+horizontal_alignment = 1
 
 [node name="Whiteboard" type="Control" parent="."]
 unique_name_in_owner = true
@@ -146,15 +149,15 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/separation = 24
 alignment = 1
 
-[node name="Logo" type="Label" parent="IdleScreen/VBox"]
+[node name="Logo" type="TextureRect" parent="IdleScreen/VBox"]
+custom_minimum_size = Vector2(0, 300)
 layout_mode = 2
-theme_type_variation = &"GameTitle"
-theme_override_font_sizes/font_size = 200
-theme_override_constants/outline_size = 0
-text = "LARP IT"
-horizontal_alignment = 1
+texture = ExtResource("4_logo")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="IdleLabel" type="Label" parent="IdleScreen/VBox"]
 unique_name_in_owner = true

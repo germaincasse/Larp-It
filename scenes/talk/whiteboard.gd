@@ -4,9 +4,12 @@ extends Control
 ## arrivent ici par le signal Game.whiteboard_stroke, chez lui comme chez les autres.
 ## Les points sont en coordonnees normalisees (0 a 1) pour etre independants de la taille.
 
-## Couleurs des feutres, dans l'ordre des touches 1 a 4.
+## Couleurs des feutres, dans l'ordre des touches 1 a 8 : noir, rouge, bleu, vert, orange,
+## violet, rose, turquoise. La barre de l'orateur (noeud Markers de stage_phase.tscn) doit
+## avoir autant de pastilles.
 const MARKER_COLORS: Array[Color] = [
 	Color(0.08, 0.08, 0.1), Color(0.9, 0.12, 0.1), Color(0.1, 0.3, 0.9), Color(0.1, 0.65, 0.2),
+	Color(1.0, 0.55, 0.05), Color(0.55, 0.25, 0.9), Color(1.0, 0.3, 0.65), Color(0.0, 0.72, 0.78),
 ]
 
 var _strokes: Array[Dictionary] = []  ## { "points": PackedVector2Array, "color": Color, "width": float }

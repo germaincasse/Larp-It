@@ -14,6 +14,7 @@ extends Node
 ##   --larper-guest    le larpeur est toujours un invite (l'hote subit les hacks)
 ##   --autostart=N     l'hote lance la partie des que N joueurs sont la
 ##   --no-steam        n'initialise pas Steam
+##   --no-grab         ne capture jamais la souris (fenetres de test en arriere-plan)
 ##   --shots=DOSSIER   enregistre une capture d'ecran a chaque changement de phase
 ##   --shots-late=N    avec --shots : une deuxieme capture N secondes apres chaque changement de phase
 ##   --lang=fr         force la langue (en par defaut)

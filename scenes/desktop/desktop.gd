@@ -29,6 +29,7 @@ var browser: Browser
 var _last_beep_second := -1
 var _spy_timer := 0.0
 var _encoding := false
+var _encode_task := -1
 
 @onready var hack_layer: Control = %HackLayer
 @onready var windows: Control = %Windows
@@ -42,9 +43,6 @@ var _encoding := false
 @onready var _icon_browser: Button = %IconBrowser
 @onready var _icon_notepad: Button = %IconNotepad
 @onready var _icon_brief: Button = %IconBrief
-@onready var _task_browser: Button = %TaskBrowser
-@onready var _task_notepad: Button = %TaskNotepad
-@onready var _task_brief: Button = %TaskBrief
 @onready var _screen: Control = %Screen
 @onready var _start_button: Button = %StartButton
 @onready var _start_menu: Control = %StartMenu
@@ -56,9 +54,10 @@ var _encoding := false
 func _ready() -> void:
 	browser = _browser_window.get_node("%Browser") as Browser
 	browser.desktop = self
-	_bind_window(_browser_window, _icon_browser, _task_browser)
-	_bind_window(_notepad_window, _icon_notepad, _task_notepad)
-	_bind_window(_brief_window, _icon_brief, _task_brief)
+	# Une fenetre reduite ou fermee se rouvre par son icone de bureau.
+	_icon_browser.pressed.connect(_browser_window.open)
+	_icon_notepad.pressed.connect(_notepad_window.open)
+	_icon_brief.pressed.connect(_brief_window.open)
 	Game.hack_received.connect(_on_hack_received)
 	Game.brief_changed.connect(_on_brief_changed)
 	_unlock_banner.visible = false
@@ -103,15 +102,28 @@ func _send_screen_frame() -> void:
 	var quality := spy_quality
 	# Reduction et compression dans un autre fil : le jeu ne saccade pas quand on est regarde.
 	_encoding = true
-	WorkerThreadPool.add_task(func() -> void:
+	_encode_task = WorkerThreadPool.add_task(func() -> void:
 		shot.resize(width, maxi(width * area.size.y / area.size.x, 1), Image.INTERPOLATE_BILINEAR)
 		shot.convert(Image.FORMAT_RGB8)
 		_on_frame_encoded.call_deferred(shot.save_jpg_to_buffer(quality)))
 
 
 func _on_frame_encoded(jpg: PackedByteArray) -> void:
-	_encoding = false
+	_finish_encode_task()
 	Game.send_screen(jpg)
+
+
+## Rend la tache d'encodage au gestionnaire de threads. Une tache lancee doit toujours
+## etre recuperee : laissee en plan, elle fait planter le jeu a la fermeture.
+func _finish_encode_task() -> void:
+	if _encode_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_encode_task)
+		_encode_task = -1
+	_encoding = false
+
+
+func _exit_tree() -> void:
+	_finish_encode_task()
 
 
 ## Met le bureau dans l'etat de depart selon le role du joueur local.
@@ -166,15 +178,3 @@ func _on_hack_received(hack_id: StringName, hack_seed: int) -> void:
 	effect.setup(self, browser, definition, hack_seed)
 	hack_layer.add_child(effect)
 
-
-## Relie une fenetre a son icone de bureau et a son bouton de barre des taches.
-func _bind_window(window: OsWindow, icon: Button, task_button: Button) -> void:
-	icon.pressed.connect(window.open)
-	task_button.toggled.connect(func(pressed: bool) -> void:
-		if pressed:
-			window.open()
-		else:
-			window.minimize())
-	window.visibility_changed.connect(func() -> void:
-		task_button.set_pressed_no_signal(window.visible))
-	task_button.set_pressed_no_signal(window.visible)

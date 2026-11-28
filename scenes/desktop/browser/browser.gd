@@ -27,6 +27,21 @@ const WIKI_LOGO := "[color=#222222]Wikipedia[/color]"
 ## En dessous de cette quantite de texte, on considere que la page est illisible
 ## (site en JavaScript pur, mur de cookies, page vide).
 const MIN_READABLE_TEXT := 300
+## Temps maximal d'analyse d'une page telechargee, en millisecondes.
+const PARSE_TIMEOUT_MS := 6000
+## Nombre de resultats par page affichee, une fois tries.
+const RESULTS_PER_PAGE := 8
+## Nombre maximal de demandes au moteur pour remplir une page de resultats.
+const MAX_FETCHES_PER_PAGE := 3
+
+## Sites a retirer des resultats (rien a lire) et sites interdits. Voir data/web_filter.tres.
+@export var filter: WebFilter
+
+## Sites que les joueurs ont trouves illisibles pendant cette session de jeu : ils ne sont
+## plus proposes dans les resultats suivants (partage entre les manches).
+static var _dead_hosts: Dictionary = {}
+## Adresses de resultats qui n'ont rien donne : retirees des listes de resultats.
+static var _dead_urls: Dictionary = {}
 
 ## Mode du larpeur : Wikipedia est accessible et devient la page d'accueil.
 var wikipedia_unlocked := false:
@@ -42,6 +57,11 @@ var _history: Array[String] = []
 var _history_index := -1
 var _token := 0
 var _cache: Dictionary = {}
+## requete -> reserve de resultats tries { "items", "seen", "next", "more", "google", "notice" }.
+var _result_pools: Dictionary = {}
+## Analyses de page abandonnees en cours de route : a recuperer en quittant (une tache
+## de thread jamais recuperee fait planter le jeu a la fermeture).
+var _abandoned_tasks: Array[int] = []
 var _page_hacks: Dictionary = {}  ## adresse -> [{ "def": HackDef, "seed": int }]
 
 @onready var page_hack_layer: Control = %PageHackLayer
@@ -78,6 +98,29 @@ func _ready() -> void:
 	_page_article.link_clicked.connect(navigate)
 	_apply_branding()
 	go_home()
+
+
+func _exit_tree() -> void:
+	for task in _abandoned_tasks:
+		WorkerThreadPool.wait_for_task_completion(task)
+	_abandoned_tasks.clear()
+
+
+func _input(event: InputEvent) -> void:
+	# Boutons lateraux de la souris : page precedente et page suivante, comme dans un
+	# vrai navigateur, tant que le curseur est sur la fenetre du navigateur.
+	var mouse := event as InputEventMouseButton
+	if mouse == null or not mouse.pressed or not is_visible_in_tree():
+		return
+	if mouse.button_index != MOUSE_BUTTON_XBUTTON1 and mouse.button_index != MOUSE_BUTTON_XBUTTON2:
+		return
+	if not get_global_rect().has_point(mouse.global_position):
+		return
+	if mouse.button_index == MOUSE_BUTTON_XBUTTON1:
+		go_back()
+	else:
+		go_forward()
+	get_viewport().set_input_as_handled()
 
 
 # =============================================================================
@@ -200,27 +243,83 @@ func _load_search(url: String) -> void:
 		page = int(rest.substr(page_marker + 3))
 		rest = rest.substr(0, page_marker)
 	var query := rest.uri_decode()
-	var results: Array[Dictionary] = []
 	if on_wikipedia:
-		results = await _search.search_wikipedia(query, page)
-	else:
-		# D'abord le vrai Google, par le navigateur cache. S'il n'est pas disponible ou
-		# s'il se braque, on retombe sur le meta-moteur par requetes simples.
-		var googled := await HiddenBrowser.search_google(query, page)
-		if googled["aborted"]:
-			return
-		if googled["ok"]:
-			results.assign(googled["results"])
-			_cache[url] = {
-				"kind": "results", "query": query, "page": page, "results": results,
-				"notice": "", "has_more": googled["has_more"],
-			}
-			return
-		results = await _search.search(query, page)
+		_cache[url] = {
+			"kind": "results", "query": query, "page": page, "results": await _search.search_wikipedia(query, page),
+			"notice": _search.last_notice, "has_more": _search.last_has_more,
+		}
+		return
+	# Les resultats tries d'une recherche sont mis bout a bout dans une reserve, et chaque
+	# page affichee en prend RESULTS_PER_PAGE. Comme le tri retire beaucoup de resultats
+	# (videos, reseaux sociaux...), on redemande au moteur tant que la page n'est pas pleine.
+	if not _result_pools.has(query):
+		_result_pools[query] = {"items": [], "seen": {}, "next": 0, "more": true, "google": true, "notice": ""}
+	var pool: Dictionary = _result_pools[query]
+	var items: Array = pool["items"]
+	var wanted := (page + 1) * RESULTS_PER_PAGE
+	var fetches := 0
+	while items.size() < wanted and bool(pool["more"]) and fetches < MAX_FETCHES_PER_PAGE:
+		fetches += 1
+		var batch: Array[Dictionary] = []
+		if bool(pool["google"]):
+			# D'abord le vrai Google, par le navigateur cache. S'il n'est pas disponible ou
+			# s'il se braque, on retombe sur le meta-moteur par requetes simples.
+			var googled := await HiddenBrowser.search_google(query, int(pool["next"]))
+			if googled["aborted"]:
+				return
+			if googled["ok"]:
+				batch.assign(googled["results"])
+				pool["more"] = bool(googled["has_more"])
+			elif int(pool["next"]) == 0:
+				pool["google"] = false
+			else:
+				pool["more"] = false
+		if not bool(pool["google"]):
+			batch = await _search.search(query, int(pool["next"]))
+			pool["more"] = _search.last_has_more
+			pool["notice"] = _search.last_notice
+		pool["next"] = int(pool["next"]) + 1
+		for result in _keep_readable(batch):
+			var key := "%s|%s" % [str(result.get("host", "")), str(result.get("title", ""))]
+			if not (pool["seen"] as Dictionary).has(key):
+				(pool["seen"] as Dictionary)[key] = true
+				items.append(result)
+	var shown: Array[Dictionary] = []
+	shown.assign(items.slice(page * RESULTS_PER_PAGE, wanted))
 	_cache[url] = {
-		"kind": "results", "query": query, "page": page, "results": results,
-		"notice": _search.last_notice, "has_more": _search.last_has_more,
+		"kind": "results", "query": query, "page": page, "results": shown,
+		"notice": str(pool["notice"]) if shown.is_empty() else "",
+		"has_more": items.size() > wanted or bool(pool["more"]),
 	}
+
+
+## Retire des resultats les sites interdits, ceux ou il n'y a rien a lire (videos, reseaux
+## sociaux, boutiques...) et ceux que les joueurs ont deja trouves illisibles.
+func _keep_readable(results: Array[Dictionary]) -> Array[Dictionary]:
+	var kept: Array[Dictionary] = []
+	for result in (filter.clean_results(results, _dead_hosts) if filter != null else results):
+		if not _dead_urls.has(str(result.get("url", ""))):
+			kept.append(result)
+	return kept
+
+
+## Cette adresse n'a rien donne : elle disparait des resultats deja affiches, et de ceux a
+## venir. `whole_site` : tout le site est inutilisable (mur de cookies, acces refuse).
+func _mark_unreadable(url: String, reached: String, whole_site: bool) -> void:
+	_dead_urls[url] = true
+	var host := HtmlReader.host_of(reached)
+	if whole_site and not host.is_empty() and not host.contains("google."):
+		_dead_hosts[host] = true
+	for pool: Dictionary in _result_pools.values():
+		var kept: Array[Dictionary] = []
+		kept.assign(pool["items"])
+		pool["items"] = Array(_keep_readable(kept))
+	for key: String in _cache:
+		var entry: Dictionary = _cache[key]
+		if str(entry.get("kind", "")) == "results":
+			var results: Array[Dictionary] = []
+			results.assign(entry["results"])
+			entry["results"] = _keep_readable(results)
 
 
 func _load_wikipedia(url: String) -> void:
@@ -243,6 +342,14 @@ func _load_wikipedia(url: String) -> void:
 
 
 func _load_web_page(url: String) -> void:
+	if not url.begins_with("http://") and not url.begins_with("https://"):
+		push_warning("Navigateur : adresse sans protocole ignoree (%s)" % url.left(120))
+		_cache[url] = _error_page("Page not found", "")
+		return
+	# Adresse tapee a la main ou lien dans un article : les sites interdits ne s'ouvrent
+	# jamais, et on ne perd pas de temps sur ceux ou il n'y a rien a lire.
+	if _refuse(url, url):
+		return
 	# D'abord le navigateur cache : il affiche la page comme un vrai navigateur (scripts
 	# compris) et on en relit le contenu. Sinon, simple telechargement de la page.
 	var read := await HiddenBrowser.read_page(url)
@@ -256,32 +363,42 @@ func _load_web_page(url: String) -> void:
 			"title": "Wikipedia is blocked", "body": "Look somewhere else.", "address": reached,
 		}
 		return
-	if read["ok"] and int(read["text_length"]) >= MIN_READABLE_TEXT:
+	# Un resultat Google ne dit pas toujours ou il mene : on reverifie une fois arrive.
+	if read["ok"] and _refuse(url, reached):
+		return
+	var wall := str(read.get("wall", ""))
+	if read["ok"] and wall.is_empty() and int(read["text_length"]) >= MIN_READABLE_TEXT:
 		_cache[url] = {
 			"kind": "article", "title": read["title"], "host": HtmlReader.host_of(reached),
 			"blocks": read["blocks"], "image": "", "footer": "", "address": reached,
 		}
+		return
+	if wall == "consent":
+		# Le site a servi son mur de cookies a la place de la page : rien a en tirer.
+		_cache[url] = _unreadable_page(url, reached, true)
 		return
 	# Repli : simple telechargement. Si le navigateur cache a au moins suivi la redirection,
 	# on telecharge l'adresse reellement atteinte. `url` reste la cle du cache.
 	var target := url
 	if reached.begins_with("http") and not reached.contains("google."):
 		target = reached
-	elif url.contains("google.com/goto"):
-		_cache[url] = _error_page("Unreadable page", "Try another result.")
+	elif WebFilter.is_search_redirect(url):
+		_cache[url] = _unreadable_page(url, "", false)
 		return
 	var reply := await _web.fetch(target)
 	if not reply["ok"]:
 		var code := int(reply["code"])
+		_mark_unreadable(url, target, code == 401 or code == 403 or code == 429)
 		_cache[url] = _error_page("Page not found", tr("Error %d") % code if code > 0 else "")
 		return
 	var content_type := WebClient.header_value(reply["headers"], "content-type")
 	if not content_type.is_empty() and content_type.find("html") < 0 and content_type.find("text") < 0:
+		_mark_unreadable(url, target, false)
 		_cache[url] = _error_page("Unsupported format", content_type.get_slice(";", 0))
 		return
 	var page := await _parse_in_thread(reply["body"], target, content_type)
 	if int(page.get("text_length", 0)) < MIN_READABLE_TEXT:
-		_cache[url] = _error_page("Unreadable page", "Try another result.")
+		_cache[url] = _unreadable_page(url, target, wall == "blocked")
 		return
 	_cache[url] = {
 		"kind": "article", "title": page["title"], "host": HtmlReader.host_of(target),
@@ -289,12 +406,39 @@ func _load_web_page(url: String) -> void:
 	}
 
 
-## Lance l'analyse de la page dans un thread pour ne pas figer le jeu.
+## Si `address` mene a un site interdit ou sans rien a lire, range la page de refus dans
+## le cache (sous la cle `url`) et renvoie vrai.
+func _refuse(url: String, address: String) -> bool:
+	if filter == null or not address.begins_with("http"):
+		return false
+	match filter.check_url(address):
+		WebFilter.Verdict.BLOCKED:
+			_dead_urls[url] = true
+			_cache[url] = {"kind": "message", "icon": PageMessage.Kind.BLOCKED, "title": "Blocked site", "body": ""}
+			return true
+		WebFilter.Verdict.UNREADABLE:
+			_cache[url] = _unreadable_page(url, address, false)
+			return true
+	return false
+
+
+## Page "illisible", et l'adresse est retiree des resultats (voir _mark_unreadable).
+func _unreadable_page(url: String, reached: String, whole_site: bool) -> Dictionary:
+	_mark_unreadable(url, reached, whole_site)
+	return _error_page("Unreadable page", "Try another result.")
+
+
+## Lance l'analyse de la page dans un thread pour ne pas figer le jeu. Renvoie {} si
+## l'analyse depasse PARSE_TIMEOUT_MS (page enorme) : elle finira seule, sans personne.
 func _parse_in_thread(body: PackedByteArray, url: String, content_type: String) -> Dictionary:
 	var output := {}
 	var task := WorkerThreadPool.add_task(func() -> void:
 		output["page"] = HtmlReader.parse(body, url, content_type))
+	var deadline := Time.get_ticks_msec() + PARSE_TIMEOUT_MS
 	while not WorkerThreadPool.is_task_completed(task):
+		if Time.get_ticks_msec() > deadline:
+			_abandoned_tasks.append(task)
+			return {}
 		await get_tree().process_frame
 	WorkerThreadPool.wait_for_task_completion(task)
 	return output.get("page", {})
@@ -315,7 +459,7 @@ func _feeling_lucky(query: String) -> void:
 	if wikipedia_unlocked:
 		results = await _search.search_wikipedia(query)
 	else:
-		results = await _search.search(query)
+		results = _keep_readable(await _search.search(query))
 	if token != _token:
 		return
 	_set_loading(false)

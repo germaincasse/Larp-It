@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ThrowableDef" format=3]
+
+[ext_resource type="Script" path="res://data/throwable_def.gd" id="1_def"]
+[ext_resource type="Texture2D" path="res://assets/icons/throw/rose.svg" id="2_icon"]
+[ext_resource type="PackedScene" path="res://assets/models/rose.glb" id="3_model"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"rose"
+display_name = "Rose"
+icon = ExtResource("2_icon")
+model = ExtResource("3_model")
+speed = 12.0
+gravity_scale = 0.8
+spin = 0.8
+loft = 9.0
+stay_time = 20.0
+face_splat_time = 0.0
+hit_sounds = PackedStringArray("thud_soft")

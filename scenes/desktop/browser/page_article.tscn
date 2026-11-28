@@ -12,10 +12,10 @@ content_margin_top = 6.0
 content_margin_right = 18.0
 content_margin_bottom = 6.0
 bg_color = Color(0.93, 0.935, 0.955, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [node name="PageArticle" type="VBoxContainer"]
 offset_right = 1140.0

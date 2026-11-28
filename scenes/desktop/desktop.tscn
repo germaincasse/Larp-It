@@ -58,10 +58,10 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(1, 1, 1, 0.14)
-corner_radius_top_left = 24
-corner_radius_top_right = 24
-corner_radius_bottom_right = 24
-corner_radius_bottom_left = 24
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 corner_detail = 8
 shadow_color = Color(0, 0, 0, 0.3)
 shadow_size = 20
@@ -73,10 +73,10 @@ content_margin_top = 18.0
 content_margin_right = 40.0
 content_margin_bottom = 18.0
 bg_color = Color(0.39, 0.36, 0.96, 0.96)
-corner_radius_top_left = 26
-corner_radius_top_right = 26
-corner_radius_bottom_right = 26
-corner_radius_bottom_left = 26
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 corner_detail = 8
 shadow_color = Color(0, 0, 0, 0.35)
 shadow_size = 24
@@ -214,9 +214,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -260.0
+offset_left = -130.0
 offset_top = -92.0
-offset_right = 260.0
+offset_right = 130.0
 offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -238,49 +238,6 @@ icon_alignment = 1
 expand_icon = true
 
 [node name="Separator" type="ColorRect" parent="Screen/Taskbar/HBox"]
-custom_minimum_size = Vector2(2, 38)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-color = Color(1, 1, 1, 0.16)
-
-[node name="TaskBrowser" type="Button" parent="Screen/Taskbar/HBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(62, 62)
-layout_mode = 2
-tooltip_text = "Edgelord"
-focus_mode = 0
-theme_type_variation = &"OsTaskButton"
-toggle_mode = true
-icon = ExtResource("9_icon_browser")
-icon_alignment = 1
-expand_icon = true
-
-[node name="TaskNotepad" type="Button" parent="Screen/Taskbar/HBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(62, 62)
-layout_mode = 2
-tooltip_text = "Notes"
-focus_mode = 0
-theme_type_variation = &"OsTaskButton"
-toggle_mode = true
-icon = ExtResource("10_icon_notepad")
-icon_alignment = 1
-expand_icon = true
-
-[node name="TaskBrief" type="Button" parent="Screen/Taskbar/HBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(62, 62)
-layout_mode = 2
-tooltip_text = "Brief"
-focus_mode = 0
-theme_type_variation = &"OsTaskButton"
-toggle_mode = true
-icon = ExtResource("11_icon_brief")
-icon_alignment = 1
-expand_icon = true
-
-[node name="Separator2" type="ColorRect" parent="Screen/Taskbar/HBox"]
 custom_minimum_size = Vector2(2, 38)
 layout_mode = 2
 size_flags_vertical = 4
@@ -322,9 +279,9 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -260.0
+offset_left = -180.0
 offset_top = -262.0
-offset_right = 100.0
+offset_right = 180.0
 offset_bottom = -104.0
 grow_horizontal = 2
 grow_vertical = 0

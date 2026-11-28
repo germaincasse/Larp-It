@@ -16,14 +16,13 @@ A paragraph of the page.,Un paragraphe de la page.,页面中的一段文字。,�
 Already owned,Déjà possédé,已拥有,Уже есть,Ya lo tienes,Já possui,Bereits im Besitz,所持済み,Już posiadasz,이미 보유
 Back,Retour,返回,Назад,Atrás,Voltar,Zurück,戻る,Wstecz,뒤로
 Best talks,Meilleurs exposés,最佳演讲,Лучшие доклады,Mejores charlas,Melhores apresentações,Beste Vorträge,ベスト発表,Najlepsze wystąpienia,최고의 발표
-BOO!,BOUH !,嘘——！,БУ-У-У!,¡BUUU!,UUUH!,BUH!,ブーー！,BUUU!,우우~!
+Blocked site,Site bloqué,网站已被屏蔽,Сайт заблокирован,Sitio bloqueado,Site bloqueado,Seite gesperrt,ブロックされたサイト,Strona zablokowana,차단된 사이트
 Brief,Consigne,任务,Задание,Misión,Missão,Auftrag,ミッション,Zadanie,브리핑
 Cancel,Annuler,取消,Отмена,Cancelar,Cancelar,Abbrechen,キャンセル,Anuluj,취소
 Cannot reach the host,Hôte injoignable,无法连接房主,Хост недоступен,No se puede contactar con el anfitrión,Não foi possível alcançar o anfitrião,Host nicht erreichbar,ホストに接続できません,Nie można połączyć z hostem,호스트에 연결할 수 없음
 Cap,Casquette,鸭舌帽,Кепка,Gorra,Boné,Kappe,キャップ,Czapka z daszkiem,캡 모자
 Caught by,Démasqué par,识破者,Раскрыт,Pillado por,Pego por,Entlarvt von,見破った人,Zdemaskowany przez,들킨 상대
 Caught by %s,Démasqué par %s,被 %s 识破,Раскрыт игроком %s,Pillado por %s,Pego por %s,Entlarvt von %s,%s が見破った,Zdemaskowany przez %s,%s에게 들킴
-CLAP CLAP!,CLAP CLAP !,啪啪啪！,ХЛОП-ХЛОП!,¡CLAP CLAP!,CLAP CLAP!,KLATSCH KLATSCH!,パチパチ！,KLAP KLAP!,짝짝짝!
 Close,Fermer,关闭,Закрыть,Cerrar,Fechar,Schließen,閉じる,Zamknij,닫기
 Color,Couleur,颜色,Цвет,Color,Cor,Farbe,色,Kolor,색상
 common,commun,普通,обычный,común,comum,gewöhnlich,コモン,pospolity,일반
@@ -53,7 +52,6 @@ Home,Accueil,首页,Главная,Inicio,Início,Start,ホーム,Start,홈
 Home page,Page d'accueil,主页,Главная страница,Página de inicio,Página inicial,Startseite,ホームページ,Strona główna,홈페이지
 Host,Héberger,创建,Создать,Crear,Criar,Hosten,ホストする,Hostuj,방 만들기
 host,hôte,房主,хост,anfitrión,anfitrião,Host,ホスト,host,호스트
-HUH?!,HEIN ?!,啥？！,ЧЕГО?!,¿¡QUÉ!?,HEIN?!,HÄ?!,はぁ？！,CO?!,엥?!
 I'm Feeling Lucky,J'ai de la chance,手气不错,Мне повезёт!,Voy a tener suerte,Estou com sorte,Auf gut Glück!,I'm Feeling Lucky,Szczęśliwy traf,I'm Feeling Lucky
 Image caption,Légende de l'image,图片说明,Подпись к изображению,Pie de foto,Legenda da imagem,Bildunterschrift,画像の説明,Podpis obrazu,이미지 설명
 Invalid address.,Adresse invalide.,地址无效。,Неверный адрес.,Dirección no válida.,Endereço inválido.,Ungültige Adresse.,無効なアドレスです。,Nieprawidłowy adres.,잘못된 주소.
@@ -72,7 +70,6 @@ Local game with 3 automatic players,Partie locale avec 3 joueurs automatiques,�
 "Local game with 3 automatic players, you are the larper","Partie locale avec 3 joueurs automatiques, tu es le larpeur",与 3 名自动玩家的本地游戏，你是冒牌货,"Локальная игра с 3 ботами, ты — ларпер","Partida local con 3 jugadores automáticos, tú eres el larper","Partida local com 3 jogadores automáticos, você é o larper","Lokales Spiel mit 3 automatischen Spielern, du bist der Larper",自動プレイヤー3人とのローカルゲーム、あなたがニセモノ,"Gra lokalna z 3 automatycznymi graczami, ty jesteś larperem","자동 플레이어 3명과 로컬 게임, 네가 가짜"
 Local: host,Local : héberger,本地：创建,Локально: создать,Local: crear,Local: criar,Lokal: hosten,ローカル：ホスト,Lokalnie: hostuj,로컬: 방 만들기
 Local: join,Local : rejoindre,本地：加入,Локально: войти,Local: unirse,Local: entrar,Lokal: beitreten,ローカル：参加,Lokalnie: dołącz,로컬: 참가
-LOL,MDR,哈哈哈,АХАХА,JAJAJA,KKKKK,LOL,ｗｗｗ,XDDD,ㅋㅋㅋ
 Look somewhere else.,Cherche ailleurs.,换个地方找找。,Поищи в другом месте.,Busca en otra parte.,Procure em outro lugar.,Such woanders.,他を探して。,Poszukaj gdzie indziej.,다른 곳을 찾아봐.
 Maximize,Agrandir,最大化,Развернуть,Maximizar,Maximizar,Maximieren,最大化,Maksymalizuj,최대화
 Minimize,Réduire,最小化,Свернуть,Minimizar,Minimizar,Minimieren,最小化,Minimalizuj,최소화
@@ -192,7 +189,7 @@ The larper watches everyone's screens and fires hacks at them: pop-ups, captchas
 
 [img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Talks (%d s each)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-One by one, everyone goes on stage to present their subject. The speaker can draw on the big screen with markers (keys 1 to 4). The audience reacts live.
+One by one, everyone goes on stage to present their subject. The speaker can draw on the big screen with markers (keys 1 to 8). The audience reacts live.
 
 [img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Vote[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -219,7 +216,7 @@ Le larpeur voit les écrans de tout le monde et leur envoie des hacks : pop-ups,
 
 [img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Exposés (%d s chacun)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Chacun son tour, tout le monde monte sur scène pour présenter son sujet. L'orateur peut dessiner sur l'écran géant avec des feutres (touches 1 à 4). Le public réagit en direct.
+Chacun son tour, tout le monde monte sur scène pour présenter son sujet. L'orateur peut dessiner sur l'écran géant avec des feutres (touches 1 à 8). Le public réagit en direct.
 
 [img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Vote[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -246,7 +243,7 @@ Classe les meilleurs exposés (pas le tien) et désigne celui que tu penses êtr
 
 [img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. 演讲（每人 %d 秒）[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-所有人轮流上台介绍自己的题目。演讲者可以用记号笔在大屏幕上画画（按键 1 到 4）。观众会实时做出反应。
+所有人轮流上台介绍自己的题目。演讲者可以用记号笔在大屏幕上画画（按键 1 到 8）。观众会实时做出反应。
 
 [img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. 投票[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -273,7 +270,7 @@ Classe les meilleurs exposés (pas le tien) et désigne celui que tu penses êtr
 
 [img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Доклады (по %d с)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-По очереди все выходят на сцену и рассказывают о своём предмете. Докладчик может рисовать маркерами на большом экране (клавиши 1–4). Зрители реагируют вживую.
+По очереди все выходят на сцену и рассказывают о своём предмете. Докладчик может рисовать маркерами на большом экране (клавиши 1–8). Зрители реагируют вживую.
 
 [img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Голосование[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -300,7 +297,7 @@ El larper ve las pantallas de todos y les lanza hacks: ventanas emergentes, capt
 
 [img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Charlas (%d s cada una)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Uno a uno, todos suben al escenario a presentar su tema. El ponente puede dibujar en la pantalla gigante con rotuladores (teclas 1 a 4). El público reacciona en directo.
+Uno a uno, todos suben al escenario a presentar su tema. El ponente puede dibujar en la pantalla gigante con rotuladores (teclas 1 a 8). El público reacciona en directo.
 
 [img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Votación[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -327,7 +324,7 @@ O larper vê a tela de todo mundo e dispara hacks: pop-ups, captchas, gravidade.
 
 [img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Apresentações (%d s cada)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Um por um, todos sobem ao palco para apresentar o assunto. Quem apresenta pode desenhar no telão com canetinhas (teclas 1 a 4). A plateia reage ao vivo.
+Um por um, todos sobem ao palco para apresentar o assunto. Quem apresenta pode desenhar no telão com canetinhas (teclas 1 a 8). A plateia reage ao vivo.
 
 [img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Votação[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -354,7 +351,7 @@ Der Larper sieht alle Bildschirme und schießt Hacks auf sie ab: Pop-ups, Captch
 
 [img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Vorträge (je %d s)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Nacheinander gehen alle auf die Bühne und stellen ihr Stichwort vor. Der Vortragende kann mit Markern auf die Leinwand malen (Tasten 1 bis 4). Das Publikum reagiert live.
+Nacheinander gehen alle auf die Bühne und stellen ihr Stichwort vor. Der Vortragende kann mit Markern auf die Leinwand malen (Tasten 1 bis 8). Das Publikum reagiert live.
 
 [img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Abstimmung[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -381,7 +378,7 @@ PCのブラウザで自分の題材を調べよう。ウィキペディアはブ
 
 [img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. 発表（各 %d 秒）[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-1人ずつステージに上がって題材を発表します。発表者はマーカーで大画面に絵を描けます（キー1〜4）。観客はリアルタイムで反応します。
+1人ずつステージに上がって題材を発表します。発表者はマーカーで大画面に絵を描けます（キー1〜8）。観客はリアルタイムで反応します。
 
 [img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. 投票[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -408,7 +405,7 @@ Larper widzi ekrany wszystkich i odpala w nich hacki: wyskakujące okienka, capt
 
 [img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Wystąpienia (po %d s)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Po kolei każdy wchodzi na scenę i przedstawia swoje hasło. Mówca może rysować markerami po wielkim ekranie (klawisze 1–4). Publiczność reaguje na żywo.
+Po kolei każdy wchodzi na scenę i przedstawia swoje hasło. Mówca może rysować markerami po wielkim ekranie (klawisze 1–8). Publiczność reaguje na żywo.
 
 [img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Głosowanie[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -435,7 +432,7 @@ PC의 브라우저로 주제를 알아보세요. 위키백과는 차단되어 �
 
 [img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. 발표 (각 %d초)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-한 명씩 무대에 올라 주제를 발표합니다. 발표자는 마커로 대형 스크린에 그림을 그릴 수 있습니다(키 1~4). 관객은 실시간으로 반응합니다.
+한 명씩 무대에 올라 주제를 발표합니다. 발표자는 마커로 대형 스크린에 그림을 그릴 수 있습니다(키 1~8). 관객은 실시간으로 반응합니다.
 
 [img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. 투표[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -448,3 +445,9 @@ PC의 브라우저로 주제를 알아보세요. 위키백과는 차단되어 �
 • 가짜: 속인 플레이어 1명당 %d, 절반 미만에게 들키면 +%d
 
 %d라운드, %d~%d명. 최고 점수가 승리합니다."
+Settings,Paramètres,设置,Настройки,Ajustes,Configurações,Einstellungen,設定,Ustawienia,설정
+Language,Langue,语言,Язык,Idioma,Idioma,Sprache,言語,Język,언어
+Music,Musique,音乐,Музыка,Música,Música,Musik,音楽,Muzyka,음악
+Sounds,Sons,音效,Звуки,Sonidos,Sons,Sounds,効果音,Dźwięki,효과음
+Mouse speed,Vitesse de la souris,鼠标速度,Скорость мыши,Velocidad del ratón,Velocidade do mouse,Mausgeschwindigkeit,マウス速度,Szybkość myszy,마우스 속도
+Fullscreen,Plein écran,全屏,Полный экран,Pantalla completa,Tela cheia,Vollbild,フルスクリーン,Pełny ekran,전체 화면

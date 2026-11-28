@@ -29,11 +29,15 @@ signal screen_received(player_id: int, frame: Image)
 signal vote_progress_changed(done: int, total: int)
 signal whiteboard_stroke(points: PackedVector2Array, color_index: int, width: float, begins: bool)
 signal whiteboard_cleared
-signal look_updated(player_id: int, yaw: float, pitch: float)
+## Un autre joueur a bouge dans la salle de conference. `seated` : il est sur son siege, et
+## `yaw` est alors l'angle de sa tete par rapport au siege ; sinon `position` est celle de
+## ses pieds et `yaw` l'orientation de son corps dans la salle.
+signal player_moved(player_id: int, position: Vector3, yaw: float, pitch: float, seated: bool)
 ## Point vise par l'orateur sur l'ecran geant (uv de 0 a 1).
 signal pointer_updated(uv: Vector2, is_visible: bool)
-signal emote_played(player_id: int, emote: StringName)
-## Un message arrive dans le chat du direct (reactions des joueurs, plus tard chat Twitch).
+## Un autre joueur lance un objet (voir ThrowableDef) depuis `origin`, a la vitesse `velocity`.
+signal item_thrown(player_id: int, item_id: StringName, origin: Vector3, velocity: Vector3)
+## Un message arrive dans le chat du direct (plus tard : chat Twitch).
 signal chat_message(author: String, text: String, color: Color)
 ## Un joueur sort ou range son telephone pendant un expose.
 signal phone_updated(player_id: int, raised: bool)
@@ -48,14 +52,23 @@ const CATALOG_PATH := "res://data/hack_catalog.tres"
 const TOPICS_PATH := "res://data/topics_%s.json"
 ## Themes ajoutes a la main, charges en plus, dans toutes les langues.
 const CUSTOM_TOPICS_PATH := "res://data/topics_custom.txt"
-const EMOTES: PackedStringArray = ["clap", "laugh", "boo", "what"]
+const THROWABLES_PATH := "res://data/throwable_catalog.tres"
 const MAX_STROKE_POINTS := 96
+## Les joueurs ne sortent pas de la salle de conference : au-dela de cette distance du
+## centre (en metres), une position recue est ignoree.
+const MAX_ROAM_DISTANCE := 80.0
+## Vitesse maximale d'un objet lance, en metres par seconde.
+const MAX_THROW_SPEED := 30.0
+## Delai minimal entre deux lancers d'un meme joueur, en secondes (l'hote le fait respecter).
+const MIN_THROW_INTERVAL := 0.3
 ## Taille maximale d'une image d'ecran envoyee au larpeur, en octets.
 const MAX_SCREEN_BYTES := 160_000
 
 ## Reglages de la partie (copie locale, l'hote envoie les valeurs utiles aux clients).
 var rules: GameRules
 var catalog: HackCatalog
+## Objets que le public peut lancer pendant les exposes.
+var throwables: ThrowableCatalog
 
 # --- Etat public, identique chez tout le monde ---
 var phase := Phase.LOBBY
@@ -104,6 +117,7 @@ var _larper_unlock_sent := false
 var _srv_hack_ready: Dictionary = {}
 var _srv_hack_global_ready := 0
 var _srv_watched_id := 0  ## joueur dont le larpeur regarde l'ecran en grand
+var _srv_last_throw: Dictionary = {}  ## id du joueur -> instant (ms) de son dernier lancer
 
 @onready var _image_fetcher: SubjectImageFetcher = SubjectImageFetcher.new()
 
@@ -111,6 +125,7 @@ var _srv_watched_id := 0  ## joueur dont le larpeur regarde l'ecran en grand
 func _ready() -> void:
 	rules = (load(RULES_PATH) as GameRules).duplicate()
 	catalog = load(CATALOG_PATH) as HackCatalog if ResourceLoader.exists(CATALOG_PATH) else HackCatalog.new()
+	throwables = load(THROWABLES_PATH) as ThrowableCatalog if ResourceLoader.exists(THROWABLES_PATH) else ThrowableCatalog.new()
 	if Args.has("fast"):
 		_apply_fast_rules()
 	if Args.has("rounds"):
@@ -256,16 +271,19 @@ func clear_whiteboard() -> void:
 	_req_clear_whiteboard.rpc_id(1)
 
 
-func send_look(yaw: float, pitch: float) -> void:
-	_req_look.rpc_id(1, yaw, pitch)
+## Position du joueur local dans la salle de conference (voir le signal player_moved).
+func send_move(position: Vector3, yaw: float, pitch: float, seated: bool) -> void:
+	_req_move.rpc_id(1, position, yaw, pitch, seated)
 
 
 func send_pointer(uv: Vector2, is_visible: bool) -> void:
 	_req_pointer.rpc_id(1, uv, is_visible)
 
 
-func send_emote(emote: StringName) -> void:
-	_req_emote.rpc_id(1, String(emote))
+## Le joueur local lance un objet. Il l'affiche lui-meme tout de suite : l'hote ne previent
+## que les autres.
+func send_throw(item_id: StringName, origin: Vector3, velocity: Vector3) -> void:
+	_req_throw.rpc_id(1, String(item_id), origin, velocity)
 
 
 ## Previent les autres que le joueur local sort (ou range) son telephone.
@@ -473,9 +491,11 @@ func _start_vote() -> void:
 	var talk_list: Array = []
 	for id in _talk_order:
 		talk_list.append({"id": id, "subject": str(_assignments[id]["name"])})
-	var picks := mini(rules.rank_points.size(), _talk_order.size() - 1)
+	# Places de classement a donner aux autres exposes. La derniere place du bareme est
+	# celle du joueur designe comme larpeur : il reste donc un expose de moins a classer.
+	var picks := clampi(_talk_order.size() - 2, 0, maxi(rules.rank_points.size() - 1, 0))
 	_votes.clear()
-	_set_phase(Phase.VOTE, rules.vote_time, {"talks": talk_list, "picks": maxi(picks, 1)})
+	_set_phase(Phase.VOTE, rules.vote_time, {"talks": talk_list, "picks": picks})
 
 
 func _check_all_voted() -> void:
@@ -504,6 +524,9 @@ func _finish_vote() -> void:
 				talk_points[target] += rules.rank_points[i]
 		var suspect: int = _votes[voter]["suspect"]
 		suspect_votes[voter] = suspect
+		# Le joueur designe comme larpeur compte comme le dernier du podium de ce votant.
+		if talk_points.has(suspect) and not rules.rank_points.is_empty():
+			talk_points[suspect] += rules.rank_points[rules.rank_points.size() - 1]
 		if suspect == _larper_id and voter != _larper_id:
 			finders.append(voter)
 	var others := Net.players.size() - 1
@@ -672,8 +695,8 @@ func _rpc_clear_whiteboard() -> void:
 
 
 @rpc("authority", "call_local", "unreliable_ordered", 1)
-func _rpc_look(player_id: int, yaw: float, pitch: float) -> void:
-	look_updated.emit(player_id, yaw, pitch)
+func _rpc_move(player_id: int, position: Vector3, yaw: float, pitch: float, seated: bool) -> void:
+	player_moved.emit(player_id, position, yaw, pitch, seated)
 
 
 @rpc("authority", "call_local", "unreliable_ordered", 2)
@@ -682,8 +705,8 @@ func _rpc_pointer(uv: Vector2, is_visible: bool) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _rpc_emote(player_id: int, emote: String) -> void:
-	emote_played.emit(player_id, StringName(emote))
+func _rpc_throw(player_id: int, item_id: String, origin: Vector3, velocity: Vector3) -> void:
+	item_thrown.emit(player_id, StringName(item_id), origin, velocity)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -762,12 +785,13 @@ func _req_vote(ranking_ids: Array, suspect_id: int) -> void:
 	var voter := _sender()
 	if phase != Phase.VOTE or _votes.has(voter) or not Net.players.has(voter):
 		return
+	var suspect := suspect_id if (suspect_id != voter and Net.players.has(suspect_id)) else 0
+	# Un expose n'a qu'une place : celui qu'on designe comme larpeur n'est pas classe en plus.
 	var clean: Array[int] = []
 	for raw: Variant in ranking_ids:
 		var target := int(raw)
-		if target != voter and target in _talk_order and target not in clean and clean.size() < vote_picks:
+		if target != voter and target != suspect and target in _talk_order and target not in clean and clean.size() < vote_picks:
 			clean.append(target)
-	var suspect := suspect_id if (suspect_id != voter and Net.players.has(suspect_id)) else 0
 	_votes[voter] = {"ranking": clean, "suspect": suspect}
 	_check_all_voted()
 
@@ -792,12 +816,14 @@ func _req_clear_whiteboard() -> void:
 
 
 @rpc("any_peer", "call_local", "unreliable_ordered", 1)
-func _req_look(yaw: float, pitch: float) -> void:
+func _req_move(position: Vector3, yaw: float, pitch: float, seated: bool) -> void:
 	if not multiplayer.is_server():
 		return
 	var sender := _sender()
-	if Net.players.has(sender):
-		_relay(sender, &"_rpc_look", [sender, yaw, pitch])
+	if not Net.players.has(sender) or not position.is_finite() or position.length() > MAX_ROAM_DISTANCE:
+		return
+	if is_finite(yaw) and is_finite(pitch):
+		_relay(sender, &"_rpc_move", [sender, position, yaw, clampf(pitch, -PI / 2.0, PI / 2.0), seated])
 
 
 @rpc("any_peer", "call_local", "unreliable_ordered", 2)
@@ -810,12 +836,22 @@ func _req_pointer(uv: Vector2, is_visible: bool) -> void:
 
 
 @rpc("any_peer", "call_local", "reliable")
-func _req_emote(emote: String) -> void:
+func _req_throw(item_id: String, origin: Vector3, velocity: Vector3) -> void:
 	if not multiplayer.is_server():
 		return
 	var sender := _sender()
-	if emote in EMOTES and Net.players.has(sender):
-		_relay(sender, &"_rpc_emote", [sender, emote])
+	if phase != Phase.TALK or not Net.players.has(sender) or sender == speaker_id:
+		return
+	if throwables == null or throwables.find(StringName(item_id)) == null:
+		return
+	if not origin.is_finite() or not velocity.is_finite() or origin.length() > MAX_ROAM_DISTANCE:
+		return
+	# Pas de mitraillage : un lancer trop rapproche du precedent est ignore.
+	var now := Time.get_ticks_msec()
+	if now - int(_srv_last_throw.get(sender, -100_000)) < int(MIN_THROW_INTERVAL * 1000.0):
+		return
+	_srv_last_throw[sender] = now
+	_relay(sender, &"_rpc_throw", [sender, item_id, origin, velocity.limit_length(MAX_THROW_SPEED)])
 
 
 @rpc("any_peer", "call_local", "reliable")

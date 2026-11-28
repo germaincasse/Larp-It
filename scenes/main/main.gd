@@ -8,6 +8,8 @@ extends Node
 @export var menu_scene: PackedScene
 @export var cdi_scene: PackedScene
 @export var stage_scene: PackedScene
+## Curseurs du jeu (fleche, main, redimensionnement...), appliques au lancement.
+@export var cursor_theme: CursorTheme
 ## Duree du fondu au noir entre deux ecrans, en secondes.
 @export var fade_time: float = 0.25
 ## Volume des musiques, en dB.
@@ -35,6 +37,8 @@ var _music := ""  ## piste en cours, "" si aucune
 
 
 func _ready() -> void:
+	if cursor_theme != null:
+		cursor_theme.apply()
 	_toast.visible = false
 	_fade.color.a = 0.0
 	Net.session_started.connect(_refresh_screen)
@@ -42,6 +46,13 @@ func _ready() -> void:
 	Game.phase_changed.connect(func(_phase: Game.Phase) -> void: _refresh_screen())
 	_show(menu_scene, false)
 	_update_music()
+
+
+func _exit_tree() -> void:
+	# Les curseurs gardent leurs images : on les rend avant l'arret du moteur de rendu,
+	# sinon chaque image declenche une erreur a la fermeture.
+	if cursor_theme != null:
+		cursor_theme.clear()
 
 
 func _wanted_scene() -> PackedScene:
@@ -76,7 +87,7 @@ func _update_music() -> void:
 	Sfx.stop_loop(_music, music_fade)
 	_music = "" if tracks.is_empty() else tracks[randi() % tracks.size()]
 	if not _music.is_empty():
-		Sfx.play_loop(_music, talk_music_db if tracks == TALK_MUSIC else music_db, music_fade)
+		Sfx.play_loop(_music, talk_music_db if tracks == TALK_MUSIC else music_db, music_fade, Sfx.MUSIC_BUS)
 
 
 func _on_session_ended(reason: String) -> void:
