@@ -168,22 +168,29 @@ func _on_friends_join() -> void:
 
 
 ## Regles du jeu, avec les durees et le bareme de game_rules.tres.
-const TUTORIAL := """[b]The game[/b]
+const TUTORIAL := """[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+[img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]The game[/b]
+[center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
 Everyone gets the same theme and their own subject. Research it, then give a short talk about it on stage. But one player is the [b]larper[/b]: they get no subject, and spend the research time sabotaging everyone else.
 
-[b]1. Research (%d s)[/b]
+[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. Research (%d s)[/b]
+[center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
 Use the browser on your PC to learn about your subject. Wikipedia is blocked, so dig with Glouglou. Write what you find in the notepad: you can reread it on your phone during your talk.
 
-[b]2. The larper[/b]
+[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]2. The larper[/b]
+[center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 The larper watches everyone's screens and fires hacks at them: pop-ups, captchas, gravity... Hang in there. In the last %d seconds the larper gets their PC back, learns their subject and gets Wikipedia. Then they have to wing it.
 
-[b]3. Talks (%d s each)[/b]
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Talks (%d s each)[/b]
+[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
 One by one, everyone goes on stage to present their subject. The speaker can draw on the big screen with markers (keys 1 to 4). The audience reacts live.
 
-[b]4. Vote[/b]
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Vote[/b]
+[center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
 Rank the best talks (not your own) and point out who you think the larper was.
 
-[b]Points[/b]
+[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/trophy.svg[/img]  [b]Points[/b]
+[center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
 • Your talk ranked 1st / 2nd / 3rd by a voter: %d / %d / %d
 • Catching the larper: %d
 • Larper: %d for each player fooled, +%d if fewer than half caught them
