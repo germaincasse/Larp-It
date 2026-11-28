@@ -82,7 +82,7 @@ func _physics_process(delta: float) -> void:
 		if not touched.is_empty():
 			_hit(touched["position"], touched["normal"], avatar, bool(touched["head"]))
 			return
-	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1))
+	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1 | MovableProp.LAYER))
 	if not hit.is_empty():
 		_hit(hit["position"], hit["normal"], null, false)
 		return
@@ -176,12 +176,12 @@ func _roll(delta: float) -> void:
 			_velocity.y = 0.0
 			return
 	var space := get_world_3d().direct_space_state
-	var wall := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to + flat.normalized() * roll_radius, 1))
+	var wall := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to + flat.normalized() * roll_radius, 1 | MovableProp.LAYER))
 	if not wall.is_empty() and (wall["normal"] as Vector3).y < 0.6:
 		_velocity = _velocity.bounce(wall["normal"]) * 0.5
 		_velocity.y = 0.0
 		return
-	var ground := space.intersect_ray(PhysicsRayQueryParameters3D.create(to + Vector3.UP * 0.3, to + Vector3.DOWN * 0.5, 1))
+	var ground := space.intersect_ray(PhysicsRayQueryParameters3D.create(to + Vector3.UP * 0.3, to + Vector3.DOWN * 0.5, 1 | MovableProp.LAYER))
 	if ground.is_empty():
 		_rolling = false  # bord de la scene : il tombe
 		global_position = to

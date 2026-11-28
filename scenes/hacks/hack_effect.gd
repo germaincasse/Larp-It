@@ -33,6 +33,7 @@ func setup(p_desktop: Desktop, p_browser: Browser, p_definition: HackDef, hack_s
 
 
 func _ready() -> void:
+	add_to_group(&"active_hacks")  # Game previent l'hote quand plus aucun hack n'est actif
 	_start()
 
 
@@ -64,4 +65,5 @@ func _run_cleanup() -> void:
 	if _cleaned:
 		return
 	_cleaned = true
+	remove_from_group(&"active_hacks")
 	_cleanup()

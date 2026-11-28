@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/main/pause_menu.gd" id="1_script"]
+[ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://scenes/menu/settings_window.tscn" id="3_settings_window"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/play.svg" id="4_resume"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/settings.svg" id="5_settings"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/log-out.svg" id="6_leave"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/power.svg" id="7_quit"]
+
+[node name="PauseMenu" type="CanvasLayer"]
+layer = 40
+script = ExtResource("1_script")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="Dim" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.55)
+
+[node name="Center" type="CenterContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/Center"]
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+theme_type_variation = &"HudPanel"
+
+[node name="Buttons" type="VBoxContainer" parent="Root/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="ResumeButton" type="Button" parent="Root/Center/Panel/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudButton"
+text = "Back"
+icon = ExtResource("4_resume")
+expand_icon = true
+
+[node name="SettingsButton" type="Button" parent="Root/Center/Panel/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudButton"
+text = "Settings"
+icon = ExtResource("5_settings")
+expand_icon = true
+
+[node name="LeaveButton" type="Button" parent="Root/Center/Panel/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudButton"
+text = "Leave"
+icon = ExtResource("6_leave")
+expand_icon = true
+
+[node name="QuitButton" type="Button" parent="Root/Center/Panel/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"HudButton"
+text = "Quit"
+icon = ExtResource("7_quit")
+expand_icon = true
+
+[node name="SettingsWindow" parent="Root" instance=ExtResource("3_settings_window")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 640.0
+offset_top = 170.0
+offset_right = 1280.0
+offset_bottom = 910.0

@@ -10,6 +10,8 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse.svg" id="8_mouse"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/armchair.svg" id="9_sit"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/hand.svg" id="10_hand"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse-pointer-click.svg" id="11_click"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/send.svg" id="12_throw"]
 
 [sub_resource type="CapsuleShape3D" id="walker_capsule"]
 radius = 0.25
@@ -219,30 +221,30 @@ texture = ExtResource("9_sit")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="PickPill" type="PanelContainer" parent="UI/WalkHud"]
+[node name="GrabPill" type="PanelContainer" parent="UI/WalkHud"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudPill"
 
-[node name="HBox" type="HBoxContainer" parent="UI/WalkHud/PickPill"]
+[node name="HBox" type="HBoxContainer" parent="UI/WalkHud/GrabPill"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Key" type="PanelContainer" parent="UI/WalkHud/PickPill/HBox"]
+[node name="Key" type="PanelContainer" parent="UI/WalkHud/GrabPill/HBox"]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudKey"
 
-[node name="Label" type="Label" parent="UI/WalkHud/PickPill/HBox/Key"]
+[node name="KeyLabel" type="Label" parent="UI/WalkHud/GrabPill/HBox/Key"]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
 text = "E"
 
-[node name="Icon" type="TextureRect" parent="UI/WalkHud/PickPill/HBox"]
+[node name="Icon" type="TextureRect" parent="UI/WalkHud/GrabPill/HBox"]
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -251,34 +253,37 @@ texture = ExtResource("10_hand")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="InventoryBar" type="PanelContainer" parent="UI/WalkHud"]
+[node name="UsePill" type="PanelContainer" parent="UI/WalkHud"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudPill"
 
-[node name="Items" type="HBoxContainer" parent="UI/WalkHud/InventoryBar"]
-unique_name_in_owner = true
+[node name="HBox" type="HBoxContainer" parent="UI/WalkHud/UsePill"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 10
 
-[node name="FoundToast" type="Label" parent="UI"]
+[node name="Click" type="TextureRect" parent="UI/WalkHud/UsePill/HBox"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("11_click")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="UseIcon" type="TextureRect" parent="UI/WalkHud/UsePill/HBox"]
 unique_name_in_owner = true
-visible = false
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -400.0
-offset_top = 120.0
-offset_right = 400.0
-offset_bottom = 180.0
-grow_horizontal = 2
-theme = ExtResource("5_theme")
-theme_type_variation = &"BigWhite"
-theme_override_font_sizes/font_size = 40
-horizontal_alignment = 1
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("12_throw")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Desktop" parent="UI" instance=ExtResource("4_desktop")]
 unique_name_in_owner = true
 visible = false

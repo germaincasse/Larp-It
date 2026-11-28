@@ -5,6 +5,17 @@
 P=$(pwd); O=$P/art/steam
 G="${GODOT:-/c/Program Files (x86)/Steam/steamapps/common/Godot Engine/godot.windows.opt.tools.64.exe}"
 
+# personnages : format, largeur, hauteur, recul, hauteur visee (voir capsule.gd)
+while read -r n w h d a; do
+  "$G" --path "$P" --resolution 640x360 res://tools/capsule/capsule.tscn -- "$O/cast_$n.png" $w $h $d $a 2>&1 | grep "SCRIPT ERROR" -A2
+done <<EOF
+main 1232 706 7.5 1.98
+header 920 430 6.2 2.5
+vertical 748 896 10.15 2.45
+library 600 900 10.2 2.35
+hero 3840 1240 9.06 1.75
+EOF
+
 calc() { awk "BEGIN{print $1}"; }
 LOGO=$(sed '1d;$d' "$P/assets/ui/logo.svg")                                  # 940 x 230
 STACK=$(sed '1d;$d' "$P/assets/ui/logo_icon.svg" | grep -v 'fill="url(#bg)"')  # LARP / IT, boite 19..236 x 52..222

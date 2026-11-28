@@ -20,6 +20,8 @@ extends CharacterBody3D
 @export var eye_height: float = 1.74
 ## En dessous de cette hauteur, le joueur est sorti du decor : on le remet a son depart.
 @export var fall_limit: float = -15.0
+## Force avec laquelle on pousse un meuble mobile (MovableProp) en marchant dedans, en newtons.
+@export var push_force: float = 90.0
 
 ## Orientation du regard autour de la verticale, en radians (0 = vers -Z).
 var yaw := 0.0
@@ -33,6 +35,7 @@ var _start := Vector3.ZERO
 
 
 func _ready() -> void:
+	collision_mask |= MovableProp.LAYER
 	set_active(false)
 
 
@@ -80,6 +83,13 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y -= gravity * delta
 	move_and_slide()
+	# Meubles mobiles touches : pousses a l'horizontale, au point de contact (ils basculent).
+	for i in get_slide_collision_count():
+		var hit := get_slide_collision(i)
+		var prop := hit.get_collider() as MovableProp
+		if prop != null:
+			var away := Vector3(-hit.get_normal().x, 0.0, -hit.get_normal().z)
+			prop.push(away * push_force * delta, hit.get_position())
 	if global_position.y < fall_limit:
 		global_position = _start
 		velocity = Vector3.ZERO

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/lobby/player_row.gd" id="1_script"]
 [ext_resource type="Material" path="res://assets/ui/circle_material.tres" id="9_circle"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/volume-2.svg" id="10_speaking"]
 
 [node name="PlayerRow" type="HBoxContainer"]
 offset_right = 570.0
@@ -29,6 +30,17 @@ stretch_mode = 5
 unique_name_in_owner = true
 layout_mode = 2
 text = "Player"
+
+[node name="Speaking" type="TextureRect" parent="."]
+unique_name_in_owner = true
+visible = false
+modulate = Color(0.2, 0.72, 0.38, 1)
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("10_speaking")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Tag" type="Label" parent="."]
 unique_name_in_owner = true

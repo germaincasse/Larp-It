@@ -30,7 +30,10 @@ func _ready() -> void:
 
 ## Relit les notes du joueur et met l'horloge a l'heure.
 func refresh() -> void:
-	_notes.text = Game.notes if not Game.notes.strip_edges().is_empty() else tr("(no notes)")
+	if TalkEvents.active(TalkEvents.CLOSED_BOOK):
+		_notes.text = tr("Notes are hidden")  # Closed Book (roue des evenements)
+	else:
+		_notes.text = Game.notes if not Game.notes.strip_edges().is_empty() else tr("(no notes)")
 	var now := Time.get_time_dict_from_system()
 	_clock.text = "%d:%02d" % [int(now["hour"]), int(now["minute"])]
 

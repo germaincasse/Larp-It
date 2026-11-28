@@ -50,7 +50,6 @@ var _encode_task := -1
 @onready var _start_leave: Button = %StartLeaveButton
 @onready var _start_close: Button = %StartCloseButton
 @onready var _start_stand: Button = %StartStandButton
-@onready var _icon_usb: Button = %IconUsb
 
 ## Bouton "Se lever" du menu Demarrer : la scene du CDI fait quitter le poste au joueur.
 signal stand_up_requested
@@ -72,16 +71,13 @@ func _ready() -> void:
 		_start_menu.visible = not _start_menu.visible)
 	_start_close.pressed.connect(_start_menu.hide)
 	_start_leave.pressed.connect(Net.leave)
-	Game.inventory_changed.connect(_refresh_usb)
-	Game.brief_changed.connect(_refresh_usb)
-	Game.item_used.connect(_on_item_used)
-	_icon_usb.pressed.connect(func() -> void:
-		_icon_usb.disabled = true
-		Game.request_use(Items.USB))
-	_refresh_usb()
 	_start_stand.pressed.connect(func() -> void:
 		Sfx.play("ui_click")
 		_start_menu.hide()
+		stand_up_requested.emit())
+	# La console du larpeur couvre la barre des taches : elle a son propre "Se lever".
+	(_console.get_node(^"%StandButton") as Button).pressed.connect(func() -> void:
+		Sfx.play("ui_click")
 		stand_up_requested.emit())
 
 
@@ -206,31 +202,3 @@ func _on_hack_received(hack_id: StringName, hack_seed: int) -> void:
 	hack_layer.add_child(effect)
 
 
-
-# --- Cle USB (objet trouve dans l'aile de bureaux) ---------------------------------
-
-## L'icone de la cle apparait sur le bureau tant que le joueur en a une (pas pour le
-## larpeur qui attend son PC : il a sa console).
-func _refresh_usb() -> void:
-	_icon_usb.disabled = false
-	_icon_usb.visible = Items.USB in Game.inventory and Game.has_computer()
-
-
-## Cle branchee : Wikipedia s'ouvre sur l'article du sujet pendant Items.USB_TIME secondes
-## (a partir du moment ou la page est affichee), puis retour a l'accueil.
-func _on_item_used(item: StringName, user_id: int, _target_id: int, _data: String) -> void:
-	if item != Items.USB or user_id != Net.local_id():
-		return
-	var was_unlocked := browser.wikipedia_unlocked
-	browser.wikipedia_unlocked = true
-	_browser_window.open()
-	var title := Game.subject_wiki if not Game.subject_wiki.is_empty() else Game.subject
-	var lang := Game.content_lang.get_slice("_", 0)
-	Sfx.play("notify")
-	await browser.navigate("https://%s.wikipedia.org/wiki/%s" % [lang, title.replace(" ", "_").uri_encode()])
-	await get_tree().create_timer(Items.USB_TIME).timeout
-	if was_unlocked:
-		return
-	browser.wikipedia_unlocked = false
-	browser.forget_wikipedia()
-	browser.go_home()

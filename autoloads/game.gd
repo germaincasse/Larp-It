@@ -11,6 +11,8 @@ extends Node
 ##   VOTE       classement des exposes + designation du larpeur
 ##   RESULTS    revelation et points
 ## Apres la derniere manche : FINAL (classement general), puis retour au LOBBY.
+## Mode rules.player_topics : chaque manche commence par WRITE, ou chacun ecrit un sujet
+## qui sera donne a un autre joueur.
 ##
 ## Convention des RPC :
 ##   _req_*  client -> hote  (any_peer, l'hote verifie qui demande)
@@ -33,6 +35,10 @@ signal whiteboard_cleared
 ## `yaw` est alors l'angle de sa tete par rapport au siege ; sinon `position` est celle de
 ## ses pieds et `yaw` l'orientation de son corps dans la salle.
 signal player_moved(player_id: int, position: Vector3, yaw: float, pitch: float, seated: bool)
+## Un autre joueur a deplace le meuble mobile numero `index` (MovableProp).
+signal prop_moved(index: int, place: Transform3D)
+## Un autre joueur a lance une video YouTube sur l'enceinte de l'open space ("" : coupee).
+signal speaker_switched(video_id: String)
 ## Point vise par l'orateur sur l'ecran geant (uv de 0 a 1).
 signal pointer_updated(uv: Vector2, is_visible: bool)
 ## Un autre joueur lance un objet (voir ThrowableDef) depuis `origin`, a la vitesse `velocity`.
@@ -41,17 +47,8 @@ signal item_thrown(player_id: int, item_id: StringName, origin: Vector3, velocit
 signal chat_message(author: String, text: String, color: Color)
 ## Un joueur sort ou range son telephone pendant un expose.
 signal phone_updated(player_id: int, raised: bool)
-## Les objets du joueur local ont change (Items, ramasses dans l'aile de bureaux).
-signal inventory_changed
-## Un objet de l'aile vient d'etre ramasse par quelqu'un : il disparait chez tout le monde.
-signal wing_item_taken(index: int, player_id: int)
-## Un joueur vient d'utiliser un objet (sur `target_id`, 0 = personne). `data` : precisions
-## (identifiant de la video pour l'enceinte, depart et vitesse pour la boule de bowling).
-signal item_used(item: StringName, user_id: int, target_id: int, data: String)
-## Etat d'un joueur : "down" (a terre), "stapled" (agrafe a sa place) ou "" (libre).
-signal player_status(player_id: int, status: String, seconds: float)
 
-enum Phase { LOBBY, INTRO, RESEARCH, TALK_INTRO, TALK, VOTE, RESULTS, FINAL }
+enum Phase { LOBBY, INTRO, RESEARCH, TALK_INTRO, TALK, VOTE, RESULTS, FINAL, WRITE }
 ## Role que l'hote s'impose pour tester une partie avec des bots (bouton du lobby).
 enum TestRole { RANDOM, LARPER, NORMAL }
 
@@ -72,6 +69,12 @@ const MAX_THROW_SPEED := 30.0
 const MIN_THROW_INTERVAL := 0.3
 ## Taille maximale d'une image d'ecran envoyee au larpeur, en octets.
 const MAX_SCREEN_BYTES := 160_000
+## Longueur maximale d'un sujet ecrit par un joueur (mode player_topics).
+const MAX_TOPIC_LENGTH := 60
+## Debut de WRITE : le temps que la camera amene chacun a son poste, avant le champ du sujet.
+const SEAT_TIME := 3.0
+## Compte a rebours affiche a tous quand l'hote lance la partie, en secondes.
+const START_COUNTDOWN := 5.0
 
 ## Reglages de la partie (copie locale, l'hote envoie les valeurs utiles aux clients).
 var rules: GameRules
@@ -90,11 +93,17 @@ var talk_count := 0
 var speaker_id := 0
 var speaker_subject := ""
 var speaker_image: Texture2D
+## Evenement de la roue pour toute la manche (index dans TalkEvents.DEFS), tire a son debut.
+var round_event := 0
 var talks: Array = []  ## pour le vote : [{ "id": int, "subject": String }]
 var vote_picks := 0
 ## Langue des sujets et de la recherche pour toute la partie : c'est celle de l'hote.
 var content_lang := "en"
 var results: Dictionary = {}
+## Etoiles bonus de fin de partie (BonusStars), recues avec FINAL : [{ "id", "winners" }].
+var bonuses: Array = []
+## Secondes avant le lancement de la partie (l'hote a appuye sur Lancer), 0 : pas de compte a rebours.
+var start_countdown := 0.0
 
 # --- Etat prive du joueur local ---
 var is_larper := false
@@ -109,15 +118,15 @@ var larper_unlocked := false
 ## Notes prises dans le bloc-notes, relues pendant l'expose.
 var notes := ""
 var has_voted := false
+## (mode player_topics) le joueur local a envoye son sujet pour cette manche.
+var topic_sent := false
 ## (larpeur) id de hack -> instant (Time.get_ticks_msec) ou il redevient disponible.
 var hack_ready_at: Dictionary = {}
 var hack_global_ready_at := 0
-## Graine de l'aile de bureaux de la manche (OfficeWing), envoyee avec l'INTRO.
-var wing_seed := 0
-## Emplacements de l'aile deja ramasses cette manche (index -> vrai).
-var wing_taken: Dictionary = {}
-## Objets du joueur local, dans l'ordre ou il les a ramasses (au plus Items.CAPACITY).
-var inventory: Array[StringName] = []
+## (larpeur) joueurs qui subissent deja un hack : on ne peut pas les hacker en plus.
+var hacked_players: Array = []
+## (expert) ce que l'hote croit : vrai depuis qu'il nous a envoye un hack, jusqu'a ce qu'on lui dise le contraire.
+var _hack_busy_sent := false
 
 # --- Etat prive de l'hote ---
 ## Role de test choisi dans le lobby. Ne compte que s'il y a des bots dans la partie.
@@ -131,15 +140,19 @@ var _talk_order: Array[int] = []
 var _images: Dictionary = {}  ## id -> PackedByteArray (jpg)
 var _votes: Dictionary = {}  ## id du votant -> { "ranking": Array[int], "suspect": int }
 var _larper_unlock_sent := false
+var _round_theme := ""  ## nom du theme de la manche en cours
+var _written: Dictionary = {}  ## (mode player_topics) id de l'auteur -> sujet ecrit
+var _pending_round := 0  ## manche qui commencera apres WRITE
 var _srv_hack_ready: Dictionary = {}
 var _srv_hack_global_ready := 0
+var _srv_hacked: Dictionary = {}  ## id des joueurs qui subissent un hack en ce moment
 var _srv_watched_id := 0  ## joueur dont le larpeur regarde l'ecran en grand
 var _srv_last_throw: Dictionary = {}  ## id du joueur -> instant (ms) de son dernier lancer
+## id du joueur -> { stat -> nombre } : de quoi decerner les etoiles bonus (BonusStars).
+var _stats: Dictionary = {}
 ## Themes et sujets ecartes par l'hote dans les reglages du lobby (cles : topic_key()).
 var _disabled_topics: Dictionary = {}
 var _default_cooldowns: Dictionary = {}  ## id du hack -> recharge d'origine (hack_catalog.tres)
-var _srv_spawns: Array = []  ## emplacements d'objets de l'aile de la manche (OfficeWing.plan)
-var _srv_inventories: Dictionary = {}  ## id du joueur -> Array[StringName]
 
 @onready var _image_fetcher: SubjectImageFetcher = SubjectImageFetcher.new()
 
@@ -163,6 +176,18 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if phase == Phase.RESEARCH and not is_larper:
+		var busy := get_tree().get_first_node_in_group(&"active_hacks") != null
+		if busy != _hack_busy_sent:
+			_hack_busy_sent = busy
+			_req_hack_state.rpc_id(1, busy)
+	if start_countdown > 0.0:
+		start_countdown = maxf(start_countdown - delta, 0.0)
+		if Net.is_host():
+			if not can_start():
+				_rpc_countdown.rpc(0.0)  # quelqu'un n'est plus pret, est parti ou arrive
+			elif start_countdown <= 0.0:
+				start_game()
 	if phase == Phase.LOBBY or time_left <= 0.0:
 		return
 	time_left = maxf(time_left - delta, 0.0)
@@ -175,7 +200,6 @@ func _process(delta: float) -> void:
 
 
 func _apply_fast_rules() -> void:
-	rules.min_players = 2
 	rules.rounds = 2
 	rules.intro_time = 4.0
 	rules.research_time = 40.0
@@ -205,7 +229,13 @@ func has_computer() -> bool:
 
 
 func can_start() -> bool:
-	return Net.is_host() and phase == Phase.LOBBY and Net.players.size() >= rules.min_players
+	return Net.is_host() and phase == Phase.LOBBY and Net.players.size() >= rules.min_players \
+		and all_ready()
+
+
+## Tout le monde est pret dans le lobby (l'hote compte comme pret : c'est lui qui lance).
+func all_ready() -> bool:
+	return Net.player_ids().all(func(id: int) -> bool: return id == 1 or Net.is_ready(id))
 
 
 func score_of(id: int) -> int:
@@ -238,11 +268,19 @@ func start_game() -> void:
 	for id in Net.player_ids():
 		start_scores[id] = 0
 	scores = start_scores
-	_srv_inventories.clear()
-	for id in Net.player_ids():
-		_rpc_inventory.rpc_id(id, PackedStringArray())
+	_stats = {}
 	SteamService.set_lobby_joinable(false)
-	_start_round(0)
+	_begin_round(0)
+
+
+## (hote) bouton Lancer du lobby : lance le compte a rebours, ou l'annule s'il tourne deja.
+func toggle_start_countdown() -> void:
+	if not Net.is_host() or phase != Phase.LOBBY:
+		return
+	if start_countdown > 0.0:
+		_rpc_countdown.rpc(0.0)
+	elif can_start():
+		_rpc_countdown.rpc(START_COUNTDOWN)
 
 
 ## (hote) passe a la suite depuis l'ecran de resultats ou l'ecran final.
@@ -265,6 +303,12 @@ func set_rounds(count: int) -> void:
 func set_test_role(role: TestRole) -> void:
 	test_role = role
 	config_changed.emit()
+
+
+## (mode player_topics) envoie le sujet ecrit par le joueur local.
+func submit_topic(text: String) -> void:
+	topic_sent = true
+	_req_topic.rpc_id(1, text)
 
 
 func request_hack(target_id: int, hack_id: StringName) -> void:
@@ -303,6 +347,16 @@ func clear_whiteboard() -> void:
 ## Position du joueur local dans la salle de conference (voir le signal player_moved).
 func send_move(position: Vector3, yaw: float, pitch: float, seated: bool) -> void:
 	_req_move.rpc_id(1, position, yaw, pitch, seated)
+
+
+## Position d'un meuble mobile (MovableProp) que le joueur local mene.
+func send_prop(index: int, place: Transform3D) -> void:
+	_req_prop.rpc_id(1, index, place)
+
+
+## Le joueur local lance une video YouTube (son identifiant) sur l'enceinte, ou la coupe ("").
+func send_speaker(video_id: String) -> void:
+	_req_speaker.rpc_id(1, video_id)
 
 
 func send_pointer(uv: Vector2, is_visible: bool) -> void:
@@ -351,6 +405,8 @@ func on_player_left(id: int) -> void:
 				_start_next_talk()
 		Phase.VOTE:
 			_check_all_voted()
+		Phase.WRITE:
+			_check_all_written()
 
 
 ## Tous les themes de la langue de l'hote (et de topics_custom.txt), sans aucun filtre.
@@ -390,7 +446,7 @@ func _load_topics() -> void:
 # =============================================================================
 
 ## Durees reglables (proprietes de GameRules, en secondes).
-const TIMER_RULES: PackedStringArray = ["intro_time", "research_time", "larper_window", "talk_intro_time",
+const TIMER_RULES: PackedStringArray = ["write_time", "intro_time", "research_time", "larper_window", "talk_intro_time",
 	"talk_time", "vote_time", "results_time", "hack_global_cooldown"]
 const SETTINGS_PATH := "user://game_settings.cfg"
 
@@ -423,6 +479,11 @@ static func rule_minimum(rule: String) -> float:
 	return 0.0 if rule in ["larper_window", "hack_global_cooldown"] else 1.0
 
 
+func set_player_topics(enabled: bool) -> void:
+	rules.player_topics = enabled
+	_save_settings()
+
+
 func set_hack_cooldown(hack_id: StringName, seconds: float) -> void:
 	var def := catalog.find(hack_id)
 	if def != null:
@@ -435,6 +496,7 @@ func reset_settings() -> void:
 	var defaults := load(RULES_PATH) as GameRules
 	for rule in TIMER_RULES:
 		rules.set(rule, defaults.get(rule))
+	rules.player_topics = defaults.player_topics
 	for hack in catalog.hacks:
 		if hack != null:
 			hack.cooldown = float(_default_cooldowns.get(hack.id, hack.cooldown))
@@ -450,6 +512,7 @@ func _save_settings() -> void:
 		if hack != null:
 			cfg.set_value("hack_cooldowns", String(hack.id), hack.cooldown)
 	cfg.set_value("topics", "disabled", PackedStringArray(_disabled_topics.keys()))
+	cfg.set_value("topics", "player_topics", rules.player_topics)
 	cfg.save(SETTINGS_PATH)
 	config_changed.emit()
 
@@ -465,6 +528,7 @@ func _load_settings() -> void:
 			hack.cooldown = maxf(float(cfg.get_value("hack_cooldowns", String(hack.id), hack.cooldown)), 0.0)
 	for key: String in cfg.get_value("topics", "disabled", PackedStringArray()):
 		_disabled_topics[key] = true
+	rules.player_topics = bool(cfg.get_value("topics", "player_topics", rules.player_topics))
 
 
 ## Liste de themes ecrite a la main (voir l'en-tete de topics_custom.txt) :
@@ -502,12 +566,28 @@ func _fallback_theme() -> Dictionary:
 	return {"id": "fallback", "name": "Odd facts", "subjects": subjects}
 
 
+## Mode player_topics : on fait d'abord ecrire un sujet a chacun (phase WRITE).
+func _begin_round(index: int) -> void:
+	if not rules.player_topics:
+		_start_round(index)
+		return
+	_written.clear()
+	_pending_round = index
+	_set_phase(Phase.WRITE, SEAT_TIME + rules.write_time, {"round": index, "rounds": rules.rounds})
+
+
+func _check_all_written() -> void:
+	if phase == Phase.WRITE and Net.player_ids().all(func(id: int) -> bool: return _written.has(id)):
+		_start_round(_pending_round)
+
+
 func _start_round(index: int) -> void:
 	var ids := Net.player_ids()
 	_votes.clear()
 	_images.clear()
 	_srv_hack_ready.clear()
 	_srv_hack_global_ready = 0
+	_srv_hacked.clear()
 	_larper_unlock_sent = false
 	_srv_watched_id = 0
 
@@ -543,21 +623,29 @@ func _start_round(index: int) -> void:
 	_assignments.clear()
 	for i in ids.size():
 		_assignments[ids[i]] = subjects[i % subjects.size()]
+	_round_theme = str(picked_theme["name"])
+	if phase == Phase.WRITE and not _written.is_empty():
+		_round_theme = tr("Players' topics")
+		# Cercle melange : chacun recoit le sujet du suivant, donc jamais le sien (2 joueurs mini).
+		# Le suivant n'a rien ecrit : on garde le sujet tire dans le theme.
+		var ring := ids.duplicate()
+		ring.shuffle()
+		for i in ring.size():
+			var author: int = ring[(i + 1) % ring.size()]
+			if _written.has(author):
+				_assignments[ring[i]] = {"name": _written[author], "wiki": _written[author]}
 
 	_talk_order = ids.duplicate()
 	_talk_order.shuffle()
 
+	# Le larpeur connait son sujet des le debut (il n'a pas a demander aux autres) ;
+	# seul l'acces au PC reste bloque jusqu'a _unlock_larper().
 	for id in ids:
-		if id == _larper_id:
-			_rpc_brief.rpc_id(id, true, "", "", "")
-		else:
-			_rpc_brief.rpc_id(id, false, str(picked_theme["name"]), str(_assignments[id]["name"]),
-				str(_assignments[id]["wiki"]))
-	var new_wing_seed := randi()
-	_srv_spawns = OfficeWing.plan(new_wing_seed, true)["spawns"]
+		_rpc_brief.rpc_id(id, id == _larper_id, _round_theme, str(_assignments[id]["name"]),
+			str(_assignments[id]["wiki"]))
 	_set_phase(Phase.INTRO, rules.intro_time, {
 		"round": index, "rounds": rules.rounds, "scores": scores,
-		"larper_window": rules.larper_window, "lang": content_lang, "wing_seed": new_wing_seed,
+		"larper_window": rules.larper_window, "lang": content_lang, "event": randi() % TalkEvents.DEFS.size(),
 	})
 	_fetch_images()
 
@@ -576,20 +664,14 @@ func _unlock_larper() -> void:
 	_larper_unlock_sent = true
 	if not Net.players.has(_larper_id):
 		return
-	var theme_name := str(_theme_of_round()["name"])
-	_rpc_larper_unlock.rpc_id(_larper_id, theme_name, str(_assignments[_larper_id]["name"]),
+	_rpc_larper_unlock.rpc_id(_larper_id, _round_theme, str(_assignments[_larper_id]["name"]),
 		str(_assignments[_larper_id]["wiki"]))
-
-
-func _theme_of_round() -> Dictionary:
-	for candidate: Dictionary in _themes:
-		if str(candidate["id"]) == _used_themes.back():
-			return candidate
-	return _themes[0]
 
 
 func _on_phase_timeout() -> void:
 	match phase:
+		Phase.WRITE:
+			_start_round(_pending_round)
 		Phase.INTRO:
 			_set_phase(Phase.RESEARCH, rules.research_time)
 		Phase.RESEARCH:
@@ -606,6 +688,9 @@ func _on_phase_timeout() -> void:
 
 
 func _start_next_talk() -> void:
+	# Fin d'un expose : son temps compte pour Speedrunner et Filibuster.
+	if phase == Phase.TALK:
+		add_stat(speaker_id, "talk_time", rules.talk_time - time_left)
 	var next_index := talk_index + 1
 	# Les orateurs partis en cours de route ont ete retires de _talk_order.
 	if next_index >= _talk_order.size():
@@ -654,6 +739,8 @@ func _finish_vote() -> void:
 		rank_votes[voter] = ranking_ids
 		for i in ranking_ids.size():
 			var target: int = ranking_ids[i]
+			if i == 0:
+				add_stat(target, "first_votes")
 			if talk_points.has(target) and i < rules.rank_points.size():
 				talk_points[target] += rules.rank_points[i]
 		var suspect: int = _votes[voter]["suspect"]
@@ -663,16 +750,30 @@ func _finish_vote() -> void:
 			talk_points[suspect] += rules.rank_points[rules.rank_points.size() - 1]
 		if suspect == _larper_id and voter != _larper_id:
 			finders.append(voter)
+			add_stat(voter, "caught_larper")
+		elif suspect != 0 and suspect != _larper_id:
+			add_stat(suspect, "suspected")
+			if voter != _larper_id:
+				add_stat(voter, "wrong_accusations")
 	var others := Net.players.size() - 1
 	var fooled := maxi(others - finders.size(), 0)
 	var survived := finders.size() * 2 < others
+	var best_fooled: float = (_stats.get(_larper_id, {}) as Dictionary).get("fooled_max", 0.0)
+	if fooled > best_fooled:
+		add_stat(_larper_id, "fooled_max", fooled - best_fooled)
 	var larper_points := fooled * rules.larper_fooled_points
 	if survived:
 		larper_points += rules.larper_survive_bonus
+	# Bonus Points! (roue) : tous les points de la manche comptent double.
+	var multiplier := TalkEvents.BONUS_MULTIPLIER if TalkEvents.id_at(round_event) == TalkEvents.BONUS else 1
+	for id: int in talk_points:
+		talk_points[id] = int(talk_points[id]) * multiplier
+	larper_points *= multiplier
+	var found_points := rules.found_larper_points * multiplier
 	for id: int in gains:
 		gains[id] = int(talk_points[id])
 		if id in finders:
-			gains[id] += rules.found_larper_points
+			gains[id] += found_points
 		if id == _larper_id:
 			gains[id] += larper_points
 		scores[id] = score_of(id) + int(gains[id])
@@ -682,7 +783,7 @@ func _finish_vote() -> void:
 	_set_phase(Phase.RESULTS, rules.results_time, {
 		"results": {
 			"larper": _larper_id,
-			"theme": str(_theme_of_round()["name"]),
+			"theme": _round_theme,
 			"subjects": subjects,
 			"talk_points": talk_points,
 			"rank_votes": rank_votes,
@@ -690,7 +791,7 @@ func _finish_vote() -> void:
 			"finders": finders,
 			"survived": survived,
 			"larper_points": larper_points,
-			"found_points": rules.found_larper_points,
+			"found_points": found_points,
 			"gains": gains,
 		},
 		"scores": scores,
@@ -699,14 +800,20 @@ func _finish_vote() -> void:
 
 func _after_results() -> void:
 	if round_index + 1 < rules.rounds:
-		_start_round(round_index + 1)
+		_begin_round(round_index + 1)
 	else:
-		_set_phase(Phase.FINAL, 0.0, {"scores": scores})
+		# Etoiles bonus : PER_GAME tirees au hasard, POINTS pour chaque gagnant (ex aequo compris).
+		var awarded := BonusStars.draw(_stats, Net.player_ids())
+		for bonus: Dictionary in awarded:
+			for id: int in bonus["winners"]:
+				scores[id] = score_of(id) + BonusStars.POINTS
+		_set_phase(Phase.FINAL, 0.0, {"scores": scores, "bonuses": awarded})
 
 
 func _return_to_lobby() -> void:
 	SteamService.set_lobby_joinable(true)
 	_set_phase(Phase.LOBBY, 0.0)
+	Net.reset_ready()
 
 
 func _set_phase(new_phase: Phase, duration: float, data: Dictionary = {}) -> void:
@@ -739,6 +846,12 @@ func _rpc_config(new_rounds: int) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
+func _rpc_countdown(seconds: float) -> void:
+	start_countdown = seconds
+	config_changed.emit()
+
+
+@rpc("authority", "call_local", "reliable")
 func _rpc_brief(larper: bool, theme_name: String, subject_name: String, wiki_title: String) -> void:
 	is_larper = larper
 	theme = theme_name
@@ -750,6 +863,8 @@ func _rpc_brief(larper: bool, theme_name: String, subject_name: String, wiki_tit
 	has_voted = false
 	hack_ready_at.clear()
 	hack_global_ready_at = 0
+	hacked_players = []
+	_hack_busy_sent = false
 	brief_changed.emit()
 
 
@@ -765,14 +880,17 @@ func _rpc_larper_unlock(theme_name: String, subject_name: String, wiki_title: St
 @rpc("authority", "call_local", "reliable")
 func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 	match new_phase:
+		Phase.WRITE:
+			round_index = int(data["round"])
+			rounds_total = int(data["rounds"])
+			topic_sent = false
 		Phase.INTRO:
 			round_index = int(data["round"])
 			rounds_total = int(data["rounds"])
 			scores = data["scores"]
 			rules.larper_window = float(data["larper_window"])
 			content_lang = str(data.get("lang", "en"))
-			wing_seed = int(data.get("wing_seed", 0))
-			wing_taken = {}
+			round_event = int(data.get("event", 0))
 			results = {}
 		Phase.TALK_INTRO:
 			talk_index = int(data["index"])
@@ -790,8 +908,12 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 			scores = data["scores"]
 		Phase.FINAL:
 			scores = data["scores"]
+			bonuses = data.get("bonuses", [])
 		Phase.LOBBY:
 			_reset_round_state()
+	if phase == Phase.LOBBY and new_phase != Phase.LOBBY:
+		start_countdown = 0.0
+		Sfx.play("game_start")
 	phase = new_phase
 	time_left = duration
 	phase_changed.emit(phase)
@@ -799,7 +921,13 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _rpc_hack(hack_id: String, hack_seed: int) -> void:
+	_hack_busy_sent = true  # l'hote nous compte deja comme hacke : _process le detrompera si rien ne s'affiche
 	hack_received.emit(StringName(hack_id), hack_seed)
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_hacked_players(ids: Array) -> void:
+	hacked_players = ids
 
 
 @rpc("authority", "call_local", "reliable")
@@ -863,7 +991,7 @@ func _req_hack(target_id: int, hack_id: String) -> void:
 	var sender := _sender()
 	if phase != Phase.RESEARCH or sender != _larper_id or _larper_unlock_sent:
 		return
-	if target_id == sender or not Net.players.has(target_id):
+	if target_id == sender or not Net.players.has(target_id) or _srv_hacked.has(target_id):
 		return
 	var def := catalog.find(StringName(hack_id))
 	if def == null:
@@ -873,8 +1001,41 @@ func _req_hack(target_id: int, hack_id: String) -> void:
 		return
 	_srv_hack_ready[hack_id] = now + int(def.cooldown * 1000.0)
 	_srv_hack_global_ready = now + int(rules.hack_global_cooldown * 1000.0)
+	_set_hacked(target_id, true)
 	_rpc_hack.rpc_id(target_id, hack_id, randi())
 	_rpc_hack_ack.rpc_id(sender, hack_id, def.cooldown, rules.hack_global_cooldown)
+	add_stat(sender, "hacks_sent")
+	add_stat(target_id, "hacks_received")
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _req_topic(text: String) -> void:
+	if not multiplayer.is_server() or phase != Phase.WRITE:
+		return
+	# Une ligne courte, sans BBCode : le sujet s'affiche dans des labels et sert de recherche.
+	var clean := text.replace("\n", " ").replace("[", "(").replace("]", ")").strip_edges().left(MAX_TOPIC_LENGTH)
+	if clean.is_empty():
+		return
+	_written[_sender()] = clean
+	_check_all_written()
+
+
+## (expert -> hote) "j'ai un hack actif" / "je n'en ai plus".
+@rpc("any_peer", "call_local", "reliable")
+func _req_hack_state(busy: bool) -> void:
+	if multiplayer.is_server() and phase == Phase.RESEARCH:
+		_set_hacked(_sender(), busy)
+
+
+func _set_hacked(id: int, busy: bool) -> void:
+	if busy == _srv_hacked.has(id):
+		return
+	if busy:
+		_srv_hacked[id] = true
+	else:
+		_srv_hacked.erase(id)
+	if Net.players.has(_larper_id):
+		_rpc_hacked_players.rpc_id(_larper_id, _srv_hacked.keys())
 
 
 @rpc("any_peer", "call_local", "unreliable_ordered", 3)
@@ -942,6 +1103,7 @@ func _req_stroke(points: PackedVector2Array, color_index: int, width: float, beg
 	if phase != Phase.TALK or sender != speaker_id or points.size() > MAX_STROKE_POINTS:
 		return
 	_relay(sender, &"_rpc_stroke", [points, color_index, clampf(width, 1.0, 40.0), begins])
+	add_stat(sender, "ink", points.size())
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -962,6 +1124,35 @@ func _req_move(position: Vector3, yaw: float, pitch: float, seated: bool) -> voi
 		return
 	if is_finite(yaw) and is_finite(pitch):
 		_relay(sender, &"_rpc_move", [sender, position, yaw, clampf(pitch, -PI / 2.0, PI / 2.0), seated])
+
+
+@rpc("any_peer", "call_local", "unreliable_ordered", 4)
+func _req_prop(index: int, place: Transform3D) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	if not Net.players.has(sender) or index < 0 or index > 512 or not place.is_finite() or place.origin.length() > MAX_ROAM_DISTANCE:
+		return
+	_relay(sender, &"_rpc_prop", [index, place.orthonormalized()])
+
+
+@rpc("authority", "call_local", "unreliable_ordered", 4)
+func _rpc_prop(index: int, place: Transform3D) -> void:
+	prop_moved.emit(index, place)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _req_speaker(video_id: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	if Net.players.has(sender) and (video_id.is_empty() or YoutubePlayer.is_valid_id(video_id)):
+		_relay(sender, &"_rpc_speaker", [video_id])
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_speaker(video_id: String) -> void:
+	speaker_switched.emit(video_id)
 
 
 @rpc("any_peer", "call_local", "unreliable_ordered", 2)
@@ -989,6 +1180,8 @@ func _req_throw(item_id: String, origin: Vector3, velocity: Vector3) -> void:
 	if now - int(_srv_last_throw.get(sender, -100_000)) < int(MIN_THROW_INTERVAL * 1000.0):
 		return
 	_srv_last_throw[sender] = now
+	if item_id == "rose":
+		add_stat(sender, "roses")
 	_relay(sender, &"_rpc_throw", [sender, item_id, origin, velocity.limit_length(MAX_THROW_SPEED)])
 
 
@@ -1005,6 +1198,16 @@ func _req_phone(raised: bool) -> void:
 # Divers
 # =============================================================================
 
+## (hote) Ajoute `amount` a une statistique d'un joueur pour les etoiles bonus (BonusStars).
+## Ne compte que pendant une partie.
+func add_stat(player_id: int, stat: String, amount: float = 1.0) -> void:
+	if not Net.is_host() or phase == Phase.LOBBY or player_id == 0:
+		return
+	var entry: Dictionary = _stats.get(player_id, {})
+	entry[stat] = float(entry.get(stat, 0.0)) + amount
+	_stats[player_id] = entry
+
+
 func _decode_image(bytes: PackedByteArray) -> Texture2D:
 	if bytes.is_empty():
 		return null
@@ -1015,8 +1218,6 @@ func _decode_image(bytes: PackedByteArray) -> Texture2D:
 
 
 func _reset_round_state() -> void:
-	inventory.clear()
-	wing_taken = {}
 	is_larper = false
 	theme = ""
 	subject = ""
@@ -1038,113 +1239,5 @@ func _reset_to_lobby() -> void:
 	scores = {}
 	phase = Phase.LOBBY
 	time_left = 0.0
+	start_countdown = 0.0
 	phase_changed.emit(phase)
-
-
-# =============================================================================
-# Objets de l'aile de bureaux (Items, OfficeWing)
-# =============================================================================
-
-## Ramasse l'objet de l'emplacement `index` de l'aile (pendant la recherche).
-func request_pickup(index: int) -> void:
-	_req_pickup.rpc_id(1, index)
-
-
-## Utilise un objet du joueur local, sur `target_id` (0 = personne ou soi-meme).
-func request_use(item: StringName, target_id: int = 0, data: String = "") -> void:
-	_req_use.rpc_id(1, String(item), target_id, data)
-
-
-## Le joueur local annonce son etat ("down" : renverse par une boule de bowling ;
-## "" : il s'est decolle d'une agrafe).
-func report_status(status: String, seconds: float = 0.0) -> void:
-	_req_status.rpc_id(1, status, seconds)
-
-
-@rpc("any_peer", "call_local", "reliable")
-func _req_pickup(index: int) -> void:
-	if not multiplayer.is_server():
-		return
-	var sender := _sender()
-	if phase != Phase.RESEARCH or not Net.players.has(sender) or wing_taken.has(index):
-		return
-	if index < 0 or index >= _srv_spawns.size():
-		return
-	var owned: Array = _srv_inventories.get(sender, [])
-	if owned.size() >= Items.CAPACITY:
-		return
-	owned.append(_srv_spawns[index]["item"])
-	_srv_inventories[sender] = owned
-	_rpc_wing_taken.rpc(index, sender)
-	_send_inventory(sender)
-
-
-@rpc("any_peer", "call_local", "reliable")
-func _req_use(item_name: String, target_id: int, data: String) -> void:
-	if not multiplayer.is_server():
-		return
-	var sender := _sender()
-	var item := StringName(item_name)
-	var owned: Array = _srv_inventories.get(sender, [])
-	if not Net.players.has(sender) or item not in owned:
-		return
-	# La cle USB se branche sur le PC pendant la recherche ; le reste sert pendant les
-	# exposes, et seulement dans le public.
-	if item == Items.USB:
-		if phase != Phase.RESEARCH:
-			return
-	elif phase != Phase.TALK or sender == speaker_id:
-		return
-	if target_id != 0 and not Net.players.has(target_id):
-		return
-	match item:
-		Items.SPEAKER:
-			data = Items.youtube_id(data)
-			if data.is_empty():
-				return
-		Items.BOWLING_BALL:
-			if data.length() > 200 or data.split(",").size() != 6:
-				return
-		_:
-			data = ""
-	owned.erase(item)
-	_send_inventory(sender)
-	_rpc_item_used.rpc(item_name, sender, target_id, data)
-
-
-@rpc("any_peer", "call_local", "reliable")
-func _req_status(status: String, seconds: float) -> void:
-	if not multiplayer.is_server():
-		return
-	var sender := _sender()
-	if Net.players.has(sender) and status in ["down", ""] and is_finite(seconds):
-		_rpc_status.rpc(sender, status, clampf(seconds, 0.0, 10.0))
-
-
-func _send_inventory(id: int) -> void:
-	_rpc_inventory.rpc_id(id, PackedStringArray(_srv_inventories.get(id, [])))
-
-
-@rpc("authority", "call_local", "reliable")
-func _rpc_inventory(items: PackedStringArray) -> void:
-	inventory.clear()
-	for item in items:
-		if Items.is_item(StringName(item)):
-			inventory.append(StringName(item))
-	inventory_changed.emit()
-
-
-@rpc("authority", "call_local", "reliable")
-func _rpc_wing_taken(index: int, player_id: int) -> void:
-	wing_taken[index] = true
-	wing_item_taken.emit(index, player_id)
-
-
-@rpc("authority", "call_local", "reliable")
-func _rpc_item_used(item_name: String, user_id: int, target_id: int, data: String) -> void:
-	item_used.emit(StringName(item_name), user_id, target_id, data)
-
-
-@rpc("authority", "call_local", "reliable")
-func _rpc_status(player_id: int, status: String, seconds: float) -> void:
-	player_status.emit(player_id, status, seconds)

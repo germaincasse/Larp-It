@@ -37,6 +37,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Headline" type="Label" parent="VBox/Content/Margin/VBox/Message"]
+theme_type_variation = &"Heading2"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 42

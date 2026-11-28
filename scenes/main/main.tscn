@@ -1,27 +1,30 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://l3v5o3rk7gl6"]
 
-[ext_resource type="Script" path="res://scenes/main/main.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://b1f1fah16cst2" path="res://scenes/main/main.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/menu/menu.tscn" id="2_menu"]
 [ext_resource type="PackedScene" path="res://scenes/phases/cdi_phase.tscn" id="3_cdi"]
 [ext_resource type="PackedScene" path="res://scenes/phases/stage_phase.tscn" id="4_stage"]
 [ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="5_theme"]
-[ext_resource type="Script" path="res://scripts/dev/dev_tools.gd" id="6_dev"]
+[ext_resource type="Script" uid="uid://bx3nwy6ffhede" path="res://scripts/dev/dev_tools.gd" id="6_dev"]
 [ext_resource type="Resource" path="res://assets/ui/cursor_theme.tres" id="7_cursors"]
+[ext_resource type="PackedScene" path="res://scenes/main/pause_menu.tscn" id="8_pause"]
 
-[node name="Main" type="Node"]
+[node name="Main" type="Node" unique_id=1014112149]
 script = ExtResource("1_script")
 menu_scene = ExtResource("2_menu")
 cdi_scene = ExtResource("3_cdi")
 stage_scene = ExtResource("4_stage")
 cursor_theme = ExtResource("7_cursors")
 
-[node name="Screen" type="Node" parent="."]
+[node name="PauseMenu" parent="." instance=ExtResource("8_pause")]
+
+[node name="Screen" type="Node" parent="." unique_id=1125362149]
 unique_name_in_owner = true
 
-[node name="Overlay" type="CanvasLayer" parent="."]
+[node name="Overlay" type="CanvasLayer" parent="." unique_id=1675141242]
 layer = 50
 
-[node name="Fade" type="ColorRect" parent="Overlay"]
+[node name="Fade" type="ColorRect" parent="Overlay" unique_id=1541148763]
 unique_name_in_owner = true
 anchors_preset = 15
 anchor_right = 1.0
@@ -31,7 +34,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 0)
 
-[node name="Toast" type="PanelContainer" parent="Overlay"]
+[node name="Toast" type="PanelContainer" parent="Overlay" unique_id=647680961]
 unique_name_in_owner = true
 anchors_preset = 7
 anchor_left = 0.5
@@ -48,7 +51,7 @@ mouse_filter = 2
 theme = ExtResource("5_theme")
 theme_type_variation = &"HudPanel"
 
-[node name="ToastLabel" type="Label" parent="Overlay/Toast"]
+[node name="ToastLabel" type="Label" parent="Overlay/Toast" unique_id=613179216]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
@@ -57,5 +60,5 @@ text = "Message"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="DevTools" type="Node" parent="."]
+[node name="DevTools" type="Node" parent="." unique_id=237194147]
 script = ExtResource("6_dev")

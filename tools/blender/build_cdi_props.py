@@ -29,6 +29,9 @@ ROOM_X = 7.0
 ROOM_Z = 5.5
 ROOM_H = 3.2
 WINDOWS_Z = (-3.5, 0.0, 3.5)
+# Baies du mur de droite : bas, haut, demi-largeur (le mur y est vraiment ouvert, la ville
+# est dans scenes/world/city_view.gd).
+WIN_BOTTOM, WIN_TOP, WIN_HALF = 0.5, 2.8, 1.0
 # Porte du mur avant (x de son centre) et hauteur de l'ouverture.
 DOOR_X = -5.0
 DOOR_H = 2.05
@@ -112,6 +115,17 @@ def build_shell():
             for (a, c) in ((-ROOM_X, door_x0), (door_x1, ROOM_X)):
                 b.box((c - a, 0.1, 0.03), ((a + c) / 2, 0.05, ROOM_Z - 0.02), plinth, None, "Satin", bevel=0.0)
             continue
+        if axis == "x" and sign > 0:
+            # Mur des baies : allege, linteau et trumeaux autour des ouvertures
+            x, y0, y1 = pos[0], pos[1] - size[1] / 2, pos[1] + size[1] / 2
+            for (a, c) in ((y0, WIN_BOTTOM), (WIN_TOP, y1)):
+                b.box((0.2, c - a, ROOM_Z * 2), (x, (a + c) / 2, 0), lo, hi, "Matte", bevel=0.0)
+            edges = [-ROOM_Z] + [e for z in WINDOWS_Z for e in (z - WIN_HALF, z + WIN_HALF)] + [ROOM_Z]
+            for a, c in zip(edges[::2], edges[1::2]):
+                b.box((0.2, WIN_TOP - WIN_BOTTOM, c - a), (x, (WIN_BOTTOM + WIN_TOP) / 2, (a + c) / 2), lo, hi,
+                      "Matte", bevel=0.0)
+            b.box((0.03, 0.1, ROOM_Z * 2), (ROOM_X - 0.02, 0.05, 0), plinth, None, "Satin", bevel=0.0)
+            continue
         b.box(size, pos, lo, hi, "Matte", bevel=0.0)
         if axis == "z":
             b.box((ROOM_X * 2, 0.1, 0.03), (0, 0.05, sign * (ROOM_Z - 0.02)), plinth, None, "Satin", bevel=0.0)
@@ -119,26 +133,14 @@ def build_shell():
             b.box((0.03, 0.1, ROOM_Z * 2), (sign * (ROOM_X - 0.02), 0.05, 0), plinth, None, "Satin", bevel=0.0)
     b.to_object("Walls", root)
 
-    # Grandes baies (mur de droite) sur une ville : ciel emissif, immeubles, chassis alu
-    rng = random.Random(3)
+    # Grandes baies (mur de droite) sur la ville : vitrage transparent, chassis alu
     b = L.MeshBuilder()
-    sky = L.MeshBuilder()
-    bottom, top, half = 0.5, 2.8, 1.0
+    glass = L.MeshBuilder()
+    bottom, top, half = WIN_BOTTOM, WIN_TOP, WIN_HALF
     yc = (bottom + top) / 2
     for z in WINDOWS_Z:
-        x = ROOM_X - 0.015
-        sky.box((0.02, top - bottom, half * 2), (x, yc, z), (1.0, 0.86, 0.72), (0.45, 0.7, 1.0), "EmitSky",
-                bevel=0.0)
-        # devant la face avant du ciel (x - 0.01) : sinon les immeubles scintillent dedans
-        for layer, (lo, hi, dx) in enumerate((((0.5, 0.58, 0.72), (0.62, 0.7, 0.84), 0.014),
-                                               ((0.22, 0.27, 0.38), (0.32, 0.38, 0.5), 0.02))):
-            zz = z - half
-            while zz < z + half - 0.05:
-                w = rng.uniform(0.14, 0.34)
-                w = min(w, z + half - zz)
-                h = rng.uniform(0.35, 1.25) if layer == 0 else rng.uniform(0.2, 0.85)
-                sky.box((0.004, h, w), (x - dx, bottom + h / 2, zz + w / 2), lo, hi, "Matte", bevel=0.0)
-                zz += w + rng.uniform(0.0, 0.06)
+        glass.box((0.012, top - bottom, half * 2), (ROOM_X + 0.03, yc, z), (1, 1, 1), None, "WindowGlass",
+                  bevel=0.0)
         for y in (bottom, top):
             b.box((0.1, 0.06, half * 2 + 0.12), (ROOM_X - 0.04, y, z), ALU_LO, ALU_HI, "Metal", bevel=0.008)
         for dz in (-half, 0.0, half):
@@ -146,16 +148,18 @@ def build_shell():
         b.box((0.22, 0.03, half * 2 + 0.2), (ROOM_X - 0.1, bottom - 0.03, z), WHITE_LO, WHITE_HI, "Satin",
               bevel=0.008)
     b.to_object("Windows", root)
-    sky.to_object("WindowSky", root)
+    glass.to_object("WindowGlass", root)
 
-    # Porte (mur avant), grande ouverte sur le couloir de l'aile de bureaux (+Z)
+    # Porte (mur avant), fermee dans son chambranle
     b = L.MeshBuilder()
     dx, dz = DOOR_X, ROOM_Z
-    hx, lz = dx - 0.475 + 0.03, dz + 0.475
-    b.box((0.05, 2.05, 0.95), (hx, 1.025, lz), (0.7, 0.42, 0.25), (0.88, 0.58, 0.36), "Satin", bevel=0.01)
-    b.box((0.06, 0.6, 0.42), (hx, 1.55, lz), (0.55, 0.75, 0.9), (0.75, 0.88, 1.0), "Glossy", bevel=0.0)
+    lz = dz + 0.03
+    # descend sous le sol : sinon on voit le vide (la ville) entre le bord du sol et le battant
+    b.box((0.95, DOOR_H + 0.1, 0.05), (dx, (DOOR_H - 0.1) / 2, lz), (0.7, 0.42, 0.25), (0.88, 0.58, 0.36), "Satin",
+          bevel=0.01)
+    b.box((0.42, 0.6, 0.06), (dx, 1.55, lz), (0.55, 0.75, 0.9), (0.75, 0.88, 1.0), "Glossy", bevel=0.0)
     for side in (-1, 1):
-        b.box((0.03, 0.025, 0.13), (hx + 0.045 * side, 1.0, lz + 0.33), METAL_LO, METAL_HI, "Metal", bevel=0.008)
+        b.box((0.13, 0.025, 0.03), (dx + 0.33, 1.0, lz + 0.045 * side), METAL_LO, METAL_HI, "Metal", bevel=0.008)
     for side in (-1, 1):
         b.box((0.08, 2.12, 0.07), (dx + 0.515 * side, 1.06, dz - 0.03), WHITE_LO, WHITE_HI, "Satin", bevel=0.01)
     b.box((1.11, 0.08, 0.07), (dx, 2.12, dz - 0.03), WHITE_LO, WHITE_HI, "Satin", bevel=0.01)
@@ -236,15 +240,18 @@ def build_binder_shelf():
     levels = (0.08, 0.52, 0.96, 1.40)
     for y in levels:
         root.box((1.14, 0.025, 0.33), (0, y, 0), GREY_LO, GREY_HI, "Metal", bevel=0.004)
-    stuff = L.MeshBuilder()
+    shelf = root.to_object("BinderShelf")
+    # Chaque classeur et chaque boite est un objet a part "Grab_..." : la scene en fait un
+    # objet qu'on prend et qu'on lance (scenes/world/cdi_room.gd). Origine au centre.
     for y in levels:
         x = -0.56
         if rng.random() < 0.45:
             # Boites d'archives en carton
             for _ in range(2):
-                stuff.box((0.26, 0.26, 0.3), (x + 0.13, y + 0.0125 + 0.13, -0.01), (0.62, 0.46, 0.28),
-                          (0.78, 0.6, 0.38), "Matte", bevel=0.006)
-                stuff.box((0.12, 0.06, 0.003), (x + 0.13, y + 0.2, -0.161), (1, 1, 0.97), None, "Matte", bevel=0.0)
+                b = L.MeshBuilder()
+                b.box((0.26, 0.26, 0.3), (0, 0, 0), (0.62, 0.46, 0.28), (0.78, 0.6, 0.38), "Matte", bevel=0.006)
+                b.box((0.12, 0.06, 0.003), (0, 0.0575, -0.151), (1, 1, 0.97), None, "Matte", bevel=0.0)
+                b.to_object("Grab_ArchiveBox", shelf, (x + 0.13, y + 0.0125 + 0.13, -0.01))
                 x += 0.27
         col = rng.choice(BINDER_COLORS)
         while x < 0.5:
@@ -254,13 +261,13 @@ def build_binder_shelf():
             if x + w > 0.56:
                 break
             lo = tuple(c * 0.7 for c in col)
-            stuff.box((w, 0.31, 0.28), (x + w / 2, y + 0.0125 + 0.155, -0.02), lo, col, "Satin", bevel=0.005)
-            stuff.box((w * 0.7, 0.09, 0.003), (x + w / 2, y + 0.2, -0.161), (1, 1, 0.97), None, "Matte", bevel=0.0)
-            stuff.cylinder(0.011, 0.011, 0.003, (x + w / 2, y + 0.07, -0.161), (0.9, 0.9, 0.9), None, "Metal",
-                           rot=(90, 0, 0), segments=8, bevel=0.0)
+            b = L.MeshBuilder()
+            b.box((w, 0.31, 0.28), (0, 0, 0), lo, col, "Satin", bevel=0.005)
+            b.box((w * 0.7, 0.09, 0.003), (0, 0.0325, -0.141), (1, 1, 0.97), None, "Matte", bevel=0.0)
+            b.cylinder(0.011, 0.011, 0.003, (0, -0.0975, -0.141), (0.9, 0.9, 0.9), None, "Metal",
+                       rot=(90, 0, 0), segments=8, bevel=0.0)
+            b.to_object("Grab_Binder", shelf, (x + w / 2, y + 0.0125 + 0.155, -0.02))
             x += w + 0.003
-    shelf = root.to_object("BinderShelf")
-    stuff.to_object("BinderShelfBinders", shelf)
     return shelf
 
 
@@ -274,10 +281,12 @@ def build_storage_cabinet():
         for y in (0.4, 1.0, 1.6):
             b.box((0.4, 0.01, 0.003), (0.3 * side, y + 0.25, -0.176), (0.5, 0.52, 0.56), None, "Matte", bevel=0.0)
     b.cylinder(0.016, 0.016, 0.01, (0.0, 1.25, -0.18), METAL_LO, METAL_HI, "Metal", rot=(90, 0, 0), segments=10)
+    cabinet = b.to_object("StorageCabinet")
     for k, (x, w) in enumerate(((-0.32, 0.4), (0.18, 0.36))):
-        b.box((w, 0.2, 0.3), (x, 2.08, 0), (0.62, 0.46, 0.28), (0.78, 0.6, 0.38), "Matte", rot=(0, 4 - 8 * k, 0),
-              bevel=0.006)
-    return b.to_object("StorageCabinet")
+        c = L.MeshBuilder()
+        c.box((w, 0.2, 0.3), (0, 0, 0), (0.62, 0.46, 0.28), (0.78, 0.6, 0.38), "Matte", bevel=0.006)
+        c.to_object("Grab_Carton", cabinet, (x, 2.08, 0), (0, 4 - 8 * k, 0))
+    return cabinet
 
 
 def build_clock():
@@ -328,20 +337,6 @@ def build_kitchenette():
     b.cylinder(0.016, 0.02, 0.26, (-0.8, 1.05, 0.22), ALU_LO, ALU_HI, "Metal", segments=10)
     b.torus(0.08, 0.013, (-0.8, 1.18, 0.14), ALU_LO, ALU_HI, "Metal", rot=(90, 90, 0), arc_deg=180, segments=12,
             sides=6)
-    # Machine a cafe (noire, voyant rouge) avec une tasse sous la buse
-    b.box((0.3, 0.42, 0.36), (0.25, 1.13, 0.06), (0.06, 0.06, 0.08), (0.2, 0.2, 0.24), "Glossy", bevel=0.02)
-    b.box((0.2, 0.08, 0.02), (0.25, 1.26, -0.12), (0.3, 0.3, 0.35), None, "Metal", bevel=0.005)
-    b.box((0.02, 0.02, 0.006), (0.36, 1.28, -0.125), (1, 0.1, 0.1), None, "EmitRed", bevel=0.0)
-    b.cylinder(0.04, 0.035, 0.08, (0.25, 0.96, -0.06), (0.95, 0.95, 0.95), None, "Glossy", segments=12)
-    # Micro-ondes
-    b.box((0.52, 0.3, 0.36), (1.05, 1.07, 0.06), WHITE_LO, (0.92, 0.93, 0.95), "Satin", bevel=0.015)
-    b.box((0.34, 0.22, 0.004), (0.98, 1.07, -0.121), (0.04, 0.04, 0.06), (0.12, 0.12, 0.16), "Glossy", bevel=0.0)
-    b.box((0.1, 0.06, 0.004), (1.22, 1.14, -0.121), (0.1, 0.5, 0.2), None, "EmitGreen", bevel=0.0)
-    # Tasses, bouilloire
-    for k, col in enumerate(((0.95, 0.3, 0.25), (0.2, 0.5, 0.95), (1.0, 0.8, 0.15), (0.95, 0.95, 0.95))):
-        b.cylinder(0.04, 0.036, 0.09, (-0.3 + 0.1 * k, 0.965, -0.1 + 0.04 * (k % 2)), col, None, "Glossy",
-                   segments=12)
-    b.cylinder(0.08, 0.09, 0.22, (-0.35, 1.03, 0.15), (0.75, 0.77, 0.8), ALU_HI, "Metal", segments=16)
     # Meubles hauts
     b.box((w, 0.7, 0.35), (0, 1.82, 0.125), WHITE_LO, WHITE_HI, "Satin", bevel=0.008)
     for k in range(doors + 1):
@@ -358,7 +353,33 @@ def build_kitchenette():
         b.box((0.025, 0.3, 0.03), (fx - 0.24, y, -0.315), METAL_LO, METAL_HI, "Metal", bevel=0.008)
     for (nx, ny, col) in ((0.05, 1.6, (1.0, 0.92, 0.3)), (0.15, 1.45, (1.0, 0.55, 0.7)), (-0.02, 0.95, (0.55, 0.9, 1.0))):
         b.box((0.09, 0.09, 0.002), (fx + nx, ny, -0.302), col, None, "Matte", rot=(0, 0, 6), bevel=0.0)
-    return b.to_object("Kitchenette")
+    kitchen = b.to_object("Kitchenette")
+    # Petits objets poses sur le plan de travail (y 0.92) : objets a part "Grab_..." qu'on
+    # prend et qu'on lance (scenes/world/cdi_room.gd). Origine au pied de chacun.
+    counter = 0.92
+    # Machine a cafe (noire, voyant rouge) avec une tasse sous la buse
+    b = L.MeshBuilder()
+    b.box((0.3, 0.42, 0.36), (0, 0.21, 0), (0.06, 0.06, 0.08), (0.2, 0.2, 0.24), "Glossy", bevel=0.02)
+    b.box((0.2, 0.08, 0.02), (0, 0.34, -0.18), (0.3, 0.3, 0.35), None, "Metal", bevel=0.005)
+    b.box((0.02, 0.02, 0.006), (0.11, 0.36, -0.185), (1, 0.1, 0.1), None, "EmitRed", bevel=0.0)
+    b.to_object("Grab_CoffeeMachine", kitchen, (0.25, counter, 0.06))
+    # Micro-ondes
+    b = L.MeshBuilder()
+    b.box((0.52, 0.3, 0.36), (0, 0.15, 0), WHITE_LO, (0.92, 0.93, 0.95), "Satin", bevel=0.015)
+    b.box((0.34, 0.22, 0.004), (-0.07, 0.15, -0.181), (0.04, 0.04, 0.06), (0.12, 0.12, 0.16), "Glossy", bevel=0.0)
+    b.box((0.1, 0.06, 0.004), (0.17, 0.22, -0.181), (0.1, 0.5, 0.2), None, "EmitGreen", bevel=0.0)
+    b.to_object("Grab_Microwave", kitchen, (1.05, counter, 0.06))
+    # Tasses (dont celle sous la buse), bouilloire
+    mugs = [((0.95, 0.3, 0.25), -0.3, -0.1), ((0.2, 0.5, 0.95), -0.2, -0.06), ((1.0, 0.8, 0.15), -0.1, -0.1),
+            ((0.95, 0.95, 0.95), 0.0, -0.06), ((0.95, 0.95, 0.95), 0.25, -0.25)]
+    for col, x, z in mugs:
+        b = L.MeshBuilder()
+        b.cylinder(0.04, 0.036, 0.09, (0, 0.045, 0), col, None, "Glossy", segments=12)
+        b.to_object("Grab_Mug", kitchen, (x, counter, z))
+    b = L.MeshBuilder()
+    b.cylinder(0.08, 0.09, 0.22, (0, 0.11, 0), (0.75, 0.77, 0.8), ALU_HI, "Metal", segments=16)
+    b.to_object("Grab_Kettle", kitchen, (-0.35, counter, 0.15))
+    return kitchen
 
 
 def build_water_cooler():
@@ -426,13 +447,17 @@ def build_ping_pong_table():
             b.box((0.05, top - 0.03, 0.05), (sx * 1.1, (top - 0.03) / 2, sz * 0.6), DARK, (0.25, 0.25, 0.3),
                   "Satin", bevel=0.006)
         b.box((0.05, 0.05, 1.25), (sx * 1.1, 0.12, 0), DARK, None, "Satin", bevel=0.006)
-    # Raquettes et balle
+    table = b.to_object("PingPongTable")
+    # Raquettes et balle : objets a part "Grab_..." qu'on prend et qu'on lance (cdi_room.gd)
     for (x, z, ry, col) in ((-0.8, 0.3, 30, (0.85, 0.1, 0.12)), (0.7, -0.35, -140, (0.1, 0.1, 0.12))):
-        b.cylinder(0.075, 0.075, 0.012, (x, top + 0.006, z), col, None, "Satin", segments=20, bevel=0.002)
-        hx, hz = x + 0.11 * math.cos(math.radians(ry)), z - 0.11 * math.sin(math.radians(ry))
-        b.box((0.1, 0.02, 0.03), (hx, top + 0.01, hz), WOOD_LO, WOOD_HI, "Satin", rot=(0, ry, 0), bevel=0.006)
-    b.sphere((0.02, 0.02, 0.02), (0.2, top + 0.02, 0.4), (1.0, 0.55, 0.1), None, "Glossy", segments=12, rings=6)
-    return b.to_object("PingPongTable")
+        b = L.MeshBuilder()
+        b.cylinder(0.075, 0.075, 0.012, (0, 0.006, 0), col, None, "Satin", segments=20, bevel=0.002)
+        b.box((0.1, 0.02, 0.03), (0.11, 0.01, 0), WOOD_LO, WOOD_HI, "Satin", bevel=0.006)
+        b.to_object("Grab_Paddle", table, (x, top, z), (0, ry, 0))
+    b = L.MeshBuilder()
+    b.sphere((0.02, 0.02, 0.02), (0, 0, 0), (1.0, 0.55, 0.1), None, "Glossy", segments=12, rings=6)
+    b.to_object("Grab_Ball", table, (0.2, top + 0.02, 0.4))
+    return table
 
 
 def build_desk_divider():

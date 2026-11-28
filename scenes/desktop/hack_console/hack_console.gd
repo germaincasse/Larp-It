@@ -39,6 +39,9 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var wait := ceili(maxf(Game.time_left - Game.rules.larper_window, 0.0))
 	_countdown.text = tr("PC in %d:%02d") % [wait / 60, wait % 60]
+	var busy := _target_id in Game.hacked_players
+	for button in _hacks.get_children():
+		(button as HackButton).target_busy = busy
 
 
 func _fill_targets() -> void:
@@ -84,7 +87,7 @@ func _highlight_target() -> void:
 
 
 func _on_hack_pressed(hack: HackDef) -> void:
-	if _target_id == 0 or Game.hack_cooldown_left(hack.id) > 0.0:
+	if _target_id == 0 or Game.hack_cooldown_left(hack.id) > 0.0 or _target_id in Game.hacked_players:
 		return
 	Game.request_hack(_target_id, hack.id)
 	Sfx.play("hack_send")

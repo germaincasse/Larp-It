@@ -46,6 +46,12 @@ _subresources={
 "use_external/fallback_path": "res://assets/materials/stickman_body.tres",
 "use_external/path": "res://assets/materials/stickman_body.tres"
 }
+},
+"nodes": {
+"PATH:Skeleton3D": {
+"retarget/bone_map": Resource("res://assets/models/animations/stickman_bone_map.tres"),
+"retarget/rest_fixer/fix_silhouette/enable": true
+}
 }
 }
 fbx/importer=0

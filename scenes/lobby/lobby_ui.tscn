@@ -43,13 +43,14 @@ stretch_mode = 5
 
 [node name="LobbyWindow" parent="." instance=ExtResource("3_window")]
 layout_mode = 1
-anchors_preset = 1
+anchors_preset = 11
 anchor_left = 1.0
 anchor_right = 1.0
+anchor_bottom = 1.0
 offset_left = -690.0
 offset_top = 36.0
 offset_right = -36.0
-offset_bottom = 1044.0
+offset_bottom = -36.0
 grow_horizontal = 0
 title = "Larp Messenger"
 icon = ExtResource("5_chat")
@@ -70,36 +71,42 @@ text = "Players 1 / 8"
 
 [node name="PlayersPanel" type="PanelContainer" parent="LobbyWindow/VBox/Content/VBox"]
 layout_mode = 2
+size_flags_vertical = 3
 theme_type_variation = &"OsWhitePanel"
 
-[node name="Players" type="VBoxContainer" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 330)
+[node name="PlayersScroll" type="ScrollContainer" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel"]
+custom_minimum_size = Vector2(0, 120)
 layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Players" type="VBoxContainer" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/PlayersScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="Player0" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/Players" instance=ExtResource("4_row")]
+[node name="Player0" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/PlayersScroll/Players" instance=ExtResource("4_row")]
 layout_mode = 2
 
-[node name="Player1" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/Players" instance=ExtResource("4_row")]
+[node name="Player1" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/PlayersScroll/Players" instance=ExtResource("4_row")]
 layout_mode = 2
 
-[node name="Player2" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/Players" instance=ExtResource("4_row")]
+[node name="Player2" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/PlayersScroll/Players" instance=ExtResource("4_row")]
 layout_mode = 2
 
-[node name="Player3" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/Players" instance=ExtResource("4_row")]
+[node name="Player3" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/PlayersScroll/Players" instance=ExtResource("4_row")]
 layout_mode = 2
 
-[node name="Player4" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/Players" instance=ExtResource("4_row")]
+[node name="Player4" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/PlayersScroll/Players" instance=ExtResource("4_row")]
 layout_mode = 2
 
-[node name="Player5" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/Players" instance=ExtResource("4_row")]
+[node name="Player5" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/PlayersScroll/Players" instance=ExtResource("4_row")]
 layout_mode = 2
 
-[node name="Player6" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/Players" instance=ExtResource("4_row")]
+[node name="Player6" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/PlayersScroll/Players" instance=ExtResource("4_row")]
 layout_mode = 2
 
-[node name="Player7" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/Players" instance=ExtResource("4_row")]
+[node name="Player7" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/PlayersScroll/Players" instance=ExtResource("4_row")]
 layout_mode = 2
 
 [node name="ColorRow" type="HBoxContainer" parent="LobbyWindow/VBox/Content/VBox"]
@@ -322,13 +329,23 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Rounds"
 
-[node name="RoundsSpin" type="SpinBox" parent="LobbyWindow/VBox/Content/VBox/RoundsRow"]
+[node name="RoundsSpin" type="HSlider" parent="LobbyWindow/VBox/Content/VBox/RoundsRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(165, 0)
+custom_minimum_size = Vector2(165, 40)
 layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
 min_value = 1.0
 max_value = 10.0
 value = 3.0
+
+[node name="RoundsValue" type="Label" parent="LobbyWindow/VBox/Content/VBox/RoundsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+auto_translate_mode = 2
+text = "3"
+horizontal_alignment = 2
 
 [node name="RoleRow" type="HBoxContainer" parent="LobbyWindow/VBox/Content/VBox"]
 unique_name_in_owner = true
@@ -406,7 +423,7 @@ expand_icon = true
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
-size_flags_vertical = 10
+size_flags_vertical = 8
 theme_type_variation = &"SmallLabel"
 text = "Waiting for the host"
 horizontal_alignment = 1

@@ -1,6 +1,6 @@
 extends Node
 ## Profil local du joueur : pseudo, couleur preferee, chapeau equipe, emoji (tete de
-## l'avatar), cosmetiques debloques.
+## l'avatar), XP et niveau (qui debloquent les chapeaux, voir Cosmetics).
 ## Sauvegarde dans user://profile.cfg. Les bots et les instances lancees avec --name
 ## ne sauvegardent rien (plusieurs instances partagent le meme dossier user://).
 
@@ -8,8 +8,6 @@ signal changed
 
 const SAVE_PATH := "user://profile.cfg"
 
-## Chapeaux possedes des la premiere partie.
-const STARTER_HATS: PackedStringArray = ["cap"]
 ## Langues proposees. La premiere est la langue par defaut.
 const LANGUAGES: PackedStringArray = ["en", "fr", "zh_CN", "ru", "es", "pt_BR", "de", "ja", "pl", "ko"]
 
@@ -17,7 +15,8 @@ var player_name: String = ""
 var color_index: int = -1  ## -1 = laisse l'hote choisir une couleur libre
 var hat: String = ""
 var emoji: String = Emojis.DEFAULT
-var unlocked_hats: PackedStringArray = []
+## XP totale gagnee en fin de partie ; le niveau en decoule (Cosmetics.LEVEL_XP).
+var xp: int = 0
 ## Langue du jeu (une de LANGUAGES, "en" par defaut). Regle les textes, et pour l'hote la
 ## langue des sujets et de la recherche (anglais s'il n'y a pas de sujets dans sa langue).
 var language: String = "en"
@@ -31,6 +30,14 @@ var mouse_sensitivity: float = 1.0
 var fullscreen: bool = false
 ## Chat vocal : le micro est ouvert (voir l'autoload Voice).
 var voice_enabled: bool = true
+## Micro choisi (AudioServer.get_input_device_list), "Default" = celui du systeme.
+var mic_device: String = "Default"
+## Gain du micro avant envoi : 1 = tel quel.
+var mic_gain: float = 1.0
+## Volume des voix des autres joueurs, de 0 (coupe) a 1.
+var voice_volume: float = 1.0
+## Camera sans le balancement de la tete en marchant (mal des transports).
+var reduced_bobbing: bool = false
 
 var _read_only := false
 
@@ -109,6 +116,27 @@ func set_voice_enabled(enabled: bool) -> void:
 	changed.emit()
 
 
+## Les reglages de voix sont appliques par Voice (signal changed, emis par save).
+func set_mic_device(device: String) -> void:
+	mic_device = device
+	save()
+
+
+func set_mic_gain(value: float) -> void:
+	mic_gain = clampf(value, 0.0, 4.0)
+	save()
+
+
+func set_voice_volume(value: float) -> void:
+	voice_volume = clampf(value, 0.0, 1.0)
+	save()
+
+
+func set_reduced_bobbing(enabled: bool) -> void:
+	reduced_bobbing = enabled
+	save()
+
+
 ## Regle le volume des bus "Music" et "Sfx" (default_bus_layout.tres).
 func _apply_audio() -> void:
 	for entry: Array in [[&"Music", music_volume], [&"Sfx", sfx_volume]]:
@@ -140,17 +168,20 @@ func set_language(code: String) -> void:
 	save()
 
 
+func level() -> int:
+	return Cosmetics.level_for_xp(xp)
+
+
 func owns_hat(hat_id: String) -> bool:
-	return hat_id.is_empty() or hat_id in unlocked_hats
+	return Cosmetics.hat_level(hat_id) <= level()
 
 
-## Debloque un chapeau. Renvoie false s'il etait deja possede.
-func unlock_hat(hat_id: String) -> bool:
-	if hat_id in unlocked_hats:
-		return false
-	unlocked_hats.append(hat_id)
+## Ajoute l'XP de fin de partie. Renvoie les chapeaux debloques par ce gain.
+func add_xp(amount: int) -> Array[String]:
+	var before := level()
+	xp += maxi(amount, 0)
 	save()
-	return true
+	return Cosmetics.hats_between(before, level())
 
 
 func save() -> void:
@@ -162,18 +193,21 @@ func save() -> void:
 	cfg.set_value("player", "color_index", color_index)
 	cfg.set_value("player", "hat", hat)
 	cfg.set_value("player", "emoji", emoji)
-	cfg.set_value("player", "unlocked_hats", unlocked_hats)
+	cfg.set_value("player", "xp", xp)
 	cfg.set_value("player", "language", language)
 	cfg.set_value("settings", "music_volume", music_volume)
 	cfg.set_value("settings", "sfx_volume", sfx_volume)
 	cfg.set_value("settings", "mouse_sensitivity", mouse_sensitivity)
 	cfg.set_value("settings", "fullscreen", fullscreen)
 	cfg.set_value("settings", "voice_enabled", voice_enabled)
+	cfg.set_value("settings", "mic_device", mic_device)
+	cfg.set_value("settings", "mic_gain", mic_gain)
+	cfg.set_value("settings", "voice_volume", voice_volume)
+	cfg.set_value("settings", "reduced_bobbing", reduced_bobbing)
 	cfg.save(SAVE_PATH)
 
 
 func _load() -> void:
-	unlocked_hats = STARTER_HATS.duplicate()
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) != OK:
 		return
@@ -188,8 +222,11 @@ func _load() -> void:
 	mouse_sensitivity = clampf(float(cfg.get_value("settings", "mouse_sensitivity", mouse_sensitivity)), 0.2, 3.0)
 	fullscreen = bool(cfg.get_value("settings", "fullscreen", fullscreen))
 	voice_enabled = bool(cfg.get_value("settings", "voice_enabled", voice_enabled))
-	var saved: Variant = cfg.get_value("player", "unlocked_hats", STARTER_HATS)
-	if saved is PackedStringArray or saved is Array:
-		for hat_id: String in saved:
-			if hat_id not in unlocked_hats:
-				unlocked_hats.append(hat_id)
+	mic_device = str(cfg.get_value("settings", "mic_device", mic_device))
+	mic_gain = clampf(float(cfg.get_value("settings", "mic_gain", mic_gain)), 0.0, 4.0)
+	voice_volume = clampf(float(cfg.get_value("settings", "voice_volume", voice_volume)), 0.0, 1.0)
+	reduced_bobbing = bool(cfg.get_value("settings", "reduced_bobbing", reduced_bobbing))
+	xp = maxi(int(cfg.get_value("player", "xp", 0)), 0)
+	# Ancien profil (chapeaux gagnes au hasard) : un chapeau pas encore debloque est retire.
+	if not owns_hat(hat):
+		hat = ""

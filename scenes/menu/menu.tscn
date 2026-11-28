@@ -18,6 +18,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/circle-help.svg" id="16_help"]
 [ext_resource type="Texture2D" path="res://assets/icons/apps/info.svg" id="17_info"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/heart.svg" id="19_credits"]
+[ext_resource type="PackedScene" path="res://scenes/menu/hats_window.tscn" id="20_hats_window"]
 
 [sub_resource type="ShaderMaterial" id="mat_wallpaper"]
 shader = ExtResource("11_wallpaper")
@@ -44,28 +45,90 @@ shadow_color = Color(0, 0, 0, 0.3)
 shadow_size = 40
 shadow_offset = Vector2(0, 16)
 
+[sub_resource type="StyleBoxFlat" id="xp_bg"]
+bg_color = Color(1, 1, 1, 0.14)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+corner_detail = 8
+
+[sub_resource type="StyleBoxFlat" id="xp_fill"]
+bg_color = Color(0.93, 0.45, 0.72, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+corner_detail = 8
+
+[sub_resource type="StyleBoxEmpty" id="none"]
+
+[sub_resource type="StyleBoxFlat" id="island_hover"]
+bg_color = Color(1, 1, 1, 0.07)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+corner_detail = 8
+expand_margin_left = 22.0
+expand_margin_top = 14.0
+expand_margin_right = 22.0
+expand_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxFlat" id="bar_tile"]
+content_margin_left = 26.0
+content_margin_top = 14.0
+content_margin_right = 26.0
+content_margin_bottom = 14.0
+bg_color = Color(0.1, 0.09, 0.19, 0.7)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.2)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+anti_aliasing_size = 1.2
+
+[sub_resource type="StyleBoxFlat" id="bar_tile_hover"]
+content_margin_left = 26.0
+content_margin_top = 14.0
+content_margin_right = 26.0
+content_margin_bottom = 14.0
+bg_color = Color(0.17, 0.16, 0.26, 0.78)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+anti_aliasing_size = 1.2
+
 [sub_resource type="StyleBoxFlat" id="island"]
-content_margin_left = 12.0
-content_margin_top = 12.0
-content_margin_right = 28.0
-content_margin_bottom = 12.0
-bg_color = Color(0.06, 0.05, 0.14, 0.72)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(1, 1, 1, 0.18)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-corner_detail = 12
-shadow_color = Color(0, 0, 0, 0.3)
-shadow_size = 28
-shadow_offset = Vector2(0, 10)
+content_margin_left = 22.0
+content_margin_top = 14.0
+content_margin_right = 22.0
+content_margin_bottom = 14.0
+bg_color = Color(0.1, 0.09, 0.19, 0.7)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.2)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+corner_detail = 8
+anti_aliasing_size = 1.2
 
 [sub_resource type="Gradient" id="avatar_gradient"]
-colors = PackedColorArray(0.39, 0.36, 0.96, 1, 0.93, 0.33, 0.66, 1)
+colors = PackedColorArray(0.22, 0.22, 0.26, 1, 0.42, 0.42, 0.48, 1)
 
 [sub_resource type="GradientTexture2D" id="avatar_disc"]
 gradient = SubResource("avatar_gradient")
@@ -231,7 +294,7 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_top = -118.0
+offset_top = -136.0
 offset_bottom = -30.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -318,6 +381,39 @@ layout_mode = 2
 theme_type_variation = &"HudSmall"
 text = "Steam unavailable"
 
+[node name="XpRow" type="HBoxContainer" parent="Island/Row/Text"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="IslandLevel" type="Label" parent="Island/Row/Text/XpRow"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+theme_type_variation = &"HudSmall"
+text = "Level 1"
+
+[node name="IslandXp" type="ProgressBar" parent="Island/Row/Text/XpRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 10)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("xp_bg")
+theme_override_styles/fill = SubResource("xp_fill")
+show_percentage = false
+
+[node name="IslandButton" type="Button" parent="Island"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("none")
+theme_override_styles/focus = SubResource("none")
+theme_override_styles/hover = SubResource("island_hover")
+theme_override_styles/pressed = SubResource("island_hover")
+tooltip_text = "Hat collection"
+
 [node name="QuitButton" type="Button" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
@@ -331,6 +427,8 @@ offset_bottom = -34.0
 grow_vertical = 0
 theme_type_variation = &"WelcomeTile"
 theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("bar_tile")
+theme_override_styles/hover = SubResource("bar_tile_hover")
 text = "Quit"
 icon = ExtResource("8_quit")
 expand_icon = true
@@ -348,6 +446,8 @@ offset_bottom = -34.0
 grow_vertical = 0
 theme_type_variation = &"WelcomeTile"
 theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("bar_tile")
+theme_override_styles/hover = SubResource("bar_tile_hover")
 text = "Settings"
 icon = ExtResource("12_settings")
 expand_icon = true
@@ -401,6 +501,8 @@ offset_bottom = -34.0
 grow_vertical = 0
 theme_type_variation = &"WelcomeTile"
 theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("bar_tile")
+theme_override_styles/hover = SubResource("bar_tile_hover")
 text = "How to play"
 icon = ExtResource("16_help")
 expand_icon = true
@@ -441,6 +543,8 @@ grow_horizontal = 0
 grow_vertical = 0
 theme_type_variation = &"WelcomeTile"
 theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("bar_tile")
+theme_override_styles/hover = SubResource("bar_tile_hover")
 text = "Credits"
 icon = ExtResource("19_credits")
 expand_icon = true
@@ -482,3 +586,11 @@ offset_left = 640.0
 offset_top = 285.0
 offset_right = 1280.0
 offset_bottom = 755.0
+
+[node name="HatsWindow" parent="." instance=ExtResource("20_hats_window")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 510.0
+offset_top = 150.0
+offset_right = 1410.0
+offset_bottom = 850.0

@@ -11,7 +11,7 @@ text_label = NodePath("Text")
 [node name="Text" type="RichTextLabel" parent="."]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
-theme_override_colors/selection_color = Color(0.39, 0.36, 0.96, 0.35)
+theme_override_colors/selection_color = Color(1, 1, 1, 0.25)
 bbcode_enabled = true
 text = "A paragraph of the page."
 fit_content = true

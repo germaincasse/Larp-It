@@ -28,9 +28,8 @@ var _live_tween: Tween
 @onready var _items: HBoxContainer = %Items
 @onready var _sit_hint: Control = %SitHint
 
-## Emplacements des objets lancables (1 a 4) ; ceux de l'inventaire (5 a 8) viennent apres.
-var _base_slots := 0
-var _selected := 0
+## Touche du menu radial (Q en QWERTY, A en AZERTY), affichee devant l'objet choisi.
+var _radial_key := ""
 
 
 func _ready() -> void:
@@ -41,9 +40,10 @@ func _ready() -> void:
 		(slots[i] as Control).visible = known
 		if known:
 			(slots[i].get_node("Icon") as TextureRect).texture = Game.throwables.items[i].icon
-	_base_slots = _items.get_child_count()
-	Game.inventory_changed.connect(_refresh_inventory)
-	_refresh_inventory()
+	var key := KEY_Q
+	if DisplayServer.get_name() != "headless":
+		key = DisplayServer.keyboard_get_label_from_physical(KEY_Q)
+	_radial_key = OS.get_keycode_string(key)
 	set_item(0)
 	($Actions/Move/HBox/Key/Label as Label).text = TalkHud.move_keys_label()
 	Game.chat_message.connect(add_message)
@@ -64,9 +64,11 @@ func _process(_delta: float) -> void:
 
 ## Met a jour le bandeau de l'orateur et le nombre de spectateurs.
 func refresh() -> void:
-	_name.text = Net.player_name(Game.speaker_id)
+	# VPN ON (roue des evenements) : l'orateur est anonyme.
+	var vpn := TalkEvents.active(TalkEvents.VPN)
+	_name.text = "???" if vpn else Net.player_name(Game.speaker_id)
 	_subject.text = Game.speaker_subject
-	_disc.color = Net.player_color(Game.speaker_id)
+	_disc.color = Color.GRAY if vpn else Net.player_color(Game.speaker_id)
 	set_viewers(maxi(Net.players.size() - 1, 0))
 
 
@@ -75,28 +77,14 @@ func set_viewers(count: int) -> void:
 	_viewers.text = str(count)
 
 
-## Met en avant l'objet que le spectateur va lancer (0 = le premier).
+## Montre l'objet que le spectateur va lancer (0 = le premier), seul dans la barre.
 func set_item(index: int) -> void:
-	_selected = index
 	var slots := _items.get_children()
 	for i in slots.size():
-		var slot_index := i if i < _base_slots else 4 + i - _base_slots
-		(slots[i] as Control).modulate.a = 1.0 if slot_index == index else 0.4
+		# Seul l'objet choisi reste dans la barre ; on en change avec le menu radial.
+		(slots[i] as Control).visible = i == index
+		(slots[i].get_node("Key/Label") as Label).text = _radial_key
 
-
-## Objets de l'aile de bureaux portes par le joueur : un emplacement par objet, touches 5 a 8.
-func _refresh_inventory() -> void:
-	var slots := _items.get_children()
-	for i in range(slots.size() - 1, _base_slots - 1, -1):
-		_items.remove_child(slots[i])
-		slots[i].queue_free()
-	for k in Game.inventory.size():
-		var slot := slots[0].duplicate() as Control
-		slot.visible = true
-		(slot.get_node("Key/Label") as Label).text = str(5 + k)
-		(slot.get_node("Icon") as TextureRect).texture = Items.icon(Game.inventory[k])
-		_items.add_child(slot)
-	set_item(_selected)
 
 
 ## Montre le rappel de la touche pour se rasseoir (le joueur est pres de son siege).

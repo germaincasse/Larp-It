@@ -101,6 +101,8 @@ MATERIALS = {
     "CarpetRed": {"roughness": 1.0, "specular": 0.0, "emission": (0.7, 0.02, 0.05), "strength": 0.3},
     "EmitNeon": {"roughness": 0.5, "emission": (1.0, 0.98, 0.92), "strength": 4.0},
     "EmitSky": {"roughness": 0.5, "emission": (0.78, 0.9, 1.0), "strength": 1.6},
+    # Vitre des baies : remplacee a l'import par window_glass.tres (transparente).
+    "WindowGlass": {"roughness": 0.05},
     "EmitPurple": {"roughness": 0.5, "emission": (0.75, 0.25, 1.0), "strength": 4.0},
     "EmitCyan": {"roughness": 0.5, "emission": (0.2, 0.85, 1.0), "strength": 3.0},
     "EmitGreen": {"roughness": 0.5, "emission": (0.2, 1.0, 0.35), "strength": 3.0},
@@ -656,6 +658,7 @@ GODOT_MATERIALS = {
     "CarpetRed": "res://assets/materials/model_carpet_red.tres",
     "EmitNeon": "res://assets/materials/model_emit_neon.tres",
     "EmitSky": "res://assets/materials/model_emit_sky.tres",
+    "WindowGlass": "res://assets/materials/window_glass.tres",
     "EmitPurple": "res://assets/materials/model_emit_purple.tres",
     "EmitCyan": "res://assets/materials/model_emit_cyan.tres",
     "EmitGreen": "res://assets/materials/model_emit_green.tres",

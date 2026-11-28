@@ -1,22 +1,51 @@
 class_name Cosmetics
 extends RefCounted
-## Chapeaux a debloquer. Les noms sont en anglais (langue source) : les afficher avec tr().
+## Chapeaux et niveaux. Les noms sont en anglais (langue source) : les afficher avec tr().
 ## Les identifiants correspondent aux noeuds de chapeaux de
-## l'avatar (res://scenes/world/avatar.tscn). A la fin d'une partie, chaque joueur
-## gagne un chapeau au hasard : mieux il est classe, plus il a de chances d'en avoir un rare.
+## l'avatar (res://scenes/world/avatar.tscn). A la fin d'une partie, le score donne de
+## l'XP (Profile.add_xp) ; chaque chapeau se debloque a son niveau ("level").
 
 enum Rarity { COMMON, UNCOMMON, RARE, LEGENDARY }
 
+## Dans l'ordre de deblocage (c'est aussi l'ordre du choix de chapeau du lobby).
 const HATS: Dictionary = {
-	"cap": {"name": "Cap", "rarity": Rarity.COMMON},
-	"party": {"name": "Party hat", "rarity": Rarity.COMMON},
-	"cone": {"name": "Traffic cone", "rarity": Rarity.COMMON},
-	"headphones": {"name": "Headphones", "rarity": Rarity.UNCOMMON},
-	"pan": {"name": "Saucepan", "rarity": Rarity.UNCOMMON},
-	"propeller": {"name": "Propeller cap", "rarity": Rarity.UNCOMMON},
-	"tophat": {"name": "Top hat", "rarity": Rarity.RARE},
-	"crown": {"name": "Crown", "rarity": Rarity.LEGENDARY},
+	"cap": {"name": "Cap", "rarity": Rarity.COMMON, "level": 1},
+	"party": {"name": "Party hat", "rarity": Rarity.COMMON, "level": 2},
+	"beanie": {"name": "Beanie", "rarity": Rarity.COMMON, "level": 3},
+	"cone": {"name": "Traffic cone", "rarity": Rarity.COMMON, "level": 4},
+	"headphones": {"name": "Headphones", "rarity": Rarity.COMMON, "level": 5},
+	"hardhat": {"name": "Hard hat", "rarity": Rarity.COMMON, "level": 6},
+	"chef": {"name": "Chef's toque", "rarity": Rarity.COMMON, "level": 7},
+	"beret": {"name": "Beret", "rarity": Rarity.UNCOMMON, "level": 8},
+	"pan": {"name": "Saucepan", "rarity": Rarity.UNCOMMON, "level": 9},
+	"bunny": {"name": "Bunny ears", "rarity": Rarity.UNCOMMON, "level": 10},
+	"propeller": {"name": "Propeller cap", "rarity": Rarity.UNCOMMON, "level": 11},
+	"cowboy": {"name": "Cowboy hat", "rarity": Rarity.UNCOMMON, "level": 12},
+	"duck": {"name": "Rubber duck", "rarity": Rarity.UNCOMMON, "level": 13},
+	"graduate": {"name": "Graduation cap", "rarity": Rarity.UNCOMMON, "level": 14},
+	"captain": {"name": "Captain's cap", "rarity": Rarity.RARE, "level": 15},
+	"pirate": {"name": "Pirate tricorn", "rarity": Rarity.RARE, "level": 16},
+	"santa": {"name": "Santa hat", "rarity": Rarity.RARE, "level": 17},
+	"detective": {"name": "Detective cap", "rarity": Rarity.RARE, "level": 18},
+	"mushroom": {"name": "Mushroom", "rarity": Rarity.RARE, "level": 19},
+	"viking": {"name": "Viking helmet", "rarity": Rarity.RARE, "level": 20},
+	"jester": {"name": "Jester hat", "rarity": Rarity.RARE, "level": 21},
+	"witch": {"name": "Witch hat", "rarity": Rarity.RARE, "level": 22},
+	"devil": {"name": "Devil horns", "rarity": Rarity.LEGENDARY, "level": 23},
+	"wizard": {"name": "Wizard hat", "rarity": Rarity.LEGENDARY, "level": 24},
+	"unicorn": {"name": "Unicorn horn", "rarity": Rarity.LEGENDARY, "level": 25},
+	"tophat": {"name": "Top hat", "rarity": Rarity.LEGENDARY, "level": 26},
+	"halo": {"name": "Halo", "rarity": Rarity.LEGENDARY, "level": 27},
+	"crown": {"name": "Crown", "rarity": Rarity.LEGENDARY, "level": 28},
 }
+
+## XP totale pour atteindre chaque niveau : LEVEL_XP[0] = niveau 1. Une partie rapporte
+## PLAY_XP plus son score (souvent 500 a 2000 points en 3 manches).
+const LEVEL_XP: PackedInt32Array = [
+	0, 400, 1000, 1800, 2800, 4000, 5400, 7000, 8800, 10800, 13000, 15500, 18500, 22000, 26000, 30500,
+	35500, 41000, 47000, 53500, 60500, 68000, 76000, 84500, 93500, 103000, 113000, 123500,
+]
+const PLAY_XP := 100
 
 const RARITY_NAMES: Dictionary = {
 	Rarity.COMMON: "common",
@@ -32,11 +61,6 @@ const RARITY_COLORS: Dictionary = {
 	Rarity.LEGENDARY: Color("ffb020"),
 }
 
-## Poids de chaque rarete pour le premier du classement et pour le dernier.
-## Les joueurs entre les deux ont un melange proportionnel a leur place.
-const WEIGHTS_FIRST: Dictionary = {Rarity.COMMON: 20, Rarity.UNCOMMON: 35, Rarity.RARE: 30, Rarity.LEGENDARY: 15}
-const WEIGHTS_LAST: Dictionary = {Rarity.COMMON: 70, Rarity.UNCOMMON: 24, Rarity.RARE: 5, Rarity.LEGENDARY: 1}
-
 
 static func hat_name(hat_id: String) -> String:
 	return str(HATS.get(hat_id, {}).get("name", "No hat"))
@@ -46,27 +70,29 @@ static func hat_rarity(hat_id: String) -> Rarity:
 	return HATS.get(hat_id, {}).get("rarity", Rarity.COMMON)
 
 
-## Tire le chapeau gagne. `rank` : 0 pour le premier. `owned` : chapeaux deja possedes,
-## evites tant qu'il reste du neuf dans la rarete tiree.
-static func roll_reward(rank: int, player_count: int, owned: PackedStringArray) -> String:
-	var t := 0.0 if player_count <= 1 else clampf(float(rank) / float(player_count - 1), 0.0, 1.0)
-	var total := 0.0
-	var weights := {}
-	for rarity: Rarity in WEIGHTS_FIRST:
-		weights[rarity] = lerpf(float(WEIGHTS_FIRST[rarity]), float(WEIGHTS_LAST[rarity]), t)
-		total += weights[rarity]
-	var roll := randf() * total
-	var picked := Rarity.COMMON
-	for rarity: Rarity in weights:
-		roll -= weights[rarity]
-		if roll <= 0.0:
-			picked = rarity
-			break
-	var pool: Array[String] = []
-	var fresh: Array[String] = []
+## Niveau qui debloque le chapeau ("" = aucun chapeau, toujours permis ; inconnu = jamais).
+static func hat_level(hat_id: String) -> int:
+	if hat_id.is_empty():
+		return 1
+	return int(HATS.get(hat_id, {}).get("level", LEVEL_XP.size() + 1))
+
+
+static func level_for_xp(xp: int) -> int:
+	var level := 1
+	while level < LEVEL_XP.size() and xp >= LEVEL_XP[level]:
+		level += 1
+	return level
+
+
+## XP totale qu'il faut pour le niveau suivant, -1 au niveau maximum.
+static func next_level_xp(level: int) -> int:
+	return LEVEL_XP[level] if level < LEVEL_XP.size() else -1
+
+
+## Chapeaux debloques en passant du niveau `from` (exclu) au niveau `to` (inclus).
+static func hats_between(from: int, to: int) -> Array[String]:
+	var hats: Array[String] = []
 	for hat_id: String in HATS:
-		if HATS[hat_id]["rarity"] == picked:
-			pool.append(hat_id)
-			if hat_id not in owned:
-				fresh.append(hat_id)
-	return (fresh if not fresh.is_empty() else pool).pick_random()
+		if hat_level(hat_id) > from and hat_level(hat_id) <= to:
+			hats.append(hat_id)
+	return hats

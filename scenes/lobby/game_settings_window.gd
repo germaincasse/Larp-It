@@ -6,7 +6,7 @@ extends OsWindow
 
 ## Durees de GameRules et leur libelle, dans l'ordre de la partie.
 const TIMER_LABELS := [
-	["intro_time", "Theme announcement"], ["research_time", "Research"],
+	["write_time", "Writing topics"], ["intro_time", "Theme announcement"], ["research_time", "Research"],
 	["larper_window", "Larper gets their PC back"], ["talk_intro_time", "Next speaker announcement"],
 	["talk_time", "Talk"], ["vote_time", "Vote"], ["results_time", "Results"],
 ]
@@ -65,6 +65,13 @@ func _fill() -> void:
 					func(value: float) -> void: Game.set_hack_cooldown(hack.id, value))
 
 	var topics := _new_page("Topics", false)
+	var player_topics := CheckBox.new()
+	player_topics.text = "Players write the topics"
+	player_topics.button_pressed = Game.rules.player_topics
+	player_topics.toggled.connect(Game.set_player_topics)
+	topics.add_child(player_topics)
+	_hint(topics, "Before each round, everyone writes a topic that goes to someone else at random.")
+	topics.add_child(HSeparator.new())
 	_hint(topics, "Unchecked themes and subjects are never drawn. A theme needs at least one subject per player.")
 	var tree := Tree.new()
 	tree.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # noms deja dans la langue des sujets
@@ -129,15 +136,24 @@ func _seconds_row(rows: Container, text: String, value: float, minimum: float, o
 	label.text = text
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(label)
-	var spin := SpinBox.new()
-	spin.min_value = minimum
-	spin.max_value = 3600.0
-	spin.step = 0.5
-	spin.suffix = "s"
-	spin.custom_minimum_size.x = 150
-	spin.value = value
-	spin.value_changed.connect(on_changed)
-	row.add_child(spin)
+	var slider := HSlider.new()
+	slider.min_value = minimum
+	slider.max_value = maxf(600.0, value)  # garde une valeur deja enregistree au-dela de 10 min
+	slider.step = 0.5
+	slider.focus_mode = Control.FOCUS_NONE
+	slider.custom_minimum_size = Vector2(240, 40)
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.value = value
+	var shown := Label.new()
+	shown.custom_minimum_size.x = 70
+	shown.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	shown.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	shown.text = "%s s" % slider.value
+	slider.value_changed.connect(func(seconds: float) -> void:
+		shown.text = "%s s" % seconds
+		on_changed.call(seconds))
+	row.add_child(slider)
+	row.add_child(shown)
 	rows.add_child(row)
 
 

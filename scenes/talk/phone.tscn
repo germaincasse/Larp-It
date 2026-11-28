@@ -28,7 +28,7 @@ content_margin_left = 0.0
 content_margin_top = 14.0
 content_margin_right = 0.0
 content_margin_bottom = 12.0
-bg_color = Color(0.99, 0.975, 0.93, 1)
+bg_color = Color(0.03, 0.03, 0.05, 1)
 corner_radius_top_left = 46
 corner_radius_top_right = 46
 corner_radius_bottom_right = 46
@@ -43,7 +43,7 @@ corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
 
 [sub_resource type="StyleBoxFlat" id="home_bar"]
-bg_color = Color(0.09, 0.1, 0.13, 0.35)
+bg_color = Color(1, 1, 1, 0.35)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
@@ -118,7 +118,7 @@ theme_override_font_sizes/font_size = 20
 text = "9:41"
 
 [node name="Signal" type="TextureRect" parent="Body/Screen/VBox/StatusBar/HBox"]
-modulate = Color(0.09, 0.1, 0.13, 1)
+modulate = Color(0.94, 0.95, 0.97, 1)
 custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
 size_flags_vertical = 4
@@ -128,7 +128,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Wifi" type="TextureRect" parent="Body/Screen/VBox/StatusBar/HBox"]
-modulate = Color(0.09, 0.1, 0.13, 1)
+modulate = Color(0.94, 0.95, 0.97, 1)
 custom_minimum_size = Vector2(22, 22)
 layout_mode = 2
 size_flags_vertical = 4
@@ -138,7 +138,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Battery" type="TextureRect" parent="Body/Screen/VBox/StatusBar/HBox"]
-modulate = Color(0.09, 0.1, 0.13, 1)
+modulate = Color(0.94, 0.95, 0.97, 1)
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 size_flags_vertical = 4

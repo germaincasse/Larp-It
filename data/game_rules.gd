@@ -7,17 +7,21 @@ extends Resource
 ## Nombre de manches d'une partie.
 @export_range(1, 10) var rounds: int = 3
 ## Nombre minimum de joueurs pour lancer.
-@export_range(2, 8) var min_players: int = 3
+@export_range(2, 8) var min_players: int = 2
+## Avant chaque manche, chacun ecrit un sujet, donne au hasard a un autre joueur.
+@export var player_topics: bool = false
 
 @export_group("Durees (secondes)")
+## Temps pour ecrire son sujet (mode player_topics).
+@export var write_time: float = 40.0
 ## Annonce du theme et des roles.
 @export var intro_time: float = 7.5
 ## Phase de recherche sur les PC.
 @export var research_time: float = 180.0
 ## Temps laisse au larpeur a la fin de la recherche (avec Wikipedia).
 @export var larper_window: float = 30.0
-## Annonce de l'orateur suivant.
-@export var talk_intro_time: float = 5.0
+## Annonce de l'orateur suivant (et roue des evenements, TalkEvents).
+@export var talk_intro_time: float = 7.0
 ## Duree d'un expose.
 @export var talk_time: float = 90.0
 ## Temps pour voter.

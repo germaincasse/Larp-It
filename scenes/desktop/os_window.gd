@@ -37,6 +37,8 @@ const _HANDLE_EDGES := {
 @export var draggable: bool = true
 ## Ouvre la fenetre des le chargement de la scene.
 @export var open_at_start: bool = false
+## Se centre dans son parent a chaque ouverture (sinon garde sa place).
+@export var center_on_open: bool = true
 
 var _dragging := false
 var _maximized := false
@@ -83,6 +85,8 @@ func open() -> void:
 		return
 	visible = true
 	move_to_front()
+	if center_on_open and not _maximized:
+		position = ((get_parent_area_size() - size) / 2.0).max(Vector2.ZERO).round()
 	pivot_offset = size / 2.0
 	scale = Vector2(0.85, 0.85)
 	modulate.a = 0.0

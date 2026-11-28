@@ -10,7 +10,8 @@ extends Control
 @onready var _hat_option: OptionButton = %HatOption
 @onready var _emoji_option: OptionButton = %EmojiOption
 @onready var _invite: Button = %InviteButton
-@onready var _rounds: SpinBox = %RoundsSpin
+@onready var _rounds: HSlider = %RoundsSpin
+@onready var _rounds_value: Label = %RoundsValue
 @onready var _start: Button = %StartButton
 @onready var _wait: Label = %WaitLabel
 @onready var _leave: Button = %LeaveButton
@@ -25,21 +26,37 @@ extends Control
 @onready var _role_buttons: Array[Button] = [%RoleRandom as Button, %RoleLarper as Button, %RoleNormal as Button]
 
 var _hat_ids: Array[String] = []
+## Bouton "Je suis pret" des invites, copie du bouton Lancer (meme allure, meme place).
+var _ready_button: Button
+var _last_count_second := -1
 
 
 func _ready() -> void:
+	_ready_button = _start.duplicate() as Button
+	_ready_button.unique_name_in_owner = false
+	_ready_button.icon = null
+	_ready_button.toggle_mode = true
+	_ready_button.text = "I'm ready"
+	_start.add_sibling(_ready_button)
+	_ready_button.toggled.connect(func(on: bool) -> void:
+		Sfx.play("ui_click")
+		Net.send_ready(on))
 	Net.players_changed.connect(_refresh)
 	Game.config_changed.connect(_refresh)
 	Profile.changed.connect(_fill_hats)
 	_invite.pressed.connect(_open_invites)
 	_invite_selected.pressed.connect(_invite_selected_friend)
 	_overlay_button.pressed.connect(SteamService.open_invite_overlay)
-	_start.pressed.connect(Game.start_game)
+	_start.pressed.connect(func() -> void:
+		Sfx.play("ui_click")
+		Game.toggle_start_countdown())
 	_game_settings.pressed.connect(func() -> void:
 		Sfx.play("ui_click")
 		_game_settings_window.open())
 	_leave.pressed.connect(Net.leave)
-	_rounds.value_changed.connect(func(value: float) -> void: Game.set_rounds(int(value)))
+	_rounds.value_changed.connect(func(value: float) -> void:
+		_rounds_value.text = str(int(value))
+		Game.set_rounds(int(value)))
 	_hat_option.item_selected.connect(_on_hat_selected)
 	_emoji_option.item_selected.connect(_on_emoji_selected)
 	for emoji_id: String in Emojis.FACES:
@@ -71,6 +88,8 @@ func _refresh() -> void:
 				tags.append(tr("host"))
 			if ids[i] == Net.local_id():
 				tags.append(tr("you"))
+			if ids[i] != 1 and Net.is_ready(ids[i]):
+				tags.append(tr("ready"))
 			row.set_player(ids[i], "(%s)" % ", ".join(tags) if not tags.is_empty() else "")
 		else:
 			row.visible = false
@@ -87,8 +106,13 @@ func _refresh() -> void:
 	var is_host := Net.is_host()
 	_rounds.editable = is_host
 	_rounds.set_value_no_signal(Game.rounds_total)
+	_rounds_value.text = str(Game.rounds_total)
 	_start.visible = is_host
-	_start.disabled = not Game.can_start()
+	var counting := Game.start_countdown > 0.0
+	_start.disabled = not counting and not Game.can_start()
+	_start.text = "Cancel" if counting else "Start"
+	_ready_button.visible = not is_host
+	_ready_button.set_pressed_no_signal(Net.is_ready(Net.local_id()))
 	_game_settings.visible = is_host
 	_invite.visible = Net.transport == Net.Transport.STEAM
 	# Choisir son role n'a de sens que pour tester : seulement pour l'hote, avec des bots.
@@ -98,21 +122,42 @@ func _refresh() -> void:
 	var missing := Game.rules.min_players - ids.size()
 	if missing > 0:
 		_wait.text = tr("1 more player needed") if missing == 1 else tr("%d more players needed") % missing
+	elif counting:
+		_wait.text = tr("Starting in %d...") % ceili(Game.start_countdown)
+	elif not Game.all_ready():
+		_wait.text = tr("Waiting for everyone to be ready")
 	elif is_host:
 		_wait.text = ""
 	else:
 		_wait.text = tr("Waiting for the host")
+	_wait.visible = _wait.text != ""
+
+
+func _process(_delta: float) -> void:
+	if Game.start_countdown <= 0.0:
+		_last_count_second = -1
+		return
+	var second := ceili(Game.start_countdown)
+	if second != _last_count_second:
+		_last_count_second = second
+		Sfx.play("countdown_tick", -6.0)
+		_refresh()
 
 
 func _fill_hats() -> void:
 	_hat_ids = [""]
 	_hat_option.clear()
 	_hat_option.add_item(tr("No hat"))
+	# Tous les chapeaux sont listes ; ceux d'un niveau superieur sont grises.
 	for hat_id: String in Cosmetics.HATS:
-		if Profile.owns_hat(hat_id):
-			_hat_ids.append(hat_id)
-			_hat_option.add_item("%s (%s)" % [tr(Cosmetics.hat_name(hat_id)), tr(Cosmetics.RARITY_NAMES[Cosmetics.hat_rarity(hat_id)])])
+		_hat_ids.append(hat_id)
+		var owned := Profile.owns_hat(hat_id)
+		var detail := tr(Cosmetics.RARITY_NAMES[Cosmetics.hat_rarity(hat_id)]) if owned \
+				else tr("locked, level %d") % Cosmetics.hat_level(hat_id)
+		_hat_option.add_item("%s (%s)" % [tr(Cosmetics.hat_name(hat_id)), detail])
+		_hat_option.set_item_disabled(_hat_ids.size() - 1, not owned)
 	_hat_option.select(maxi(_hat_ids.find(Profile.hat), 0))
+	_hat_option.tooltip_text = tr("Level %d") % Profile.level() + "  ·  %d XP" % Profile.xp
 
 
 func _on_color_pressed(color_index: int) -> void:

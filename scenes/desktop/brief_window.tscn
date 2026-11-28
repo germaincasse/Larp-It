@@ -13,20 +13,16 @@ script = ExtResource("2_script")
 title = "Brief"
 icon = ExtResource("3_icon")
 
-[node name="Note" type="PanelContainer" parent="VBox/Content" index="0"]
-layout_mode = 2
-theme_type_variation = &"StickyNote"
-
-[node name="VBox" type="VBoxContainer" parent="VBox/Content/Note"]
+[node name="VBox" type="VBoxContainer" parent="VBox/Content" index="0"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="ThemeCaption" type="Label" parent="VBox/Content/Note/VBox"]
+[node name="ThemeCaption" type="Label" parent="VBox/Content/VBox"]
 layout_mode = 2
 theme_type_variation = &"SmallLabel"
 text = "THEME"
 
-[node name="ThemeLabel" type="Label" parent="VBox/Content/Note/VBox"]
+[node name="ThemeLabel" type="Label" parent="VBox/Content/VBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
@@ -34,12 +30,12 @@ theme_type_variation = &"Heading2"
 text = "Theme"
 autowrap_mode = 3
 
-[node name="SubjectCaption" type="Label" parent="VBox/Content/Note/VBox"]
+[node name="SubjectCaption" type="Label" parent="VBox/Content/VBox"]
 layout_mode = 2
 theme_type_variation = &"SmallLabel"
 text = "YOUR TOPIC"
 
-[node name="SubjectLabel" type="Label" parent="VBox/Content/Note/VBox"]
+[node name="SubjectLabel" type="Label" parent="VBox/Content/VBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2

@@ -7,8 +7,9 @@ extends Node
 ## echantillon, 16 Ko/s), par paquets de 20 ms, seulement quand le joueur parle (seuil de
 ## volume, avec un temps de maintien pour ne pas couper les fins de mots).
 ## Lecture : un AudioStreamPlayer par joueur distant, sur son propre bus "Voice <id>" ; le
-## premier effet de ce bus est un AudioEffectPitchShift, que set_pitch regle (helium,
-## hexafluorure de soufre). Les bots et les instances sans fenetre n'ecoutent ni ne parlent.
+## premier effet de ce bus est un AudioEffectPitchShift, que set_effect regle (voix
+## d'extraterrestre du VPN, roue des evenements), avec un tremolo applique a la lecture.
+## Les bots et les instances sans fenetre n'ecoutent ni ne parlent.
 
 ## Un paquet de voix a recu de quelqu'un (pour un indicateur "il parle").
 signal speaking(player_id: int)
@@ -23,6 +24,9 @@ const VAD_HANG := 0.35
 ## Retard de lecture absorbant les a-coups du reseau, en secondes.
 const PLAYBACK_BUFFER := 0.4
 const VOICE_CHANNEL := 4
+## Tremolo des voix filtrees : battements par seconde, et part du volume qui ondule.
+const TREMOLO_RATE := 9.0
+const TREMOLO_DEPTH := 0.7
 
 var _capture: AudioEffectCapture
 var _mic: AudioStreamPlayer
@@ -34,8 +38,6 @@ var _pending := PackedFloat32Array()
 var _hang := 0.0
 ## id du joueur distant -> { "player": AudioStreamPlayer, "playback", "bus": StringName }
 var _remote: Dictionary = {}
-## id du joueur -> secondes restantes avant que sa voix reprenne sa hauteur normale.
-var _pitch_left: Dictionary = {}
 var _enabled := false
 
 
@@ -62,8 +64,13 @@ func _ready() -> void:
 	_apply_enabled()
 
 
-## Le micro ne tourne que si le joueur a laisse le chat vocal actif (Parametres).
+## Reglages de voix des Parametres : micro (actif, appareil) et volume des voix recues.
+## Le gain est lu a chaque paquet (_process).
 func _apply_enabled() -> void:
+	if Profile.mic_device in AudioServer.get_input_device_list() and AudioServer.input_device != Profile.mic_device:
+		AudioServer.input_device = Profile.mic_device
+	for entry: Dictionary in _remote.values():
+		(entry["player"] as AudioStreamPlayer).volume_db = _voice_db()
 	_enabled = Profile.voice_enabled
 	if _enabled and not _mic.playing:
 		_mic.play()
@@ -72,25 +79,18 @@ func _apply_enabled() -> void:
 		_capture.clear_buffer()
 
 
-## Change la hauteur de la voix d'un joueur pendant `seconds` (1 = normale, 1.6 = helium).
-## Effet local : chaque machine l'applique quand elle recoit l'evenement.
-func set_pitch(player_id: int, scale: float, seconds: float) -> void:
+## Filtre la voix d'un joueur : hauteur (1 = normale) et tremolo. set_effect(id) la remet
+## normale. Effet local : chaque machine l'applique elle-meme.
+func set_effect(player_id: int, pitch: float = 1.0, tremolo: bool = false) -> void:
 	var entry: Dictionary = _remote.get(player_id, {})
 	if entry.is_empty():
 		return
 	var effect := AudioServer.get_bus_effect(AudioServer.get_bus_index(entry["bus"]), 0) as AudioEffectPitchShift
-	effect.pitch_scale = scale
-	if seconds > 0.0:
-		_pitch_left[player_id] = seconds
-	else:
-		_pitch_left.erase(player_id)
+	effect.pitch_scale = pitch
+	entry["tremolo"] = tremolo
 
 
-func _process(delta: float) -> void:
-	for id: int in _pitch_left.keys():
-		_pitch_left[id] -= delta
-		if _pitch_left[id] <= 0.0:
-			set_pitch(id, 1.0, 0.0)
+func _process(_delta: float) -> void:
 	if not _enabled or not Net.is_active():
 		if _capture != null:
 			_capture.clear_buffer()
@@ -105,7 +105,7 @@ func _process(delta: float) -> void:
 		_phase += 1.0
 		if _phase >= _ratio:
 			_phase -= _ratio
-			_pending.append(_acc / _acc_n)
+			_pending.append(_acc / _acc_n * Profile.mic_gain)
 			_acc = 0.0
 			_acc_n = 0
 	while _pending.size() >= FRAME:
@@ -122,6 +122,19 @@ func _process(delta: float) -> void:
 			_req_voice.rpc_id(1, encode(chunk))
 
 
+## Vrai si ce joueur parle en ce moment (indicateur a cote de son nom).
+func is_speaking(player_id: int) -> bool:
+	if not Net.is_active():
+		return false
+	if player_id == Net.local_id():
+		return _enabled and _hang > 0.0
+	return Time.get_ticks_msec() - int(_remote.get(player_id, {}).get("last", -100_000)) < 300
+
+
+func _voice_db() -> float:
+	return linear_to_db(maxf(Profile.voice_volume, 0.001))
+
+
 # --- Joueurs distants ------------------------------------------------------------
 
 ## Un lecteur et un bus par joueur distant, ni plus ni moins.
@@ -132,7 +145,6 @@ func _sync_players() -> void:
 			(entry["player"] as Node).queue_free()
 			AudioServer.remove_bus(AudioServer.get_bus_index(entry["bus"]))
 			_remote.erase(id)
-			_pitch_left.erase(id)
 	if not Net.is_active():
 		return
 	for id: int in Net.players:
@@ -152,6 +164,7 @@ func _sync_players() -> void:
 		var player := AudioStreamPlayer.new()
 		player.stream = generator
 		player.bus = bus_name
+		player.volume_db = _voice_db()
 		add_child(player)
 		player.play()
 		_remote[id] = {"player": player, "playback": player.get_stream_playback(), "bus": bus_name}
@@ -169,6 +182,13 @@ func _play(player_id: int, data: PackedByteArray) -> void:
 		var silence := PackedVector2Array()
 		silence.resize(int(RATE * PLAYBACK_BUFFER))
 		playback.push_buffer(silence)
+	# Tremolo : le volume ondule (voix d'extraterrestre).
+	if entry.get("tremolo", false):
+		var t: float = entry.get("tremolo_t", 0.0)
+		for i in samples.size():
+			samples[i] *= 1.0 - TREMOLO_DEPTH * 0.5 * (1.0 + sin(TAU * TREMOLO_RATE * t))
+			t += 1.0 / RATE
+		entry["tremolo_t"] = fmod(t, 1.0 / TREMOLO_RATE)
 	var frames := PackedVector2Array()
 	frames.resize(samples.size())
 	for i in samples.size():
@@ -190,6 +210,7 @@ func _req_voice(data: PackedByteArray) -> void:
 		sender = multiplayer.get_unique_id()
 	if not Net.players.has(sender):
 		return
+	Game.add_stat(sender, "voice")  # paquets de 20 ms : Chatterbox (BonusStars)
 	for id: int in Net.players:
 		if id == sender:
 			continue

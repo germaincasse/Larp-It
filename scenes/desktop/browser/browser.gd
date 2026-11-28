@@ -23,7 +23,7 @@ const WIKI_HOME := "wiki://accueil"
 const WIKI_SEARCH := "wiki://recherche?q="
 
 const GLOUGLOU_LOGO := "[color=#3366cc]G[/color][color=#dc3912]l[/color][color=#ff9900]o[/color][color=#3366cc]u[/color][color=#109618]g[/color][color=#dc3912]l[/color][color=#ff9900]o[/color][color=#3366cc]u[/color]"
-const WIKI_LOGO := "[color=#222222]Wikipedia[/color]"
+const WIKI_LOGO := "[color=#eeeeee]Wikipedia[/color]"
 ## En dessous de cette quantite de texte, on considere que la page est illisible
 ## (site en JavaScript pur, mur de cookies, page vide).
 const MIN_READABLE_TEXT := 300

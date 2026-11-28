@@ -20,7 +20,6 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/lock-open.svg" id="19_icon_unlock"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/circle-user.svg" id="20_icon_user"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/footprints.svg" id="21_icon_stand"]
-[ext_resource type="Texture2D" path="res://assets/icons/items/usb.svg" id="22_icon_usb"]
 
 [sub_resource type="ShaderMaterial" id="mat_wallpaper"]
 shader = ExtResource("3_wallpaper")
@@ -74,7 +73,12 @@ content_margin_left = 34.0
 content_margin_top = 18.0
 content_margin_right = 40.0
 content_margin_bottom = 18.0
-bg_color = Color(0.39, 0.36, 0.96, 0.96)
+bg_color = Color(0.04, 0.04, 0.07, 0.86)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.18)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
@@ -173,19 +177,6 @@ icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
 
-[node name="IconUsb" type="Button" parent="Screen/Icons"]
-unique_name_in_owner = true
-visible = false
-custom_minimum_size = Vector2(128, 122)
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"OsDesktopIcon"
-text = "USB stick"
-icon = ExtResource("22_icon_usb")
-icon_alignment = 1
-vertical_icon_alignment = 0
-expand_icon = true
-
 [node name="Windows" type="Control" parent="Screen"]
 unique_name_in_owner = true
 layout_mode = 1
@@ -198,6 +189,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="BriefWindow" parent="Screen/Windows" instance=ExtResource("7_brief")]
+center_on_open = false
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 1306.0
@@ -206,6 +198,7 @@ offset_right = 1852.0
 offset_bottom = 300.0
 
 [node name="NotepadWindow" parent="Screen/Windows" instance=ExtResource("6_notepad")]
+center_on_open = false
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 1306.0
@@ -215,6 +208,7 @@ offset_bottom = 842.0
 open_at_start = true
 
 [node name="BrowserWindow" parent="Screen/Windows" instance=ExtResource("5_browser")]
+center_on_open = false
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 164.0

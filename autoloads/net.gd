@@ -232,6 +232,7 @@ func _local_info() -> Dictionary:
 		"name": Profile.player_name,
 		"color": Profile.color_index,
 		"hat": Profile.hat,
+		"level": Profile.level(),
 		"emoji": Profile.emoji,
 		"steam_id": SteamService.steam_id,
 		"bot": Args.has("bot"),
@@ -260,11 +261,11 @@ func _register(info: Dictionary) -> void:
 
 ## Le joueur local change de couleur, de chapeau ou d'emoji (dans le lobby).
 func request_look(color: int, hat: String, emoji: String) -> void:
-	_set_look.rpc_id(1, color, hat, emoji)
+	_set_look.rpc_id(1, color, hat, emoji, Profile.level())
 
 
 @rpc("any_peer", "call_local", "reliable")
-func _set_look(color: int, hat: String, emoji: String) -> void:
+func _set_look(color: int, hat: String, emoji: String, level: int) -> void:
 	if not multiplayer.is_server():
 		return
 	var id := multiplayer.get_remote_sender_id()
@@ -275,8 +276,34 @@ func _set_look(color: int, hat: String, emoji: String) -> void:
 	var info: Dictionary = players[id]
 	if color >= 0 and color < PLAYER_COLORS.size() and not _color_taken(color, id):
 		info["color"] = color
-	info["hat"] = hat.left(24)
+	info["hat"] = _allowed_hat(hat, level)
 	info["emoji"] = Emojis.valid(emoji)
+	_sync_players.rpc(players)
+
+
+func is_ready(id: int) -> bool:
+	return bool(players.get(id, {}).get("ready", false))
+
+
+## Le joueur local se dit pret (ou plus) dans le lobby.
+func send_ready(value: bool) -> void:
+	_set_ready.rpc_id(1, value)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _set_ready(value: bool) -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if id == 0:
+		id = multiplayer.get_unique_id()
+	if multiplayer.is_server() and players.has(id) and Game.phase == Game.Phase.LOBBY:
+		players[id]["ready"] = value
+		_sync_players.rpc(players)
+
+
+## (hote) retour au lobby : chacun doit se redire pret, sauf les bots.
+func reset_ready() -> void:
+	for info: Dictionary in players.values():
+		info["ready"] = bool(info.get("bot", false))
 	_sync_players.rpc(players)
 
 
@@ -305,12 +332,19 @@ func _sanitize(info: Dictionary, id: int) -> Dictionary:
 		"id": id,
 		"name": clean_name,
 		"color": color,
-		"hat": str(info.get("hat", "")).left(24),
+		"hat": _allowed_hat(str(info.get("hat", "")), int(info.get("level", 1))),
 		"emoji": Emojis.valid(str(info.get("emoji", ""))),
 		"steam_id": int(info.get("steam_id", 0)),
 		"bot": bool(info.get("bot", false)),
+		"ready": bool(info.get("bot", false)),  # les bots sont prets d'office
 		"slot": _first_free_slot(),
 	}
+
+
+## Le chapeau demande, ou aucun s'il n'est pas encore debloque au niveau annonce.
+## shortcut: le niveau vient du client (cosmetique seulement), a verifier via Steam si besoin.
+func _allowed_hat(hat: String, level: int) -> String:
+	return hat if Cosmetics.hat_level(hat) <= level else ""
 
 
 func _color_taken(color: int, except_id: int) -> bool:

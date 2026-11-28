@@ -1,7 +1,8 @@
 class_name SettingsWindow
 extends OsWindow
 ## Fenetre des parametres du joueur : langue (menu deroulant), volume de la musique et
-## des sons, vitesse du regard a la souris, plein ecran, chat vocal.
+## des sons, vitesse du regard a la souris, plein ecran, chat vocal (micro, gain, volume des
+## voix), balancement de la tete reduit.
 ## Chaque reglage est applique et enregistre tout de suite (voir Profile) : pas de bouton
 ## de validation. La scene peut etre posee dans n'importe quel ecran.
 
@@ -20,6 +21,10 @@ const LANGUAGE_NAMES: Dictionary = {
 @onready var _mouse: HSlider = %MouseSlider
 @onready var _fullscreen: CheckButton = %FullscreenCheck
 @onready var _voice: CheckButton = %VoiceCheck
+@onready var _mic_option: OptionButton = %MicOption
+@onready var _mic_gain: HSlider = %MicGainSlider
+@onready var _voice_volume: HSlider = %VoiceVolumeSlider
+@onready var _bobbing: CheckButton = %BobbingCheck
 
 
 func _ready() -> void:
@@ -40,6 +45,17 @@ func _ready() -> void:
 	_mouse.value_changed.connect(Profile.set_mouse_sensitivity)
 	_fullscreen.toggled.connect(Profile.set_fullscreen)
 	_voice.toggled.connect(Profile.set_voice_enabled)
+	var devices := AudioServer.get_input_device_list()
+	for device in devices:
+		_mic_option.add_item(tr("System default") if device == "Default" else device)
+	_mic_option.select(maxi(devices.find(Profile.mic_device), 0))
+	_mic_option.item_selected.connect(func(index: int) -> void: Profile.set_mic_device(devices[index]))
+	_mic_gain.value = Profile.mic_gain
+	_mic_gain.value_changed.connect(Profile.set_mic_gain)
+	_voice_volume.value = Profile.voice_volume
+	_voice_volume.value_changed.connect(Profile.set_voice_volume)
+	_bobbing.button_pressed = Profile.reduced_bobbing
+	_bobbing.toggled.connect(Profile.set_reduced_bobbing)
 
 
 func _on_language_selected(index: int) -> void:

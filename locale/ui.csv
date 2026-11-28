@@ -177,7 +177,7 @@ How to play,Comment jouer,玩法说明,Как играть,Cómo jugar,Como joga
 "[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]The game[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
-Everyone gets the same theme and their own subject. Research it, then give a short talk about it on stage. But one player is the [b]larper[/b]: they get no subject, and spend the research time sabotaging everyone else.
+Everyone gets the same theme and their own subject. Research it, then give a short talk about it on stage. But one player is the [b]larper[/b]: they get no subject, and spend the research time sabotaging everyone else. It's a social deduction game: nobody knows who the larper is, so watch, listen and talk it out (voice chat is always on) to unmask them at the vote.
 
 [img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. Research (%d s)[/b]
 [center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
@@ -187,24 +187,26 @@ Use the browser on your PC to learn about your subject. Wikipedia is blocked, so
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 The larper watches everyone's screens and fires hacks at them: pop-ups, captchas, gravity... Hang in there. In the last %d seconds the larper gets their PC back, learns their subject and gets Wikipedia. Then they have to wing it.
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Talks (%d s each)[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Talks (%d s each)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-One by one, everyone goes on stage to present their subject. The speaker can draw on the big screen with markers (keys 1 to 8). The audience reacts live.
+One by one, everyone takes the stage of the conference hall to present their subject. The speaker can draw on the big screen with markers (keys 1 to 8) and check their notes on their phone (F). The audience can get up and heckle: hold Q to pick a tomato, a rose, a paper ball or a banana, then left click to throw it. Before the first talk, a wheel picks one event for the whole round: VPN ON (anonymous alien voices), Hear no Larp (the speaker is deaf), Closed Book (no notes) or Bonus Points! (double points).
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Vote[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Vote[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
-Rank the best talks (not your own) and point out who you think the larper was.
+Rank the best talks (not your own) and point out who you think the larper was. The player you accuse also counts as your 3rd place.
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/trophy.svg[/img]  [b]Points[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Points[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
 • Your talk ranked 1st / 2nd / 3rd by a voter: %d / %d / %d
 • Catching the larper: %d
 • Larper: %d for each player fooled, +%d if fewer than half caught them
+• Bonus stars at the end of the game: 3 random awards for what you did (most 1st places, most hacks, most headshots...), +%d each, ties all win
+Hold Tab to see the live leaderboard.
 
-%d rounds, %d to %d players. Highest score wins.","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+%d rounds, %d to %d players. Highest score wins. Your score turns into XP: level up to unlock hats (click your profile in the main menu).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]Le jeu[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
-Tout le monde reçoit le même thème et son propre sujet. Renseigne-toi, puis fais un court exposé sur scène. Mais un joueur est le [b]larpeur[/b] : il n'a pas de sujet, et passe la recherche à saboter les autres.
+Tout le monde reçoit le même thème et son propre sujet. Renseigne-toi, puis fais un court exposé sur scène. Mais un joueur est le [b]larpeur[/b] : il n'a pas de sujet, et passe la recherche à saboter les autres. C'est un jeu de déduction sociale : personne ne sait qui est le larpeur, alors observe, écoute et discutes-en (le chat vocal est toujours ouvert) pour le démasquer au vote.
 
 [img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. Recherche (%d s)[/b]
 [center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
@@ -214,24 +216,26 @@ Utilise le navigateur de ton PC pour te renseigner sur ton sujet. Wikipédia est
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 Le larpeur voit les écrans de tout le monde et leur envoie des hacks : pop-ups, captchas, gravité... Accroche-toi. Dans les %d dernières secondes, le larpeur récupère son PC, découvre son sujet et a droit à Wikipédia. Ensuite, il doit improviser.
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Exposés (%d s chacun)[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Exposés (%d s chacun)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Chacun son tour, tout le monde monte sur scène pour présenter son sujet. L'orateur peut dessiner sur l'écran géant avec des feutres (touches 1 à 8). Le public réagit en direct.
+Chacun son tour, tout le monde monte sur la scène de la salle de conférence pour présenter son sujet. L'orateur peut dessiner sur l'écran géant avec des feutres (touches 1 à 8) et relire ses notes sur son téléphone (F). Le public peut se lever et chahuter : maintiens A pour choisir une tomate, une rose, une boule de papier ou une banane, puis clic gauche pour le lancer. Avant le premier exposé, une roue tire un événement pour toute la manche : VPN ON (voix d'extraterrestres anonymes), Hear no Larp (l'orateur est sourd), Closed Book (pas de notes) ou Bonus Points! (points doublés).
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Vote[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Vote[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
-Classe les meilleurs exposés (pas le tien) et désigne celui que tu penses être le larpeur.
+Classe les meilleurs exposés (pas le tien) et désigne celui que tu penses être le larpeur. Le joueur que tu accuses compte aussi comme ton 3e.
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/trophy.svg[/img]  [b]Points[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Points[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
 • Ton exposé classé 1er / 2e / 3e par un votant : %d / %d / %d
 • Démasquer le larpeur : %d
 • Larpeur : %d par joueur dupé, +%d si moins de la moitié l'a démasqué
+• Étoiles bonus en fin de partie : 3 récompenses tirées au hasard selon ce que tu as fait (le plus de 1res places, de hacks, de tirs à la tête...), +%d chacune, les ex aequo gagnent tous
+Maintiens Tab pour voir le classement en direct.
 
-%d manches, de %d à %d joueurs. Le plus gros score gagne.","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+%d manches, de %d à %d joueurs. Le plus gros score gagne. Ton score devient de l'XP : monte de niveau pour débloquer des chapeaux (clique sur ton profil dans le menu principal).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]游戏规则[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
-所有人拿到同一个主题，每人还有自己的题目。查资料，然后上台做一个简短的演讲。但有一名玩家是[b]冒牌货[/b]：他没有题目，查资料的时间都用来破坏其他人。
+所有人拿到同一个主题，每人还有自己的题目。查资料，然后上台做一个简短的演讲。但有一名玩家是[b]冒牌货[/b]：他没有题目，查资料的时间都用来破坏其他人。这是一款社交推理游戏：没人知道谁是冒牌货，所以要观察、倾听、一起讨论（语音聊天全程开启），在投票时把他揪出来。
 
 [img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. 查资料（%d 秒）[/b]
 [center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
@@ -241,24 +245,26 @@ Classe les meilleurs exposés (pas le tien) et désigne celui que tu penses êtr
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 冒牌货能看到所有人的屏幕，并向他们发动黑客攻击：弹窗、验证码、重力……坚持住。最后 %d 秒，冒牌货拿回电脑，得知自己的题目，还能用维基百科。然后就只能硬着头皮即兴发挥了。
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. 演讲（每人 %d 秒）[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]3. 演讲（每人 %d 秒）[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-所有人轮流上台介绍自己的题目。演讲者可以用记号笔在大屏幕上画画（按键 1 到 8）。观众会实时做出反应。
+所有人轮流登上会议厅的舞台介绍自己的题目。演讲者可以用记号笔在大屏幕上画画（按键 1 到 8），也可以在手机上看笔记（F）。观众可以站起来起哄：按住 Q 选择番茄、玫瑰、纸团或香蕉，再按左键扔出去。第一场演讲前，转盘会为整轮抽一个事件：VPN ON（匿名外星人嗓音）、Hear no Larp（演讲者听不见）、Closed Book（没有笔记）或 Bonus Points!（双倍得分）。
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. 投票[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. 投票[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
-给最佳演讲排名（不能投自己），并指出你认为谁是冒牌货。
+给最佳演讲排名（不能投自己），并指出你认为谁是冒牌货。你指认的玩家也算作你的第 3 名。
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/trophy.svg[/img]  [b]计分[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]计分[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
-• 你的演讲被投票者评为第 1 / 2 / 3 名：%d / %d / %d
-• 识破冒牌货：%d
-• 冒牌货：每骗过一名玩家得 %d，少于一半人识破再加 %d
+• 你的演讲被投票者排在第 1 / 2 / 3 名：%d / %d / %d
+• 揪出冒牌货：%d
+• 冒牌货：每骗过一名玩家得 %d，若不到一半的人揪出他，额外 +%d
+• 终局奖励星：根据你的表现随机颁发 3 个奖项（第一名票最多、黑客攻击最多、爆头最多……），每个 +%d，并列者都能获得
+按住 Tab 查看实时排行榜。
 
-共 %d 轮，%d 到 %d 名玩家。得分最高者获胜。","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+共 %d 轮，%d 到 %d 名玩家。得分最高者获胜。你的得分会变成经验值：升级可以解锁帽子（在主菜单点击你的个人资料）。","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]Игра[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
-Все получают одну и ту же тему и свой предмет. Изучи его, а потом выступи с коротким докладом на сцене. Но один игрок — [b]ларпер[/b]: у него нет предмета, и всё время поиска он саботирует остальных.
+Все получают одну и ту же тему и свой предмет. Изучи его, а потом выступи с коротким докладом на сцене. Но один игрок — [b]ларпер[/b]: у него нет предмета, и всё время поиска он саботирует остальных. Это игра на социальную дедукцию: никто не знает, кто ларпер, так что наблюдай, слушай и обсуждай (голосовой чат включён всегда), чтобы разоблачить его на голосовании.
 
 [img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. Поиск (%d с)[/b]
 [center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
@@ -268,24 +274,26 @@ Classe les meilleurs exposés (pas le tien) et désigne celui que tu penses êtr
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 Ларпер видит экраны всех игроков и запускает в них хаки: всплывающие окна, капчи, гравитация... Держись. В последние %d секунд ларпер получает свой ПК, узнаёт предмет и доступ к Википедии. А дальше — импровизация.
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Доклады (по %d с)[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Доклады (по %d с)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-По очереди все выходят на сцену и рассказывают о своём предмете. Докладчик может рисовать маркерами на большом экране (клавиши 1–8). Зрители реагируют вживую.
+По очереди все выходят на сцену конференц-зала и рассказывают о своём предмете. Докладчик может рисовать маркерами на большом экране (клавиши 1–8) и подглядывать в заметки на телефоне (F). Зрители могут встать и освистать его: зажми Q, чтобы выбрать помидор, розу, бумажный шарик или банан, и брось его левой кнопкой мыши. Перед первым докладом колесо выбирает событие на весь раунд: VPN ON (анонимные голоса пришельцев), Hear no Larp (докладчик ничего не слышит), Closed Book (без заметок) или Bonus Points! (двойные очки).
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Голосование[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Голосование[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
-Расставь лучшие доклады по местам (кроме своего) и укажи, кто, по-твоему, ларпер.
+Расставь лучшие доклады по местам (кроме своего) и укажи, кто, по-твоему, ларпер. Обвинённый тобой игрок также получает твоё 3-е место.
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/trophy.svg[/img]  [b]Очки[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Очки[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
 • Твой доклад на 1-м / 2-м / 3-м месте у голосующего: %d / %d / %d
-• Раскрыть ларпера: %d
-• Ларпер: %d за каждого обманутого игрока, +%d если его раскрыли меньше половины
+• Разоблачить ларпера: %d
+• Ларпер: %d за каждого обманутого игрока, +%d если его разоблачили меньше половины
+• Бонусные звёзды в конце игры: 3 случайные награды за то, что вы делали (больше всего 1-х мест, взломов, попаданий в голову...), по +%d, при ничьей получают все
+Зажми Tab, чтобы увидеть таблицу лидеров.
 
-Раундов: %d, игроков: от %d до %d. Побеждает набравший больше всех очков.","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+Раундов: %d, игроков: от %d до %d. Побеждает набравший больше всех очков. Очки превращаются в опыт: повышай уровень и открывай шляпы (нажми на свой профиль в главном меню).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]El juego[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
-Todos reciben la misma temática y su propio tema. Investígalo y luego da una charla corta sobre él en el escenario. Pero un jugador es el [b]larper[/b]: no tiene tema y pasa la investigación saboteando a los demás.
+Todos reciben la misma temática y su propio tema. Investígalo y luego da una charla corta sobre él en el escenario. Pero un jugador es el [b]larper[/b]: no tiene tema y pasa la investigación saboteando a los demás. Es un juego de deducción social: nadie sabe quién es el larper, así que observa, escucha y debatidlo (el chat de voz está siempre activo) para desenmascararlo en la votación.
 
 [img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. Investigación (%d s)[/b]
 [center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
@@ -295,24 +303,26 @@ Usa el navegador de tu PC para informarte sobre tu tema. Wikipedia está bloquea
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 El larper ve las pantallas de todos y les lanza hacks: ventanas emergentes, captchas, gravedad... Aguanta. En los últimos %d segundos, el larper recupera su PC, descubre su tema y tiene Wikipedia. Luego le toca improvisar.
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Charlas (%d s cada una)[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Charlas (%d s cada una)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Uno a uno, todos suben al escenario a presentar su tema. El ponente puede dibujar en la pantalla gigante con rotuladores (teclas 1 a 8). El público reacciona en directo.
+Uno a uno, todos suben al escenario del auditorio a presentar su tema. El ponente puede dibujar en la pantalla gigante con rotuladores (teclas 1 a 8) y mirar sus notas en el móvil (F). El público puede levantarse y abuchear: mantén Q para elegir un tomate, una rosa, una bola de papel o un plátano, y haz clic izquierdo para lanzarlo. Antes de la primera charla, una ruleta elige un evento para toda la ronda: VPN ON (voces alienígenas anónimas), Hear no Larp (el ponente está sordo), Closed Book (sin notas) o Bonus Points! (puntos dobles).
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Votación[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Votación[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
-Ordena las mejores charlas (no la tuya) y señala quién crees que era el larper.
+Ordena las mejores charlas (no la tuya) y señala quién crees que era el larper. El jugador al que acusas cuenta también como tu 3.er puesto.
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/trophy.svg[/img]  [b]Puntos[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Puntos[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
-• Tu charla en 1.º / 2.º / 3.º puesto para un votante: %d / %d / %d
-• Pillar al larper: %d
-• Larper: %d por cada jugador engañado, +%d si menos de la mitad lo pilló
+• Tu charla en 1.º / 2.º / 3.er puesto para un votante: %d / %d / %d
+• Desenmascarar al larper: %d
+• Larper: %d por cada jugador engañado, +%d si menos de la mitad lo descubrió
+• Estrellas extra al final de la partida: 3 premios al azar según lo que hiciste (más primeros puestos, más hackeos, más tiros a la cabeza...), +%d cada uno, en caso de empate ganan todos
+Mantén Tab para ver la clasificación en directo.
 
-%d rondas, de %d a %d jugadores. Gana la puntuación más alta.","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+%d rondas, de %d a %d jugadores. Gana la puntuación más alta. Tu puntuación se convierte en XP: sube de nivel para desbloquear sombreros (haz clic en tu perfil en el menú principal).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]O jogo[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
-Todo mundo recebe o mesmo tema e um assunto próprio. Pesquise e depois faça uma apresentação curta no palco. Mas um jogador é o [b]larper[/b]: ele não recebe assunto e passa a pesquisa sabotando os outros.
+Todo mundo recebe o mesmo tema e um assunto próprio. Pesquise e depois faça uma apresentação curta no palco. Mas um jogador é o [b]larper[/b]: ele não recebe assunto e passa a pesquisa sabotando os outros. É um jogo de dedução social: ninguém sabe quem é o larper, então observe, escute e discuta (o chat de voz fica sempre ligado) para desmascará-lo na votação.
 
 [img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. Pesquisa (%d s)[/b]
 [center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
@@ -322,24 +332,26 @@ Use o navegador do seu PC para aprender sobre o seu assunto. A Wikipédia está 
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 O larper vê a tela de todo mundo e dispara hacks: pop-ups, captchas, gravidade... Aguente firme. Nos últimos %d segundos, o larper recupera o PC, descobre o assunto dele e ganha a Wikipédia. Aí é improvisar.
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Apresentações (%d s cada)[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Apresentações (%d s cada)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Um por um, todos sobem ao palco para apresentar o assunto. Quem apresenta pode desenhar no telão com canetinhas (teclas 1 a 8). A plateia reage ao vivo.
+Um por um, todos sobem ao palco do auditório para apresentar o assunto. Quem apresenta pode desenhar no telão com canetinhas (teclas 1 a 8) e conferir as anotações no celular (F). A plateia pode se levantar e zoar: segure Q para escolher um tomate, uma rosa, uma bolinha de papel ou uma banana, e clique com o esquerdo para jogar. Antes da primeira apresentação, uma roleta sorteia um evento para a rodada toda: VPN ON (vozes alienígenas anônimas), Hear no Larp (quem apresenta fica surdo), Closed Book (sem anotações) ou Bonus Points! (pontos em dobro).
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Votação[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Votação[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
-Classifique as melhores apresentações (menos a sua) e aponte quem você acha que era o larper.
+Classifique as melhores apresentações (menos a sua) e aponte quem você acha que era o larper. Quem você acusa também conta como o seu 3º lugar.
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/trophy.svg[/img]  [b]Pontos[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Pontos[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
-• Sua apresentação em 1º / 2º / 3º para um votante: %d / %d / %d
-• Pegar o larper: %d
-• Larper: %d por jogador enganado, +%d se menos da metade o pegou
+• Sua apresentação em 1º / 2º / 3º para um eleitor: %d / %d / %d
+• Desmascarar o larper: %d
+• Larper: %d por jogador enganado, +%d se menos da metade o desmascarou
+• Estrelas bônus no fim da partida: 3 prêmios sorteados pelo que você fez (mais primeiros lugares, mais hacks, mais tiros na cabeça...), +%d cada, empates ganham todos
+Segure Tab para ver a classificação ao vivo.
 
-%d rodadas, de %d a %d jogadores. Vence a maior pontuação.","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+%d rodadas, de %d a %d jogadores. Vence a maior pontuação. Sua pontuação vira XP: suba de nível para desbloquear chapéus (clique no seu perfil no menu principal).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]Das Spiel[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
-Alle bekommen dasselbe Thema und ein eigenes Stichwort. Recherchiere dazu und halte dann einen kurzen Vortrag auf der Bühne. Aber ein Spieler ist der [b]Larper[/b]: Er bekommt kein Stichwort und sabotiert während der Recherche alle anderen.
+Alle bekommen dasselbe Thema und ein eigenes Stichwort. Recherchiere dazu und halte dann einen kurzen Vortrag auf der Bühne. Aber ein Spieler ist der [b]Larper[/b]: Er bekommt kein Stichwort und sabotiert während der Recherche alle anderen. Es ist ein Social-Deduction-Spiel: Niemand weiß, wer der Larper ist, also beobachte, hör zu und diskutiere (der Sprachchat ist immer an), um ihn bei der Abstimmung zu entlarven.
 
 [img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. Recherche (%d s)[/b]
 [center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
@@ -349,24 +361,26 @@ Nutze den Browser auf deinem PC, um mehr über dein Stichwort zu erfahren. Wikip
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 Der Larper sieht alle Bildschirme und schießt Hacks auf sie ab: Pop-ups, Captchas, Schwerkraft... Halt durch. In den letzten %d Sekunden bekommt der Larper seinen PC zurück, erfährt sein Stichwort und darf Wikipedia nutzen. Danach muss er improvisieren.
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Vorträge (je %d s)[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Vorträge (je %d s)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Nacheinander gehen alle auf die Bühne und stellen ihr Stichwort vor. Der Vortragende kann mit Markern auf die Leinwand malen (Tasten 1 bis 8). Das Publikum reagiert live.
+Nacheinander gehen alle auf die Bühne des Konferenzsaals und stellen ihr Stichwort vor. Der Vortragende kann mit Markern auf die Leinwand malen (Tasten 1 bis 8) und seine Notizen auf dem Handy nachlesen (F). Das Publikum kann aufstehen und dazwischenfunken: Halte Q, um eine Tomate, eine Rose, eine Papierkugel oder eine Banane zu wählen, und wirf das Ding mit der linken Maustaste. Vor dem ersten Vortrag lost ein Glücksrad ein Ereignis für die ganze Runde aus: VPN ON (anonyme Alien-Stimmen), Hear no Larp (der Vortragende ist taub), Closed Book (keine Notizen) oder Bonus Points! (doppelte Punkte).
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Abstimmung[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Abstimmung[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
-Ordne die besten Vorträge (nicht deinen eigenen) und tippe, wer der Larper war.
+Ordne die besten Vorträge (nicht deinen eigenen) und tippe, wer der Larper war. Wen du beschuldigst, der zählt auch als dein 3. Platz.
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/trophy.svg[/img]  [b]Punkte[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Punkte[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
 • Dein Vortrag auf Platz 1 / 2 / 3 bei einem Wähler: %d / %d / %d
 • Den Larper entlarven: %d
 • Larper: %d pro getäuschtem Spieler, +%d wenn weniger als die Hälfte ihn entlarvt hat
+• Bonussterne am Spielende: 3 zufällige Auszeichnungen für das, was du getan hast (meiste 1. Plätze, meiste Hacks, meiste Kopftreffer...), je +%d, bei Gleichstand gewinnen alle
+Halte Tab für die Live-Rangliste.
 
-%d Runden, %d bis %d Spieler. Die höchste Punktzahl gewinnt.","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+%d Runden, %d bis %d Spieler. Die höchste Punktzahl gewinnt. Deine Punkte werden zu XP: Steig im Level auf, um Hüte freizuschalten (klick im Hauptmenü auf dein Profil).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]ゲームの流れ[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
-全員に同じテーマと、それぞれ別の題材が配られます。題材を調べて、ステージで短い発表をしましょう。ただし1人は[b]ニセモノ[/b]：題材をもらえず、調べる時間に他のみんなを妨害します。
+全員に同じテーマと、それぞれ別の題材が配られます。題材を調べて、ステージで短い発表をしましょう。ただし1人は[b]ニセモノ[/b]：題材をもらえず、調べる時間に他のみんなを妨害します。これは正体隠匿の推理ゲーム。誰がニセモノかは誰にもわかりません。よく見て、よく聞いて、話し合おう（ボイスチャットは常にオン）。投票で正体を暴こう。
 
 [img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. 調べもの（%d 秒）[/b]
 [center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
@@ -376,24 +390,26 @@ PCのブラウザで自分の題材を調べよう。ウィキペディアはブ
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 ニセモノは全員の画面を覗き、ハックを仕掛けます：ポップアップ、キャプチャ、重力……耐えよう。最後の %d 秒でニセモノはPCを取り戻し、自分の題材を知り、ウィキペディアも使えます。あとはアドリブ勝負。
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. 発表（各 %d 秒）[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]3. 発表（各 %d 秒）[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-1人ずつステージに上がって題材を発表します。発表者はマーカーで大画面に絵を描けます（キー1〜8）。観客はリアルタイムで反応します。
+1人ずつ会議ホールのステージに上がって題材を発表します。発表者はマーカーで大画面に絵を描けて（キー1〜8）、スマホでメモも見られます（F）。観客は立ち上がってヤジを飛ばせます：Q 長押しでトマト、バラ、紙くず、バナナを選び、左クリックで投げよう。最初の発表の前にルーレットが回り、そのラウンド全体のイベントが決まります：VPN ON（匿名の宇宙人声）、Hear no Larp（発表者は何も聞こえない）、Closed Book（メモなし）、Bonus Points!（得点2倍）。
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. 投票[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. 投票[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
-よかった発表を順位づけし（自分以外）、ニセモノだと思う人を指名しよう。
+よかった発表を順位づけし（自分以外）、ニセモノだと思う人を指名しよう。指名した人はあなたの3位としても数えられます。
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/trophy.svg[/img]  [b]得点[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]得点[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
-• あなたの発表が投票者に1位 / 2位 / 3位に選ばれる：%d / %d / %d
+• 投票者による発表の1位／2位／3位：%d / %d / %d
 • ニセモノを見破る：%d
-• ニセモノ：だませたプレイヤー1人につき %d、見破った人が半数未満なら +%d
+• ニセモノ：だました人1人につき %d、見破った人が半分未満なら +%d
+• ゲーム終了時のボーナススター：プレイ内容からランダムに3つの賞（1位票最多、ハック最多、ヘッドショット最多…）、各 +%d、同点なら全員獲得
+Tab 長押しでリアルタイムのランキングを表示。
 
-%d ラウンド、%d〜%d 人。最高得点の人の勝ち。","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+%d ラウンド、%d〜%d 人。最高得点の人の勝ち。得点は経験値になります。レベルを上げて帽子を解放しよう（メインメニューで自分のプロフィールをクリック）。","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]Gra[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
-Wszyscy dostają ten sam temat i własne hasło. Poszukaj o nim informacji, a potem wygłoś na scenie krótkie wystąpienie. Ale jeden gracz jest [b]larperem[/b]: nie dostaje hasła i cały czas na szukanie spędza na sabotowaniu innych.
+Wszyscy dostają ten sam temat i własne hasło. Poszukaj o nim informacji, a potem wygłoś na scenie krótkie wystąpienie. Ale jeden gracz jest [b]larperem[/b]: nie dostaje hasła i cały czas na szukanie spędza na sabotowaniu innych. To gra z dedukcją społeczną: nikt nie wie, kto jest larperem, więc obserwuj, słuchaj i dyskutuj (czat głosowy jest zawsze włączony), żeby zdemaskować go w głosowaniu.
 
 [img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. Szukanie (%d s)[/b]
 [center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
@@ -403,24 +419,26 @@ Użyj przeglądarki na swoim PC, żeby dowiedzieć się czegoś o haśle. Wikipe
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 Larper widzi ekrany wszystkich i odpala w nich hacki: wyskakujące okienka, captche, grawitację... Trzymaj się. W ostatnich %d sekundach larper odzyskuje PC, poznaje swoje hasło i dostaje Wikipedię. Potem musi improwizować.
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Wystąpienia (po %d s)[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Wystąpienia (po %d s)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Po kolei każdy wchodzi na scenę i przedstawia swoje hasło. Mówca może rysować markerami po wielkim ekranie (klawisze 1–8). Publiczność reaguje na żywo.
+Po kolei każdy wchodzi na scenę sali konferencyjnej i przedstawia swoje hasło. Mówca może rysować markerami po wielkim ekranie (klawisze 1–8) i zerkać na notatki w telefonie (F). Publiczność może wstać i przeszkadzać: przytrzymaj Q, żeby wybrać pomidora, różę, papierową kulkę albo banana, i rzuć lewym przyciskiem myszy. Przed pierwszym wystąpieniem koło losuje zdarzenie na całą rundę: VPN ON (anonimowe głosy kosmitów), Hear no Larp (mówca nic nie słyszy), Closed Book (bez notatek) albo Bonus Points! (podwójne punkty).
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Głosowanie[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Głosowanie[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
-Uszereguj najlepsze wystąpienia (nie swoje) i wskaż, kto twoim zdaniem był larperem.
+Uszereguj najlepsze wystąpienia (nie swoje) i wskaż, kto twoim zdaniem był larperem. Oskarżony gracz liczy się też jako twoje 3. miejsce.
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/trophy.svg[/img]  [b]Punkty[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Punkty[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
 • Twoje wystąpienie na 1. / 2. / 3. miejscu u głosującego: %d / %d / %d
 • Zdemaskowanie larpera: %d
 • Larper: %d za każdego oszukanego gracza, +%d jeśli zdemaskowała go mniej niż połowa
+• Gwiazdki bonusowe na koniec gry: 3 losowe nagrody za to, co robiłeś (najwięcej 1. miejsc, hacków, trafień w głowę...), po +%d, przy remisie wygrywają wszyscy
+Przytrzymaj Tab, żeby zobaczyć ranking na żywo.
 
-Rund: %d, graczy: od %d do %d. Wygrywa najwyższy wynik.","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+Rund: %d, graczy: od %d do %d. Wygrywa najwyższy wynik. Twój wynik zamienia się w XP: awansuj, żeby odblokować kapelusze (kliknij swój profil w menu głównym).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]게임 소개[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
-모두가 같은 테마와 각자의 주제를 받습니다. 주제를 조사한 뒤 무대에서 짧게 발표하세요. 하지만 한 명은 [b]가짜[/b]입니다. 가짜는 주제를 받지 못하고, 조사 시간 동안 다른 사람들을 방해합니다.
+모두가 같은 테마와 각자의 주제를 받습니다. 주제를 조사한 뒤 무대에서 짧게 발표하세요. 하지만 한 명은 [b]가짜[/b]입니다. 가짜는 주제를 받지 못하고, 조사 시간 동안 다른 사람들을 방해합니다. 이 게임은 소셜 추리 게임입니다. 누가 가짜인지 아무도 모르니, 잘 보고 잘 듣고 이야기를 나눠(음성 채팅은 항상 켜져 있음) 투표에서 정체를 밝혀내세요.
 
 [img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. 조사 (%d초)[/b]
 [center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
@@ -430,21 +448,23 @@ PC의 브라우저로 주제를 알아보세요. 위키백과는 차단되어 �
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 가짜는 모두의 화면을 보며 해킹을 날립니다: 팝업, 캡차, 중력... 버티세요. 마지막 %d초가 되면 가짜는 PC를 되찾고, 자기 주제를 알게 되며, 위키백과도 쓸 수 있습니다. 그다음은 즉흥 연기!
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. 발표 (각 %d초)[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]3. 발표 (각 %d초)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-한 명씩 무대에 올라 주제를 발표합니다. 발표자는 마커로 대형 스크린에 그림을 그릴 수 있습니다(키 1~8). 관객은 실시간으로 반응합니다.
+한 명씩 강연장 무대에 올라 주제를 발표합니다. 발표자는 마커로 대형 스크린에 그림을 그리고(키 1~8) 휴대폰으로 메모를 볼 수 있습니다(F). 관객은 일어나서 야유할 수 있습니다: Q를 누른 채 토마토, 장미, 종이 뭉치 또는 바나나를 고르고 좌클릭으로 던지세요. 첫 발표 전에 룰렛이 돌아 라운드 전체의 이벤트를 고릅니다: VPN ON(익명 외계인 목소리), Hear no Larp(발표자는 아무것도 못 들음), Closed Book(메모 없음), Bonus Points!(점수 2배).
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. 투표[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. 투표[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
-최고의 발표 순위를 매기고(자기 발표 제외), 가짜라고 생각하는 사람을 지목하세요.
+최고의 발표 순위를 매기고(자기 발표 제외), 가짜라고 생각하는 사람을 지목하세요. 지목한 사람은 내 3위로도 계산됩니다.
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/trophy.svg[/img]  [b]점수[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]점수[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
-• 투표자가 내 발표를 1위 / 2위 / 3위로 선택: %d / %d / %d
-• 가짜 잡기: %d
-• 가짜: 속인 플레이어 1명당 %d, 절반 미만에게 들키면 +%d
+• 투표자가 내 발표를 1위 / 2위 / 3위로 뽑으면: %d / %d / %d
+• 가짜 찾아내기: %d
+• 가짜: 속인 플레이어 1명당 %d, 절반 미만이 찾아내면 +%d
+• 게임 종료 보너스 별: 플레이 내용에 따라 무작위 3개 상(1위 표 최다, 해킹 최다, 헤드샷 최다...), 각 +%d, 동점이면 모두 획득
+Tab을 누르고 있으면 실시간 순위표가 보입니다.
 
-%d라운드, %d~%d명. 최고 점수가 승리합니다."
+%d라운드, %d~%d명. 최고 점수가 승리합니다. 점수는 경험치가 됩니다: 레벨을 올려 모자를 잠금 해제하세요(메인 메뉴에서 내 프로필 클릭)."
 Settings,Paramètres,设置,Настройки,Ajustes,Configurações,Einstellungen,設定,Ustawienia,설정
 Language,Langue,语言,Язык,Idioma,Idioma,Sprache,言語,Język,언어
 Music,Musique,音乐,Музыка,Música,Música,Musik,音楽,Muzyka,음악
@@ -477,5 +497,94 @@ USB stick,Clé USB,U盘,USB-флешка,Memoria USB,Pendrive,USB-Stick,USBメ�
 Speaker,Enceinte,音箱,Колонка,Altavoz,Caixa de som,Lautsprecher,スピーカー,Głośnik,스피커
 Knocked out!,K.-O. !,被击倒了！,Нокаут!,¡Noqueado!,Nocauteado!,K.O.!,ノックアウト！,Znokautowany!,녹다운!
 Stapled! Mash %s to break free (%d),Agrafé ! Martèle %s pour te libérer (%d),被钉住了！狂按 %s 挣脱（%d）,Пришпилен! Жми %s чтобы вырваться (%d),¡Grapado! Machaca %s para soltarte (%d),Grampeado! Aperte %s sem parar para se soltar (%d),Festgetackert! Hämmere auf %s um dich zu befreien (%d),ホッチキス留め！%s連打で脱出（%d）,Przyszpilony! Wciskaj %s by się uwolnić (%d),고정됨! %s 연타로 탈출 (%d)
+Hands,Mains nues,空手,Пустые руки,Manos vacías,Mãos vazias,Leere Hände,素手,Puste ręce,맨손
 Paste a YouTube link,Colle un lien YouTube,粘贴 YouTube 链接,Вставь ссылку YouTube,Pega un enlace de YouTube,Cole um link do YouTube,Füge einen YouTube-Link ein,YouTubeのリンクを貼り付け,Wklej link do YouTube,YouTube 링크 붙여넣기
 Play,Lancer,播放,Играть,Reproducir,Tocar,Abspielen,再生,Odtwórz,재생
+Stop,Arrêter,停止,Стоп,Detener,Parar,Stoppen,停止,Zatrzymaj,정지
+Chef's toque,Toque de chef,厨师帽,Поварской колпак,Gorro de chef,Chapéu de chef,Kochmütze,コック帽,Czapka kucharska,요리사 모자
+Cowboy hat,Chapeau de cowboy,牛仔帽,Ковбойская шляпа,Sombrero vaquero,Chapéu de caubói,Cowboyhut,カウボーイハット,Kapelusz kowbojski,카우보이 모자
+Pirate tricorn,Tricorne de pirate,海盗三角帽,Пиратская треуголка,Tricornio pirata,Tricórnio pirata,Piraten-Dreispitz,海賊の三角帽,Piracki trikorn,해적 삼각모
+Detective cap,Casquette de détective,侦探帽,Шапка сыщика,Gorra de detective,Boné de detetive,Detektivmütze,探偵帽,Czapka detektywa,탐정 모자
+Viking helmet,Casque de viking,维京头盔,Шлем викинга,Casco vikingo,Capacete viking,Wikingerhelm,バイキングヘルメット,Hełm wikinga,바이킹 투구
+Witch hat,Chapeau de sorcière,女巫帽,Шляпа ведьмы,Sombrero de bruja,Chapéu de bruxa,Hexenhut,魔女の帽子,Kapelusz czarownicy,마녀 모자
+Wizard hat,Chapeau de magicien,巫师帽,Шляпа волшебника,Sombrero de mago,Chapéu de mago,Zauberhut,魔法使いの帽子,Kapelusz czarodzieja,마법사 모자
+Halo,Auréole,光环,Нимб,Aureola,Auréola,Heiligenschein,天使の輪,Aureola,후광
+Level %d,Niveau %d,等级 %d,Уровень %d,Nivel %d,Nível %d,Level %d,レベル %d,Poziom %d,레벨 %d
+"locked, level %d","verrouillé, niveau %d","未解锁，等级 %d","закрыто, уровень %d","bloqueado, nivel %d","bloqueado, nível %d","gesperrt, Level %d","ロック中、レベル %d","zablokowany, poziom %d","잠김, 레벨 %d"
+%d XP to the next level,%d XP avant le niveau suivant,距下一级还差 %d XP,%d XP до следующего уровня,%d XP para el siguiente nivel,%d XP para o próximo nível,%d XP bis zum nächsten Level,次のレベルまで %d XP,%d XP do następnego poziomu,다음 레벨까지 %d XP
+Max level,Niveau maximum,最高等级,Максимальный уровень,Nivel máximo,Nível máximo,Maximales Level,最大レベル,Maksymalny poziom,최대 레벨
+LEVEL UP,NIVEAU SUPÉRIEUR,升级了,НОВЫЙ УРОВЕНЬ,SUBES DE NIVEL,SUBIU DE NÍVEL,LEVEL AUFGESTIEGEN,レベルアップ,NOWY POZIOM,레벨 업
+EXPERIENCE,EXPÉRIENCE,经验,ОПЫТ,EXPERIENCIA,EXPERIÊNCIA,ERFAHRUNG,経験値,DOŚWIADCZENIE,경험치
++%d XP,+%d XP,+%d XP,+%d XP,+%d XP,+%d XP,+%d XP,+%d XP,+%d XP,+%d XP
+Beanie,Bonnet,毛线帽,Шапка,Gorro de lana,Gorro,Mütze,ニット帽,Czapka zimowa,비니
+Hard hat,Casque de chantier,安全帽,Строительная каска,Casco de obra,Capacete de obra,Bauhelm,ヘルメット,Kask budowlany,안전모
+Beret,Béret,贝雷帽,Берет,Boina,Boina,Baskenmütze,ベレー帽,Beret,베레모
+Graduation cap,Toque de diplômé,学位帽,Шапочка выпускника,Birrete,Capelo,Doktorhut,角帽,Biret absolwenta,학사모
+Santa hat,Bonnet de Noël,圣诞帽,Новогодний колпак,Gorro de Papá Noel,Gorro de Papai Noel,Weihnachtsmütze,サンタ帽,Czapka Mikołaja,산타 모자
+Bunny ears,Oreilles de lapin,兔耳朵,Заячьи ушки,Orejas de conejo,Orelhas de coelho,Hasenohren,うさ耳,Królicze uszy,토끼 귀
+Jester hat,Bonnet de bouffon,小丑帽,Шутовской колпак,Gorro de bufón,Chapéu de bobo,Narrenkappe,道化師の帽子,Czapka błazna,광대 모자
+Captain's cap,Casquette de capitaine,船长帽,Капитанская фуражка,Gorra de capitán,Quepe de capitão,Kapitänsmütze,船長帽,Czapka kapitana,선장 모자
+Unicorn horn,Corne de licorne,独角兽角,Рог единорога,Cuerno de unicornio,Chifre de unicórnio,Einhorn-Horn,ユニコーンの角,Róg jednorożca,유니콘 뿔
+Devil horns,Cornes de diable,恶魔角,Рожки дьявола,Cuernos de diablo,Chifres de diabo,Teufelshörner,悪魔の角,Diabelskie rogi,악마 뿔
+Mushroom,Champignon,蘑菇,Гриб,Seta,Cogumelo,Pilz,キノコ,Grzyb,버섯
+Rubber duck,Canard en plastique,橡皮鸭,Резиновая уточка,Patito de goma,Patinho de borracha,Quietscheente,ラバーダック,Gumowa kaczuszka,고무 오리
+Hat collection,Collection de chapeaux,帽子收藏,Коллекция шляп,Colección de sombreros,Coleção de chapéus,Hutsammlung,帽子コレクション,Kolekcja kapeluszy,모자 컬렉션
+Wear,Porter,戴上,Надеть,Ponerse,Usar,Aufsetzen,かぶる,Załóż,착용
+Wearing,Porté,已戴上,Надето,Puesto,Usando,Aufgesetzt,着用中,Założony,착용 중
+Unlocks at level %d,Débloqué au niveau %d,%d 级解锁,Открывается на уровне %d,Se desbloquea en el nivel %d,Desbloqueia no nível %d,Ab Level %d,レベル %d で解放,Odblokowanie na poziomie %d,레벨 %d에서 해금
+%d / %d hats,%d / %d chapeaux,%d / %d 顶帽子,%d / %d шляп,%d / %d sombreros,%d / %d chapéus,%d / %d Hüte,%d / %d 個の帽子,%d / %d kapeluszy,모자 %d / %d개
+Leaderboard,Classement,排行榜,Таблица лидеров,Clasificación,Classificação,Rangliste,ランキング,Ranking,순위표
+Microphone,Micro,麦克风,Микрофон,Micrófono,Microfone,Mikrofon,マイク,Mikrofon,마이크
+Mic gain,Gain du micro,麦克风增益,Усиление микрофона,Ganancia del micrófono,Ganho do microfone,Mikrofonverstärkung,マイクゲイン,Wzmocnienie mikrofonu,마이크 게인
+Voice volume,Volume des voix,语音音量,Громкость голосов,Volumen de voz,Volume das vozes,Sprachlautstärke,ボイス音量,Głośność głosów,음성 볼륨
+Reduced head bobbing,Balancement de tête réduit,减少镜头晃动,Меньше покачивания камеры,Menos balanceo de cabeza,Menos balanço da cabeça,Weniger Kopfwippen,頭の揺れを抑える,Mniejsze kołysanie głowy,머리 흔들림 줄이기
+System default,Par défaut du système,系统默认,Системное по умолчанию,Predeterminado del sistema,Padrão do sistema,Systemstandard,システムの既定,Domyślny systemowy,시스템 기본값
+VPN ON,VPN ON,VPN ON,VPN ON,VPN ON,VPN ON,VPN ON,VPN ON,VPN ON,VPN ON
+Hear no Larp,Hear no Larp,Hear no Larp,Hear no Larp,Hear no Larp,Hear no Larp,Hear no Larp,Hear no Larp,Hear no Larp,Hear no Larp
+Closed Book,Livre fermé,合上书本,Закрытая книга,Libro cerrado,Livro fechado,Buch zu,本を閉じて,Zamknięta książka,책을 덮어라
+Bonus Points!,Points bonus !,奖励分！,Бонусные очки!,¡Puntos extra!,Pontos bônus!,Bonuspunkte!,ボーナスポイント！,Punkty bonusowe!,보너스 점수!
+"Names hidden, colors mixed, alien voices","Noms cachés, couleurs mélangées, voix d'extraterrestres",隐藏名字、打乱颜色、外星人嗓音,"Имена скрыты, цвета перемешаны, голоса пришельцев","Nombres ocultos, colores mezclados, voces alienígenas","Nomes escondidos, cores trocadas, vozes alienígenas","Namen versteckt, Farben vertauscht, Alien-Stimmen",名前は非表示、色はシャッフル、宇宙人の声,"Ukryte imiona, pomieszane kolory, głosy kosmitów","이름 숨김, 색 섞임, 외계인 목소리"
+The speaker is deaf,L'orateur est sourd,演讲者听不见,Докладчик ничего не слышит,El ponente está sordo,Quem apresenta está surdo,Der Vortragende ist taub,発表者は何も聞こえない,Mówca nic nie słyszy,발표자는 아무것도 들을 수 없습니다
+Notes are hidden,Les notes sont cachées,笔记被隐藏了,Заметки скрыты,Las notas están ocultas,As anotações estão escondidas,Notizen sind versteckt,メモは非表示,Notatki są ukryte,메모가 숨겨졌습니다
+Points are worth double,Les points comptent double,得分翻倍,Очки удваиваются,Los puntos valen el doble,Os pontos valem o dobro,Punkte zählen doppelt,得点が2倍,Punkty liczą się podwójnie,점수가 두 배
+Bonus stars,Étoiles bonus,奖励星,Бонусные звёзды,Estrellas extra,Estrelas bônus,Bonussterne,ボーナススター,Gwiazdki bonusowe,보너스 별
+Crowd Favorite,Chouchou du public,人气王,Любимец публики,Favorito del público,Queridinho do público,Publikumsliebling,観客のお気に入り,Ulubieniec publiczności,관객의 사랑
+Most 1st-place votes,Le plus de votes en 1re place,获得最多第一名票,Больше всего голосов за 1-е место,Más votos al primer puesto,Mais votos em 1º lugar,Die meisten Stimmen für Platz 1,1位票が最多,Najwięcej głosów na 1. miejsce,1위 표 최다
+Sherlock,Sherlock,福尔摩斯,Шерлок,Sherlock,Sherlock,Sherlock,シャーロック,Sherlock,셜록
+Caught the larper the most times,A démasqué le larpeur le plus souvent,揪出冒牌货次数最多,Чаще всех разоблачал ларпера,Descubrió al larper más veces,Desmascarou o larper mais vezes,Hat den Larper am öftesten entlarvt,ニセモノを最も多く見破った,Najczęściej demaskował larpera,가짜를 가장 많이 찾아냄
+Most Wanted,Avis de recherche,头号嫌犯,Особо разыскиваемый,Más buscado,Mais procurado,Meistgesucht,最重要指名手配,Najbardziej poszukiwany,현상수배
+Accused the most while innocent,Le plus accusé alors qu'innocent,无辜却被指认最多,Чаще всех обвиняли без вины,El más acusado siendo inocente,O mais acusado sendo inocente,Am häufigsten unschuldig beschuldigt,無実なのに最も疑われた,Najczęściej oskarżany będąc niewinnym,무고한데 가장 많이 지목됨
+Wrong Tree,Fausse piste,找错人了,Не тот след,Pista falsa,Pista errada,Falsche Fährte,見当違い,Fałszywy trop,헛다리
+Accused innocent players the most,A accusé des innocents le plus souvent,指认无辜者最多,Чаще всех обвинял невиновных,Acusó a más inocentes,Acusou mais inocentes,Hat am häufigsten Unschuldige beschuldigt,無実の人を最も多く疑った,Najczęściej oskarżał niewinnych,무고한 사람을 가장 많이 지목함
+Master Larper,Maître larpeur,冒牌大师,Мастер ларпа,Maestro larper,Mestre larper,Meister-Larper,ニセモノの達人,Mistrz larpu,가짜의 달인
+Fooled the most players in one round,A dupé le plus de joueurs en une manche,单轮骗过最多玩家,Обманул больше всех игроков за раунд,Engañó a más jugadores en una ronda,Enganou mais jogadores em uma rodada,Hat in einer Runde die meisten getäuscht,1ラウンドで最も多くをだました,Oszukał najwięcej graczy w jednej rundzie,한 라운드에 가장 많이 속임
+Hacker Supreme,Hacker suprême,顶级黑客,Верховный хакер,Hacker supremo,Hacker supremo,Oberhacker,最強ハッカー,Najwyższy haker,최강 해커
+Sent the most hacks,A envoyé le plus de hacks,发动黑客攻击最多,Отправил больше всех взломов,Envió más hackeos,Enviou mais hacks,Hat die meisten Hacks geschickt,ハックを最も多く送った,Wysłał najwięcej hacków,해킹을 가장 많이 보냄
+Punching Bag,Souffre-douleur,出气筒,Груша для битья,Saco de boxeo,Saco de pancada,Prügelknabe,サンドバッグ,Worek treningowy,동네북
+Got hacked the most,Le plus hacké,被黑客攻击最多,Взламывали чаще всех,El más hackeado,O mais hackeado,Am häufigsten gehackt,最も多くハックされた,Najczęściej hakowany,가장 많이 해킹당함
+Sharpshooter,Tireur d'élite,神射手,Снайпер,Francotirador,Atirador de elite,Scharfschütze,狙撃の名手,Snajper,명사수
+Most headshots with thrown objects,Le plus de lancers en pleine tête,投掷爆头最多,Больше всех попаданий в голову,Más tiros a la cabeza,Mais tiros na cabeça,Die meisten Kopftreffer mit Wurfobjekten,投げ物のヘッドショット最多,Najwięcej trafień w głowę,투척 헤드샷 최다
+Tomato Magnet,Aimant à tomates,番茄磁铁,Магнит для помидоров,Imán de tomates,Ímã de tomates,Tomatenmagnet,トマト磁石,Magnes na pomidory,토마토 자석
+Got hit the most on stage,Le plus touché sur scène,在台上被砸最多,Больше всех получил на сцене,El más golpeado en el escenario,O mais atingido no palco,Auf der Bühne am häufigsten getroffen,ステージで最も多く当てられた,Najczęściej trafiany na scenie,무대에서 가장 많이 맞음
+Hopeless Romantic,Grand romantique,无可救药的浪漫,Безнадёжный романтик,Romántico empedernido,Romântico incurável,Hoffnungsloser Romantiker,筋金入りのロマンチスト,Niepoprawny romantyk,못 말리는 로맨티스트
+Threw the most roses,A lancé le plus de roses,扔玫瑰最多,Бросил больше всех роз,Lanzó más rosas,Jogou mais rosas,Hat die meisten Rosen geworfen,バラを最も多く投げた,Rzucił najwięcej róż,장미를 가장 많이 던짐
+Picasso,Picasso,毕加索,Пикассо,Picasso,Picasso,Picasso,ピカソ,Picasso,피카소
+Drew the most on the big screen,A le plus dessiné sur l'écran géant,在大屏幕上画得最多,Больше всех рисовал на экране,Dibujó más en la pantalla gigante,Desenhou mais no telão,Hat am meisten auf die Leinwand gemalt,大画面に最も多く描いた,Najwięcej rysował na ekranie,대형 스크린에 가장 많이 그림
+Speedrunner,Speedrunner,速通玩家,Спидраннер,Speedrunner,Speedrunner,Speedrunner,スピードランナー,Speedrunner,스피드러너
+Shortest talks,Exposés les plus courts,演讲最短,Самые короткие доклады,Charlas más cortas,Apresentações mais curtas,Die kürzesten Vorträge,最も短い発表,Najkrótsze wystąpienia,가장 짧은 발표
+Filibuster,Moulin à paroles,拖堂王,Флибустьер,Filibustero,Enrolador,Dauerredner,大演説家,Mówca bez końca,필리버스터
+Longest talks,Exposés les plus longs,演讲最长,Самые длинные доклады,Charlas más largas,Apresentações mais longas,Die längsten Vorträge,最も長い発表,Najdłuższe wystąpienia,가장 긴 발표
+Chatterbox,Pipelette,话痨,Болтун,Parlanchín,Tagarela,Plaudertasche,おしゃべり,Gaduła,수다쟁이
+Talked the most on voice chat,A le plus parlé au chat vocal,语音聊天说得最多,Больше всех говорил в голосовом чате,Habló más en el chat de voz,Falou mais no chat de voz,Hat im Sprachchat am meisten geredet,ボイスチャットで最も話した,Najwięcej mówił na czacie głosowym,음성 채팅에서 가장 많이 말함
+Players' topics,Sujets des joueurs,玩家的主题,Темы игроков,Temas de los jugadores,Temas dos jogadores,Themen der Spieler,プレイヤーのテーマ,Tematy graczy,플레이어 주제
+Write a topic,Écris un sujet,写一个主题,Напиши тему,Escribe un tema,Escreva um tema,Schreib ein Thema,テーマを書こう,Napisz temat,주제를 써 줘
+Someone else will have to present it,Quelqu'un d'autre devra le présenter,其他人将要讲解它,Её придётся представлять кому-то другому,Otra persona tendrá que presentarlo,Outra pessoa vai ter que apresentá-lo,Jemand anderes muss es vortragen,誰か他の人が発表することになる,Ktoś inny będzie musiał go przedstawić,다른 사람이 발표하게 돼
+Waiting for the others...,En attente des autres...,等待其他人...,Ждём остальных...,Esperando a los demás...,Aguardando os outros...,Warte auf die anderen...,他の人を待っています...,Czekanie na innych...,다른 사람을 기다리는 중...
+Press Enter to send,Appuie sur Entrée pour envoyer,按回车键发送,"Нажми Enter, чтобы отправить",Pulsa Intro para enviar,Aperte Enter para enviar,Drück Enter zum Senden,Enterで送信,"Naciśnij Enter, aby wysłać",Enter를 눌러 보내기
+Players write the topics,Les joueurs écrivent les sujets,由玩家写主题,Игроки пишут темы,Los jugadores escriben los temas,Os jogadores escrevem os temas,Die Spieler schreiben die Themen,プレイヤーがテーマを書く,Gracze piszą tematy,플레이어가 주제를 쓴다
+"Before each round, everyone writes a topic that goes to someone else at random.","Avant chaque manche, chacun écrit un sujet qui est donné au hasard à un autre joueur.",每轮开始前，每个人写一个主题，随机分给另一名玩家。,"Перед каждым раундом каждый пишет тему, которая случайно достаётся другому игроку.","Antes de cada ronda, cada uno escribe un tema que se le da al azar a otro jugador.","Antes de cada rodada, cada um escreve um tema que vai para outro jogador ao acaso.","Vor jeder Runde schreibt jeder ein Thema, das zufällig an jemand anderen geht.",各ラウンドの前に、全員がテーマを書き、ランダムに他の人に渡される。,"Przed każdą rundą każdy pisze temat, który losowo trafia do innego gracza.","각 라운드 전에 모두가 주제를 쓰고, 무작위로 다른 사람에게 주어져."
+Writing topics,Écriture des sujets,写主题,Написание тем,Escribir los temas,Escrever os temas,Themen schreiben,テーマを書く時間,Pisanie tematów,주제 쓰기
+I'm ready,Je suis prêt,我准备好了,Я готов,Estoy listo,Estou pronto,Ich bin bereit,準備OK,Jestem gotowy,준비됐어
+ready,prêt,已准备,готов,listo,pronto,bereit,準備OK,gotowy,준비됨
+Starting in %d...,Lancement dans %d...,%d 秒后开始...,Старт через %d...,Empieza en %d...,Começando em %d...,Start in %d...,%d秒後に開始...,Start za %d...,%d초 후 시작...
+Waiting for everyone to be ready,On attend que tout le monde soit prêt,等待所有人准备好,"Ждём, пока все будут готовы",Esperando a que todos estén listos,Esperando todo mundo ficar pronto,"Warte, bis alle bereit sind",全員の準備を待っています,"Czekanie, aż wszyscy będą gotowi",모두 준비될 때까지 기다리는 중

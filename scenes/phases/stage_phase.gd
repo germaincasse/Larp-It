@@ -76,18 +76,12 @@ var _last_sent_move: Array = []
 var _item := 0
 var _step_distance := 0.0
 var _throw_ready_at := 0
-var _projectiles: Array[Projectile] = []
 
-## Objets de l'aile de bureaux (Items) : la boule de bowling vole comme un objet lance.
-var _bowling: ThrowableDef
-## id du joueur -> { "kind": "down" (a terre) ou "stapled" (agrafe), "until": ms ou -1 }.
-var _status: Dictionary = {}
-var _staple_presses := 0
-var _status_label: Label
-var _url_dialog: PanelContainer
-var _url_edit: LineEdit
-var _speaker_prop: Node3D
-var _music_token := 0
+## Lancers : menu radial, objets en vol.
+var _fx: ItemEffects
+## Roue des evenements (TalkEvents) sur la carte d'annonce, et ce qu'elle a tire pour la manche.
+var _wheel: EventWheel
+var _event_label: Label
 
 ## id du joueur -> vrai s'il a son telephone sorti.
 var _phones_up: Dictionary = {}
@@ -124,10 +118,8 @@ func _ready() -> void:
 	Game.item_thrown.connect(_on_item_thrown)
 	Game.phone_updated.connect(_on_phone_updated)
 	_leave_button.pressed.connect(Net.leave)
-	Game.item_used.connect(_on_item_used)
-	Game.player_status.connect(_on_player_status)
-	Game.inventory_changed.connect(_on_inventory_changed)
-	_build_item_ui()
+	_build_item_fx()
+	_build_wheel()
 	for slot in Net.MAX_PLAYERS:
 		var avatar := _seat_avatar(slot)
 		if avatar != null:
@@ -141,6 +133,10 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Sfx.stop_loop("marker_draw_loop")
+	# Hors de la salle, plus d'effet de la roue : voix normales, son remis.
+	AudioServer.set_bus_mute(0, false)
+	for id in Net.player_ids():
+		Voice.set_effect(id)
 
 
 # =============================================================================
@@ -152,11 +148,7 @@ func _apply_phase(phase: Game.Phase) -> void:
 	# Chaque expose commence telephones ranges et tout le monde a sa place.
 	_phones_up.clear()
 	_remote.clear()
-	_clear_projectiles()
-	for id: int in _status.keys():
-		_clear_status(id)
-	if Game.phase != Game.Phase.TALK_INTRO and Game.phase != Game.Phase.TALK:
-		_stop_music()
+	_fx.reset()
 	_walker.set_active(false)
 	_seated = false
 	for avatar: Avatar in _home:
@@ -171,16 +163,23 @@ func _apply_phase(phase: Game.Phase) -> void:
 	match phase:
 		Game.Phase.TALK_INTRO:
 			_intro_count.text = tr("TALK %d / %d") % [Game.talk_index + 1, Game.talk_count]
-			_intro_name.text = Net.player_name(Game.speaker_id)
-			_intro_name.add_theme_color_override("font_color", Net.player_color(Game.speaker_id))
+			_show_intro_name(Game.talk_index > 0 and TalkEvents.id_at(Game.round_event) == TalkEvents.VPN)
 			_intro_subject.text = Game.speaker_subject
 			_show_overview()
 			Sfx.play("applause", -10.0)
+			_event_label.text = ""
+			# La roue tourne une fois par manche, avant le premier expose ; ensuite seul l'effet s'affiche.
+			_wheel.visible = Game.talk_index == 0
+			if Game.talk_index == 0:
+				_wheel.spin_to(Game.round_event, maxf(Game.time_left - 2.0, 1.0))
+			else:
+				_wheel.show_at(Game.round_event)
 		Game.Phase.TALK:
 			_enter_play()
 		_:
 			_show_overview()
 	_refresh_avatars()
+	_apply_round_event()
 
 
 func _show_overview() -> void:
@@ -201,12 +200,13 @@ func _enter_play() -> void:
 		var spot := _stage.get_node_or_null("SpeakerSpot") as Node3D
 		var feet := spot.global_position if spot != null else Vector3.ZERO
 		_walker.set_active(true, feet, spot.global_rotation.y if spot != null else 0.0)
+		_update_local_avatar()
 		_move_camera(_walking_camera(), camera_move_time)
 	else:
 		_seat = _stage.get_node_or_null("Audience/Seat%d" % Net.player_slot(Net.local_id())) as Node3D
 		_seated = _seat != null
 		_anchor = _marker_transform("Audience/Seat%d/CameraPoint" % Net.player_slot(Net.local_id()))
-		_move_camera(_anchor, camera_move_time)
+		_move_camera(_seat_camera(), camera_move_time)
 	Input.mouse_mode = _grab_mode()
 
 
@@ -226,9 +226,23 @@ func _marker_transform(path: String) -> Transform3D:
 	return marker.global_transform if marker != null else _camera.global_transform
 
 
-## Camera a hauteur d'yeux du corps qui marche, tournee selon le regard.
+## Camera aux yeux du corps qui marche, tournee selon le regard. Balancement reduit
+## (Parametres) : les yeux fixes du corps, sans suivre la tete animee.
 func _walking_camera() -> Transform3D:
-	return Transform3D(Basis(Vector3.UP, _walker.yaw) * Basis(Vector3.RIGHT, _pitch), _walker.get_eye_position())
+	var eyes := _walker.get_eye_position() if Profile.reduced_bobbing else _eye_position(_walker.get_eye_position())
+	return Transform3D(Basis(Vector3.UP, _walker.yaw) * Basis(Vector3.RIGHT, _pitch), eyes)
+
+
+## Camera assise : orientation du CameraPoint du siege plus le regard, depuis les yeux de
+## son avatar assis.
+func _seat_camera() -> Transform3D:
+	return Transform3D(_anchor.basis * Basis(Vector3.UP, _yaw) * Basis(Vector3.RIGHT, _pitch), _eye_position(_anchor.origin))
+
+
+## Yeux de l'avatar du joueur local : la camera suit sa tete animee. `fallback` sans avatar.
+func _eye_position(fallback: Vector3) -> Vector3:
+	var own := _avatar_of(Net.local_id())
+	return own.get_eye_position() if own != null else fallback
 
 
 # =============================================================================
@@ -263,9 +277,12 @@ func _refresh_avatars() -> void:
 
 
 func _dress(avatar: Avatar, id: int) -> void:
-	avatar.player_color = Net.player_color(id)
-	avatar.display_name = Net.player_name(id)
-	avatar.set_hat(StringName(Net.player_hat(id)))
+	avatar.player_id = id
+	# VPN ON (roue des evenements) : pas de nom, la couleur d'un autre, pas de chapeau.
+	var vpn := TalkEvents.active(TalkEvents.VPN)
+	avatar.player_color = TalkEvents.vpn_colors(Net.player_ids(), Game.round_index).get(id, Net.player_color(id)) if vpn else Net.player_color(id)
+	avatar.display_name = "" if vpn else Net.player_name(id)
+	avatar.set_hat(&"" if vpn else StringName(Net.player_hat(id)))
 	avatar.emoji = Net.player_emoji(id)
 
 
@@ -386,7 +403,7 @@ func _sit_down() -> void:
 	var avatar := _avatar_of(Net.local_id())
 	if avatar != null:
 		_send_home(avatar)
-	_move_camera(_anchor, 0.35)
+	_move_camera(_seat_camera(), 0.35)
 
 
 # =============================================================================
@@ -398,6 +415,10 @@ func _sit_down() -> void:
 func _input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
 	if motion == null or Game.phase != Game.Phase.TALK or _view != View.PLAY:
+		return
+	if _fx.radial.is_open():
+		_fx.radial.feed(motion.relative)  # menu radial ouvert : la souris choisit, la camera ne bouge pas
+		get_viewport().set_input_as_handled()
 		return
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
@@ -413,11 +434,12 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if Game.phase != Game.Phase.TALK:
 		return
-	if _status_kind(Net.local_id()) == "stapled" and event.is_action_pressed(&"jump"):
-		_mash_staple()
+	if event.is_action_pressed(&"radial_menu") and not Game.is_local_speaker():
+		_fx.radial.open(_radial_entries(), _item)
 		return
-	if _status_kind(Net.local_id()) == "down":
-		return  # a terre : on ne fait rien d'autre que regarder
+	if event.is_action_released(&"radial_menu") and _fx.radial.is_open():
+		_select_item(_fx.radial.close())
+		return
 	var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if event.is_action_pressed(&"toggle_mouse"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if captured else Input.MOUSE_MODE_CAPTURED
@@ -426,7 +448,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and not captured:
 		Input.mouse_mode = _grab_mode()
 		return
-	if event.is_action_pressed(&"talk_phone"):
+	# Le clic droit sert a viser (action "aim") quand on tient de quoi viser ; Tab reste.
+	if event.is_action_pressed(&"talk_phone") and not (event.is_action(&"aim") and ItemEffects.can_aim(_hand())):
 		_toggle_phone()
 		return
 	# Telephone sorti : la molette fait defiler les notes.
@@ -454,11 +477,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif slot >= 0 and slot < Whiteboard.MARKER_COLORS.size():
 			_marker_color = slot
 			_hud.set_marker_color(slot)
-	elif event.is_action_pressed(&"talk_throw"):
-		if _item >= 4:
-			_use_item()
-		else:
-			_throw()
+	elif event.is_action_pressed(&"talk_throw") and not _fx.radial.is_open():
+		_throw()
 	elif event.is_action_pressed(&"talk_sit"):
 		if _can_sit():
 			_sit_down()
@@ -485,20 +505,15 @@ func _process(delta: float) -> void:
 	if mouse_free and _walker.wants_to_move() and DisplayServer.window_is_focused():
 		Input.mouse_mode = _grab_mode()
 	var in_control := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or _grab_mode() != Input.MOUSE_MODE_CAPTURED
-	# A terre, agrafe, ou en train de coller un lien : le corps ne bouge pas.
-	in_control = in_control and _status_kind(Net.local_id()).is_empty() and not _url_dialog.visible
 	_walker.controls_enabled = in_control
 	if _seated and in_control and _walker.wants_to_move():
 		_stand_up()
-	if _camera_tween == null or not _camera_tween.is_running():
-		if _seated:
-			_camera.global_transform = Transform3D(
-				_anchor.basis * Basis(Vector3.UP, _yaw) * Basis(Vector3.RIGHT, _pitch), _anchor.origin)
-		else:
-			_camera.global_transform = _walking_camera()
+	# L'avatar d'abord : la camera suit sa tete.
 	_update_local_avatar()
+	if _camera_tween == null or not _camera_tween.is_running():
+		_camera.global_transform = _seat_camera() if _seated else _walking_camera()
 	_update_remote_avatars(delta)
-	_update_status_effects()
+	_fx.update(_hand())
 	_play_steps(delta)
 	_hud.set_can_sit(_can_sit())
 	_move_timer -= delta
@@ -537,9 +552,7 @@ func _send_move() -> void:
 # =============================================================================
 
 func _select_item(index: int) -> void:
-	# 0 a 3 : objets lancables ; 4 a 7 : objets de l'inventaire (Game.inventory).
-	var valid := index < _items().size() if index < 4 else index - 4 < Game.inventory.size()
-	if index < 0 or not valid:
+	if index < 0 or index >= _items().size():
 		return
 	_item = index
 	_hud.set_item(index)
@@ -551,9 +564,12 @@ func _throw() -> void:
 	if definition == null or Time.get_ticks_msec() < _throw_ready_at:
 		return
 	_throw_ready_at = Time.get_ticks_msec() + int(throw_cooldown * 1000.0)
-	var aim := _camera.global_basis
-	var direction := (-aim.z).rotated(aim.x, deg_to_rad(definition.loft))
-	_launch_own(definition, _camera.global_transform * throw_offset, direction * definition.speed)
+	_launch_own(definition, _fx.throw_origin(), _fx.throw_direction(definition.loft) * definition.speed)
+
+
+## Ce que le joueur local a en main (voir ItemEffects.update) : un objet du catalogue.
+func _hand() -> StringName:
+	return ItemEffects.THROWABLE if _chosen_item() != null else &""
 
 
 ## (bots) Lance un objet au hasard sur l'orateur, depuis la place du joueur local.
@@ -566,7 +582,7 @@ func throw_at_speaker() -> void:
 	var definition := items[randi() % items.size()]
 	var origin := _camera.global_transform * throw_offset
 	var target := _speaker_avatar.get_eye_position() + Vector3(randf_range(-0.6, 0.6), randf_range(-0.9, 0.3), randf_range(-0.6, 0.6))
-	_launch_own(definition, origin, _lob(origin, target, definition))
+	_launch_own(definition, origin, ItemEffects.lob(origin, target, definition))
 
 
 ## Objets que le public peut lancer (catalogue de Game).
@@ -585,43 +601,26 @@ func _chosen_item() -> ThrowableDef:
 
 
 func _launch_own(definition: ThrowableDef, origin: Vector3, velocity: Vector3) -> void:
-	_spawn_projectile(Net.local_id(), definition, origin, velocity)
+	_fx.spawn_projectile(Net.local_id(), definition, origin, velocity)
 	Game.send_throw(definition.id, origin, velocity)
 
 
 func _on_item_thrown(player_id: int, item_id: StringName, origin: Vector3, velocity: Vector3) -> void:
 	var definition: ThrowableDef = Game.throwables.find(item_id) if Game.throwables != null else null
 	if definition != null and Game.phase == Game.Phase.TALK:
-		_spawn_projectile(player_id, definition, origin, velocity)
-
-
-func _spawn_projectile(thrower: int, definition: ThrowableDef, origin: Vector3, velocity: Vector3) -> void:
-	if projectile_scene == null:
-		return
-	var targets: Array[Avatar] = []
-	for id in Net.player_ids():
-		var avatar := _avatar_of(id)
-		if id != thrower and avatar != null and avatar.visible:
-			targets.append(avatar)
-	var projectile := projectile_scene.instantiate() as Projectile
-	_projectile_root.add_child(projectile)
-	_projectiles.append(projectile)
-	projectile.landed.connect(_on_projectile_landed)
-	projectile.tree_exited.connect(func() -> void: _projectiles.erase(projectile))
-	projectile.launch(definition, origin, velocity, thrower, targets)
+		_fx.spawn_projectile(player_id, definition, origin, velocity)
 
 
 ## Un objet vient de toucher quelqu'un ou le decor. Une tomate en pleine tete fait reagir
 ## la salle ; si c'est la tete du joueur local, son ecran est barbouille un moment.
 func _on_projectile_landed(projectile: Projectile, avatar: Avatar, on_head: bool) -> void:
+	# L'hote fait voler tous les objets : il compte les coups pour les etoiles bonus.
+	if Net.is_host() and avatar != null and avatar.player_id != 0:
+		if on_head:
+			Game.add_stat(projectile.thrower_id, "head_hits")
+		if avatar.player_id == Game.speaker_id:
+			Game.add_stat(avatar.player_id, "speaker_hits")
 	var definition := projectile.definition
-	if definition == _bowling:
-		# Renverse par une boule de bowling : chacun annonce sa propre chute.
-		if avatar != null and avatar == _avatar_of(Net.local_id()) and _status_kind(Net.local_id()).is_empty():
-			Game.report_status("down", Items.BOWLING_STUN)
-		if avatar != null:
-			Sfx.play("crowd_gasp", gasp_volume_db)
-		return
 	if avatar == null or definition.splat == null:
 		return
 	if on_head:
@@ -633,26 +632,6 @@ func _on_projectile_landed(projectile: Projectile, avatar: Avatar, on_head: bool
 	projectile.hide()
 	if on_head and definition.face_splat_time > 0.0:
 		_hud.show_face_splat(definition.face_splat_color, definition.face_splat_time)
-
-
-func _clear_projectiles() -> void:
-	for projectile in _projectiles.duplicate():
-		if is_instance_valid(projectile):
-			projectile.queue_free()
-	_projectiles.clear()
-
-
-## Vitesse de depart qui fait retomber l'objet sur `target` (cloche basse). Si la cible est
-## hors de portee, part a 40 degres.
-func _lob(from: Vector3, target: Vector3, definition: ThrowableDef) -> Vector3:
-	var flat := Vector3(target.x - from.x, 0.0, target.z - from.z)
-	var reach := maxf(flat.length(), 0.01)
-	var rise := target.y - from.y
-	var pull: float = Projectile.GRAVITY * definition.gravity_scale
-	var speed: float = definition.speed
-	var under_root: float = pow(speed, 4.0) - pull * (pull * reach * reach + 2.0 * rise * speed * speed)
-	var angle := atan2(speed * speed - sqrt(under_root), pull * reach) if under_root >= 0.0 else deg_to_rad(40.0)
-	return flat.normalized() * cos(angle) * speed + Vector3.UP * sin(angle) * speed
 
 
 # =============================================================================
@@ -736,259 +715,69 @@ func _grab_mode() -> Input.MouseMode:
 
 
 # =============================================================================
-# Objets de l'aile de bureaux (Items) : touches 5 a 8, clic pour utiliser
+# Lancers (ItemEffects) et roue des evenements (TalkEvents)
 # =============================================================================
 
-func _build_item_ui() -> void:
-	_bowling = ThrowableDef.new()
-	_bowling.id = Items.BOWLING_BALL
-	_bowling.display_name = Items.display_name(Items.BOWLING_BALL)
-	_bowling.model = Items.model(Items.BOWLING_BALL)
-	_bowling.speed = 14.0
-	_bowling.gravity_scale = 1.0
-	_bowling.spin = 0.8
-	_bowling.loft = 3.0
-	_bowling.hit_sounds = ["thud_soft"]
-	_bowling.rolls = true
-	var layer := _hud.get_parent()
-	_status_label = Label.new()
-	_status_label.theme = _hud.theme
-	_status_label.theme_type_variation = &"BigWhite"
-	_status_label.add_theme_font_size_override("font_size", 44)
-	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_status_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_status_label.offset_top = 170.0
-	_status_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_status_label.hide()
-	layer.add_child(_status_label)
-	# Petite fenetre pour coller le lien YouTube de l'enceinte.
-	_url_dialog = PanelContainer.new()
-	_url_dialog.theme = _hud.theme
-	_url_dialog.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	_url_dialog.custom_minimum_size = Vector2(620, 0)
-	_url_dialog.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_url_dialog.grow_vertical = Control.GROW_DIRECTION_BOTH
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 12)
-	_url_dialog.add_child(box)
-	_url_edit = LineEdit.new()
-	_url_edit.placeholder_text = "Paste a YouTube link"
-	_url_edit.text_submitted.connect(func(_text: String) -> void: _submit_music())
-	box.add_child(_url_edit)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_END
-	box.add_child(row)
-	var cancel := Button.new()
-	cancel.text = "Cancel"
-	cancel.pressed.connect(_close_url_dialog)
-	row.add_child(cancel)
-	var play := Button.new()
-	play.text = "Play"
-	play.theme_type_variation = &"PrimaryButton"
-	play.pressed.connect(_submit_music)
-	row.add_child(play)
-	_url_dialog.hide()
-	layer.add_child(_url_dialog)
+func _build_item_fx() -> void:
+	_fx = ItemEffects.new()
+	_fx.phases = [Game.Phase.TALK]
+	_fx.camera = _camera
+	_fx.world = _projectile_root
+	_fx.projectile_scene = projectile_scene
+	_fx.throw_offset = throw_offset
+	_fx.avatar_of = _avatar_of
+	add_child(_fx)
+	_fx.setup(_hud.get_parent(), _hud.theme)
+	_fx.projectile_landed.connect(_on_projectile_landed)
 
 
-## L'objet choisi a disparu de l'inventaire : on revient aux objets lancables.
-func _on_inventory_changed() -> void:
-	if _item >= 4 and _item - 4 >= Game.inventory.size():
-		_select_item(0)
+## Choix du menu radial (touche maintenue) : les objets lancables.
+func _radial_entries() -> Array:
+	var entries: Array = []
+	var items := _items()
+	for i in items.size():
+		entries.append({"icon": items[i].icon, "name": tr(items[i].display_name), "index": i})
+	return entries
 
 
-## Clic avec un objet de l'inventaire en main.
-func _use_item() -> void:
-	var item: StringName = Game.inventory[_item - 4] if _item - 4 < Game.inventory.size() else &""
-	match item:
-		Items.GOLDEN_GUN, Items.STAPLER:
-			var target := _aimed_player(Items.GUN_RANGE if item == Items.GOLDEN_GUN else Items.CLOSE_RANGE)
-			if target == 0:
-				Sfx.play("ui_error")
-				return
-			Game.request_use(item, target)
-		Items.HELIUM, Items.SF6:
-			# Sur le joueur vise, ou sur soi-meme si on ne vise personne.
-			Game.request_use(item, _aimed_player(Items.CLOSE_RANGE))
-		Items.BOWLING_BALL:
-			# Sur quelqu'un : lobee pour tomber juste devant lui, dans l'axe, puis rouler dans ses
-			# jambes. Sur personne : droit devant.
-			var aim := _camera.global_basis
-			var origin := _camera.global_transform * throw_offset
-			var velocity := (-aim.z).rotated(aim.x, deg_to_rad(_bowling.loft)) * _bowling.speed
-			var target := _aimed_player(Items.GUN_RANGE)
-			if target != 0:
-				var feet := _avatar_of(target).global_position
-				var back := Vector3(origin.x - feet.x, 0.0, origin.z - feet.z).normalized()
-				velocity = _lob(origin, feet + back * 1.2, _bowling)
-			Game.request_use(item, 0, "%.3f,%.3f,%.3f,%.3f,%.3f,%.3f" % [origin.x, origin.y, origin.z, velocity.x, velocity.y, velocity.z])
-		Items.SPEAKER:
-			_url_edit.text = ""
-			_url_dialog.show()
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-			_url_edit.grab_focus()
+## Roue et texte de l'evenement, sous le sujet de la carte d'annonce.
+func _build_wheel() -> void:
+	var box := _intro_card.get_node("Panel/VBox") as VBoxContainer
+	_wheel = EventWheel.new()
+	box.add_child(_wheel)
+	_event_label = Label.new()
+	_event_label.theme_type_variation = &"BigWhite"
+	_event_label.add_theme_font_size_override("font_size", 40)
+	_event_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_event_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_event_label.custom_minimum_size = Vector2(0, 110)
+	box.add_child(_event_label)
+	_wheel.stopped.connect(func(index: int) -> void:
+		var event: Dictionary = TalkEvents.DEFS[index]
+		_event_label.text = "%s\n%s" % [tr(event["name"]), tr(event["text"])]
+		_event_label.add_theme_color_override("font_color", event["color"])
+		# VPN ON : le nom de l'orateur disparait des que la roue le revele.
+		if TalkEvents.id_at(index) == TalkEvents.VPN:
+			_show_intro_name(true)
+		Sfx.play("notify"))
 
 
-func _submit_music() -> void:
-	if Items.youtube_id(_url_edit.text).is_empty():
-		Sfx.play("ui_error")
-		return
-	Game.request_use(Items.SPEAKER, 0, _url_edit.text)
-	_close_url_dialog()
+func _show_intro_name(hidden: bool) -> void:
+	_intro_name.text = "???" if hidden else Net.player_name(Game.speaker_id)
+	_intro_name.add_theme_color_override("font_color", Color.WHITE if hidden else Net.player_color(Game.speaker_id))
 
 
-func _close_url_dialog() -> void:
-	_url_dialog.hide()
-	_url_edit.release_focus()
-	Input.mouse_mode = _grab_mode()
-
-
-## Le joueur que la camera vise, a moins de `max_range` metres (0 : personne).
-func _aimed_player(max_range: float) -> int:
-	var from := _camera.global_position
-	var to := from - _camera.global_basis.z * max_range
-	var best := 0
-	var best_distance := INF
+## Effets de l'evenement de la manche, appliques sur chaque machine pendant les exposes et
+## retires aux autres phases. Bonus Points est compte par l'hote au vote.
+func _apply_round_event() -> void:
+	# VPN ON : voix d'extraterrestre, tres grave ou tres aigue selon le joueur.
+	var vpn := TalkEvents.active(TalkEvents.VPN)
 	for id in Net.player_ids():
-		var avatar := _avatar_of(id)
-		if id == Net.local_id() or avatar == null or not avatar.visible:
-			continue
-		var hit := avatar.hit_by(from, to)
-		if hit.is_empty():
-			continue
-		var distance := from.distance_to(hit["position"])
-		if distance < best_distance:
-			best = id
-			best_distance = distance
-	return best
-
-
-## Effet d'un objet utilise par quelqu'un (l'hote a verifie qu'il l'avait).
-func _on_item_used(item: StringName, user_id: int, target_id: int, data: String) -> void:
-	if Game.phase != Game.Phase.TALK:
-		return
-	match item:
-		Items.GOLDEN_GUN:
-			Sfx.play("breakout_break", 0.0)
-			Sfx.play("crowd_gasp", gasp_volume_db)
-			_set_status(target_id, "down", Items.GUN_STUN)
-		Items.STAPLER:
-			Sfx.play("clicker_pop", 0.0)
-			_set_status(target_id, "stapled", -1.0)
-		Items.HELIUM, Items.SF6:
-			var who := target_id if target_id != 0 else user_id
-			Voice.set_pitch(who, Items.HELIUM_PITCH if item == Items.HELIUM else Items.SF6_PITCH, Items.GAS_TIME)
-			Sfx.play("popup", -6.0)
-		Items.BOWLING_BALL:
-			var v := data.split(",")
-			if v.size() != 6:
-				return
-			var origin := Vector3(v[0].to_float(), v[1].to_float(), v[2].to_float())
-			var velocity := Vector3(v[3].to_float(), v[4].to_float(), v[5].to_float())
-			if origin.is_finite() and velocity.is_finite() and origin.length() < Game.MAX_ROAM_DISTANCE:
-				_spawn_projectile(user_id, _bowling, origin, velocity.limit_length(Game.MAX_THROW_SPEED))
-		Items.SPEAKER:
-			_start_music(user_id, data)
-
-
-func _on_player_status(player_id: int, status: String, seconds: float) -> void:
-	if status.is_empty():
-		_clear_status(player_id)
-	else:
-		_set_status(player_id, status, seconds)
-
-
-func _status_kind(player_id: int) -> String:
-	return str(_status.get(player_id, {}).get("kind", ""))
-
-
-func _set_status(player_id: int, kind: String, seconds: float) -> void:
-	if not Net.players.has(player_id):
-		return
-	_status[player_id] = {"kind": kind, "until": Time.get_ticks_msec() + int(seconds * 1000.0) if seconds > 0.0 else -1}
-	if player_id == Net.local_id():
-		_staple_presses = 0
-		_stop_drawing()
-		_refresh_status_label()
-
-
-func _clear_status(player_id: int) -> void:
-	if not _status.has(player_id):
-		return
-	_status.erase(player_id)
-	var avatar := _avatar_of(player_id)
-	if avatar != null:
-		avatar.rotation.z = 0.0
-		if not bool(_roaming.get(avatar, false)):
-			_send_home(avatar)
-	if player_id == Net.local_id():
-		_refresh_status_label()
-
-
-## Agrafe : Espace a marteler pour se decoller (l'hote previent les autres).
-func _mash_staple() -> void:
-	_staple_presses += 1
-	_refresh_status_label()
-	if _staple_presses >= Items.STAPLE_PRESSES:
-		Game.report_status("")
-
-
-func _refresh_status_label() -> void:
-	match _status_kind(Net.local_id()):
-		"down":
-			_status_label.text = tr("Knocked out!")
-		"stapled":
-			_status_label.text = tr("Stapled! Mash %s to break free (%d)") % [
-				OS.get_keycode_string(KEY_SPACE), Items.STAPLE_PRESSES - _staple_presses]
-		_:
-			_status_label.text = ""
-	_status_label.visible = not _status_label.text.is_empty()
-
-
-## A chaque image : les gens a terre sont couches (et le joueur local voit de travers),
-## et les "a terre" se relevent a l'heure.
-func _update_status_effects() -> void:
-	var now := Time.get_ticks_msec()
-	for id: int in _status.keys():
-		var entry: Dictionary = _status[id]
-		if int(entry["until"]) > 0 and now >= int(entry["until"]):
-			_clear_status(id)
-			continue
-		if entry["kind"] != "down":
-			continue
-		var avatar := _avatar_of(id)
-		if avatar != null:
-			avatar.rotation.z = deg_to_rad(80.0)
-		if id == Net.local_id() and (_camera_tween == null or not _camera_tween.is_running()):
-			_camera.global_transform = Transform3D(
-				_camera.global_basis * Basis(Vector3.BACK, deg_to_rad(70.0)), _camera.global_position - Vector3(0, 0.9, 0))
-
-
-## Enceinte : la musique part chez tout le monde, et l'enceinte apparait a cote de celui
-## qui l'a posee. Elle s'arrete au bout de Items.SPEAKER_TIME secondes ou apres les exposes.
-func _start_music(user_id: int, video_id: String) -> void:
-	_stop_music()
-	YoutubePlayer.play(video_id)
-	_music_token += 1
-	var token := _music_token
-	var avatar := _avatar_of(user_id)
-	var scene := Items.model(Items.SPEAKER)
-	if avatar != null and scene != null:
-		_speaker_prop = scene.instantiate() as Node3D
-		_stage.add_child(_speaker_prop)
-		_speaker_prop.global_position = avatar.global_position + avatar.global_basis * Vector3(0.7, 0.0, 0.0)
-		_speaker_prop.scale = Vector3.ONE * 2.2
-	# La fenetre du navigateur qui joue la musique prend le premier plan : on le reprend.
-	if not Args.has("bot"):
-		get_tree().create_timer(1.5).timeout.connect(DisplayServer.window_move_to_foreground)
-	await get_tree().create_timer(Items.SPEAKER_TIME).timeout
-	if token == _music_token:
-		_stop_music()
-
-
-func _stop_music() -> void:
-	_music_token += 1
-	YoutubePlayer.stop()
-	if is_instance_valid(_speaker_prop):
-		_speaker_prop.queue_free()
-	_speaker_prop = null
+		if vpn:
+			Voice.set_effect(id, TalkEvents.vpn_pitch(id, Game.round_index), true)
+		else:
+			Voice.set_effect(id)
+	# Hear no Larp : l'orateur n'entend rien (bus Master coupe chez lui).
+	AudioServer.set_bus_mute(0, TalkEvents.active(TalkEvents.DEAF) and Game.is_local_speaker())
+	# Closed Book : le telephone relit l'etat (notes cachees).
+	_phone.refresh()

@@ -59,7 +59,7 @@ func _wanted_scene() -> PackedScene:
 	if not Net.is_active():
 		return menu_scene
 	match Game.phase:
-		Game.Phase.LOBBY, Game.Phase.INTRO, Game.Phase.RESEARCH:
+		Game.Phase.LOBBY, Game.Phase.WRITE, Game.Phase.INTRO, Game.Phase.RESEARCH:
 			return cdi_scene
 		_:
 			return stage_scene
@@ -75,7 +75,7 @@ func _refresh_screen() -> void:
 ## Ici et pas dans les scenes : la musique doit suivre l'etat du jeu meme d'un ecran a l'autre.
 func _update_music() -> void:
 	var tracks := PackedStringArray()
-	if not Net.is_active() or Game.phase == Game.Phase.LOBBY:
+	if not Net.is_active() or Game.phase in [Game.Phase.LOBBY, Game.Phase.WRITE]:
 		tracks = MENU_MUSIC
 	elif Game.phase in [Game.Phase.INTRO, Game.Phase.RESEARCH]:
 		# Le role est connu des l'annonce : sa musique arrive avec lui et continue en recherche.

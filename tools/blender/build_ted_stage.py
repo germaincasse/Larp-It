@@ -225,7 +225,6 @@ def build_screen_frame():
 LETTERS_WIDTH = 8.0
 LOGO_FONT = "ArchivoBlack-Regular.ttf"
 LOGO_RED = ((0.851, 0.102, 0.165), (1.0, 0.42, 0.42))  # #D91A2A en bas, #FF6B6B en haut
-LOGO_NAVY = (0.118, 0.071, 0.314)  # #1E1250
 LOGO_CHIP = ((0.067, 0.078, 0.106), (0.227, 0.255, 0.314))  # #11141B -> #3A4150
 LOGO_GREEN = (0.251, 1.0, 0.349)  # #40FF59
 
@@ -264,17 +263,16 @@ def build_letters():
         return 766.0 + du * math.cos(a) - dv * math.sin(a), 69.0 + du * math.sin(a) + dv * math.cos(a)
 
     b = L.MeshBuilder()
-    # LARP : ombre bleu nuit (contour decale de 14 vers le bas), contour blanc de 13, face rouge.
+    # LARP : contour blanc de 13, face rouge. Pas l'ombre bleu nuit du logo 2D : en volume,
+    # decalee vers le bas, elle traversait les lettres par l'arriere.
     size = _text_size("LARP", 138.0 * s)
     off = _outline_offset("LARP", size, 13.0 * s)
-    b.text("LARP", LOGO_FONT, size, 0.3, at(328.0, -27.0, 0.0), LOGO_NAVY, None, "Matte", offset=off)
     b.text("LARP", LOGO_FONT, size, 0.3, at(328.0, -13.0, -0.1), (1, 1, 1), None, "LettersWhite", offset=off)
     b.text("LARP", LOGO_FONT, size, 0.3, at(328.0, 0.0, -0.2), LOGO_RED[0], LOGO_RED[1], "Letters", bevel=0.01)
-    # Cartouche IT_ : ombre, bord blanc de 6, plaque sombre, lettres vertes lumineuses.
+    # Cartouche IT_ : bord blanc de 6, plaque sombre, lettres vertes lumineuses (sans ombre).
     rot = (0.0, 0.0, -5.0)
     plate = (262.0 * s, 156.0 * s)
     border = (274.0 * s, 168.0 * s)
-    b.slab((border[0], border[1], 0.2), 36.0 * s, at(*turn(766.0, 57.0), 0.05), LOGO_NAVY, None, "Matte", rot)
     b.slab((border[0], border[1], 0.2), 36.0 * s, at(*turn(766.0, 69.0), -0.05), (1, 1, 1), None, "LettersWhite",
            rot)
     b.slab((plate[0], plate[1], 0.2), 30.0 * s, at(*turn(766.0, 69.0), -0.1), LOGO_CHIP[0], LOGO_CHIP[1],

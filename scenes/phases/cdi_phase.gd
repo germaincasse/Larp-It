@@ -13,8 +13,6 @@ extends Node3D
 ## Les ecrans des laptops ne montrent jamais le contenu d'un autre joueur : en RESEARCH,
 ## ceux des autres affichent un filtre de confidentialite sombre, et le sien une capture
 ## de son propre bureau prise sur sa machine (rien ne passe par le reseau).
-## Derriere la porte du mur avant, une aile de bureaux generee (OfficeWing) : vide au LOBBY,
-## semee d'objets (Items) en RESEARCH, a ramasser avec E. La graine vient de Game.wing_seed.
 ## La position de chacun part par Game.send_move ; les avatars des autres suivent.
 
 ## Duree du travelling de la vue d'ensemble vers le poste du joueur, en secondes.
@@ -35,8 +33,17 @@ extends Node3D
 @export var step_volume_db: float = -16.0
 ## Couleur des ecrans des autres joueurs pendant la recherche (filtre de confidentialite).
 @export var privacy_color: Color = Color(0.03, 0.03, 0.05)
+## Distance (depuis les yeux) a laquelle on attrape un objet (E) ou clique sur l'enceinte, en metres.
+@export var pick_reach: float = 2.4
+## Distance de l'objet tenu en main devant les yeux, en metres (plus sa demi-taille).
+@export var hold_distance: float = 0.55
+## Vitesse d'un objet lance (clic), en metres par seconde.
+@export var throw_speed: float = 9.0
 
 const MOVE_SEND_INTERVAL := 0.08
+const THROW_ICON := preload("res://assets/icons/lucide/send.svg")
+const MUSIC_ICON := preload("res://assets/icons/lucide/volume-2.svg")
+const OS_THEME := preload("res://assets/ui/os_theme.tres")
 
 ## Le joueur local marche (corps Walker actif) au lieu d'etre assis a son poste.
 var _walking := false
@@ -54,11 +61,18 @@ var _roaming: Dictionary = {}
 ## Numero de poste -> materiau d'origine de l'ecran de son laptop.
 var _screen_materials: Dictionary = {}
 var _privacy_material: StandardMaterial3D
-var _wing: OfficeWing
-var _wing_key := ""
-var _toast_tween: Tween
+## Meubles mobiles par numero (MovableProp.index).
+var _props: Array[MovableProp] = []
+## Objet tenu en main par le joueur local (null : mains vides), et son orientation par
+## rapport au regard (il tourne avec le joueur).
+var _held: MovableProp
+var _held_basis := Basis.IDENTITY
+## Petite fenetre ou l'on colle le lien YouTube de l'enceinte.
+var _link_dialog := PanelContainer.new()
+var _link_edit := LineEdit.new()
+var _link_stop := Button.new()
 
-@onready var _room: Node3D = %Room
+@onready var _room: CdiRoom = %Room
 @onready var _camera: Camera3D = %Camera
 @onready var _walker: Walker = %Walker
 @onready var _lobby_ui: Control = %LobbyUI
@@ -66,14 +80,15 @@ var _toast_tween: Tween
 @onready var _desktop: Desktop = %Desktop
 @onready var _walk_hud: Control = %WalkHud
 @onready var _sit_pill: Control = %SitPill
-@onready var _pick_pill: Control = %PickPill
-@onready var _inventory_bar: Control = %InventoryBar
-@onready var _inventory_items: Container = %Items
-@onready var _found_toast: Label = %FoundToast
+@onready var _grab_pill: Control = %GrabPill
+@onready var _use_pill: Control = %UsePill
+@onready var _use_icon: TextureRect = %UseIcon
 @onready var _round_label: Label = %RoundLabel
 @onready var _role_label: Label = %RoleLabel
 @onready var _theme_label: Label = %ThemeLabel
 @onready var _subject_label: Label = %SubjectLabel
+## Champ du sujet a ecrire (phase WRITE), ajoute sous les textes de la carte d'annonce.
+var _topic_input := LineEdit.new()
 
 
 func _ready() -> void:
@@ -82,11 +97,23 @@ func _ready() -> void:
 	Game.brief_changed.connect(_fill_intro)
 	Game.player_moved.connect(_on_player_moved)
 	_desktop.stand_up_requested.connect(_stand_up)
-	Game.wing_item_taken.connect(_on_wing_item_taken)
-	Game.inventory_changed.connect(_refresh_inventory)
-	_wing = OfficeWing.new()
-	_wing.name = "Wing"
-	_room.add_child(_wing)
+	_topic_input.max_length = Game.MAX_TOPIC_LENGTH
+	_topic_input.placeholder_text = "Press Enter to send"
+	_topic_input.custom_minimum_size = Vector2(600, 56)
+	_topic_input.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_topic_input.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_topic_input.visible = false
+	_topic_input.text_submitted.connect(_send_topic)
+	_subject_label.add_sibling(_topic_input)
+	# Numero de chaque meuble mobile (rendus mobiles par la salle), le meme chez tous : ordre de l'arbre.
+	for prop: MovableProp in get_tree().get_nodes_in_group(&"movable_props"):
+		prop.index = _props.size()
+		_props.append(prop)
+	Game.prop_moved.connect(func(index: int, place: Transform3D) -> void:
+		if index < _props.size() and is_instance_valid(_props[index]):
+			_props[index].follow(place))
+	Game.speaker_switched.connect(_room.set_music)
+	_build_link_dialog()
 	(%MoveKeysLabel as Label).text = TalkHud.move_keys_label()
 	for slot in Net.MAX_PLAYERS:
 		var avatar := _station_avatar(slot)
@@ -111,7 +138,8 @@ func _exit_tree() -> void:
 
 func _apply_phase(phase: Game.Phase) -> void:
 	_lobby_ui.visible = phase == Game.Phase.LOBBY
-	_intro.visible = phase == Game.Phase.INTRO
+	_intro.visible = phase == Game.Phase.INTRO  # WRITE : la carte arrive une fois assis (_fill_write)
+	_topic_input.visible = phase == Game.Phase.WRITE
 	# Chaque phase commence avec tout le monde a son poste.
 	_remote.clear()
 	_last_sent_move = []
@@ -119,12 +147,13 @@ func _apply_phase(phase: Game.Phase) -> void:
 		_send_home(avatar)
 	_set_walking(false)
 	_refresh_screens()
-	_build_wing()
-	_refresh_inventory()
 	match phase:
 		Game.Phase.LOBBY:
 			# Salle d'attente : vue fixe de la salle, la fenetre du lobby a droite.
 			_place_camera(_lobby_transform())
+		Game.Phase.WRITE:
+			_move_camera(_seat_camera_transform())
+			_fill_write()
 		Game.Phase.INTRO:
 			_fill_intro()
 			_move_camera(_seat_camera_transform())
@@ -134,13 +163,37 @@ func _apply_phase(phase: Game.Phase) -> void:
 	_refresh_avatars()
 
 
+func _fill_write() -> void:
+	_round_label.text = tr("ROUND %d / %d") % [Game.round_index + 1, Game.rounds_total]
+	_role_label.text = tr("Write a topic")
+	_theme_label.text = tr("Someone else will have to present it")
+	_subject_label.visible = false
+	_topic_input.clear()
+	_topic_input.editable = true
+	get_tree().create_timer(Game.SEAT_TIME).timeout.connect(func() -> void:
+		if Game.phase == Game.Phase.WRITE:
+			_intro.visible = true
+			_topic_input.grab_focus())
+
+
+func _send_topic(text: String) -> void:
+	if text.strip_edges().is_empty() or Game.topic_sent:
+		return
+	Game.submit_topic(text)
+	_topic_input.editable = false
+	_theme_label.text = tr("Waiting for the others...")
+	Sfx.play("ui_click")
+
+
 func _fill_intro() -> void:
+	if Game.phase == Game.Phase.WRITE:
+		return  # le brief arrive juste avant INTRO : on ne cache pas encore le champ
 	_round_label.text = tr("ROUND %d / %d") % [Game.round_index + 1, Game.rounds_total]
 	# Le moins de texte possible : le theme en gros, le sujet en dessous.
 	if Game.is_larper:
 		_role_label.text = tr("YOU ARE THE LARPER")
-		_theme_label.text = tr("Sabotage the others")
-		_subject_label.text = ""
+		_theme_label.text = "%s — %s" % [tr("Sabotage the others"), Game.theme]
+		_subject_label.text = Game.subject
 	else:
 		_role_label.text = Game.theme
 		_theme_label.text = tr("Your topic")
@@ -159,6 +212,8 @@ func _set_walking(walking: bool) -> void:
 	_room.visible = walking or not researching
 	_walk_hud.visible = walking
 	if not walking:
+		_drop(Vector3.ZERO)
+		_link_dialog.hide()
 		_walker.set_active(false)
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		return
@@ -167,6 +222,10 @@ func _set_walking(walking: bool) -> void:
 	var feet := (station.global_position if station != null else Vector3.ZERO) + station_basis.z * stand_offset
 	_pitch = -0.15
 	_walker.set_active(true, feet, station_basis.get_euler().y)
+	# Debout tout de suite, pour que la camera parte de ses yeux et non du siege.
+	var own := _avatar_of(Net.local_id())
+	if own != null:
+		_place(own, _walker.global_position, _walker.yaw, _pitch, 0.0)
 	_place_camera(_walking_camera())
 
 
@@ -174,7 +233,11 @@ func _set_walking(walking: bool) -> void:
 func _stand_up() -> void:
 	if _walking or Game.phase != Game.Phase.RESEARCH:
 		return
-	await RenderingServer.frame_post_draw  # le menu Demarrer vient de se fermer
+	# Sans rendu (bots headless), frame_post_draw ne vient jamais (et il n'y a rien a capturer).
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw  # le menu Demarrer vient de se fermer
+	if _walking:
+		return  # deja leve entre-temps
 	var shot := _desktop.capture_screen()
 	if shot != null:
 		shot.resize(640, maxi(640 * shot.get_height() / shot.get_width(), 1), Image.INTERPOLATE_BILINEAR)
@@ -198,6 +261,9 @@ func _can_sit() -> bool:
 
 func _sit_down() -> void:
 	_set_walking(false)
+	var avatar := _avatar_of(Net.local_id())
+	if avatar != null:
+		_send_home(avatar)
 	_place_camera(_seat_camera_transform())
 	_refresh_avatars()
 
@@ -211,7 +277,9 @@ func _grab_mode() -> Input.MouseMode:
 ## Le regard a la souris passe avant tout le reste (_input et non _unhandled_input).
 func _input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
-	if motion == null or not _walking or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if motion == null or not _walking:
+		return
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
 	var turn := motion.relative * mouse_sensitivity * Profile.mouse_sensitivity
 	_pitch = clampf(_pitch - turn.y, -deg_to_rad(pitch_limit), deg_to_rad(pitch_limit))
@@ -222,31 +290,54 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _walking:
 		return
+	if _link_dialog.visible:
+		if event.is_action_pressed(&"toggle_mouse"):
+			_close_link_dialog()
+		return
 	var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	# Sans capture de souris (--no-grab, bots), les clics servent directement.
+	var in_control := captured or _grab_mode() != Input.MOUSE_MODE_CAPTURED
 	if event.is_action_pressed(&"toggle_mouse"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if captured else _grab_mode()
-	elif event is InputEventMouseButton and event.pressed and not captured:
+	elif event is InputEventMouseButton and event.pressed and not in_control:
 		# Clic dans la salle (pas sur une fenetre, qui l'aurait garde) : on reprend la souris.
 		Input.mouse_mode = _grab_mode()
 	elif event.is_action_pressed(&"talk_sit") and _can_sit():
 		_sit_down()
-	elif event.is_action_pressed(&"interact") and _can_pick() >= 0:
-		Game.request_pickup(_can_pick())
+	elif event.is_action_pressed(&"interact"):
+		if _held != null:
+			_drop(_walker.velocity)
+		else:
+			_grab(_aimed_prop())
+	elif event.is_action_pressed(&"talk_throw") and in_control:
+		if _held != null:
+			_drop(_walker.velocity - _camera.global_basis.z * throw_speed)
+			Sfx.play("throw_whoosh", -6.0)
+		elif _room.speaker != null and _aimed_prop() == _room.speaker:
+			_open_link_dialog()
 
 
 func _process(delta: float) -> void:
 	if not _walking:
 		return
 	# Un champ de texte a le clavier (lobby, reglages) : les lettres ne font pas marcher.
-	var typing := get_viewport().gui_get_focus_owner() is LineEdit
+	var typing := get_viewport().gui_get_focus_owner() is LineEdit or _link_dialog.visible
 	var mouse_free := Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
 	if mouse_free and not typing and _walker.wants_to_move() and DisplayServer.window_is_focused():
 		Input.mouse_mode = _grab_mode()
 	_walker.controls_enabled = not typing and (not mouse_free or _grab_mode() != Input.MOUSE_MODE_CAPTURED)
+	# Son avatar suit son corps, et la camera suit sa tete.
+	var own := _avatar_of(Net.local_id())
+	if own != null:
+		_place(own, _walker.global_position, _walker.yaw, _pitch, _walker.get_walk_amount())
 	if _camera_tween == null or not _camera_tween.is_running():
 		_camera.global_transform = _walking_camera()
+	_carry()
 	_sit_pill.visible = _can_sit()
-	_pick_pill.visible = _can_pick() >= 0
+	var aimed := _aimed_prop() if _held == null else null
+	_grab_pill.visible = _held != null or (aimed != null and aimed.pickable)
+	_use_pill.visible = _held != null or (aimed != null and aimed == _room.speaker)
+	_use_icon.texture = THROW_ICON if _held != null else MUSIC_ICON
 	_play_steps(delta)
 	_update_remote_avatars(delta)
 	_move_timer -= delta
@@ -297,8 +388,9 @@ func _refresh_avatars() -> void:
 		if avatar == null:
 			continue
 		var id: int = by_slot.get(slot, 0)
-		# Le joueur local qui marche n'a pas de corps a lui : il voit par ses yeux.
-		avatar.visible = id != 0 and not (_walking and id == Net.local_id())
+		avatar.player_id = id
+		# Le joueur local qui marche garde son avatar (sans tete en vue premiere personne).
+		avatar.visible = id != 0
 		if id == 0:
 			continue
 		avatar.player_color = Net.player_color(id)
@@ -395,14 +487,26 @@ func _lobby_transform() -> Transform3D:
 	return lobby.global_transform if lobby != null else _overview_transform()
 
 
+## Vue assise : l'orientation du CameraPoint du poste (cadrage du laptop), depuis les yeux
+## de son avatar assis.
 func _seat_camera_transform() -> Transform3D:
 	var point := _room.get_node_or_null("Stations/Station%d/CameraPoint" % Net.player_slot(Net.local_id())) as Node3D
-	return point.global_transform if point != null else _overview_transform()
+	if point == null:
+		return _overview_transform()
+	return Transform3D(point.global_basis, _eye_position(point.global_position))
 
 
-## Camera a hauteur d'yeux du corps qui marche, tournee selon le regard.
+## Camera aux yeux du corps qui marche, tournee selon le regard. Balancement reduit
+## (Parametres) : les yeux fixes du corps, sans suivre la tete animee.
 func _walking_camera() -> Transform3D:
-	return Transform3D(Basis(Vector3.UP, _walker.yaw) * Basis(Vector3.RIGHT, _pitch), _walker.get_eye_position())
+	var eyes := _walker.get_eye_position() if Profile.reduced_bobbing else _eye_position(_walker.get_eye_position())
+	return Transform3D(Basis(Vector3.UP, _walker.yaw) * Basis(Vector3.RIGHT, _pitch), eyes)
+
+
+## Yeux de l'avatar du joueur local : la camera suit sa tete animee. `fallback` sans avatar.
+func _eye_position(fallback: Vector3) -> Vector3:
+	var own := _avatar_of(Net.local_id())
+	return own.get_eye_position() if own != null else fallback
 
 
 func _place_camera(target: Transform3D) -> void:
@@ -418,52 +522,127 @@ func _move_camera(target: Transform3D) -> void:
 	_camera_tween.tween_property(_camera, "global_transform", target, camera_move_time)
 
 
-# --- Aile de bureaux et objets ----------------------------------------------------
+# --- Objets a prendre et a lancer -------------------------------------------------
 
-## L'aile du LOBBY est toujours la meme et vide ; chaque manche a la sienne, avec ses objets.
-func _build_wing() -> void:
-	var with_items := Game.phase != Game.Phase.LOBBY
-	var layout_seed := Game.wing_seed if with_items else 7
-	var key := "%d:%s" % [layout_seed, with_items]
-	if key == _wing_key:
+## Objet mobile vise au centre de l'ecran, a portee de main (null si rien, ou un mur devant).
+func _aimed_prop() -> MovableProp:
+	var from := _camera.global_position
+	var skip: Array[RID] = [_walker.get_rid()]
+	if _held != null:
+		skip.append(_held.get_rid())
+	var query := PhysicsRayQueryParameters3D.create(from, from - _camera.global_basis.z * pick_reach,
+			1 | MovableProp.LAYER, skip)
+	return get_world_3d().direct_space_state.intersect_ray(query).get("collider") as MovableProp
+
+
+func _grab(prop: MovableProp) -> void:
+	if prop == null or not prop.pickable:
 		return
-	_wing_key = key
-	_wing.build(layout_seed, with_items, Game.wing_taken)
+	_held = prop
+	_held_basis = Basis(Vector3.UP, _walker.yaw).inverse() * prop.global_basis.orthonormalized()
+	prop.add_collision_exception_with(_walker)
+	_carry()
+	Sfx.play("ui_click", -8.0)
 
 
-## Emplacement de l'objet a portee de main du joueur local, ou -1.
-func _can_pick() -> int:
-	if not _walking or Game.phase != Game.Phase.RESEARCH or Game.inventory.size() >= Items.CAPACITY:
-		return -1
-	return _wing.pickup_near(_walker.global_position)
-
-
-func _on_wing_item_taken(index: int, player_id: int) -> void:
-	var item := _wing.item_at(index)
-	_wing.remove_pickup(index)
-	if player_id != Net.local_id() or item == &"":
+## L'objet tenu suit le regard, a bout de bras (plus loin s'il est gros).
+func _carry() -> void:
+	if _held == null:
 		return
-	Sfx.play("notify")
-	_found_toast.text = tr("You found: %s") % tr(Items.display_name(item))
-	_found_toast.visible = true
-	_found_toast.modulate.a = 1.0
-	if _toast_tween != null:
-		_toast_tween.kill()
-	_toast_tween = create_tween()
-	_toast_tween.tween_interval(2.0)
-	_toast_tween.tween_property(_found_toast, "modulate:a", 0.0, 0.5)
+	if not is_instance_valid(_held):
+		_held = null
+		return
+	var reach := hold_distance + _held_radius(_held)
+	var spot := _camera.global_position - _camera.global_basis.z * reach + Vector3.DOWN * 0.15
+	_held.hold(Transform3D(Basis(Vector3.UP, _walker.yaw) * _held_basis, spot))
 
 
-## Les objets portes, en icones a cote des aides de deplacement.
-func _refresh_inventory() -> void:
-	for child in _inventory_items.get_children():
-		child.queue_free()
-	for item in Game.inventory:
-		var icon := TextureRect.new()
-		icon.texture = Items.icon(item)
-		icon.custom_minimum_size = Vector2(38, 38)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_inventory_items.add_child(icon)
-	_inventory_bar.visible = not Game.inventory.is_empty()
+## Lache l'objet tenu a la vitesse `velocity` (un lancer s'il va vite).
+func _drop(velocity: Vector3) -> void:
+	if _held == null:
+		return
+	if is_instance_valid(_held):
+		_held.release(velocity)
+		var prop := _held
+		# Le temps qu'il s'eloigne avant que le corps du joueur ne bute dessus.
+		get_tree().create_timer(0.4).timeout.connect(func() -> void:
+			if is_instance_valid(prop) and is_instance_valid(_walker):
+				prop.remove_collision_exception_with(_walker))
+	_held = null
+
+
+# --- Enceinte : un lien YouTube joue chez tout le monde ---------------------------
+
+func _build_link_dialog() -> void:
+	_link_dialog.theme = OS_THEME
+	_link_dialog.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_link_dialog.custom_minimum_size = Vector2(620, 0)
+	_link_dialog.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_link_dialog.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	_link_dialog.add_child(box)
+	_link_edit.placeholder_text = "Paste a YouTube link"
+	_link_edit.text_submitted.connect(func(_text: String) -> void: _submit_link())
+	box.add_child(_link_edit)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_END
+	box.add_child(row)
+	_link_stop.text = "Stop"
+	_link_stop.pressed.connect(func() -> void: _set_speaker(""))
+	row.add_child(_link_stop)
+	var cancel := Button.new()
+	cancel.text = "Cancel"
+	cancel.pressed.connect(_close_link_dialog)
+	row.add_child(cancel)
+	var play := Button.new()
+	play.text = "Play"
+	play.theme_type_variation = &"PrimaryButton"
+	play.pressed.connect(_submit_link)
+	row.add_child(play)
+	_link_dialog.hide()
+	$UI.add_child(_link_dialog)
+
+
+func _open_link_dialog() -> void:
+	_link_edit.text = ""
+	_link_stop.visible = _room.is_music_on()
+	_link_dialog.show()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_link_edit.grab_focus()
+	Sfx.play("ui_click")
+
+
+func _close_link_dialog() -> void:
+	_link_dialog.hide()
+	_link_edit.release_focus()
+	Input.mouse_mode = _grab_mode()
+
+
+func _submit_link() -> void:
+	var video_id := YoutubePlayer.parse_link(_link_edit.text)
+	if video_id.is_empty():
+		Sfx.play("ui_error")
+		return
+	_set_speaker(video_id)
+
+
+## Lance (ou coupe, "") la video sur l'enceinte, ici et chez les autres.
+func _set_speaker(video_id: String) -> void:
+	_room.set_music(video_id)
+	Game.send_speaker(video_id)
+	Sfx.play("ui_click")
+	_close_link_dialog()
+
+
+## Demi-taille de l'objet (sa boite de collision).
+static func _held_radius(prop: MovableProp) -> float:
+	for child in prop.get_children():
+		var shape := child as CollisionShape3D
+		if shape != null and shape.shape is BoxShape3D:
+			return (shape.shape as BoxShape3D).size.length() / 2.0
+	return 0.2
+
+
+func _avatar_of(id: int) -> Avatar:
+	return _station_avatar(Net.player_slot(id)) if Net.players.has(id) else null

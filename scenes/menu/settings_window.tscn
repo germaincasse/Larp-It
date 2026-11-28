@@ -9,10 +9,13 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse.svg" id="7_mouse"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/maximize-2.svg" id="8_fullscreen"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/mic.svg" id="9_voice"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/signal.svg" id="10_gain"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/messages-square.svg" id="11_voices"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/footprints.svg" id="12_bob"]
 
 [node name="SettingsWindow" instance=ExtResource("1_window")]
 offset_right = 640.0
-offset_bottom = 470.0
+offset_bottom = 740.0
 script = ExtResource("2_script")
 title = "Settings"
 icon = ExtResource("3_icon")
@@ -27,7 +30,7 @@ layout_mode = 2
 theme_override_constants/separation = 14
 
 [node name="Icon" type="TextureRect" parent="VBox/Content/Rows/LanguageRow"]
-modulate = Color(0.09, 0.1, 0.13, 1)
+modulate = Color(0.94, 0.95, 0.97, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -53,7 +56,7 @@ layout_mode = 2
 theme_override_constants/separation = 14
 
 [node name="Icon" type="TextureRect" parent="VBox/Content/Rows/MusicRow"]
-modulate = Color(0.09, 0.1, 0.13, 1)
+modulate = Color(0.94, 0.95, 0.97, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -82,7 +85,7 @@ layout_mode = 2
 theme_override_constants/separation = 14
 
 [node name="Icon" type="TextureRect" parent="VBox/Content/Rows/SoundsRow"]
-modulate = Color(0.09, 0.1, 0.13, 1)
+modulate = Color(0.94, 0.95, 0.97, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -111,7 +114,7 @@ layout_mode = 2
 theme_override_constants/separation = 14
 
 [node name="Icon" type="TextureRect" parent="VBox/Content/Rows/MouseRow"]
-modulate = Color(0.09, 0.1, 0.13, 1)
+modulate = Color(0.94, 0.95, 0.97, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -141,7 +144,7 @@ layout_mode = 2
 theme_override_constants/separation = 14
 
 [node name="Icon" type="TextureRect" parent="VBox/Content/Rows/FullscreenRow"]
-modulate = Color(0.09, 0.1, 0.13, 1)
+modulate = Color(0.94, 0.95, 0.97, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -165,7 +168,7 @@ layout_mode = 2
 theme_override_constants/separation = 14
 
 [node name="Icon" type="TextureRect" parent="VBox/Content/Rows/VoiceRow"]
-modulate = Color(0.09, 0.1, 0.13, 1)
+modulate = Color(0.94, 0.95, 0.97, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -182,4 +185,113 @@ text = "Voice chat"
 [node name="VoiceCheck" type="CheckButton" parent="VBox/Content/Rows/VoiceRow"]
 unique_name_in_owner = true
 layout_mode = 2
+focus_mode = 0
+
+[node name="MicDeviceRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Rows/MicDeviceRow"]
+modulate = Color(0.94, 0.95, 0.97, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("9_voice")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="VBox/Content/Rows/MicDeviceRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Microphone"
+
+[node name="MicOption" type="OptionButton" parent="VBox/Content/Rows/MicDeviceRow"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+clip_text = true
+
+[node name="MicGainRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Rows/MicGainRow"]
+modulate = Color(0.94, 0.95, 0.97, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("10_gain")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="VBox/Content/Rows/MicGainRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Mic gain"
+
+[node name="MicGainSlider" type="HSlider" parent="VBox/Content/Rows/MicGainRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+max_value = 4.0
+step = 0.05
+value = 1.0
+
+[node name="VoiceVolumeRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Rows/VoiceVolumeRow"]
+modulate = Color(0.94, 0.95, 0.97, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("11_voices")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="VBox/Content/Rows/VoiceVolumeRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Voice volume"
+
+[node name="VoiceVolumeSlider" type="HSlider" parent="VBox/Content/Rows/VoiceVolumeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="BobbingRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Rows/BobbingRow"]
+modulate = Color(0.94, 0.95, 0.97, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("12_bob")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="VBox/Content/Rows/BobbingRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Reduced head bobbing"
+
+[node name="BobbingCheck" type="CheckButton" parent="VBox/Content/Rows/BobbingRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 10
 focus_mode = 0

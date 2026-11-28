@@ -512,7 +512,7 @@ theme_type_variation = &"HudKey"
 [node name="Label" type="Label" parent="Actions/Phone/HBox/Key"]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
-text = "Tab"
+text = "F"
 
 [node name="Icon" type="TextureRect" parent="Actions/Phone/HBox"]
 custom_minimum_size = Vector2(34, 34)

@@ -1,24 +1,23 @@
-[gd_resource type="Resource" script_class="CursorTheme" format=3]
+[gd_resource type="Resource" script_class="CursorTheme" format=3 uid="uid://dxwq0v8ntmxuo"]
 
-[ext_resource type="Script" path="res://scripts/ui/cursor_theme.gd" id="1_theme"]
-[ext_resource type="Script" path="res://scripts/ui/cursor_shape.gd" id="2_shape"]
-[ext_resource type="Texture2D" path="res://assets/ui/cursors/arrow.svg" id="3_arrow"]
-[ext_resource type="Texture2D" path="res://assets/ui/cursors/ibeam.svg" id="4_ibeam"]
-[ext_resource type="Texture2D" path="res://assets/ui/cursors/pointing_hand.svg" id="5_pointing_hand"]
-[ext_resource type="Texture2D" path="res://assets/ui/cursors/cross.svg" id="6_cross"]
-[ext_resource type="Texture2D" path="res://assets/ui/cursors/wait.svg" id="7_wait"]
-[ext_resource type="Texture2D" path="res://assets/ui/cursors/busy.svg" id="8_busy"]
-[ext_resource type="Texture2D" path="res://assets/ui/cursors/move.svg" id="9_move"]
-[ext_resource type="Texture2D" path="res://assets/ui/cursors/forbidden.svg" id="10_forbidden"]
-[ext_resource type="Texture2D" path="res://assets/ui/cursors/vsize.svg" id="11_vsize"]
-[ext_resource type="Texture2D" path="res://assets/ui/cursors/hsize.svg" id="12_hsize"]
-[ext_resource type="Texture2D" path="res://assets/ui/cursors/bdiagsize.svg" id="13_bdiagsize"]
-[ext_resource type="Texture2D" path="res://assets/ui/cursors/fdiagsize.svg" id="14_fdiagsize"]
-[ext_resource type="Texture2D" path="res://assets/ui/cursors/help.svg" id="15_help"]
+[ext_resource type="Script" uid="uid://dfoc6qm4612rw" path="res://scripts/ui/cursor_theme.gd" id="1_theme"]
+[ext_resource type="Script" uid="uid://bbv46ow7hmnxy" path="res://scripts/ui/cursor_shape.gd" id="2_shape"]
+[ext_resource type="Texture2D" uid="uid://cofs1um33jy5c" path="res://assets/ui/cursors/arrow.svg" id="3_arrow"]
+[ext_resource type="Texture2D" uid="uid://dh3thkrvpqf8u" path="res://assets/ui/cursors/ibeam.svg" id="4_ibeam"]
+[ext_resource type="Texture2D" uid="uid://dmkdvxwocei5h" path="res://assets/ui/cursors/pointing_hand.svg" id="5_pointing_hand"]
+[ext_resource type="Texture2D" uid="uid://b2icd7e3hyakg" path="res://assets/ui/cursors/cross.svg" id="6_cross"]
+[ext_resource type="Texture2D" uid="uid://kqjs0vmcfu0f" path="res://assets/ui/cursors/wait.svg" id="7_wait"]
+[ext_resource type="Texture2D" uid="uid://2c1f2ubgrvpd" path="res://assets/ui/cursors/busy.svg" id="8_busy"]
+[ext_resource type="Texture2D" uid="uid://bn20tkf2hsio3" path="res://assets/ui/cursors/move.svg" id="9_move"]
+[ext_resource type="Texture2D" uid="uid://cpe0hibobd125" path="res://assets/ui/cursors/forbidden.svg" id="10_forbidden"]
+[ext_resource type="Texture2D" uid="uid://bjkfapl53fpb5" path="res://assets/ui/cursors/vsize.svg" id="11_vsize"]
+[ext_resource type="Texture2D" uid="uid://ctfxc2uly0jnl" path="res://assets/ui/cursors/hsize.svg" id="12_hsize"]
+[ext_resource type="Texture2D" uid="uid://dja3vmvwp1rlj" path="res://assets/ui/cursors/bdiagsize.svg" id="13_bdiagsize"]
+[ext_resource type="Texture2D" uid="uid://81xpsq01yoeb" path="res://assets/ui/cursors/fdiagsize.svg" id="14_fdiagsize"]
+[ext_resource type="Texture2D" uid="uid://chnch4dvt5g80" path="res://assets/ui/cursors/help.svg" id="15_help"]
 
 [sub_resource type="Resource" id="Resource_arrow"]
 script = ExtResource("2_shape")
-shape = 0
 texture = ExtResource("3_arrow")
 hotspot = Vector2i(5, 3)
 

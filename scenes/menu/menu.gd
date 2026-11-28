@@ -24,6 +24,9 @@ extends Control
 @onready var _island_dot: ColorRect = %IslandDot
 @onready var _island_name: Label = %IslandName
 @onready var _island_status: Label = %IslandStatus
+@onready var _island_level: Label = %IslandLevel
+@onready var _island_xp: ProgressBar = %IslandXp
+@onready var _hats_window: HatsWindow = %HatsWindow
 @onready var _help: Button = %HelpButton
 @onready var _tutorial_window: OsWindow = %TutorialWindow
 @onready var _tutorial_text: RichTextLabel = %TutorialText
@@ -63,6 +66,10 @@ func _ready() -> void:
 	_friends_refresh.pressed.connect(_fill_friends)
 	_help.pressed.connect(_open_tutorial)
 	_credits.pressed.connect(_open_credits)
+	%IslandButton.pressed.connect(func() -> void:
+		Sfx.play("ui_click")
+		_hats_window.open())
+	Profile.changed.connect(_refresh_island)
 	var dev_button: Button = %DevScenesButton
 	dev_button.visible = OS.is_debug_build()
 	dev_button.pressed.connect(DevScenes.toggle)
@@ -100,6 +107,13 @@ func _refresh_island() -> void:
 	else:
 		_island_status.text = tr("Steam unavailable")
 		_island_dot.color = _GREY
+	# Niveau et progression vers le suivant (barre pleine au niveau maximum).
+	var level := Profile.level()
+	var base: int = Cosmetics.LEVEL_XP[level - 1]
+	var next := Cosmetics.next_level_xp(level)
+	_island_level.text = tr("Level %d") % level
+	_island_xp.max_value = maxi(next - base, 1) if next >= 0 else 1
+	_island_xp.value = Profile.xp - base if next >= 0 else 1
 
 
 func _on_avatar_loaded(user_id: int, texture: Texture2D) -> void:
@@ -176,7 +190,7 @@ func _on_friends_join() -> void:
 const TUTORIAL := """[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]The game[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
-Everyone gets the same theme and their own subject. Research it, then give a short talk about it on stage. But one player is the [b]larper[/b]: they get no subject, and spend the research time sabotaging everyone else.
+Everyone gets the same theme and their own subject. Research it, then give a short talk about it on stage. But one player is the [b]larper[/b]: they get no subject, and spend the research time sabotaging everyone else. It's a social deduction game: nobody knows who the larper is, so watch, listen and talk it out (voice chat is always on) to unmask them at the vote.
 
 [img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. Research (%d s)[/b]
 [center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
@@ -186,29 +200,32 @@ Use the browser on your PC to learn about your subject. Wikipedia is blocked, so
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 The larper watches everyone's screens and fires hacks at them: pop-ups, captchas, gravity... Hang in there. In the last %d seconds the larper gets their PC back, learns their subject and gets Wikipedia. Then they have to wing it.
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Talks (%d s each)[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Talks (%d s each)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-One by one, everyone goes on stage to present their subject. The speaker can draw on the big screen with markers (keys 1 to 8). The audience reacts live.
+One by one, everyone takes the stage of the conference hall to present their subject. The speaker can draw on the big screen with markers (keys 1 to 8) and check their notes on their phone (F). The audience can get up and heckle: hold Q to pick a tomato, a rose, a paper ball or a banana, then left click to throw it. Before the first talk, a wheel picks one event for the whole round: VPN ON (anonymous alien voices), Hear no Larp (the speaker is deaf), Closed Book (no notes) or Bonus Points! (double points).
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Vote[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Vote[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
-Rank the best talks (not your own) and point out who you think the larper was.
+Rank the best talks (not your own) and point out who you think the larper was. The player you accuse also counts as your 3rd place.
 
-[img width=44 height=44 color=#2b2640]res://assets/icons/lucide/trophy.svg[/img]  [b]Points[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Points[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
 • Your talk ranked 1st / 2nd / 3rd by a voter: %d / %d / %d
 • Catching the larper: %d
 • Larper: %d for each player fooled, +%d if fewer than half caught them
+• Bonus stars at the end of the game: 3 random awards for what you did (most 1st places, most hacks, most headshots...), +%d each, ties all win
+Hold Tab to see the live leaderboard.
 
-%d rounds, %d to %d players. Highest score wins."""
+%d rounds, %d to %d players. Highest score wins. Your score turns into XP: level up to unlock hats (click your profile in the main menu)."""
 
 
 func _open_tutorial() -> void:
 	Sfx.play("ui_click")
 	var r := Game.rules
-	_tutorial_text.text = tr(TUTORIAL) % [r.research_time, r.larper_window, r.talk_time,
-		r.rank_points[0], r.rank_points[1], r.rank_points[2], r.found_larper_points,
-		r.larper_fooled_points, r.larper_survive_bonus, r.rounds, r.min_players, Net.MAX_PLAYERS]
+	_tutorial_text.text = tr(TUTORIAL) % [r.research_time, r.larper_window,
+		r.talk_time, r.rank_points[0], r.rank_points[1], r.rank_points[2],
+		r.found_larper_points, r.larper_fooled_points, r.larper_survive_bonus, BonusStars.POINTS,
+		r.rounds, r.min_players, Net.MAX_PLAYERS]
 	_tutorial_window.open()
 
 

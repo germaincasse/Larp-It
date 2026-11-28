@@ -10,8 +10,8 @@ const CAST: Array[Dictionary] = [
 	{"color": 1, "emoji": "nerd", "hat": "headphones", "pos": Vector2(-2.25, -0.7), "yaw": 0.3, "look": 0.6},
 	{"color": 3, "emoji": "starstruck", "hat": "party", "pos": Vector2(-1.15, 0.0), "yaw": 0.15, "look": 0.5},
 	{"color": 0, "emoji": "smug", "hat": "tophat", "pos": Vector2(0.0, 0.9), "yaw": 0.0, "look": 0.0},
-	{"color": 2, "emoji": "eyeroll", "hat": "cap", "pos": Vector2(1.15, 0.0), "yaw": -0.15, "look": -0.5},
-	{"color": 7, "emoji": "zany", "hat": "propeller", "pos": Vector2(2.25, -0.7), "yaw": -0.3, "look": -0.6},
+	{"color": 2, "emoji": "eyeroll", "hat": "cowboy", "pos": Vector2(1.15, 0.0), "yaw": -0.15, "look": -0.5},
+	{"color": 7, "emoji": "zany", "hat": "wizard", "pos": Vector2(2.25, -0.7), "yaw": -0.3, "look": -0.6},
 ]
 
 

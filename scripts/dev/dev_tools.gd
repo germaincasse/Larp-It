@@ -78,6 +78,8 @@ func _on_phase_changed(phase: Game.Phase) -> void:
 	_bot_timer = _bot_rng.randf_range(2.0, 4.0)
 	_bot_phone_up = false
 	_bot_hack_timer = _bot_rng.randf_range(bot_first_hack_delay.x, bot_first_hack_delay.y)
+	if Args.has("quit-after"):
+		print("[phase] ", Game.Phase.keys()[phase])  # tests automatiques : on voit jusqu'ou la partie est allee
 	if not _shot_dir.is_empty():
 		_capture_later(Game.Phase.keys()[phase])
 	if Args.has("autostart") and Net.is_host() and phase == Game.Phase.FINAL:
@@ -94,6 +96,9 @@ func _process(delta: float) -> void:
 		return
 	_bot_timer = _bot_rng.randf_range(3.0, 6.0)
 	match Game.phase:
+		Game.Phase.WRITE:
+			if not Game.topic_sent:
+				Game.submit_topic(["Theremin", "Emu War", "Blobfish", "Jackalope"].pick_random())
 		Game.Phase.RESEARCH:
 			_bot_research()
 		Game.Phase.TALK:
@@ -108,7 +113,8 @@ func _bot_research() -> void:
 		if _bot_hack_timer > 0.0:
 			return
 		_bot_hack_timer = _bot_rng.randf_range(bot_hack_interval.x, bot_hack_interval.y)
-		var targets := Net.player_ids().filter(func(id: int) -> bool: return id != Net.local_id())
+		var targets := Net.player_ids().filter(func(id: int) -> bool:
+			return id != Net.local_id() and id not in Game.hacked_players)
 		var ready_hacks := Game.catalog.hacks.filter(func(hack: HackDef) -> bool:
 			return hack != null and Game.hack_cooldown_left(hack.id) <= 0.0)
 		if not targets.is_empty() and not ready_hacks.is_empty():

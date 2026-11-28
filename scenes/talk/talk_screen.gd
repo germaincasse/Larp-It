@@ -50,7 +50,7 @@ func _on_phase_changed(phase: Game.Phase) -> void:
 
 func _show_speaker() -> void:
 	_idle.visible = false
-	_speaker.text = Net.player_name(Game.speaker_id)
+	_speaker.text = "???" if TalkEvents.active(TalkEvents.VPN) else Net.player_name(Game.speaker_id)
 	_subject.text = Game.speaker_subject
 	_image.texture = Game.speaker_image
 	_no_image.visible = Game.speaker_image == null
