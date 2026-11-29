@@ -73,7 +73,7 @@ func _physics_process(delta: float) -> void:
 		_roll(delta)
 		return
 	var from := global_position
-	_velocity.y -= GRAVITY * definition.gravity_scale * delta
+	_velocity.y -= GRAVITY * definition.gravity_scale * TalkEvents.gravity_scale() * delta
 	var to := from + _velocity * delta
 	for avatar in _targets:
 		if not is_instance_valid(avatar):

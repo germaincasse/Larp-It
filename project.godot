@@ -32,7 +32,9 @@ NameTags="*res://autoloads/name_tags.gd"
 Glass="*res://autoloads/glass.gd"
 Game="*res://autoloads/game.gd"
 HiddenBrowser="*res://autoloads/hidden_browser.gd"
+Twitch="*res://autoloads/twitch.gd"
 DevScenes="*res://scenes/dev/scene_picker.gd"
+FpsCounter="*res://autoloads/fps_counter.gd"
 
 [display]
 
@@ -40,6 +42,7 @@ window/size/viewport_width=1920
 window/size/viewport_height=1080
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/vsync/vsync_mode=0
 
 [editor]
 

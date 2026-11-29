@@ -12,24 +12,36 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/signal.svg" id="10_gain"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/messages-square.svg" id="11_voices"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/footprints.svg" id="12_bob"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/video.svg" id="13_twitch"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/message-square.svg" id="14_chat"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/message-circle.svg" id="15_shouts"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/monitor.svg" id="16_vsync"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/zap.svg" id="17_max_fps"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/scan-eye.svg" id="18_fov"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/timer.svg" id="19_show_fps"]
 
 [node name="SettingsWindow" instance=ExtResource("1_window")]
 offset_right = 640.0
-offset_bottom = 740.0
+offset_bottom = 916.0
 script = ExtResource("2_script")
 title = "Settings"
 icon = ExtResource("3_icon")
 resizable = false
 
-[node name="Rows" type="VBoxContainer" parent="VBox/Content" index="0"]
+[node name="Scroll" type="ScrollContainer" parent="VBox/Content" index="0"]
 layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="VBox/Content/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 18
 
-[node name="LanguageRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+[node name="LanguageRow" type="HBoxContainer" parent="VBox/Content/Scroll/Rows"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Icon" type="TextureRect" parent="VBox/Content/Rows/LanguageRow"]
+[node name="Icon" type="TextureRect" parent="VBox/Content/Scroll/Rows/LanguageRow"]
 modulate = Color(0.94, 0.95, 0.97, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -38,12 +50,12 @@ texture = ExtResource("4_language")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Label" type="Label" parent="VBox/Content/Rows/LanguageRow"]
+[node name="Label" type="Label" parent="VBox/Content/Scroll/Rows/LanguageRow"]
 custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
 text = "Language"
 
-[node name="LanguageOption" type="OptionButton" parent="VBox/Content/Rows/LanguageRow"]
+[node name="LanguageOption" type="OptionButton" parent="VBox/Content/Scroll/Rows/LanguageRow"]
 unique_name_in_owner = true
 auto_translate_mode = 2
 custom_minimum_size = Vector2(0, 54)
@@ -51,40 +63,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 
-[node name="MusicRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+[node name="MasterRow" type="HBoxContainer" parent="VBox/Content/Scroll/Rows"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Icon" type="TextureRect" parent="VBox/Content/Rows/MusicRow"]
-modulate = Color(0.94, 0.95, 0.97, 1)
-custom_minimum_size = Vector2(34, 34)
-layout_mode = 2
-size_flags_vertical = 4
-texture = ExtResource("5_music")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Label" type="Label" parent="VBox/Content/Rows/MusicRow"]
-custom_minimum_size = Vector2(190, 0)
-layout_mode = 2
-text = "Music"
-
-[node name="MusicSlider" type="HSlider" parent="VBox/Content/Rows/MusicRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-focus_mode = 0
-max_value = 1.0
-step = 0.05
-value = 0.8
-
-[node name="SoundsRow" type="HBoxContainer" parent="VBox/Content/Rows"]
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="Icon" type="TextureRect" parent="VBox/Content/Rows/SoundsRow"]
+[node name="Icon" type="TextureRect" parent="VBox/Content/Scroll/Rows/MasterRow"]
 modulate = Color(0.94, 0.95, 0.97, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -93,12 +76,12 @@ texture = ExtResource("6_sounds")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Label" type="Label" parent="VBox/Content/Rows/SoundsRow"]
+[node name="Label" type="Label" parent="VBox/Content/Scroll/Rows/MasterRow"]
 custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
-text = "Sounds"
+text = "Master volume"
 
-[node name="SoundsSlider" type="HSlider" parent="VBox/Content/Rows/SoundsRow"]
+[node name="MasterSlider" type="HSlider" parent="VBox/Content/Scroll/Rows/MasterRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
@@ -109,11 +92,69 @@ max_value = 1.0
 step = 0.05
 value = 1.0
 
-[node name="MouseRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+[node name="MusicRow" type="HBoxContainer" parent="VBox/Content/Scroll/Rows"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Icon" type="TextureRect" parent="VBox/Content/Rows/MouseRow"]
+[node name="Icon" type="TextureRect" parent="VBox/Content/Scroll/Rows/MusicRow"]
+modulate = Color(0.94, 0.95, 0.97, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("5_music")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="VBox/Content/Scroll/Rows/MusicRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Music"
+
+[node name="MusicSlider" type="HSlider" parent="VBox/Content/Scroll/Rows/MusicRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+max_value = 1.0
+step = 0.05
+value = 0.8
+
+[node name="SoundsRow" type="HBoxContainer" parent="VBox/Content/Scroll/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Scroll/Rows/SoundsRow"]
+modulate = Color(0.94, 0.95, 0.97, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("6_sounds")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="VBox/Content/Scroll/Rows/SoundsRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Sounds"
+
+[node name="SoundsSlider" type="HSlider" parent="VBox/Content/Scroll/Rows/SoundsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="MouseRow" type="HBoxContainer" parent="VBox/Content/Scroll/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Scroll/Rows/MouseRow"]
 modulate = Color(0.94, 0.95, 0.97, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -122,12 +163,12 @@ texture = ExtResource("7_mouse")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Label" type="Label" parent="VBox/Content/Rows/MouseRow"]
+[node name="Label" type="Label" parent="VBox/Content/Scroll/Rows/MouseRow"]
 custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
 text = "Mouse speed"
 
-[node name="MouseSlider" type="HSlider" parent="VBox/Content/Rows/MouseRow"]
+[node name="MouseSlider" type="HSlider" parent="VBox/Content/Scroll/Rows/MouseRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
@@ -139,11 +180,11 @@ max_value = 2.5
 step = 0.05
 value = 1.0
 
-[node name="FullscreenRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+[node name="FullscreenRow" type="HBoxContainer" parent="VBox/Content/Scroll/Rows"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Icon" type="TextureRect" parent="VBox/Content/Rows/FullscreenRow"]
+[node name="Icon" type="TextureRect" parent="VBox/Content/Scroll/Rows/FullscreenRow"]
 modulate = Color(0.94, 0.95, 0.97, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -152,22 +193,133 @@ texture = ExtResource("8_fullscreen")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Label" type="Label" parent="VBox/Content/Rows/FullscreenRow"]
+[node name="Label" type="Label" parent="VBox/Content/Scroll/Rows/FullscreenRow"]
 custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Fullscreen"
 
-[node name="FullscreenCheck" type="CheckButton" parent="VBox/Content/Rows/FullscreenRow"]
+[node name="FullscreenCheck" type="CheckButton" parent="VBox/Content/Scroll/Rows/FullscreenRow"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 
-[node name="VoiceRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+[node name="VsyncRow" type="HBoxContainer" parent="VBox/Content/Scroll/Rows"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Icon" type="TextureRect" parent="VBox/Content/Rows/VoiceRow"]
+[node name="Icon" type="TextureRect" parent="VBox/Content/Scroll/Rows/VsyncRow"]
+modulate = Color(0.94, 0.95, 0.97, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("16_vsync")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="VBox/Content/Scroll/Rows/VsyncRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "V-Sync"
+
+[node name="VsyncCheck" type="CheckButton" parent="VBox/Content/Scroll/Rows/VsyncRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+
+[node name="MaxFpsRow" type="HBoxContainer" parent="VBox/Content/Scroll/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Scroll/Rows/MaxFpsRow"]
+modulate = Color(0.94, 0.95, 0.97, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("17_max_fps")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="VBox/Content/Scroll/Rows/MaxFpsRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "FPS limit"
+
+[node name="MaxFpsOption" type="OptionButton" parent="VBox/Content/Scroll/Rows/MaxFpsRow"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+
+[node name="FovRow" type="HBoxContainer" parent="VBox/Content/Scroll/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Scroll/Rows/FovRow"]
+modulate = Color(0.94, 0.95, 0.97, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("18_fov")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="VBox/Content/Scroll/Rows/FovRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Field of view"
+
+[node name="FovSlider" type="HSlider" parent="VBox/Content/Scroll/Rows/FovRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+min_value = 50.0
+max_value = 110.0
+step = 1.0
+value = 70.0
+
+[node name="FovValue" type="Label" parent="VBox/Content/Scroll/Rows/FovRow"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+horizontal_alignment = 2
+
+[node name="ShowFpsRow" type="HBoxContainer" parent="VBox/Content/Scroll/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Scroll/Rows/ShowFpsRow"]
+modulate = Color(0.94, 0.95, 0.97, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("19_show_fps")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="VBox/Content/Scroll/Rows/ShowFpsRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Show FPS"
+
+[node name="ShowFpsCheck" type="CheckButton" parent="VBox/Content/Scroll/Rows/ShowFpsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+
+[node name="VoiceRow" type="HBoxContainer" parent="VBox/Content/Scroll/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Scroll/Rows/VoiceRow"]
 modulate = Color(0.94, 0.95, 0.97, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -176,22 +328,22 @@ texture = ExtResource("9_voice")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Label" type="Label" parent="VBox/Content/Rows/VoiceRow"]
+[node name="Label" type="Label" parent="VBox/Content/Scroll/Rows/VoiceRow"]
 custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Voice chat"
 
-[node name="VoiceCheck" type="CheckButton" parent="VBox/Content/Rows/VoiceRow"]
+[node name="VoiceCheck" type="CheckButton" parent="VBox/Content/Scroll/Rows/VoiceRow"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 
-[node name="MicDeviceRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+[node name="MicDeviceRow" type="HBoxContainer" parent="VBox/Content/Scroll/Rows"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Icon" type="TextureRect" parent="VBox/Content/Rows/MicDeviceRow"]
+[node name="Icon" type="TextureRect" parent="VBox/Content/Scroll/Rows/MicDeviceRow"]
 modulate = Color(0.94, 0.95, 0.97, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -200,12 +352,12 @@ texture = ExtResource("9_voice")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Label" type="Label" parent="VBox/Content/Rows/MicDeviceRow"]
+[node name="Label" type="Label" parent="VBox/Content/Scroll/Rows/MicDeviceRow"]
 custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
 text = "Microphone"
 
-[node name="MicOption" type="OptionButton" parent="VBox/Content/Rows/MicDeviceRow"]
+[node name="MicOption" type="OptionButton" parent="VBox/Content/Scroll/Rows/MicDeviceRow"]
 unique_name_in_owner = true
 auto_translate_mode = 2
 custom_minimum_size = Vector2(0, 54)
@@ -214,11 +366,11 @@ size_flags_horizontal = 3
 focus_mode = 0
 clip_text = true
 
-[node name="MicGainRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+[node name="MicGainRow" type="HBoxContainer" parent="VBox/Content/Scroll/Rows"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Icon" type="TextureRect" parent="VBox/Content/Rows/MicGainRow"]
+[node name="Icon" type="TextureRect" parent="VBox/Content/Scroll/Rows/MicGainRow"]
 modulate = Color(0.94, 0.95, 0.97, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -227,12 +379,12 @@ texture = ExtResource("10_gain")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Label" type="Label" parent="VBox/Content/Rows/MicGainRow"]
+[node name="Label" type="Label" parent="VBox/Content/Scroll/Rows/MicGainRow"]
 custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
 text = "Mic gain"
 
-[node name="MicGainSlider" type="HSlider" parent="VBox/Content/Rows/MicGainRow"]
+[node name="MicGainSlider" type="HSlider" parent="VBox/Content/Scroll/Rows/MicGainRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
@@ -243,11 +395,11 @@ max_value = 4.0
 step = 0.05
 value = 1.0
 
-[node name="VoiceVolumeRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+[node name="VoiceVolumeRow" type="HBoxContainer" parent="VBox/Content/Scroll/Rows"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Icon" type="TextureRect" parent="VBox/Content/Rows/VoiceVolumeRow"]
+[node name="Icon" type="TextureRect" parent="VBox/Content/Scroll/Rows/VoiceVolumeRow"]
 modulate = Color(0.94, 0.95, 0.97, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -256,12 +408,12 @@ texture = ExtResource("11_voices")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Label" type="Label" parent="VBox/Content/Rows/VoiceVolumeRow"]
+[node name="Label" type="Label" parent="VBox/Content/Scroll/Rows/VoiceVolumeRow"]
 custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
 text = "Voice volume"
 
-[node name="VoiceVolumeSlider" type="HSlider" parent="VBox/Content/Rows/VoiceVolumeRow"]
+[node name="VoiceVolumeSlider" type="HSlider" parent="VBox/Content/Scroll/Rows/VoiceVolumeRow"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
@@ -272,11 +424,11 @@ max_value = 1.0
 step = 0.05
 value = 1.0
 
-[node name="BobbingRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+[node name="BobbingRow" type="HBoxContainer" parent="VBox/Content/Scroll/Rows"]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Icon" type="TextureRect" parent="VBox/Content/Rows/BobbingRow"]
+[node name="Icon" type="TextureRect" parent="VBox/Content/Scroll/Rows/BobbingRow"]
 modulate = Color(0.94, 0.95, 0.97, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -285,12 +437,87 @@ texture = ExtResource("12_bob")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Label" type="Label" parent="VBox/Content/Rows/BobbingRow"]
+[node name="Label" type="Label" parent="VBox/Content/Scroll/Rows/BobbingRow"]
 custom_minimum_size = Vector2(190, 0)
 layout_mode = 2
 text = "Reduced head bobbing"
 
-[node name="BobbingCheck" type="CheckButton" parent="VBox/Content/Rows/BobbingRow"]
+[node name="BobbingCheck" type="CheckButton" parent="VBox/Content/Scroll/Rows/BobbingRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 10
+focus_mode = 0
+
+[node name="TwitchRow" type="HBoxContainer" parent="VBox/Content/Scroll/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Scroll/Rows/TwitchRow"]
+modulate = Color(0.94, 0.95, 0.97, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("13_twitch")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="VBox/Content/Scroll/Rows/TwitchRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Twitch chat"
+
+[node name="TwitchEdit" type="LineEdit" parent="VBox/Content/Scroll/Rows/TwitchRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Channel name"
+max_length = 64
+clear_button_enabled = true
+
+[node name="ShowChatRow" type="HBoxContainer" parent="VBox/Content/Scroll/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Scroll/Rows/ShowChatRow"]
+modulate = Color(0.94, 0.95, 0.97, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("14_chat")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="VBox/Content/Scroll/Rows/ShowChatRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "In-game chat"
+
+[node name="ShowChatCheck" type="CheckButton" parent="VBox/Content/Scroll/Rows/ShowChatRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 10
+focus_mode = 0
+
+[node name="ShoutsRow" type="HBoxContainer" parent="VBox/Content/Scroll/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Scroll/Rows/ShoutsRow"]
+modulate = Color(0.94, 0.95, 0.97, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("15_shouts")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="VBox/Content/Scroll/Rows/ShoutsRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Viewer shouts"
+
+[node name="ShoutsCheck" type="CheckButton" parent="VBox/Content/Scroll/Rows/ShoutsRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 10

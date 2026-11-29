@@ -25,7 +25,7 @@ const PLAYER_COLORS: Array[Color] = [
 ]
 
 var transport := Transport.NONE
-## id de pair -> { "id", "name", "color", "hat", "emoji", "steam_id", "bot" }
+## id de pair -> { "id", "name", "color", "hat", "emoji", "steam_id", "bot", "twitch" }
 var players: Dictionary = {}
 var connecting := false
 
@@ -95,6 +95,17 @@ func player_hat(id: int) -> String:
 
 func player_emoji(id: int) -> String:
 	return Emojis.valid(str(players.get(id, {}).get("emoji", "")))
+
+
+## Chaine Twitch du joueur (Parametres), "" s'il n'en a pas.
+func player_twitch(id: int) -> String:
+	return str(players.get(id, {}).get("twitch", ""))
+
+
+## Envoie a l'hote la chaine Twitch du joueur local, si elle a change (Parametres en partie).
+func send_twitch_channel() -> void:
+	if is_active() and not connecting and player_twitch(local_id()) != _clean_twitch(Profile.twitch_channel):
+		_set_twitch.rpc_id(1, Profile.twitch_channel)
 
 
 ## Rang stable du joueur (0..7), utilise pour lui attribuer un poste et un siege.
@@ -236,6 +247,7 @@ func _local_info() -> Dictionary:
 		"emoji": Profile.emoji,
 		"steam_id": SteamService.steam_id,
 		"bot": Args.has("bot"),
+		"twitch": Profile.twitch_channel,
 	}
 
 
@@ -336,9 +348,30 @@ func _sanitize(info: Dictionary, id: int) -> Dictionary:
 		"emoji": Emojis.valid(str(info.get("emoji", ""))),
 		"steam_id": int(info.get("steam_id", 0)),
 		"bot": bool(info.get("bot", false)),
+		"twitch": _clean_twitch(str(info.get("twitch", ""))),
 		"ready": bool(info.get("bot", false)),  # les bots sont prets d'office
 		"slot": _first_free_slot(),
 	}
+
+
+## Chaine Twitch d'un joueur : un nom de chaine valide (lettres, chiffres, _ ; 25 au plus) ou "".
+func _clean_twitch(raw: String) -> String:
+	var channel := Twitch.clean_channel(raw)
+	var regex := RegEx.create_from_string("^[a-z0-9_]{1,25}$")
+	return channel if regex.search(channel) != null else ""
+
+
+## Le joueur local a change de chaine Twitch (Parametres) pendant une partie.
+@rpc("any_peer", "call_local", "reliable")
+func _set_twitch(channel: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var id := multiplayer.get_remote_sender_id()
+	if id == 0:
+		id = multiplayer.get_unique_id()
+	if players.has(id) and players[id].get("twitch", "") != _clean_twitch(channel):
+		players[id]["twitch"] = _clean_twitch(channel)
+		_sync_players.rpc(players)
 
 
 ## Le chapeau demande, ou aucun s'il n'est pas encore debloque au niveau annonce.

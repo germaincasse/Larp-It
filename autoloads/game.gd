@@ -47,6 +47,8 @@ signal item_thrown(player_id: int, item_id: StringName, origin: Vector3, velocit
 signal chat_message(author: String, text: String, color: Color)
 ## Un joueur sort ou range son telephone pendant un expose.
 signal phone_updated(player_id: int, raised: bool)
+## Un spectateur vient de buzzer (Game.buzzed).
+signal buzzers_changed
 
 enum Phase { LOBBY, INTRO, RESEARCH, TALK_INTRO, TALK, VOTE, RESULTS, FINAL, WRITE }
 ## Role que l'hote s'impose pour tester une partie avec des bots (bouton du lobby).
@@ -95,6 +97,18 @@ var speaker_subject := ""
 var speaker_image: Texture2D
 ## Evenement de la roue pour toute la manche (index dans TalkEvents.DEFS), tire a son debut.
 var round_event := 0
+## Spectateurs qui ont buzze pendant l'expose en cours (un buzz ne s'annule pas).
+var buzzed: Array[int] = []
+## (hote) Points de buzzer gagnes par chaque orateur pendant la manche, ajoutes au vote.
+var _buzz_points: Dictionary = {}
+## (hote) Secondes de lumieres rouges restantes avant l'expose suivant, une fois tout le public buzze.
+var _buzz_out_left := 0.0
+## Parts de la roue de la manche (index dans TalkEvents.DEFS), dont round_event.
+var wheel_events: Array[int] = []
+## Larper's Choice : l'evenement choisi par le larpeur (index dans TalkEvents.DEFS), -1 sinon.
+var chosen_event := -1
+## Duree totale de la phase en cours, en secondes (time_left part de la).
+var phase_duration := 0.0
 var talks: Array = []  ## pour le vote : [{ "id": int, "subject": String }]
 var vote_picks := 0
 ## Langue des sujets et de la recherche pour toute la partie : c'est celle de l'hote.
@@ -148,6 +162,7 @@ var _srv_hack_global_ready := 0
 var _srv_hacked: Dictionary = {}  ## id des joueurs qui subissent un hack en ce moment
 var _srv_watched_id := 0  ## joueur dont le larpeur regarde l'ecran en grand
 var _srv_last_throw: Dictionary = {}  ## id du joueur -> instant (ms) de son dernier lancer
+var _srv_ammo: Dictionary = {}  ## (Ammo Limit) id du joueur -> lancers pendant l'expose en cours
 ## id du joueur -> { stat -> nombre } : de quoi decerner les etoiles bonus (BonusStars).
 var _stats: Dictionary = {}
 ## Themes et sujets ecartes par l'hote dans les reglages du lobby (cles : topic_key()).
@@ -190,9 +205,19 @@ func _process(delta: float) -> void:
 				start_game()
 	if phase == Phase.LOBBY or time_left <= 0.0:
 		return
+	# Buzze : le chrono de l'expose s'arrete (talk_time reste juste), l'hote enchaine apres le delai.
+	if is_buzzed_out():
+		if Net.is_host():
+			_buzz_out_left -= delta
+			if _buzz_out_left <= 0.0:
+				_start_next_talk()
+		return
 	time_left = maxf(time_left - delta, 0.0)
 	if not Net.is_host():
 		return
+	if phase == Phase.TALK:
+		_buzz_points[speaker_id] = float(_buzz_points.get(speaker_id, 0.0)) \
+			+ delta * rules.buzz_points_per_second * unbuzzed().size()
 	if phase == Phase.RESEARCH and not _larper_unlock_sent and time_left <= rules.larper_window:
 		_unlock_larper()
 	if time_left <= 0.0:
@@ -363,6 +388,51 @@ func send_pointer(uv: Vector2, is_visible: bool) -> void:
 	_req_pointer.rpc_id(1, uv, is_visible)
 
 
+## (dev, hote) Scene de test des buzzers : seul l'orateur local peut finir l'expose avant
+## le chrono (les bots ne le font plus).
+var debug_hold_talk := false
+
+
+## (dev, hote) Fait buzzer un joueur comme s'il avait appuye (bots de la scene de test).
+func debug_buzz(player_id: int) -> void:
+	if OS.is_debug_build() and Net.is_host():
+		_accept_buzz(player_id)
+
+
+## Points de buzzer gagnes par `player_id` comme orateur pendant la manche (connus de l'hote).
+func buzz_points(player_id: int) -> int:
+	return roundi(float(_buzz_points.get(player_id, 0.0)))
+
+
+## Le joueur local (spectateur) appuie sur son buzzer : il veut que l'expose s'arrete.
+func buzz() -> void:
+	_req_buzz.rpc_id(1)
+
+
+## Les spectateurs de l'expose en cours : tous les joueurs sauf l'orateur.
+func audience() -> Array[int]:
+	var ids: Array[int] = []
+	ids.assign(Net.player_ids().filter(func(id: int) -> bool: return id != speaker_id))
+	return ids
+
+
+## Les spectateurs qui n'ont pas encore buzze.
+func unbuzzed() -> Array[int]:
+	var ids: Array[int] = []
+	ids.assign(audience().filter(func(id: int) -> bool: return id not in buzzed))
+	return ids
+
+
+## Tout le public a buzze : l'expose est fini, lumieres rouges avant la suite (chez tous).
+func is_buzzed_out() -> bool:
+	return phase == Phase.TALK and not audience().is_empty() and unbuzzed().is_empty()
+
+
+## (larpeur, Larper's Choice) choisit l'evenement de la manche, index dans TalkEvents.DEFS.
+func pick_event(index: int) -> void:
+	_req_pick_event.rpc_id(1, index)
+
+
 ## Le joueur local lance un objet. Il l'affiche lui-meme tout de suite : l'hote ne previent
 ## que les autres.
 func send_throw(item_id: StringName, origin: Vector3, velocity: Vector3) -> void:
@@ -403,6 +473,8 @@ func on_player_left(id: int) -> void:
 		Phase.TALK_INTRO, Phase.TALK:
 			if id == speaker_id:
 				_start_next_talk()
+			else:
+				_check_all_buzzed()
 		Phase.VOTE:
 			_check_all_voted()
 		Phase.WRITE:
@@ -584,6 +656,7 @@ func _check_all_written() -> void:
 func _start_round(index: int) -> void:
 	var ids := Net.player_ids()
 	_votes.clear()
+	_buzz_points.clear()
 	_images.clear()
 	_srv_hack_ready.clear()
 	_srv_hack_global_ready = 0
@@ -643,9 +716,13 @@ func _start_round(index: int) -> void:
 	for id in ids:
 		_rpc_brief.rpc_id(id, id == _larper_id, _round_theme, str(_assignments[id]["name"]),
 			str(_assignments[id]["wiki"]))
+	# La roue de la manche : quelques evenements au hasard (lisibles), dont celui tire.
+	var wheel := range(TalkEvents.DEFS.size())
+	wheel.shuffle()
+	wheel = wheel.slice(0, TalkEvents.WHEEL_SLOTS)
 	_set_phase(Phase.INTRO, rules.intro_time, {
 		"round": index, "rounds": rules.rounds, "scores": scores,
-		"larper_window": rules.larper_window, "lang": content_lang, "event": randi() % TalkEvents.DEFS.size(),
+		"larper_window": rules.larper_window, "lang": content_lang, "event": wheel.pick_random(), "wheel": wheel,
 	})
 	_fetch_images()
 
@@ -678,7 +755,10 @@ func _on_phase_timeout() -> void:
 			talk_index = -1
 			_start_next_talk()
 		Phase.TALK_INTRO:
-			_set_phase(Phase.TALK, rules.talk_time)
+			# Larper's Choice : sans choix du larpeur avant le premier expose, on tire au hasard.
+			if TalkEvents.id_at(round_event) == TalkEvents.LARPER_CHOICE and chosen_event < 0:
+				_rpc_chosen_event.rpc(TalkEvents.pickable(wheel_events).pick_random())
+			_set_phase(Phase.TALK, _talk_duration())
 		Phase.TALK:
 			_start_next_talk()
 		Phase.VOTE:
@@ -687,10 +767,16 @@ func _on_phase_timeout() -> void:
 			_after_results()
 
 
+## Duree d'un expose de la manche (Speed Run la reduit).
+func _talk_duration() -> float:
+	return rules.talk_time * TalkEvents.talk_scale()
+
+
 func _start_next_talk() -> void:
 	# Fin d'un expose : son temps compte pour Speedrunner et Filibuster.
 	if phase == Phase.TALK:
-		add_stat(speaker_id, "talk_time", rules.talk_time - time_left)
+		add_stat(speaker_id, "talk_time", _talk_duration() - time_left)
+	_srv_ammo.clear()
 	var next_index := talk_index + 1
 	# Les orateurs partis en cours de route ont ete retires de _talk_order.
 	if next_index >= _talk_order.size():
@@ -764,8 +850,12 @@ func _finish_vote() -> void:
 	var larper_points := fooled * rules.larper_fooled_points
 	if survived:
 		larper_points += rules.larper_survive_bonus
+	# Buzzers : ce que chaque orateur a tenu sans se faire buzzer, en plus du vote.
+	for id: int in _buzz_points:
+		if talk_points.has(id):
+			talk_points[id] += roundi(float(_buzz_points[id]))
 	# Bonus Points! (roue) : tous les points de la manche comptent double.
-	var multiplier := TalkEvents.BONUS_MULTIPLIER if TalkEvents.id_at(round_event) == TalkEvents.BONUS else 1
+	var multiplier := TalkEvents.BONUS_MULTIPLIER if TalkEvents.current() == TalkEvents.BONUS else 1
 	for id: int in talk_points:
 		talk_points[id] = int(talk_points[id]) * multiplier
 	larper_points *= multiplier
@@ -891,6 +981,8 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 			rules.larper_window = float(data["larper_window"])
 			content_lang = str(data.get("lang", "en"))
 			round_event = int(data.get("event", 0))
+			wheel_events.assign(data.get("wheel", range(TalkEvents.DEFS.size())))
+			chosen_event = -1
 			results = {}
 		Phase.TALK_INTRO:
 			talk_index = int(data["index"])
@@ -916,6 +1008,8 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 		Sfx.play("game_start")
 	phase = new_phase
 	time_left = duration
+	phase_duration = duration
+	buzzed.clear()
 	phase_changed.emit(phase)
 
 
@@ -1073,6 +1167,9 @@ func _rpc_watched(on: bool) -> void:
 func _req_end_talk() -> void:
 	if not multiplayer.is_server():
 		return
+	# Scene de test des buzzers : un bot orateur ne rend pas l'antenne tout seul.
+	if debug_hold_talk and _sender() != multiplayer.get_unique_id():
+		return
 	if phase == Phase.TALK and _sender() == speaker_id:
 		_start_next_talk()
 
@@ -1164,6 +1261,52 @@ func _req_pointer(uv: Vector2, is_visible: bool) -> void:
 		_relay(sender, &"_rpc_pointer", [uv, is_visible])
 
 
+## Un spectateur buzze (une seule fois par expose). Quand tout le public a buzze, l'expose
+## s'arrete tout de suite.
+@rpc("any_peer", "call_local", "reliable")
+func _req_buzz() -> void:
+	if not multiplayer.is_server():
+		return
+	_accept_buzz(_sender())
+
+
+func _accept_buzz(player_id: int) -> void:
+	if phase != Phase.TALK or player_id == speaker_id or not Net.players.has(player_id) or player_id in buzzed:
+		return
+	_rpc_buzzed.rpc(player_id)
+	_check_all_buzzed()
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_buzzed(player_id: int) -> void:
+	if player_id not in buzzed:
+		buzzed.append(player_id)
+	buzzers_changed.emit()
+
+
+func _check_all_buzzed() -> void:
+	if is_buzzed_out():
+		_buzz_out_left = rules.buzz_out_delay  # _process passe a la suite apres le delai
+
+
+## Larper's Choice : seulement le larpeur, pendant l'annonce du premier expose. Il peut
+## changer d'avis jusqu'au debut de l'expose ; Larper's Choice lui-meme est exclu.
+@rpc("any_peer", "call_local", "reliable")
+func _req_pick_event(index: int) -> void:
+	if not multiplayer.is_server():
+		return
+	if _sender() != _larper_id or phase != Phase.TALK_INTRO or talk_index != 0:
+		return
+	if TalkEvents.id_at(round_event) != TalkEvents.LARPER_CHOICE or not index in TalkEvents.pickable(wheel_events):
+		return
+	_rpc_chosen_event.rpc(index)
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_chosen_event(index: int) -> void:
+	chosen_event = index
+
+
 @rpc("any_peer", "call_local", "reliable")
 func _req_throw(item_id: String, origin: Vector3, velocity: Vector3) -> void:
 	if not multiplayer.is_server():
@@ -1171,13 +1314,19 @@ func _req_throw(item_id: String, origin: Vector3, velocity: Vector3) -> void:
 	var sender := _sender()
 	if phase != Phase.TALK or not Net.players.has(sender) or sender == speaker_id:
 		return
-	if throwables == null or throwables.find(StringName(item_id)) == null:
+	if throwables == null or throwables.find(StringName(item_id)) == null or not TalkEvents.item_allowed(StringName(item_id)):
 		return
+	# Ammo Limit : _srv_ammo est vide au debut de chaque expose (_start_next_talk).
+	if TalkEvents.active(TalkEvents.AMMO):
+		if int(_srv_ammo.get(sender, 0)) >= TalkEvents.AMMO_LIMIT:
+			return
+		_srv_ammo[sender] = int(_srv_ammo.get(sender, 0)) + 1
 	if not origin.is_finite() or not velocity.is_finite() or origin.length() > MAX_ROAM_DISTANCE:
 		return
 	# Pas de mitraillage : un lancer trop rapproche du precedent est ignore.
 	var now := Time.get_ticks_msec()
-	if now - int(_srv_last_throw.get(sender, -100_000)) < int(MIN_THROW_INTERVAL * 1000.0):
+	var interval := TalkEvents.FOOD_FIGHT_INTERVAL if TalkEvents.active(TalkEvents.FOOD_FIGHT) else MIN_THROW_INTERVAL
+	if now - int(_srv_last_throw.get(sender, -100_000)) < int(interval * 1000.0):
 		return
 	_srv_last_throw[sender] = now
 	if item_id == "rose":

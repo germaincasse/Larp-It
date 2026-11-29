@@ -31,7 +31,6 @@ var aiming := false
 
 var _projectiles: Array[Projectile] = []
 var _crosshair: Control
-var _base_fov := 0.0
 
 
 ## Construit l'affichage (menu radial, viseur, classement) dans ce calque.
@@ -52,7 +51,6 @@ func setup(layer: Node, theme: Theme) -> void:
 	var board := Leaderboard.new()
 	board.theme = theme
 	layer.add_child(board)
-	_base_fov = camera.fov
 
 
 ## Debut de phase : rien ne vole, le menu est ferme.
@@ -66,7 +64,7 @@ func reset() -> void:
 	aiming = false
 	if _crosshair != null:
 		_crosshair.hide()
-		camera.fov = _base_fov
+		camera.fov = Profile.field_of_view
 
 
 func _active() -> bool:
@@ -114,7 +112,7 @@ static func lob(from: Vector3, target: Vector3, definition: ThrowableDef) -> Vec
 	var flat := Vector3(target.x - from.x, 0.0, target.z - from.z)
 	var reach := maxf(flat.length(), 0.01)
 	var rise := target.y - from.y
-	var pull: float = Projectile.GRAVITY * definition.gravity_scale
+	var pull: float = Projectile.GRAVITY * definition.gravity_scale * TalkEvents.gravity_scale()
 	var speed: float = definition.speed
 	var under_root: float = pow(speed, 4.0) - pull * (pull * reach * reach + 2.0 * rise * speed * speed)
 	var angle := atan2(speed * speed - sqrt(under_root), pull * reach) if under_root >= 0.0 else deg_to_rad(40.0)
@@ -127,5 +125,5 @@ static func lob(from: Vector3, target: Vector3, definition: ThrowableDef) -> Vec
 func update(hand: StringName = &"") -> void:
 	_crosshair.visible = not radial.is_open() and can_aim(hand)
 	aiming = _crosshair.visible and Input.is_action_pressed(&"aim")
-	var fov := _base_fov * (AIM_FOV_SCALE if aiming else 1.0)
+	var fov := Profile.field_of_view * TalkEvents.fov_scale() * (AIM_FOV_SCALE if aiming else 1.0)
 	camera.fov = lerpf(camera.fov, fov, 1.0 - exp(-14.0 * get_process_delta_time()))

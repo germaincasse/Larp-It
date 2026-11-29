@@ -1,18 +1,19 @@
 class_name StreamOverlay
 extends Control
 ## Habillage "direct" de la vue des spectateurs pendant un expose : pastille LIVE,
-## nombre de spectateurs, chrono, bandeau de l'orateur, colonne de chat, viseur, et en
+## nombre de spectateurs, chrono, "Now Speaking" en bas a gauche, colonne de chat, viseur, et en
 ## bas le rappel des touches avec les objets a lancer (noeud Items, un emplacement par
 ## objet du catalogue Game.throwables).
 ##
-## Le chat affiche tout ce qui passe par Game.chat_message (plus tard les messages d'un
-## chat Twitch). Pour brancher une source, appeler Game.post_chat(auteur, texte, couleur) :
-## rien a changer ici.
+## Le chat affiche tout ce qui passe par Game.chat_message, plus le chat Twitch de la chaine
+## du joueur (autoload Twitch, avec ses emotes). Pour brancher une autre source, appeler
+## Game.post_chat(auteur, texte, couleur) : rien a changer ici.
 
 ## Scene d'une ligne de chat (res://scenes/talk/chat_message.tscn).
 @export var message_scene: PackedScene
-## Nombre de messages gardes a l'ecran ; les plus anciens sont retires.
-@export var max_messages: int = 14
+## Nombre de messages gardes ; les plus anciens sont retires. La colonne coupe ceux qui
+## depassent en haut : de quoi la remplir sur toute sa hauteur.
+@export var max_messages: int = 40
 ## Secondes restantes a partir desquelles le chrono passe au rouge.
 @export var panic_seconds: int = 10
 
@@ -21,12 +22,13 @@ var _live_tween: Tween
 @onready var _live_dot: CanvasItem = %LiveDot
 @onready var _viewers: Label = %ViewerCount
 @onready var _timer: Label = %StreamTimer
-@onready var _disc: ColorRect = %SpeakerDisc
 @onready var _name: Label = %SpeakerName
 @onready var _subject: Label = %SpeakerSubject
 @onready var _messages: VBoxContainer = %Messages
 @onready var _items: HBoxContainer = %Items
 @onready var _sit_hint: Control = %SitHint
+## Colonne de chat : du haut jusqu'au-dessus du bandeau de l'orateur ; masquable (Parametres).
+@onready var _chat: Control = $Chat
 
 ## Touche du menu radial (Q en QWERTY, A en AZERTY), affichee devant l'objet choisi.
 var _radial_key := ""
@@ -47,8 +49,11 @@ func _ready() -> void:
 	set_item(0)
 	($Actions/Move/HBox/Key/Label as Label).text = TalkHud.move_keys_label()
 	Game.chat_message.connect(add_message)
+	Twitch.message_received.connect(func(author: String, text: String, color: Color, emotes: Dictionary,
+			channel: String) -> void: add_message(author, text, color, emotes, Twitch.channel_icon(channel)))
 	Game.phase_changed.connect(_on_phase_changed)
 	Net.players_changed.connect(refresh)
+	Profile.changed.connect(refresh)
 	visibility_changed.connect(_update_live_blink)
 	refresh()
 	_update_live_blink()
@@ -68,8 +73,9 @@ func refresh() -> void:
 	var vpn := TalkEvents.active(TalkEvents.VPN)
 	_name.text = "???" if vpn else Net.player_name(Game.speaker_id)
 	_subject.text = Game.speaker_subject
-	_disc.color = Color.GRAY if vpn else Net.player_color(Game.speaker_id)
+	_name.add_theme_color_override("font_color", Color.GRAY if vpn else Net.player_color(Game.speaker_id))
 	set_viewers(maxi(Net.players.size() - 1, 0))
+	_chat.visible = Profile.show_chat
 
 
 ## Nombre affiche a cote de l'oeil (joueurs dans le public, plus tard spectateurs Twitch).
@@ -93,12 +99,13 @@ func set_can_sit(possible: bool) -> void:
 
 
 ## Ajoute une ligne en bas du chat.
-func add_message(author: String, text: String, color: Color = Color.WHITE) -> void:
+func add_message(author: String, text: String, color: Color = Color.WHITE, emotes: Dictionary = {},
+		icon: Texture2D = null) -> void:
 	if message_scene == null:
 		return
 	var line := message_scene.instantiate() as ChatMessage
 	_messages.add_child(line)
-	line.setup(author, text, color)
+	line.setup(author, text, color, emotes, icon)
 	while _messages.get_child_count() > max_messages:
 		var oldest := _messages.get_child(0)
 		_messages.remove_child(oldest)

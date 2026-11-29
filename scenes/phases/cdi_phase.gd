@@ -318,6 +318,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	_camera.fov = Profile.field_of_view - 10.0  # le CDI garde ses 10 deg de moins que la scene (60 contre 70)
 	if not _walking:
 		return
 	# Un champ de texte a le clavier (lobby, reglages) : les lettres ne font pas marcher.

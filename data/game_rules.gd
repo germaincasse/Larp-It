@@ -33,6 +33,11 @@ extends Resource
 ## Points donnes a un expose classe 1er, 2e, 3e par un votant. La derniere place n'est pas
 ## un bouton du vote : c'est celle du joueur que le votant designe comme larpeur.
 @export var rank_points: Array[int] = [300, 200, 100]
+## Buzzers : l'orateur gagne ces points par seconde d'expose, pour chaque spectateur qui
+## n'a pas encore buzze (en plus du vote).
+@export var buzz_points_per_second: float = 1.0
+## Quand tout le public a buzze : lumieres rouges pendant ces secondes, puis expose suivant.
+@export var buzz_out_delay: float = 7.0
 ## Points pour avoir demasque le larpeur.
 @export var found_larper_points: int = 400
 ## Points du larpeur pour chaque joueur qui ne l'a pas demasque.

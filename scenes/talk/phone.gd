@@ -14,6 +14,9 @@ signal raised_changed(raised: bool)
 @export var scroll_step: int = 90
 
 var raised := false
+## Defi de la roue (Sponsor Break, Plot Twist...), deja traduit, affiche au-dessus des
+## notes ("" : aucun).
+var prompt := ""
 
 var _tween: Tween
 
@@ -33,7 +36,10 @@ func refresh() -> void:
 	if TalkEvents.active(TalkEvents.CLOSED_BOOK):
 		_notes.text = tr("Notes are hidden")  # Closed Book (roue des evenements)
 	else:
-		_notes.text = Game.notes if not Game.notes.strip_edges().is_empty() else tr("(no notes)")
+		var notes := TalkEvents.notes_text(Game.notes, Game.round_index * 31 + Game.talk_index)
+		_notes.text = notes if not notes.strip_edges().is_empty() else tr("(no notes)")
+	if not prompt.is_empty():
+		_notes.text = "%s\n\n%s" % [prompt, _notes.text]
 	var now := Time.get_time_dict_from_system()
 	_clock.text = "%d:%02d" % [int(now["hour"]), int(now["minute"])]
 

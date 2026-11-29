@@ -79,13 +79,15 @@ func _apply_enabled() -> void:
 		_capture.clear_buffer()
 
 
-## Filtre la voix d'un joueur : hauteur (1 = normale) et tremolo. set_effect(id) la remet
-## normale. Effet local : chaque machine l'applique elle-meme.
-func set_effect(player_id: int, pitch: float = 1.0, tremolo: bool = false) -> void:
+## Filtre la voix d'un joueur : hauteur (1 = normale), tremolo, coupee. set_effect(id) la
+## remet normale. Effet local : chaque machine l'applique elle-meme.
+func set_effect(player_id: int, pitch: float = 1.0, tremolo: bool = false, muted: bool = false) -> void:
 	var entry: Dictionary = _remote.get(player_id, {})
 	if entry.is_empty():
 		return
-	var effect := AudioServer.get_bus_effect(AudioServer.get_bus_index(entry["bus"]), 0) as AudioEffectPitchShift
+	var bus := AudioServer.get_bus_index(entry["bus"])
+	AudioServer.set_bus_mute(bus, muted)
+	var effect := AudioServer.get_bus_effect(bus, 0) as AudioEffectPitchShift
 	effect.pitch_scale = pitch
 	entry["tremolo"] = tremolo
 

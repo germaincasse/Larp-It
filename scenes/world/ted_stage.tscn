@@ -38,6 +38,7 @@ resource_local_to_scene = true
 shading_mode = 0
 albedo_color = Color(1.2, 1.2, 1.2, 1)
 albedo_texture = SubResource("ViewportTexture_ak5up")
+texture_repeat = false
 
 [sub_resource type="QuadMesh" id="QuadMesh_p2gbv"]
 size = Vector2(16, 7)
@@ -98,7 +99,7 @@ environment = SubResource("Environment_2hlbt")
 [node name="StageRig" parent="." unique_id=1982979709 instance=ExtResource("6_rig")]
 
 [node name="LarpItLetters" type="MeshInstance3D" parent="." unique_id=626460817]
-transform = Transform3D(0.9702957, 0, -0.2419219, 0, 1, 0, 0.2419219, 0, 0.9702957, -8.3, 1, 6.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 6.8)
 mesh = ExtResource("4_1cc0n")
 
 [node name="SeatRows" type="Node3D" parent="." unique_id=520943916]

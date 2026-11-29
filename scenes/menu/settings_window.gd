@@ -1,8 +1,9 @@
 class_name SettingsWindow
 extends OsWindow
-## Fenetre des parametres du joueur : langue (menu deroulant), volume de la musique et
-## des sons, vitesse du regard a la souris, plein ecran, chat vocal (micro, gain, volume des
-## voix), balancement de la tete reduit.
+## Fenetre des parametres du joueur : langue (menu deroulant), volume general, de la musique
+## et des sons, vitesse du regard a la souris, plein ecran, synchro verticale, limite d'images
+## par seconde, champ de vision, compteur de FPS, chat vocal (micro, gain, volume des
+## voix), balancement de la tete reduit, chaine Twitch, chat en jeu, messages du public.
 ## Chaque reglage est applique et enregistre tout de suite (voir Profile) : pas de bouton
 ## de validation. La scene peut etre posee dans n'importe quel ecran.
 
@@ -15,16 +16,28 @@ const LANGUAGE_NAMES: Dictionary = {
 	"pt_BR": "Português (Brasil)", "de": "Deutsch", "ja": "日本語", "pl": "Polski", "ko": "한국어",
 }
 
+## Choix du menu "FPS limit", 0 = aucune limite.
+const FPS_LIMITS: PackedInt32Array = [0, 30, 60, 120, 144, 165, 240]
+
 @onready var _language: OptionButton = %LanguageOption
+@onready var _master: HSlider = %MasterSlider
 @onready var _music: HSlider = %MusicSlider
 @onready var _sounds: HSlider = %SoundsSlider
 @onready var _mouse: HSlider = %MouseSlider
 @onready var _fullscreen: CheckButton = %FullscreenCheck
+@onready var _vsync: CheckButton = %VsyncCheck
+@onready var _max_fps: OptionButton = %MaxFpsOption
+@onready var _fov: HSlider = %FovSlider
+@onready var _fov_value: Label = %FovValue
+@onready var _show_fps: CheckButton = %ShowFpsCheck
 @onready var _voice: CheckButton = %VoiceCheck
 @onready var _mic_option: OptionButton = %MicOption
 @onready var _mic_gain: HSlider = %MicGainSlider
 @onready var _voice_volume: HSlider = %VoiceVolumeSlider
 @onready var _bobbing: CheckButton = %BobbingCheck
+@onready var _twitch: LineEdit = %TwitchEdit
+@onready var _show_chat: CheckButton = %ShowChatCheck
+@onready var _shouts: CheckButton = %ShoutsCheck
 
 
 func _ready() -> void:
@@ -44,6 +57,24 @@ func _ready() -> void:
 	_sounds.drag_ended.connect(func(_changed: bool) -> void: Sfx.play("ui_click"))
 	_mouse.value_changed.connect(Profile.set_mouse_sensitivity)
 	_fullscreen.toggled.connect(Profile.set_fullscreen)
+	_master.value = Profile.master_volume
+	_master.value_changed.connect(Profile.set_master_volume)
+	_master.drag_ended.connect(func(_changed: bool) -> void: Sfx.play("ui_click"))
+	_vsync.button_pressed = Profile.vsync
+	_vsync.toggled.connect(Profile.set_vsync)
+	for limit in FPS_LIMITS:
+		_max_fps.add_item(tr("Unlimited") if limit == 0 else str(limit))
+	_max_fps.select(maxi(FPS_LIMITS.find(Profile.max_fps), 0))
+	_max_fps.item_selected.connect(func(index: int) -> void: Profile.set_max_fps(FPS_LIMITS[index]))
+	_fov.value = Profile.field_of_view
+	_fov_value.text = "%d°" % Profile.field_of_view
+	_fov.value_changed.connect(func(value: float) -> void:
+		Profile.set_field_of_view(value)
+		_fov_value.text = "%d°" % value)
+	_show_fps.button_pressed = Profile.show_fps
+	_show_fps.toggled.connect(Profile.set_show_fps)
+	# F3 change aussi ce reglage : la case suit.
+	Profile.changed.connect(func() -> void: _show_fps.set_pressed_no_signal(Profile.show_fps))
 	_voice.toggled.connect(Profile.set_voice_enabled)
 	var devices := AudioServer.get_input_device_list()
 	for device in devices:
@@ -56,6 +87,22 @@ func _ready() -> void:
 	_voice_volume.value_changed.connect(Profile.set_voice_volume)
 	_bobbing.button_pressed = Profile.reduced_bobbing
 	_bobbing.toggled.connect(Profile.set_reduced_bobbing)
+	# Chaine Twitch : enregistree a la validation ou en quittant le champ (pas a chaque lettre,
+	# l'autoload Twitch se reconnecterait a chaque frappe).
+	_twitch.text = Profile.twitch_channel
+	_twitch.text_submitted.connect(_on_twitch_entered)
+	_twitch.focus_exited.connect(func() -> void: _on_twitch_entered(_twitch.text))
+	# Colonne de chat a l'ecran, et messages qui sortent des spectateurs dans la salle.
+	_show_chat.button_pressed = Profile.show_chat
+	_show_chat.toggled.connect(Profile.set_show_chat)
+	_shouts.button_pressed = Profile.crowd_shouts
+	_shouts.toggled.connect(Profile.set_crowd_shouts)
+
+
+## En partie, les autres joueurs lisent aussi cette chaine (Net la partage).
+func _on_twitch_entered(text: String) -> void:
+	Profile.set_twitch_channel(text)
+	Net.send_twitch_channel()
 
 
 func _on_language_selected(index: int) -> void:

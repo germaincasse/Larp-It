@@ -41,14 +41,25 @@ enum View { OVERVIEW, PLAY }
 @export var throw_cooldown: float = 0.45
 ## Point de depart d'un lancer par rapport a la camera : a droite, un peu bas, devant.
 @export var throw_offset: Vector3 = Vector3(0.25, -0.2, -0.5)
-## Volume du "oh" de la salle quand quelqu'un prend une tomate en pleine tete, en dB.
-@export var gasp_volume_db: float = -12.0
 
 @export_group("Bruits de pas")
 ## Distance parcourue entre deux bruits de pas du joueur, en metres.
 @export var step_length: float = 1.5
 ## Volume des bruits de pas, en dB.
 @export var step_volume_db: float = -16.0
+
+@export_group("Buzzers")
+## Les pupitres (BuzzerStand) forment un arc de ce rayon autour de l'orateur (SpeakerSpot),
+## tournes vers lui, l'ouverture cote ecran geant. En metres.
+@export var stand_radius: float = 4.5
+## Ouverture de l'arc, en degres : les pupitres du public s'y repartissent a egale distance.
+@export var stand_arc_degrees: float = 160.0
+## Avancee de scene en demi-cercle, centree sur l'orateur, pour porter l'arc : rayon en metres.
+@export var apron_radius: float = 5.6
+## Le spectateur commence l'expose a cette distance derriere son pupitre, en metres.
+@export var stand_back: float = 0.55
+## Distance a son pupitre en dessous de laquelle on peut buzzer, en metres.
+@export var buzz_distance: float = 1.4
 
 const MOVE_SEND_INTERVAL := 0.08
 const STROKE_SEND_INTERVAL := 0.06
@@ -76,6 +87,34 @@ var _last_sent_move: Array = []
 var _item := 0
 var _step_distance := 0.0
 var _throw_ready_at := 0
+## Etch-a-Sketch (orateur) : secondes depuis le dernier effacement de l'ecran geant.
+var _etch_timer := 0.0
+## Defi de la roue (TalkEvents.PROMPTS) : celui de l'expose en cours est deja arrive.
+var _prompt_shown := false
+## Ammo Limit : lancers du joueur local pendant l'expose en cours.
+var _ammo_used := 0
+var _base_walk_speed := 0.0
+## Sleepy Eyes : voile noir par-dessus tout l'affichage.
+var _sleep_shade: ColorRect
+## Blackout, Disco, Grayscale : lumieres de la salle -> [visible, couleur] d'origine.
+var _lights: Dictionary = {}
+var _env: Environment
+var _env_saturation := 1.0
+var _env_ambient := 1.0
+## Larper's Choice : boutons du larpeur sur la carte d'annonce, un par evenement.
+var _event_picker: HFlowContainer
+## Pupitres a buzzer, un par place de joueur (Net.player_slot).
+var _stands: Array[BuzzerStand] = []
+## Spectateurs Twitch assis dans les rangees (_row_seats).
+var _crowd: ChatterCrowd
+## Pseudo Twitch -> [index de son siege dans _crowd, sa chaine].
+var _chatter_seats: Dictionary = {}
+## Index de siege -> pseudo assis.
+var _taken: Dictionary = {}
+## (id du spectateur) -> son pupitre pour l'expose en cours (_layout_stands).
+var _stand_by_id: Dictionary = {}
+## Centre de l'arc : les pieds de l'orateur au depart, dans le repere de la salle.
+var _stand_center := Vector3(0.0, 1.0, 2.4)
 
 ## Lancers : menu radial, objets en vol.
 var _fx: ItemEffects
@@ -117,9 +156,29 @@ func _ready() -> void:
 	Game.player_moved.connect(_on_player_moved)
 	Game.item_thrown.connect(_on_item_thrown)
 	Game.phone_updated.connect(_on_phone_updated)
+	Game.buzzers_changed.connect(func() -> void:
+		Sfx.play("buzzer", -4.0)
+		_refresh_stands())
+	Net.players_changed.connect(_refresh_stands)
 	_leave_button.pressed.connect(Net.leave)
 	_build_item_fx()
 	_build_wheel()
+	_build_stands()
+	_setup_crowd()
+	_base_walk_speed = _walker.walk_speed
+	_sleep_shade = ColorRect.new()
+	_sleep_shade.color = Color.BLACK
+	_sleep_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sleep_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sleep_shade.hide()
+	_hud.get_parent().add_child(_sleep_shade)
+	for light in _stage.get_node("Lights").find_children("*", "Light3D", true, false):
+		_lights[light] = [light.visible, (light as Light3D).light_color]
+	var world_env := _stage.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if world_env != null:
+		_env = world_env.environment
+		_env_saturation = _env.adjustment_saturation
+		_env_ambient = _env.ambient_light_energy
 	for slot in Net.MAX_PLAYERS:
 		var avatar := _seat_avatar(slot)
 		if avatar != null:
@@ -137,6 +196,7 @@ func _exit_tree() -> void:
 	AudioServer.set_bus_mute(0, false)
 	for id in Net.player_ids():
 		Voice.set_effect(id)
+	_set_lighting(false, false)  # l'Environment est une ressource partagee
 
 
 # =============================================================================
@@ -148,6 +208,10 @@ func _apply_phase(phase: Game.Phase) -> void:
 	# Chaque expose commence telephones ranges et tout le monde a sa place.
 	_phones_up.clear()
 	_remote.clear()
+	_etch_timer = 0.0
+	_prompt_shown = false
+	_phone.prompt = ""
+	_ammo_used = 0
 	_fx.reset()
 	_walker.set_active(false)
 	_seated = false
@@ -160,16 +224,25 @@ func _apply_phase(phase: Game.Phase) -> void:
 	_vote_ui.visible = phase == Game.Phase.VOTE
 	_results_ui.visible = phase == Game.Phase.RESULTS
 	_final_ui.visible = phase == Game.Phase.FINAL
+	_layout_stands()  # avant _enter_play : chacun commence derriere son pupitre
 	match phase:
 		Game.Phase.TALK_INTRO:
 			_intro_count.text = tr("TALK %d / %d") % [Game.talk_index + 1, Game.talk_count]
-			_show_intro_name(Game.talk_index > 0 and TalkEvents.id_at(Game.round_event) == TalkEvents.VPN)
+			_show_intro_name(Game.talk_index > 0 and TalkEvents.current() == TalkEvents.VPN)
 			_intro_subject.text = Game.speaker_subject
 			_show_overview()
 			Sfx.play("applause", -10.0)
 			_event_label.text = ""
 			# La roue tourne une fois par manche, avant le premier expose ; ensuite seul l'effet s'affiche.
 			_wheel.visible = Game.talk_index == 0
+			# Le larpeur sait deja ce que la roue va tirer : il choisit pendant qu'elle tourne.
+			_event_picker.visible = Game.talk_index == 0 and Game.is_larper \
+				and TalkEvents.id_at(Game.round_event) == TalkEvents.LARPER_CHOICE
+			# Seulement les autres parts de la roue de la manche.
+			var choices := TalkEvents.pickable(Game.wheel_events)
+			for button: Button in _event_picker.get_children():
+				button.set_pressed_no_signal(false)
+				button.visible = button.get_index() in choices
 			if Game.talk_index == 0:
 				_wheel.spin_to(Game.round_event, maxf(Game.time_left - 2.0, 1.0))
 			else:
@@ -180,6 +253,7 @@ func _apply_phase(phase: Game.Phase) -> void:
 			_show_overview()
 	_refresh_avatars()
 	_apply_round_event()
+	_refresh_stands()  # VPN ON s'applique seulement maintenant (phase TALK)
 
 
 func _show_overview() -> void:
@@ -194,7 +268,10 @@ func _enter_play() -> void:
 	_yaw = 0.0
 	_pitch = 0.0
 	_last_sent_move = []
-	_select_item(0)
+	var forced := _items().map(func(d: ThrowableDef) -> StringName: return d.id).find(TalkEvents.forced_item())
+	_select_item(maxi(forced, 0))
+	_marker_color = TalkEvents.mono_color(Game.round_index) if TalkEvents.active(TalkEvents.MONOCHROME) else 0
+	_hud.set_marker_color(_marker_color)
 	if Game.is_local_speaker():
 		_seat = null
 		var spot := _stage.get_node_or_null("SpeakerSpot") as Node3D
@@ -203,10 +280,19 @@ func _enter_play() -> void:
 		_update_local_avatar()
 		_move_camera(_walking_camera(), camera_move_time)
 	else:
-		_seat = _stage.get_node_or_null("Audience/Seat%d" % Net.player_slot(Net.local_id())) as Node3D
-		_seated = _seat != null
-		_anchor = _marker_transform("Audience/Seat%d/CameraPoint" % Net.player_slot(Net.local_id()))
-		_move_camera(_seat_camera(), camera_move_time)
+		var slot := Net.player_slot(Net.local_id())
+		_seat = _stage.get_node_or_null("Audience/Seat%d" % slot) as Node3D
+		_anchor = _marker_transform("Audience/Seat%d/CameraPoint" % slot)
+		# Debout derriere son pupitre, face a l'orateur. Glued Seats : assis, on buzze de son siege.
+		var stand: BuzzerStand = _stand_by_id.get(Net.local_id())
+		if TalkEvents.active(TalkEvents.GLUED) or stand == null:
+			_seated = _seat != null
+			_move_camera(_seat_camera(), camera_move_time)
+		else:
+			# Le devant du pupitre (+Z) regarde l'orateur ; le joueur, derriere, regarde pareil.
+			_walker.set_active(true, _stand_spot(stand), stand.global_rotation.y + PI)
+			_update_local_avatar()
+			_move_camera(_walking_camera(), camera_move_time)
 	Input.mouse_mode = _grab_mode()
 
 
@@ -271,7 +357,7 @@ func _refresh_avatars() -> void:
 		if _speaker_avatar.visible:
 			_dress(_speaker_avatar, speaker)
 			_speaker_avatar.mic_shown = true
-			_speaker_avatar.set_laser_visible(true)
+			_speaker_avatar.set_laser_visible(not TalkEvents.active(TalkEvents.LASER_OFF))
 			_speaker_avatar.set_body_visible(not (first_person and speaker == Net.local_id()))
 		_speaker_avatar.set_phone_visible(_speaker_avatar.visible and bool(_phones_up.get(speaker, false)))
 
@@ -279,11 +365,98 @@ func _refresh_avatars() -> void:
 func _dress(avatar: Avatar, id: int) -> void:
 	avatar.player_id = id
 	# VPN ON (roue des evenements) : pas de nom, la couleur d'un autre, pas de chapeau.
+	# Clones : la couleur de l'orateur. Hat Swap : le chapeau d'un autre.
 	var vpn := TalkEvents.active(TalkEvents.VPN)
-	avatar.player_color = TalkEvents.vpn_colors(Net.player_ids(), Game.round_index).get(id, Net.player_color(id)) if vpn else Net.player_color(id)
+	var color := Net.player_color(id)
+	if vpn:
+		color = TalkEvents.vpn_colors(Net.player_ids(), Game.round_index).get(id, color)
+	elif TalkEvents.active(TalkEvents.CLONES):
+		color = Net.player_color(Game.speaker_id)
+	avatar.player_color = color
 	avatar.display_name = "" if vpn else Net.player_name(id)
-	avatar.set_hat(&"" if vpn else StringName(Net.player_hat(id)))
+	var hat_of: int = TalkEvents.swapped(Net.player_ids(), Game.round_index).get(id, id) if TalkEvents.active(TalkEvents.HAT_SWAP) else id
+	avatar.set_hat(&"" if vpn else StringName(Net.player_hat(hat_of)))
 	avatar.emoji = Net.player_emoji(id)
+
+
+## Spectateurs Twitch : la salle se remplit dans l'ordre d'arrivee (ceux qui ont deja ecrit,
+## puis chaque nouveau qui ecrit). Une fois assis, un spectateur garde sa place : salle
+## pleine, les nouveaux restent debout (dehors). Les dummies sont prets apres quelques images.
+func _setup_crowd() -> void:
+	_crowd = ChatterCrowd.new()
+	_stage.add_child(_crowd)
+	await _crowd.setup(_row_seats())
+	if not is_inside_tree():
+		return
+	Twitch.message_received.connect(_on_twitch_message)
+	Twitch.chatters_changed.connect(_unseat_gone_chatters)
+	Twitch.channel_icons_changed.connect(_refresh_chatter_icons)
+	for author: String in Twitch.chatters:
+		_seat_chatter(author, Twitch.chatters[author]["color"], Twitch.chatters[author]["channel"])
+
+
+## Siege du spectateur (l'assoit s'il reste de la place), -1 si la salle est pleine. Le siege
+## vient du pseudo (meme place chez tous les joueurs, sauf collision), le suivant s'il est pris.
+func _seat_chatter(author: String, color: Color, channel: String) -> int:
+	if _chatter_seats.has(author):
+		# Le meme pseudo ecrit maintenant sur une autre chaine : son image change.
+		if _chatter_seats[author][1] != channel:
+			_chatter_seats[author][1] = channel
+			_crowd.set_icon(_chatter_seats[author][0], Twitch.channel_icon(channel))
+		return _chatter_seats[author][0]
+	var count := _crowd.seat_count()
+	if _taken.size() >= count:
+		return -1
+	var index := posmod(author.hash(), count)
+	while _taken.has(index):
+		index = (index + 1) % count
+	_taken[index] = author
+	_chatter_seats[author] = [index, channel]
+	_crowd.seat(index, author, color, Twitch.channel_icon(channel))
+	return index
+
+
+## Un spectateur ecrit : il s'assoit s'il y a de la place, saute, et son message sort de lui
+## (sauf si le joueur a coupe ces messages dans les Parametres).
+func _on_twitch_message(author: String, text: String, color: Color, emotes: Dictionary, channel: String) -> void:
+	var index := _seat_chatter(author, color, channel)
+	if index >= 0:
+		_crowd.say(index, text, emotes, Profile.crowd_shouts)
+
+
+## Une chaine n'est plus lue (son joueur est parti ou l'a changee) : ses spectateurs se levent.
+func _unseat_gone_chatters() -> void:
+	for author: String in _chatter_seats.keys():
+		if not Twitch.is_reading(_chatter_seats[author][1]):
+			var index: int = _chatter_seats[author][0]
+			_crowd.clear_seat(index)
+			_taken.erase(index)
+			_chatter_seats.erase(author)
+
+
+## Les images de chaine arrivent apres les premiers messages, ou ne servent plus (une seule chaine).
+func _refresh_chatter_icons() -> void:
+	for author: String in _chatter_seats:
+		_crowd.set_icon(_chatter_seats[author][0], Twitch.channel_icon(_chatter_seats[author][1]))
+
+
+## Les sieges des rangees (tools/blender/ted_layout.py : 14 au centre, 6 sur les cotes,
+## 0.7 m par place), sans les 4 places des joueurs au milieu des 2 premiers rangs.
+func _row_seats() -> Array[Transform3D]:
+	var seats: Array[Transform3D] = []
+	var rows := _stage.get_node_or_null("SeatRows")
+	if rows == null:
+		return seats
+	for row: Node3D in rows.get_children():
+		var row_name := String(row.name)
+		var center := row_name.ends_with("Center")
+		var count := 14 if center else 6
+		for i in count:
+			var x := (i - (count - 1) / 2.0) * 0.7
+			if center and (row_name.begins_with("Row01") or row_name.begins_with("Row02")) and absf(x) < 1.4:
+				continue
+			seats.append(row.global_transform * Transform3D(Basis.IDENTITY, Vector3(x, 0.0, 0.0)))
+	return seats
 
 
 func _seat_avatar(slot: int) -> Avatar:
@@ -304,6 +477,7 @@ func _avatar_of(id: int) -> Avatar:
 ## de l'orateur.
 func _send_home(avatar: Avatar) -> void:
 	_roaming[avatar] = false
+	avatar.set_ragdoll(false)
 	avatar.transform = _home[avatar]
 	avatar.set_walking(0.0)
 	avatar.set_pose(&"stand" if avatar == _speaker_avatar else &"sit")
@@ -407,6 +581,130 @@ func _sit_down() -> void:
 
 
 # =============================================================================
+# Buzzers
+# =============================================================================
+
+## L'avancee de scene, puis un pupitre par place possible (places en arc : _layout_stands).
+func _build_stands() -> void:
+	var spot := _stage.get_node_or_null("SpeakerSpot") as Node3D
+	if spot != null:
+		_stand_center = spot.position
+	_build_apron()
+	for slot in Net.MAX_PLAYERS:
+		var stand := BuzzerStand.new()
+		_stage.add_child(stand)
+		_stands.append(stand)
+	_layout_stands()
+
+
+## La scene s'agrandit vers le public : un demi-disque centre sur l'orateur, a la hauteur et
+## dans la matiere de la scene. Le disque entier est coupe au bord avant de la scene, pour ne
+## pas doubler son plancher (scintillement).
+func _build_apron() -> void:
+	var floor_mesh := _stage.get_node_or_null("Stage/Stage") as MeshInstance3D
+	# Bord avant du sol solide de la scene (sa collision) : devant, le modele n'a que la
+	# facade lumineuse, sans collision ; l'avancee la recouvre d'un plancher.
+	var front := _stand_center.z - apron_radius  # sans la scene : un disque entier
+	var solid := _stage.get_node_or_null("Collision/Stage/Floor") as CollisionShape3D
+	if solid != null and solid.shape is BoxShape3D:
+		front = (_stage.global_transform.affine_inverse() * solid.global_transform).origin.z - (solid.shape as BoxShape3D).size.z / 2.0
+	var apron := CSGCylinder3D.new()
+	apron.name = "Apron"
+	apron.radius = apron_radius
+	apron.height = _stand_center.y
+	apron.sides = 64
+	apron.use_collision = true
+	apron.position = Vector3(_stand_center.x, _stand_center.y / 2.0, _stand_center.z)
+	# Les couleurs de la scene sont celles des sommets du modele : la forme CSG n'en a pas,
+	# on reprend la couleur du plancher, et le liseré rouge du bord de scene.
+	var edge_mesh := _stage.get_node_or_null("Stage/Stage/EdgeLights") as MeshInstance3D
+	if floor_mesh != null:
+		apron.material = _flat_copy(floor_mesh, 0)
+	if edge_mesh != null:
+		var edge := CSGTorus3D.new()
+		edge.inner_radius = apron_radius - 0.02
+		edge.outer_radius = apron_radius + 0.03
+		edge.sides = 64
+		edge.ring_sides = 6
+		edge.position.y = _stand_center.y / 2.0 - 0.06
+		edge.material = _flat_copy(edge_mesh, 0)
+		apron.add_child(edge)
+	var cut := CSGBox3D.new()
+	cut.operation = CSGShape3D.OPERATION_SUBTRACTION
+	cut.size = Vector3(apron_radius * 2.0 + 1.0, _stand_center.y + 1.0, apron_radius * 2.0)
+	cut.position = Vector3(0.0, 0.0, front - _stand_center.z + cut.size.z / 2.0)
+	apron.add_child(cut)
+	_stage.add_child(apron)
+
+
+## Copie de la matiere d'une surface du modele, avec la couleur de son point le plus haut au
+## lieu des couleurs de sommets.
+func _flat_copy(mesh: MeshInstance3D, surface: int) -> Material:
+	var source := mesh.get_active_material(surface) as BaseMaterial3D
+	if source == null:
+		return null
+	var copy := source.duplicate() as BaseMaterial3D
+	var arrays := mesh.mesh.surface_get_arrays(surface)
+	var colors = arrays[Mesh.ARRAY_COLOR]
+	if copy.vertex_color_use_as_albedo and colors is PackedColorArray and not colors.is_empty():
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var top := 0
+		for i in verts.size():
+			if verts[i].y > verts[top].y:
+				top = i
+		copy.vertex_color_use_as_albedo = false
+		copy.albedo_color = copy.albedo_color * (colors as PackedColorArray)[top]
+	return copy
+
+
+## Un pupitre par spectateur de l'expose, repartis a egale distance sur l'arc autour de
+## l'orateur, chacun tourne vers lui. Refait a chaque phase (l'orateur change).
+func _layout_stands() -> void:
+	_stand_by_id.clear()
+	var audience := Game.audience()
+	var count := mini(audience.size(), _stands.size())
+	for i in count:
+		var angle := deg_to_rad(stand_arc_degrees) * ((i + 0.5) / count - 0.5)
+		var stand := _stands[i]
+		stand.position = _stand_center + Vector3(sin(angle), 0.0, -cos(angle)) * stand_radius
+		stand.rotation.y = -angle  # le devant (+Z) vers l'orateur
+		_stand_by_id[audience[i]] = stand
+	_refresh_stands()
+
+
+## Ou se tient le spectateur : derriere son pupitre, cote public.
+func _stand_spot(stand: BuzzerStand) -> Vector3:
+	return stand.global_transform * Vector3(0.0, 0.0, -stand_back)
+
+
+## Chaque pupitre aux couleurs de son spectateur (caches : ceux en trop, et ceux des
+## joueurs partis), allume s'il a buzze. VPN ON : couleurs melangees.
+func _refresh_stands() -> void:
+	var talking := Game.phase == Game.Phase.TALK_INTRO or Game.phase == Game.Phase.TALK
+	var vpn := TalkEvents.active(TalkEvents.VPN)
+	var colors := TalkEvents.vpn_colors(Net.player_ids(), Game.round_index) if vpn else {}
+	for stand in _stands:
+		stand.set_player(Color.WHITE, false)
+		stand.set_buzzed(false)
+	for id: int in _stand_by_id:
+		if not Net.players.has(id):
+			continue
+		var stand: BuzzerStand = _stand_by_id[id]
+		stand.set_player(colors.get(id, Net.player_color(id)), talking)
+		stand.set_buzzed(id in Game.buzzed)
+
+
+## Le spectateur local peut buzzer : pas encore fait, et a son pupitre (ou colle a son siege).
+func _can_buzz() -> bool:
+	if Game.is_local_speaker() or Net.local_id() in Game.buzzed:
+		return false
+	if _seated and TalkEvents.active(TalkEvents.GLUED):
+		return true
+	var stand: BuzzerStand = _stand_by_id.get(Net.local_id())
+	return not _seated and stand != null and _walker.global_position.distance_to(_stand_spot(stand)) <= buzz_distance
+
+
+# =============================================================================
 # Entrees
 # =============================================================================
 
@@ -474,11 +772,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			Game.clear_whiteboard()
 		elif event.is_action_pressed(&"talk_end"):
 			Game.end_talk()
-		elif slot >= 0 and slot < Whiteboard.MARKER_COLORS.size():
+		elif slot >= 0 and slot < Whiteboard.MARKER_COLORS.size() and not TalkEvents.active(TalkEvents.MONOCHROME):
 			_marker_color = slot
 			_hud.set_marker_color(slot)
 	elif event.is_action_pressed(&"talk_throw") and not _fx.radial.is_open():
 		_throw()
+	elif event.is_action_pressed(&"interact"):
+		if _can_buzz():
+			Game.buzz()
 	elif event.is_action_pressed(&"talk_sit"):
 		if _can_sit():
 			_sit_down()
@@ -506,24 +807,60 @@ func _process(delta: float) -> void:
 		Input.mouse_mode = _grab_mode()
 	var in_control := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or _grab_mode() != Input.MOUSE_MODE_CAPTURED
 	_walker.controls_enabled = in_control
-	if _seated and in_control and _walker.wants_to_move():
+	# Glued Seats : on reste assis.
+	if _seated and in_control and _walker.wants_to_move() and not TalkEvents.active(TalkEvents.GLUED):
 		_stand_up()
 	# L'avatar d'abord : la camera suit sa tete.
 	_update_local_avatar()
 	if _camera_tween == null or not _camera_tween.is_running():
 		_camera.global_transform = _seat_camera() if _seated else _walking_camera()
+		# Drunk View, Earthquake, Upside Down : attenues pour qui a reduit le balancement de tete.
+		_camera.global_basis *= TalkEvents.camera_tilt(Time.get_ticks_msec() / 1000.0, Game.is_local_speaker(),
+			0.35 if Profile.reduced_bobbing else 1.0)
 	_update_remote_avatars(delta)
 	_fx.update(_hand())
 	_play_steps(delta)
 	_hud.set_can_sit(_can_sit())
+	_hud.set_can_buzz(_can_buzz())
 	_move_timer -= delta
 	if _move_timer <= 0.0:
 		_move_timer = MOVE_SEND_INTERVAL
 		_send_move()
 		if Game.is_local_speaker():
 			_send_pointer()
+	# Defis (Sponsor Break, Plot Twist...) : au moment prevu, il arrive chez tout le monde.
+	var event := TalkEvents.current()
+	if TalkEvents.PROMPTS.has(event) and not _prompt_shown \
+			and Game.time_left <= Game.phase_duration * float(TalkEvents.PROMPTS[event]["at"]):
+		_prompt_shown = true
+		_show_prompt(event)
+	var now := Time.get_ticks_msec() / 1000.0
+	if _sleep_shade.visible:
+		_sleep_shade.color.a = TalkEvents.sleepy_alpha(now)
+	if TalkEvents.active(TalkEvents.DISCO):
+		var i := 0
+		for light: Light3D in _lights:
+			light.light_color = Color.from_hsv(fposmod(now * 0.25 + i * 0.13, 1.0), 0.85, 1.0)
+			i += 1
+	# Tout le public a buzze : la salle passe au rouge (meme en Blackout ou Disco) jusqu'a l'expose
+	# suivant, ou _set_lighting remet les couleurs d'origine.
+	if Game.is_buzzed_out():
+		for light: Light3D in _lights:
+			light.visible = _lights[light][0]
+			light.light_color = Color(1.0, 0.08, 0.05)
 	if Game.is_local_speaker():
 		_update_drawing(delta)
+		# Etch-a-Sketch, Quick Wipe : l'orateur efface l'ecran pour tout le monde, par le chemin habituel.
+		_etch_timer += delta
+		if TalkEvents.wipe_interval() > 0.0 and _etch_timer >= TalkEvents.wipe_interval():
+			_etch_timer = 0.0
+			_stop_drawing()
+			Game.whiteboard_cleared.emit()
+			Game.clear_whiteboard()
+	# Food Fight : clic maintenu, ca part en rafale.
+	elif TalkEvents.active(TalkEvents.FOOD_FIGHT) and in_control and Input.is_action_pressed(&"talk_throw") \
+			and not _fx.radial.is_open():
+		_throw()
 
 
 ## Bruits de pas du joueur local : un pas tous les `step_length` metres parcourus au sol.
@@ -552,7 +889,7 @@ func _send_move() -> void:
 # =============================================================================
 
 func _select_item(index: int) -> void:
-	if index < 0 or index >= _items().size():
+	if index < 0 or index >= _items().size() or not TalkEvents.item_allowed(_items()[index].id):
 		return
 	_item = index
 	_hud.set_item(index)
@@ -563,8 +900,14 @@ func _throw() -> void:
 	var definition := _chosen_item()
 	if definition == null or Time.get_ticks_msec() < _throw_ready_at:
 		return
-	_throw_ready_at = Time.get_ticks_msec() + int(throw_cooldown * 1000.0)
-	_launch_own(definition, _fx.throw_origin(), _fx.throw_direction(definition.loft) * definition.speed)
+	# Food Fight : un peu au-dessus du garde-fou de l'hote, pour que le decalage reseau ne fasse pas sauter de lancers.
+	var cooldown := TalkEvents.FOOD_FIGHT_INTERVAL * 1.5 if TalkEvents.active(TalkEvents.FOOD_FIGHT) else throw_cooldown
+	var speed := definition.speed
+	if TalkEvents.active(TalkEvents.FASTBALL):
+		cooldown *= TalkEvents.FASTBALL_COOLDOWN
+		speed *= TalkEvents.FASTBALL_SPEED
+	_throw_ready_at = Time.get_ticks_msec() + int(cooldown * 1000.0)
+	_launch_own(definition, _fx.throw_origin(), _fx.throw_direction(definition.loft) * speed)
 
 
 ## Ce que le joueur local a en main (voir ItemEffects.update) : un objet du catalogue.
@@ -580,6 +923,8 @@ func throw_at_speaker() -> void:
 	if items.is_empty():
 		return
 	var definition := items[randi() % items.size()]
+	if not TalkEvents.item_allowed(definition.id):
+		definition = Game.throwables.find(TalkEvents.forced_item())
 	var origin := _camera.global_transform * throw_offset
 	var target := _speaker_avatar.get_eye_position() + Vector3(randf_range(-0.6, 0.6), randf_range(-0.9, 0.3), randf_range(-0.6, 0.6))
 	_launch_own(definition, origin, ItemEffects.lob(origin, target, definition))
@@ -601,6 +946,13 @@ func _chosen_item() -> ThrowableDef:
 
 
 func _launch_own(definition: ThrowableDef, origin: Vector3, velocity: Vector3) -> void:
+	# Ammo Limit : l'hote compte aussi, et ignore les lancers de trop.
+	if TalkEvents.active(TalkEvents.AMMO):
+		if _ammo_used >= TalkEvents.AMMO_LIMIT:
+			return
+		_ammo_used += 1
+		if _ammo_used == TalkEvents.AMMO_LIMIT:
+			Game.post_chat(tr("Ammo Limit"), tr("Out of ammo until the next talk!"), TalkEvents.def_of(TalkEvents.AMMO)["color"])
 	_fx.spawn_projectile(Net.local_id(), definition, origin, velocity)
 	Game.send_throw(definition.id, origin, velocity)
 
@@ -611,8 +963,8 @@ func _on_item_thrown(player_id: int, item_id: StringName, origin: Vector3, veloc
 		_fx.spawn_projectile(player_id, definition, origin, velocity)
 
 
-## Un objet vient de toucher quelqu'un ou le decor. Une tomate en pleine tete fait reagir
-## la salle ; si c'est la tete du joueur local, son ecran est barbouille un moment.
+## Un objet vient de toucher quelqu'un ou le decor. Une tomate sur la tete du joueur
+## local barbouille son ecran un moment.
 func _on_projectile_landed(projectile: Projectile, avatar: Avatar, on_head: bool) -> void:
 	# L'hote fait voler tous les objets : il compte les coups pour les etoiles bonus.
 	if Net.is_host() and avatar != null and avatar.player_id != 0:
@@ -620,18 +972,24 @@ func _on_projectile_landed(projectile: Projectile, avatar: Avatar, on_head: bool
 			Game.add_stat(projectile.thrower_id, "head_hits")
 		if avatar.player_id == Game.speaker_id:
 			Game.add_stat(avatar.player_id, "speaker_hits")
+	# Ragdoll Hits : l'orateur tombe un moment (chaque machine voit le meme objet le toucher).
+	if on_head and avatar != null and avatar.player_id == Game.speaker_id and TalkEvents.active(TalkEvents.RAGDOLL) \
+			and not avatar.is_ragdoll():
+		avatar.set_ragdoll(true, (avatar.global_position - projectile.global_position).normalized() * 4.0)
+		get_tree().create_timer(TalkEvents.RAGDOLL_TIME).timeout.connect(func() -> void:
+			if is_instance_valid(avatar):
+				avatar.set_ragdoll(false))
 	var definition := projectile.definition
 	if avatar == null or definition.splat == null:
 		return
-	if on_head:
-		Sfx.play("crowd_gasp", gasp_volume_db)
 	if avatar != _avatar_of(Net.local_id()):
 		return
 	# La tache collee sur son propre bonhomme se verrait de l'interieur : on la cache au
 	# joueur touche (les autres la voient), il a celle de son ecran.
 	projectile.hide()
 	if on_head and definition.face_splat_time > 0.0:
-		_hud.show_face_splat(definition.face_splat_color, definition.face_splat_time)
+		_hud.show_face_splat(definition.face_splat_color,
+			definition.face_splat_time * (TalkEvents.STICKY_SCALE if TalkEvents.active(TalkEvents.STICKY) else 1.0))
 
 
 # =============================================================================
@@ -693,8 +1051,9 @@ func _flush_stroke() -> void:
 	_stroke_timer = STROKE_SEND_INTERVAL
 	if _pending.is_empty():
 		return
-	Game.whiteboard_stroke.emit(_pending, _marker_color, marker_width, _stroke_begins)
-	Game.send_stroke(_pending, _marker_color, marker_width, _stroke_begins)
+	var width := marker_width * TalkEvents.marker_scale()
+	Game.whiteboard_stroke.emit(_pending, _marker_color, width, _stroke_begins)
+	Game.send_stroke(_pending, _marker_color, width, _stroke_begins)
 	_stroke_begins = false
 	_pending = PackedVector2Array()
 
@@ -760,6 +1119,36 @@ func _build_wheel() -> void:
 		if TalkEvents.id_at(index) == TalkEvents.VPN:
 			_show_intro_name(true)
 		Sfx.play("notify"))
+	# Larper's Choice : un bouton par evenement (sauf Larper's Choice, le dernier).
+	_event_picker = HFlowContainer.new()
+	_event_picker.alignment = FlowContainer.ALIGNMENT_CENTER
+	_event_picker.visible = false
+	var group := ButtonGroup.new()
+	for i in TalkEvents.DEFS.size() - 1:
+		var button := Button.new()
+		button.text = TalkEvents.DEFS[i]["name"]  # traduit par le bouton lui-meme
+		button.toggle_mode = true
+		button.button_group = group
+		button.add_theme_font_size_override("font_size", 20)
+		button.add_theme_color_override("font_color", TalkEvents.DEFS[i]["color"])
+		button.pressed.connect(Game.pick_event.bind(i))
+		_event_picker.add_child(button)
+	box.add_child(_event_picker)
+
+
+## Defi de la roue (TalkEvents.PROMPTS) : dans le chat de tout le monde, et sur le telephone
+## de l'orateur, sorti tout seul pour qu'il le voie.
+func _show_prompt(event: StringName) -> void:
+	var prompt: Dictionary = TalkEvents.PROMPTS[event]
+	var line := tr(TalkEvents.prompt_line(event, Game.round_index, Game.talk_index))
+	Sfx.play("notify")
+	Game.post_chat(tr(prompt["author"]), line, TalkEvents.def_of(event)["color"])
+	if Game.is_local_speaker():
+		_phone.prompt = "%s\n%s\n%s" % [tr(prompt["title"]), line, tr(prompt["hint"])]
+		if _phone.raised:
+			_phone.refresh()
+		else:
+			_toggle_phone()
 
 
 func _show_intro_name(hidden: bool) -> void:
@@ -771,13 +1160,29 @@ func _show_intro_name(hidden: bool) -> void:
 ## retires aux autres phases. Bonus Points est compte par l'hote au vote.
 func _apply_round_event() -> void:
 	# VPN ON : voix d'extraterrestre, tres grave ou tres aigue selon le joueur.
-	var vpn := TalkEvents.active(TalkEvents.VPN)
+	# Drunk View : voix pateuse, plus grave avec un tremolo.
+	# Helium, Deep State, Shaky Voice : hauteur, tremolo. Mime Time, Silent Crowd : micros coupes.
 	for id in Net.player_ids():
-		if vpn:
-			Voice.set_effect(id, TalkEvents.vpn_pitch(id, Game.round_index), true)
-		else:
-			Voice.set_effect(id)
+		var voice := TalkEvents.voice_effect(id, Game.round_index)
+		Voice.set_effect(id, voice[0], voice[1], voice[2])
 	# Hear no Larp : l'orateur n'entend rien (bus Master coupe chez lui).
 	AudioServer.set_bus_mute(0, TalkEvents.active(TalkEvents.DEAF) and Game.is_local_speaker())
-	# Closed Book : le telephone relit l'etat (notes cachees).
+	# Closed Book, notes melangees... : le telephone relit l'etat.
 	_phone.refresh()
+	_walker.walk_speed = _base_walk_speed * TalkEvents.walk_scale(Game.is_local_speaker())
+	# Blind Artist : l'ecran disparait chez l'orateur seulement (il vise toujours sa surface).
+	if _screen_mesh != null:
+		_screen_mesh.visible = not (TalkEvents.active(TalkEvents.BLIND_ARTIST) and Game.is_local_speaker())
+	_sleep_shade.visible = TalkEvents.active(TalkEvents.SLEEPY)
+	_set_lighting(TalkEvents.active(TalkEvents.BLACKOUT), TalkEvents.active(TalkEvents.GRAYSCALE))
+
+
+## Lumieres de la salle : d'origine, ou eteintes (Blackout) et sans couleurs (Grayscale).
+## Disco les recolore ensuite a chaque image (_process).
+func _set_lighting(blackout: bool, gray: bool) -> void:
+	for light: Light3D in _lights:
+		light.visible = _lights[light][0] and (not blackout or String(light.name) in TalkEvents.BLACKOUT_KEEP)
+		light.light_color = _lights[light][1]
+	if _env != null:
+		_env.adjustment_saturation = 0.0 if gray else _env_saturation
+		_env.ambient_light_energy = _env_ambient * (TalkEvents.BLACKOUT_AMBIENT if blackout else 1.0)

@@ -86,7 +86,7 @@ offset_top = 30.0
 offset_right = 520.0
 offset_bottom = 76.0
 mouse_filter = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 16
 
 [node name="Live" type="PanelContainer" parent="TopLeft"]
 layout_mode = 2
@@ -163,53 +163,45 @@ layout_mode = 2
 theme_type_variation = &"HudLabel"
 text = "1:30"
 
-[node name="LowerThird" type="PanelContainer" parent="."]
+[node name="Speaker" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 36.0
-offset_top = -238.0
-offset_right = 760.0
-offset_bottom = -128.0
+offset_top = -110.0
+offset_right = 380.0
+offset_bottom = -32.0
 grow_vertical = 0
 mouse_filter = 2
-theme_type_variation = &"HudPanel"
+theme_override_constants/separation = 2
+alignment = 2
 
-[node name="HBox" type="HBoxContainer" parent="LowerThird"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 18
-
-[node name="SpeakerDisc" type="ColorRect" parent="LowerThird/HBox"]
-unique_name_in_owner = true
-material = ExtResource("4_circle")
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-color = Color(0.2, 0.55, 1, 1)
-
-[node name="Texts" type="VBoxContainer" parent="LowerThird/HBox"]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-theme_override_constants/separation = -4
-alignment = 1
-
-[node name="SpeakerName" type="Label" parent="LowerThird/HBox/Texts"]
+[node name="SpeakerSubject" type="Label" parent="Speaker"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"HudTitle"
-text = "Player"
-text_overrun_behavior = 3
-
-[node name="SpeakerSubject" type="Label" parent="LowerThird/HBox/Texts"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"HudLabel"
+theme_type_variation = &"HudSmall"
 theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
 text = "Topic"
+text_overrun_behavior = 3
+
+[node name="Line" type="HBoxContainer" parent="Speaker"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="NowSpeaking" type="Label" parent="Speaker/Line"]
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+text = "Now Speaking :"
+
+[node name="SpeakerName" type="Label" parent="Speaker/Line"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HudLabel"
+auto_translate_mode = 2
+text = "Player"
 text_overrun_behavior = 3
 
 [node name="Chat" type="PanelContainer" parent="."]
@@ -217,10 +209,9 @@ layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
 offset_left = 36.0
-offset_top = 92.0
-offset_right = 426.0
-offset_bottom = -254.0
-grow_vertical = 2
+offset_top = 112.0
+offset_right = 376.0
+offset_bottom = -146.0
 mouse_filter = 2
 theme_type_variation = &"HudPanel"
 

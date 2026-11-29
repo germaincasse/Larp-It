@@ -39,8 +39,8 @@ SCREEN_POS = (0.0, STAGE_H + SCREEN_CLEAR + SCREEN_H / 2.0, 8.3)
 BACKDROP_Z = 8.75      # face avant des rideaux de fond
 
 # --- Lettres LARP IT -----------------------------------------------------------------
-LETTERS_POS = (-8.3, STAGE_H, 6.2)
-LETTERS_YAW = -14.0    # degres : tournees vers le centre de la salle
+LETTERS_POS = (0.0, STAGE_H, 6.8)   # derriere l'orateur, centrees sous l'ecran geant
+LETTERS_YAW = 0.0      # degres : face au public
 
 # --- Public --------------------------------------------------------------------------
 SLOPE_DEG = 10.0

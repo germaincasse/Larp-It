@@ -18,6 +18,8 @@ extends Control
 @export_range(0.1, 1.0) var splat_opacity: float = 0.82
 ## La tache tombe au hasard autour du centre de l'ecran, dans ce rayon en pixels.
 @export var splat_spread: float = 260.0
+## Rappel de la touche pour buzzer : hauteur au-dessus du bas de l'ecran, en pixels.
+@export var buzz_hint_margin: float = 150.0
 
 @onready var _speaker_hud: Control = %SpeakerHud
 @onready var _overlay: StreamOverlay = %StreamOverlay
@@ -28,9 +30,19 @@ extends Control
 
 var _last_beep_second := -1
 var _splat_tween: Tween
+## Rappel de la touche pour buzzer (la rangee des buzzers est sur l'ecran geant).
+var _buzz_hint: Label
 
 
 func _ready() -> void:
+	_buzz_hint = outlined_label(tr("%s: buzz to stop the talk") % key_label(&"interact"), 24, Color.WHITE)
+	_buzz_hint.hide()
+	add_child(_buzz_hint)
+	_buzz_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE)
+	_buzz_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_buzz_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_buzz_hint.offset_top -= buzz_hint_margin
+	_buzz_hint.offset_bottom -= buzz_hint_margin
 	Game.phase_changed.connect(func(_phase: Game.Phase) -> void: _refresh())
 	var discs := _markers.get_children()
 	for i in mini(discs.size(), Whiteboard.MARKER_COLORS.size()):
@@ -75,6 +87,37 @@ func _refresh() -> void:
 	_last_beep_second = -1
 	_face_splat.visible = false
 	set_marker_color(0)
+
+
+## Lettre de la touche d'une action sur le clavier du joueur ("E" pour interact en QWERTY).
+static func key_label(action: StringName) -> String:
+	for event in InputMap.action_get_events(action):
+		var key := event as InputEventKey
+		if key != null and key.physical_keycode != KEY_NONE:
+			var label := key.physical_keycode
+			if DisplayServer.get_name() != "headless":
+				label = DisplayServer.keyboard_get_label_from_physical(key.physical_keycode)
+			return OS.get_keycode_string(label)
+	return ""
+
+
+## Montre (ou cache) le rappel de la touche pour buzzer.
+func set_can_buzz(possible: bool) -> void:
+	_buzz_hint.visible = possible
+
+
+## Texte centre, contour noir : lisible sur n'importe quel fond (aussi sur l'ecran geant).
+static func outlined_label(text: String, font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", maxi(font_size / 6, 4))
+	return label
 
 
 ## Met en avant le feutre choisi (appele par la scene de conference).
