@@ -220,7 +220,7 @@ const STICKY_SCALE := 3.0
 const AMMO_LIMIT := 5
 const ZOOMIES_SCALE := 2.0
 const SNAIL_SCALE := 0.35
-const RAGDOLL_TIME := 1.5
+const RAGDOLL_TIME := 0.5
 ## Blackout : projecteurs (noeuds de Lights dans ted_stage) qui restent allumes, et part de
 ## la lumiere ambiante qui reste.
 const BLACKOUT_KEEP: PackedStringArray = ["KeyLeft", "KeyRight"]

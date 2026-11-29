@@ -83,6 +83,11 @@ func _ready() -> void:
 		fails += _check(is_equal_approx(frames[1][1], 0.2), "GIF delai %s" % frames[1][1])
 		fails += _check(GifDecoder.to_texture(frames) is AnimatedTexture, "GIF -> AnimatedTexture")
 	fails += _check(GifDecoder.decode(PackedByteArray([71, 73, 70, 56, 57, 97, 9])).is_empty(), "GIF tronque")
+	# Mots du chat qui font lancer un objet aux spectateurs (stage_phase.gd).
+	var stage: GDScript = load("res://scenes/phases/stage_phase.gd")
+	for case: Array in [["TOMATO!!", &"tomato"], ["throw some flowers", &"rose"], ["paper, banana", &"paper_ball"],
+			["bananas?", &"banana"], ["tomatoland", &""], ["", &""]]:
+		fails += _check(stage.chat_throw_item(case[0]) == case[1], "lancer du chat : %s" % case[0])
 	print("check_twitch: %s" % ("OK" if fails == 0 else "%d echec(s)" % fails))
 	get_tree().quit(1 if fails > 0 else 0)
 

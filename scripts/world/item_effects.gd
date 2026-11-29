@@ -106,6 +106,10 @@ func spawn_projectile(thrower: int, definition: ThrowableDef, origin: Vector3, v
 	projectile.launch(definition, origin, velocity, thrower, targets)
 
 
+func projectile_count() -> int:
+	return _projectiles.size()
+
+
 ## Vitesse de depart qui fait retomber l'objet sur `target` (cloche basse). Si la cible est
 ## hors de portee, part a 40 degres.
 static func lob(from: Vector3, target: Vector3, definition: ThrowableDef) -> Vector3:

@@ -63,6 +63,15 @@ enum View { OVERVIEW, PLAY }
 
 const MOVE_SEND_INTERVAL := 0.08
 const STROKE_SEND_INTERVAL := 0.06
+## Mots du chat Twitch qui font lancer un objet au spectateur sur l'orateur (le premier trouve).
+const CHAT_THROWS: Dictionary = {
+	"tomato": &"tomato", "tomatoes": &"tomato", "flower": &"rose", "flowers": &"rose",
+	"rose": &"rose", "roses": &"rose", "paper": &"paper_ball", "banana": &"banana", "bananas": &"banana",
+}
+## Un lancer par spectateur toutes les CHAT_THROW_COOLDOWN s, et au plus CHAT_THROW_MAX objets
+## en vol : un gros chat ne noie pas la salle sous les tomates.
+const CHAT_THROW_COOLDOWN := 3.0
+const CHAT_THROW_MAX := 40
 
 var _view := View.OVERVIEW
 ## Le joueur local est assis sur son siege (jamais vrai pour l'orateur).
@@ -111,6 +120,8 @@ var _crowd: ChatterCrowd
 var _chatter_seats: Dictionary = {}
 ## Index de siege -> pseudo assis.
 var _taken: Dictionary = {}
+## Pseudo Twitch -> heure (ms) ou il peut relancer (CHAT_THROWS).
+var _chatter_throw_at: Dictionary = {}
 ## (id du spectateur) -> son pupitre pour l'expose en cours (_layout_stands).
 var _stand_by_id: Dictionary = {}
 ## Centre de l'arc : les pieds de l'orateur au depart, dans le repere de la salle.
@@ -422,6 +433,40 @@ func _on_twitch_message(author: String, text: String, color: Color, emotes: Dict
 	var index := _seat_chatter(author, color, channel)
 	if index >= 0:
 		_crowd.say(index, text, emotes, Profile.crowd_shouts)
+		_chatter_throw(author, index, text)
+
+
+## L'objet (id du catalogue) du premier mot de CHAT_THROWS dans le message, &"" sinon.
+static func chat_throw_item(text: String) -> StringName:
+	for word in text.to_lower().split(" ", false):
+		var item: StringName = CHAT_THROWS.get(word.strip_edges().rstrip("!?.,:;)*"), &"")
+		if item != &"":
+			return item
+	return &""
+
+
+## Un spectateur assis ecrit "tomato", "flower", "paper" ou "banana" : il le lance sur
+## l'orateur pendant un expose. Chaque machine lit le chat elle-meme et fait voler son objet
+## (lanceur 0 : pas de stats) ; la visee vient du message, la meme chez tous.
+func _chatter_throw(author: String, index: int, text: String) -> void:
+	if Game.phase != Game.Phase.TALK or Game.throwables == null or _speaker_avatar == null or not _speaker_avatar.visible:
+		return
+	if Time.get_ticks_msec() < int(_chatter_throw_at.get(author, 0)) or _fx.projectile_count() >= CHAT_THROW_MAX:
+		return
+	var item_id := chat_throw_item(text)
+	if item_id == &"":
+		return
+	if not TalkEvents.item_allowed(item_id):
+		item_id = TalkEvents.forced_item()
+	var definition := Game.throwables.find(item_id)
+	if definition == null:
+		return
+	_chatter_throw_at[author] = Time.get_ticks_msec() + int(CHAT_THROW_COOLDOWN * 1000.0)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = (author + text).hash()
+	var origin := _crowd.throw_origin(index)
+	var target := _speaker_avatar.get_eye_position() + Vector3(rng.randf_range(-0.6, 0.6), rng.randf_range(-0.9, 0.3), rng.randf_range(-0.6, 0.6))
+	_fx.spawn_projectile(0, definition, origin, ItemEffects.lob(origin, target, definition))
 
 
 ## Une chaine n'est plus lue (son joueur est parti ou l'a changee) : ses spectateurs se levent.
@@ -972,9 +1017,8 @@ func _on_projectile_landed(projectile: Projectile, avatar: Avatar, on_head: bool
 			Game.add_stat(projectile.thrower_id, "head_hits")
 		if avatar.player_id == Game.speaker_id:
 			Game.add_stat(avatar.player_id, "speaker_hits")
-	# Ragdoll Hits : l'orateur tombe un moment (chaque machine voit le meme objet le toucher).
-	if on_head and avatar != null and avatar.player_id == Game.speaker_id and TalkEvents.active(TalkEvents.RAGDOLL) \
-			and not avatar.is_ragdoll():
+	# Qui est touche tombe un moment (chaque machine voit le meme objet le toucher).
+	if avatar != null and not avatar.is_ragdoll():
 		avatar.set_ragdoll(true, (avatar.global_position - projectile.global_position).normalized() * 4.0)
 		get_tree().create_timer(TalkEvents.RAGDOLL_TIME).timeout.connect(func() -> void:
 			if is_instance_valid(avatar):

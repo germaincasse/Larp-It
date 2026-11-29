@@ -107,6 +107,11 @@ func seat(index: int, author: String, color: Color, icon: Texture2D) -> void:
 	set_icon(index, icon)
 
 
+## D'ou part un objet lance par le spectateur du siege `index` : juste au-dessus de sa tete.
+func throw_origin(index: int) -> Vector3:
+	return _seats[index] * Vector3(0.0, _head_top + 0.1, 0.0)
+
+
 ## Libere le siege `index`.
 func clear_seat(index: int) -> void:
 	_body.set_instance_transform(index, HIDDEN)
