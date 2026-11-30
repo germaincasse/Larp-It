@@ -28,8 +28,10 @@ signal config_changed
 signal hack_received(hack_id: StringName, hack_seed: int)
 ## (larpeur) l'hote a accepte un hack, les temps de recharge ont change.
 signal hack_cooldowns_changed
-## (larpeur) une image de l'ecran d'un joueur vient d'arriver.
-signal screen_received(player_id: int, frame: Image)
+## (larpeur) la place des fenetres d'un joueur vient d'arriver (voir screen_layouts).
+signal screen_layout_received(player_id: int)
+## (larpeur) le contenu de l'ecran d'un joueur vient d'arriver (voir screen_pages).
+signal screen_page_received(player_id: int)
 signal vote_progress_changed(done: int, total: int)
 signal whiteboard_stroke(points: PackedVector2Array, color_index: int, width: float, begins: bool)
 signal whiteboard_cleared
@@ -74,14 +76,18 @@ const MAX_ROAM_DISTANCE := 80.0
 const MAX_THROW_SPEED := 30.0
 ## Delai minimal entre deux lancers d'un meme joueur, en secondes (l'hote le fait respecter).
 const MIN_THROW_INTERVAL := 0.3
-## Taille maximale d'une image d'ecran envoyee au larpeur, en octets.
-const MAX_SCREEN_BYTES := 160_000
 ## MP3 de l'enceinte : taille maximale, et envoi par morceaux de MP3_CHUNK_BYTES toutes les
 ## MP3_CHUNK_INTERVAL secondes (~300 Ko/s : la partie reste fluide pendant l'envoi).
 const MAX_MP3_BYTES := 8_000_000
 const MP3_CHUNK_BYTES := 32_000
 const MP3_CHUNK_INTERVAL := 0.1
-## Cote maximale d'une image recue du reseau (ecran d'un joueur, image du sujet), en pixels.
+## Etat d'ecran d'un expert (place des fenetres, contenu), voir scripts/desktop/screen_state.gd.
+## Charge par son chemin : un autoload ne doit pas dependre du cache des class_name.
+const ScreenStateScript := preload("res://scripts/desktop/screen_state.gd")
+## Messages d'ecran relayes par seconde au plus pour un meme joueur (anti-flood).
+const MAX_SCREEN_LAYOUTS_PER_SECOND := 12
+const MAX_SCREEN_PAGES_PER_SECOND := 4
+## Cote maximale d'une image recue du reseau (image du sujet), en pixels.
 const MAX_IMAGE_SIDE := 2560
 ## Messages relayes par seconde au plus pour un meme joueur et une meme action (anti-flood).
 const MAX_RELAYS_PER_SECOND := 120
@@ -137,7 +143,7 @@ var start_countdown := 0.0
 
 # --- Etat prive du joueur local ---
 var is_larper := false
-## (expert) le larpeur regarde notre ecran en grand : on l'envoie plus vite et plus net.
+## (expert) le larpeur regarde notre ecran en grand : on l'envoie plus souvent.
 var watched := false
 var theme := ""
 var subject := ""
@@ -157,6 +163,10 @@ var hack_ready_at: Dictionary = {}
 var hack_global_ready_at := 0
 ## (larpeur) joueurs qui subissent deja un hack : on ne peut pas les hacker en plus.
 var hacked_players: Array = []
+## (larpeur) id du joueur -> derniere place de ses fenetres (ScreenState.read_layout).
+var screen_layouts: Dictionary = {}
+## (larpeur) id du joueur -> dernier contenu de son ecran (ScreenState.clean_page).
+var screen_pages: Dictionary = {}
 ## (expert) ce que l'hote croit : vrai depuis qu'il nous a envoye un hack, jusqu'a ce qu'on lui dise le contraire.
 var _hack_busy_sent := false
 var _hacks_pending := 0  ## hacks recus dont le delai (rules.hack_delay_min..max) n'est pas fini
@@ -380,14 +390,21 @@ func request_hack(target_id: int, hack_id: StringName) -> void:
 	_req_hack.rpc_id(1, target_id, String(hack_id))
 
 
-## (expert) envoie une image de son ecran. L'hote la transmet au larpeur, et a lui seul.
-func send_screen(jpg: PackedByteArray) -> void:
-	if phase == Phase.RESEARCH and not is_larper and jpg.size() <= MAX_SCREEN_BYTES:
-		_req_screen.rpc_id(1, jpg)
+## (expert) envoie la place de ses fenetres (ScreenState.make_layout). L'hote la transmet
+## au larpeur, et a lui seul. Sans garantie d'arrivee : la suivante la remplace.
+func send_screen_layout(layout: PackedInt32Array) -> void:
+	if phase == Phase.RESEARCH and not is_larper:
+		_req_screen_layout.rpc_id(1, layout)
+
+
+## (expert) envoie le contenu de son ecran (ScreenState.make_page), au larpeur seulement.
+func send_screen_page(page: Dictionary) -> void:
+	if phase == Phase.RESEARCH and not is_larper:
+		_req_screen_page.rpc_id(1, page)
 
 
 ## (larpeur) regarde l'ecran d'un joueur en grand (0 : plus personne). Ce joueur
-## envoie alors son ecran plus vite et plus net.
+## envoie alors la place de ses fenetres plus souvent.
 func watch_screen(player_id: int) -> void:
 	_req_watch.rpc_id(1, player_id)
 
@@ -1127,6 +1144,8 @@ func _rpc_brief(larper: bool, theme_name: String, subject_name: String, wiki_tit
 	hack_ready_at.clear()
 	hack_global_ready_at = 0
 	hacked_players = []
+	screen_layouts = {}
+	screen_pages = {}
 	_hack_busy_sent = false
 	brief_changed.emit()
 
@@ -1212,11 +1231,21 @@ func _rpc_hack_ack(hack_id: String, cooldown: float, global_cooldown: float) -> 
 	hack_cooldowns_changed.emit()
 
 
+## Ce qui arrive est relu comme si l'hote pouvait se tromper : nombres bornes, textes recoupes.
 @rpc("authority", "call_local", "unreliable_ordered", 3)
-func _rpc_screen(player_id: int, jpg: PackedByteArray) -> void:
-	var frame := Image.new()
-	if is_safe_jpg(jpg) and frame.load_jpg_from_buffer(jpg) == OK:
-		screen_received.emit(player_id, frame)
+func _rpc_screen_layout(player_id: int, layout: PackedInt32Array) -> void:
+	var clean: Dictionary = ScreenStateScript.read_layout(layout)
+	if is_larper and Net.players.has(player_id) and not clean.is_empty():
+		screen_layouts[player_id] = clean
+		screen_layout_received.emit(player_id)
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_screen_page(player_id: int, page: Dictionary) -> void:
+	var clean: Dictionary = ScreenStateScript.clean_page(page)
+	if is_larper and Net.players.has(player_id) and not clean.is_empty():
+		screen_pages[player_id] = clean
+		screen_page_received.emit(player_id)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -1314,14 +1343,34 @@ func _set_hacked(id: int, busy: bool) -> void:
 
 
 @rpc("any_peer", "call_local", "unreliable_ordered", 3)
-func _req_screen(jpg: PackedByteArray) -> void:
-	if not multiplayer.is_server():
+func _req_screen_layout(layout: PackedInt32Array) -> void:
+	var sender := _screen_sender()
+	if sender == 0 or is_flooding(sender, &"screen_layout", MAX_SCREEN_LAYOUTS_PER_SECOND):
 		return
+	if not ScreenStateScript.read_layout(layout).is_empty():
+		_rpc_screen_layout.rpc_id(_larper_id, sender, layout)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _req_screen_page(page: Dictionary) -> void:
+	var sender := _screen_sender()
+	if sender == 0 or is_flooding(sender, &"screen_page", MAX_SCREEN_PAGES_PER_SECOND):
+		return
+	# Le larpeur recoit la version nettoyee, jamais ce que le client a envoye tel quel.
+	var clean: Dictionary = ScreenStateScript.clean_page(page)
+	if not clean.is_empty():
+		_rpc_screen_page.rpc_id(_larper_id, sender, clean)
+
+
+## (hote) Joueur qui envoie un message d'ecran, s'il en a le droit (sinon 0) : recherche
+## en cours, larpeur connu et pas encore debloque, envoyeur connu qui n'est pas le larpeur.
+func _screen_sender() -> int:
+	if not multiplayer.is_server() or phase != Phase.RESEARCH or _larper_unlock_sent:
+		return 0
 	var sender := _sender()
-	if phase != Phase.RESEARCH or _larper_unlock_sent or sender == _larper_id:
-		return
-	if jpg.size() <= MAX_SCREEN_BYTES and is_safe_jpg(jpg) and Net.players.has(sender) and Net.players.has(_larper_id):
-		_rpc_screen.rpc_id(_larper_id, sender, jpg)
+	if sender == _larper_id or not Net.players.has(sender) or not Net.players.has(_larper_id):
+		return 0
+	return sender
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -1624,6 +1673,8 @@ func _reset_round_state() -> void:
 	subject = ""
 	larper_unlocked = false
 	watched = false
+	screen_layouts = {}
+	screen_pages = {}
 	notes = ""
 	has_voted = false
 	has_judged = false

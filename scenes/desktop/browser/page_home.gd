@@ -29,6 +29,16 @@ func set_branding(logo_bbcode: String, tagline: String, search_label: String, no
 	_notice.visible = not notice.is_empty()
 
 
+## Ce qui est tape dans le champ de recherche.
+func get_query() -> String:
+	return _query.text
+
+
+## (navigateur en mode miroir) affiche ce que l'autre joueur est en train de taper.
+func set_query(text: String) -> void:
+	_query.text = text
+
+
 func focus_query() -> void:
 	_query.clear()
 	if _query.is_visible_in_tree():
