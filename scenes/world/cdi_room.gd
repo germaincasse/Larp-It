@@ -50,7 +50,7 @@ func stop_music() -> void:
 ## Joue un MP3 (salon prive, voir Game.send_speaker_mp3) depuis l'enceinte : le son vient d'elle.
 func set_music_mp3(stream: AudioStreamMP3) -> void:
 	stop_music()
-	if speaker == null or Args.has("no-music"):
+	if speaker == null:
 		return
 	if _mp3_player == null:
 		_mp3_player = AudioStreamPlayer3D.new()

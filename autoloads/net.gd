@@ -1,10 +1,9 @@
 extends Node
-## Session reseau : transport (Steam ou ENet local) et registre des joueurs.
+## Session reseau : transport Steam et registre des joueurs.
 ##
 ## L'hote est toujours le pair 1 et fait autorite. Chaque client s'annonce avec
 ## `_register`, l'hote tient `players` a jour et le rediffuse a tout le monde.
-## Le reste du jeu ne connait que `Net.players` et les identifiants de pairs :
-## il ne sait pas si on passe par Steam ou par ENet.
+## Le reste du jeu ne connait que `Net.players` et les identifiants de pairs.
 
 signal players_changed
 signal session_started
@@ -12,9 +11,8 @@ signal session_started
 ## `reason` est vide pour un depart volontaire.
 signal session_ended(reason: String)
 
-enum Transport { NONE, ENET, STEAM }
+enum Transport { NONE, STEAM }
 
-const DEFAULT_PORT := 24815
 const MAX_PLAYERS := 8
 const CONNECT_TIMEOUT := 15.0
 ## Secondes laissees a Steam pour ajouter un nouvel arrivant a la liste du salon.
@@ -33,7 +31,7 @@ const PLAYER_COLORS: Array[Color] = [
 ]
 
 var transport := Transport.NONE
-## id de pair -> { "id", "name", "color", "hat", "emoji", "steam_id", "bot", "twitch" }
+## id de pair -> { "id", "name", "color", "hat", "emoji", "steam_id", "twitch" }
 var players: Dictionary = {}
 var connecting := false
 
@@ -43,7 +41,6 @@ var _match_lang := ""  ## langue choisie pour le matchmaking (find_match)
 var _kick_at: Dictionary = {}
 var _verifying: Dictionary = {}  ## (hote) pairs dont on verifie le compte Steam (_register)
 var _banned_steam: Dictionary = {}  ## (hote) compte Steam banni -> son nom au moment du ban
-var _banned_addresses: Dictionary = {}  ## (hote) adresses IP bannies en partie locale (ENet)
 
 ## Caracteres invisibles ou qui retournent le texte (U+202E...) : un nom pourrait imiter un autre.
 const _NAME_JUNK := "[\\p{Cc}\\x{200B}-\\x{200F}\\x{202A}-\\x{202E}\\x{2060}-\\x{2069}\\x{FEFF}]"
@@ -95,14 +92,6 @@ func local_id() -> int:
 	return multiplayer.get_unique_id() if is_active() else 0
 
 
-## Vrai si au moins un joueur automatique (bot) est dans la partie.
-func has_bots() -> bool:
-	for id: int in players:
-		if bool(players[id].get("bot", false)):
-			return true
-	return false
-
-
 func player_ids() -> Array[int]:
 	var ids: Array[int] = []
 	ids.assign(players.keys())
@@ -144,28 +133,6 @@ func player_slot(id: int) -> int:
 
 
 # --- Demarrer / rejoindre / quitter ---------------------------------------------
-
-func host_enet(port: int = DEFAULT_PORT) -> Error:
-	leave()
-	var peer := ENetMultiplayerPeer.new()
-	var err := peer.create_server(port, MAX_PLAYERS - 1)
-	if err != OK:
-		return err
-	transport = Transport.ENET
-	_start_as_host(peer)
-	return OK
-
-
-func join_enet(address: String, port: int = DEFAULT_PORT) -> Error:
-	leave()
-	var peer := ENetMultiplayerPeer.new()
-	var err := peer.create_client(address, port)
-	if err != OK:
-		return err
-	transport = Transport.ENET
-	_start_connecting(peer)
-	return OK
-
 
 func host_steam() -> void:
 	leave()
@@ -223,7 +190,6 @@ func _end_session(reason: String) -> void:
 	players = {}
 	_kick_at.clear()
 	_verifying.clear()
-	_banned_addresses.clear()  # bans locaux : le temps de la session
 	if multiplayer.multiplayer_peer != null:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
@@ -308,7 +274,6 @@ func _local_info() -> Dictionary:
 		"level": Profile.level(),
 		"emoji": Profile.emoji,
 		"steam_id": SteamService.steam_id,
-		"bot": Args.has("bot"),
 		"twitch": Profile.active_twitch_channel(),
 	}
 
@@ -343,7 +308,7 @@ func _register(info: Dictionary) -> void:
 			refusal = "Game is full"
 		if steam_id >= 0:
 			info["steam_id"] = steam_id
-	if refusal.is_empty() and _is_banned(id, int(info.get("steam_id", 0)) if transport == Transport.STEAM else 0):
+	if refusal.is_empty() and _is_banned(int(info.get("steam_id", 0))):
 		refusal = BANNED_REASON
 	if not refusal.is_empty():
 		_refuse.rpc_id(id, refusal)
@@ -355,19 +320,16 @@ func _register(info: Dictionary) -> void:
 	Game.on_player_joined(id)
 
 
-## (hote) renvoie un joueur. `ban` : il ne peut plus revenir ; par son compte Steam (garde
-## d'une partie a l'autre, BANS_PATH), ou par son adresse en partie locale (jusqu'a la fin
-## de la session). Les bots ne se bannissent pas : ils partagent l'adresse de l'hote.
+## (hote) renvoie un joueur. `ban` : il ne peut plus revenir, par son compte Steam (garde
+## d'une partie a l'autre, BANS_PATH).
 func kick(id: int, ban: bool = false) -> void:
 	if not is_host() or id == 1 or not players.has(id):
 		return
-	if ban and not bool(players[id].get("bot", false)):
+	if ban:
 		var steam_id := int(players[id].get("steam_id", 0))
-		if transport == Transport.STEAM and steam_id > 0:
+		if steam_id > 0:
 			_banned_steam[steam_id] = str(players[id].get("name", ""))
 			_save_bans()
-		elif not _peer_address(id).is_empty():
-			_banned_addresses[_peer_address(id)] = true
 	_refuse.rpc_id(id, BANNED_REASON if ban else KICKED_REASON)
 	_kick_at[id] = Time.get_ticks_msec() + REFUSE_LINGER_MS
 	players.erase(id)
@@ -377,29 +339,16 @@ func kick(id: int, ban: bool = false) -> void:
 
 ## Nombre de joueurs bannis par l'hote (fenetre des reglages de partie).
 func ban_count() -> int:
-	return _banned_steam.size() + _banned_addresses.size()
+	return _banned_steam.size()
 
 
 func clear_bans() -> void:
 	_banned_steam.clear()
-	_banned_addresses.clear()
 	_save_bans()
 
 
-func _is_banned(id: int, steam_id: int) -> bool:
-	if steam_id > 0 and _banned_steam.has(steam_id):
-		return true
-	var address := _peer_address(id)
-	return not address.is_empty() and _banned_addresses.has(address)
-
-
-## Adresse IP d'un pair ENet (partie locale) ; "" par Steam, qui ne la donne jamais.
-func _peer_address(id: int) -> String:
-	var enet := multiplayer.multiplayer_peer as ENetMultiplayerPeer
-	if enet == null:
-		return ""
-	var packet_peer := enet.get_peer(id)
-	return packet_peer.get_remote_address() if packet_peer != null else ""
+func _is_banned(steam_id: int) -> bool:
+	return steam_id > 0 and _banned_steam.has(steam_id)
 
 
 func _load_bans() -> void:
@@ -459,10 +408,10 @@ func _set_ready(value: bool) -> void:
 		_sync_players.rpc(players)
 
 
-## (hote) retour au lobby : chacun doit se redire pret, sauf les bots.
+## (hote) retour au lobby : chacun doit se redire pret.
 func reset_ready() -> void:
 	for info: Dictionary in players.values():
-		info["ready"] = bool(info.get("bot", false))
+		info["ready"] = false
 	_sync_players.rpc(players)
 
 
@@ -496,9 +445,8 @@ func _sanitize(info: Dictionary, id: int) -> Dictionary:
 		"hat": _allowed_hat(str(info.get("hat", "")), int(info.get("level", 1))),
 		"emoji": Emojis.valid(str(info.get("emoji", ""))),
 		"steam_id": int(info.get("steam_id", 0)),
-		"bot": bool(info.get("bot", false)),
 		"twitch": _clean_twitch(str(info.get("twitch", ""))),
-		"ready": bool(info.get("bot", false)),  # les bots sont prets d'office
+		"ready": false,
 		"slot": _first_free_slot(),
 	}
 

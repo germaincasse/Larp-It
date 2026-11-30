@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" path="res://scenes/phases/cdi_phase.tscn" id="3_cdi"]
 [ext_resource type="PackedScene" path="res://scenes/phases/stage_phase.tscn" id="4_stage"]
 [ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="5_theme"]
-[ext_resource type="Script" uid="uid://bx3nwy6ffhede" path="res://scripts/dev/dev_tools.gd" id="6_dev"]
 [ext_resource type="Resource" path="res://assets/ui/cursor_theme.tres" id="7_cursors"]
 [ext_resource type="PackedScene" path="res://scenes/main/pause_menu.tscn" id="8_pause"]
 [ext_resource type="Script" path="res://scripts/ui/loading_spinner.gd" id="9_spinner"]
@@ -104,5 +103,3 @@ text = "Loading..."
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="DevTools" type="Node" parent="." unique_id=237194147]
-script = ExtResource("6_dev")

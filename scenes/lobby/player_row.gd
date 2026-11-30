@@ -32,7 +32,7 @@ func set_moderation(enabled: bool) -> void:
 		_ban.pressed.connect(_on_ban_pressed)
 	if _kick != null:
 		_kick.visible = enabled
-		_ban.visible = enabled and not bool(Net.players.get(_player_id, {}).get("bot", false))
+		_ban.visible = enabled
 
 
 func _icon_button(icon: Texture2D, tooltip: String) -> Button:

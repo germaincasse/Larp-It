@@ -1,8 +1,7 @@
 extends Control
 ## Salle d'attente, facon application de messagerie.
 ## Liste des joueurs, choix de la couleur, du chapeau et de l'emoji, invitations Steam,
-## et pour l'hote : nombre de manches, reglages de partie (GameSettingsWindow), role de test
-## (avec des bots) et lancement.
+## et pour l'hote : nombre de manches, reglages de partie (GameSettingsWindow) et lancement.
 
 @onready var _count: Label = %CountLabel
 @onready var _players: VBoxContainer = %Players
@@ -19,11 +18,8 @@ extends Control
 @onready var _friends_list: ItemList = %FriendsList
 @onready var _invite_selected: Button = %InviteSelectedButton
 @onready var _overlay_button: Button = %OverlayButton
-@onready var _role_row: Control = %RoleRow
 @onready var _game_settings: Button = %GameSettingsButton
 @onready var _game_settings_window: GameSettingsWindow = %GameSettingsWindow
-## Meme ordre que Game.TestRole : hasard, larpeur, normal.
-@onready var _role_buttons: Array[Button] = [%RoleRandom as Button, %RoleLarper as Button, %RoleNormal as Button]
 
 var _hat_ids: Array[String] = []
 ## Bouton "Je suis pret" des invites, copie du bouton Lancer (meme allure, meme place).
@@ -63,8 +59,6 @@ func _ready() -> void:
 		_emoji_option.add_icon_item(Emojis.texture(emoji_id), tr(Emojis.emoji_name(emoji_id)))
 		_emoji_option.get_popup().set_item_icon_max_width(_emoji_option.item_count - 1, 36)
 	_emoji_option.select(Emojis.FACES.keys().find(Profile.emoji))
-	for role in _role_buttons.size():
-		_role_buttons[role].pressed.connect(_on_role_pressed.bind(role))
 	var buttons := _colors.get_children()
 	for i in buttons.size():
 		var button := buttons[i] as Button
@@ -115,11 +109,6 @@ func _refresh() -> void:
 	_ready_button.visible = not is_host
 	_ready_button.set_pressed_no_signal(Net.is_ready(Net.local_id()))
 	_game_settings.visible = is_host
-	_invite.visible = Net.transport == Net.Transport.STEAM
-	# Choisir son role n'a de sens que pour tester : seulement pour l'hote, avec des bots.
-	_role_row.visible = is_host and Net.has_bots()
-	for role in _role_buttons.size():
-		_role_buttons[role].set_pressed_no_signal(role == Game.test_role)
 	var missing := Game.rules.min_players - ids.size()
 	if missing > 0:
 		_wait.text = tr("1 more player needed") if missing == 1 else tr("%d more players needed") % missing
@@ -165,11 +154,6 @@ func _on_color_pressed(color_index: int) -> void:
 	Sfx.play("ui_click")
 	Profile.set_look(color_index, Profile.hat)
 	Net.request_look(color_index, Profile.hat, Profile.emoji)
-
-
-func _on_role_pressed(role: int) -> void:
-	Sfx.play("ui_click")
-	Game.set_test_role(role as Game.TestRole)
 
 
 func _on_hat_selected(index: int) -> void:

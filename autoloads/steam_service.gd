@@ -57,7 +57,7 @@ var _steam: Object = null
 
 
 func _ready() -> void:
-	if Args.has("no-steam") or DisplayServer.get_name() == "headless":
+	if DisplayServer.get_name() == "headless":
 		return
 	if not Engine.has_singleton("Steam"):
 		push_warning("GodotSteam introuvable : le jeu tourne sans Steam.")

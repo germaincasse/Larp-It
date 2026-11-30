@@ -56,8 +56,6 @@ signal buzzers_changed
 
 ## JUDGE est en fin d'enum pour ne pas decaler les autres valeurs (comme WRITE).
 enum Phase { LOBBY, INTRO, RESEARCH, TALK_INTRO, TALK, VOTE, RESULTS, FINAL, WRITE, JUDGE }
-## Role que l'hote s'impose pour tester une partie avec des bots (bouton du lobby).
-enum TestRole { RANDOM, LARPER, NORMAL }
 
 const RULES_PATH := "res://data/game_rules.tres"
 const CATALOG_PATH := "res://data/hack_catalog.tres"
@@ -162,8 +160,6 @@ var _hack_busy_sent := false
 var _hacks_pending := 0  ## hacks recus dont le delai (rules.hack_delay_min..max) n'est pas fini
 
 # --- Etat prive de l'hote ---
-## Role de test choisi dans le lobby. Ne compte que s'il y a des bots dans la partie.
-var test_role := TestRole.RANDOM
 var _themes: Array = []
 var _used_themes: Array[String] = []
 var _larper_id := 0
@@ -209,10 +205,6 @@ func _ready() -> void:
 		if hack != null:
 			_default_cooldowns[hack.id] = hack.cooldown
 	_load_settings()
-	if Args.has("fast"):
-		_apply_fast_rules()
-	if Args.has("rounds"):
-		rules.rounds = clampi(Args.get_int("rounds", rules.rounds), 1, 10)
 	rounds_total = rules.rounds
 	content_lang = Profile.language
 	add_child(_image_fetcher)
@@ -251,19 +243,6 @@ func _process(delta: float) -> void:
 		_unlock_larper()
 	if time_left <= 0.0:
 		_on_phase_timeout()
-
-
-func _apply_fast_rules() -> void:
-	rules.rounds = 2
-	rules.intro_time = 4.0
-	rules.research_time = 40.0
-	rules.larper_window = 12.0
-	rules.talk_intro_time = 3.0
-	rules.talk_time = 12.0
-	rules.vote_time = 15.0
-	rules.judge_time = 6.0
-	rules.results_time = 10.0
-	rules.hack_global_cooldown = 1.5
 
 
 # =============================================================================
@@ -362,12 +341,6 @@ func host_continue() -> void:
 func set_rounds(count: int) -> void:
 	if Net.is_host() and phase == Phase.LOBBY:
 		_rpc_config.rpc(clampi(count, 1, 10), rules.profanity_filter, is_lobby_public())
-
-
-## (hote) choisit son role pour les prochaines manches, pour tester avec des bots.
-func set_test_role(role: TestRole) -> void:
-	test_role = role
-	config_changed.emit()
 
 
 ## (mode player_topics) envoie le sujet ecrit par le joueur local.
@@ -471,17 +444,6 @@ func set_lobby_public(public: bool) -> void:
 
 func send_pointer(uv: Vector2, is_visible: bool) -> void:
 	_req_pointer.rpc_id(1, uv, is_visible)
-
-
-## (dev, hote) Scene de test des buzzers : seul l'orateur local peut finir l'expose avant
-## le chrono (les bots ne le font plus).
-var debug_hold_talk := false
-
-
-## (dev, hote) Fait buzzer un joueur comme s'il avait appuye (bots de la scene de test).
-func debug_buzz(player_id: int) -> void:
-	if OS.is_debug_build() and Net.is_host():
-		_accept_buzz(player_id)
 
 
 ## Points de buzzer gagnes par `player_id` comme orateur pendant la manche (connus de l'hote).
@@ -784,19 +746,6 @@ func _start_round(index: int) -> void:
 	# Larpeur : au hasard, mais pas deux manches de suite le meme.
 	var larper_pool := ids.filter(func(id: int) -> bool: return id != _last_larper_id)
 	_larper_id = (larper_pool if not larper_pool.is_empty() else ids).pick_random()
-	# Role de test : choisi dans le lobby (avec des bots) ou force par la ligne de commande.
-	var forced := test_role if Net.has_bots() else TestRole.RANDOM
-	if Args.has("larper-host"):
-		forced = TestRole.LARPER
-	elif Args.has("larper-guest"):
-		forced = TestRole.NORMAL
-	if forced == TestRole.LARPER:
-		_larper_id = 1  # l'hote est le larpeur
-	elif forced == TestRole.NORMAL:
-		# le larpeur est un invite : l'hote fait ses recherches et subit les hacks
-		var guests := ids.filter(func(id: int) -> bool: return id != 1)
-		if not guests.is_empty():
-			_larper_id = guests.pick_random()
 	_last_larper_id = _larper_id
 
 	# Un sujet different par joueur, larpeur compris.
@@ -1347,9 +1296,6 @@ func _rpc_watched(on: bool) -> void:
 @rpc("any_peer", "call_local", "reliable")
 func _req_end_talk() -> void:
 	if not multiplayer.is_server():
-		return
-	# Scene de test des buzzers : un bot orateur ne rend pas l'antenne tout seul.
-	if debug_hold_talk and _sender() != multiplayer.get_unique_id():
 		return
 	if phase == Phase.TALK and _sender() == speaker_id:
 		_start_next_talk()

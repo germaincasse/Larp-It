@@ -1,6 +1,6 @@
 extends Node
 ## Chat vocal (autoload Voice) : le micro de chaque joueur part aux autres en passant par
-## l'hote, comme les positions (Game._relay). Marche en ENet comme en Steam.
+## l'hote, comme les positions (Game._relay).
 ##
 ## Capture : AudioStreamMicrophone sur un bus "Mic" coupe (on ne s'entend pas soi-meme), lu
 ## par un AudioEffectCapture. Le son est ramene a 16 kHz mono et code en mu-law (8 bits par
@@ -9,7 +9,7 @@ extends Node
 ## Lecture : un AudioStreamPlayer par joueur distant, sur son propre bus "Voice <id>" ; le
 ## premier effet de ce bus est un AudioEffectPitchShift, que set_effect regle (voix
 ## d'extraterrestre du VPN, roue des evenements), avec un tremolo applique a la lecture.
-## Les bots et les instances sans fenetre n'ecoutent ni ne parlent.
+## Les instances sans fenetre n ecoutent ni ne parlent.
 
 ## Un paquet de voix a recu de quelqu'un (pour un indicateur "il parle").
 signal speaking(player_id: int)
@@ -42,7 +42,7 @@ var _enabled := false
 
 
 func _ready() -> void:
-	if Args.has("bot") or DisplayServer.get_name() == "headless":
+	if DisplayServer.get_name() == "headless":
 		set_process(false)
 		return
 	_ratio = AudioServer.get_mix_rate() / RATE
@@ -150,7 +150,7 @@ func _sync_players() -> void:
 	if not Net.is_active():
 		return
 	for id: int in Net.players:
-		if id == Net.local_id() or _remote.has(id) or bool(Net.players[id].get("bot", false)):
+		if id == Net.local_id() or _remote.has(id):
 			continue
 		var bus_name := StringName("Voice %d" % id)
 		AudioServer.add_bus()

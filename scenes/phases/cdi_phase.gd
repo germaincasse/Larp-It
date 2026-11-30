@@ -130,7 +130,7 @@ func _ready() -> void:
 	_privacy_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_privacy_material.albedo_color = privacy_color
 	# Le navigateur cache demarre des la salle d'attente : il sera pret pour la recherche.
-	if DisplayServer.get_name() != "headless" and not Args.has("bot"):
+	if DisplayServer.get_name() != "headless":
 		HiddenBrowser.start()
 	_place_camera(_overview_transform())
 	_apply_phase(Game.phase)
@@ -273,8 +273,6 @@ func _sit_down() -> void:
 
 
 func _grab_mode() -> Input.MouseMode:
-	if Args.has("bot") or Args.has("no-grab"):
-		return Input.MOUSE_MODE_VISIBLE
 	return Input.MOUSE_MODE_CAPTURED
 
 

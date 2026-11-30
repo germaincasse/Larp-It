@@ -22,7 +22,6 @@ driver/enable_input=true
 
 [autoload]
 
-Args="*res://autoloads/args.gd"
 SteamService="*res://autoloads/steam_service.gd"
 Profile="*res://autoloads/profile.gd"
 Sfx="*res://autoloads/sfx.gd"
@@ -34,7 +33,6 @@ UiMotion="*res://autoloads/ui_motion.gd"
 Game="*res://autoloads/game.gd"
 HiddenBrowser="*res://autoloads/hidden_browser.gd"
 Twitch="*res://autoloads/twitch.gd"
-DevScenes="*res://scenes/dev/scene_picker.gd"
 FpsCounter="*res://autoloads/fps_counter.gd"
 
 [display]

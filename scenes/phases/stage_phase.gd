@@ -1043,24 +1043,6 @@ func _hand() -> StringName:
 	return ItemEffects.THROWABLE if _chosen_item() != null else &""
 
 
-## (bots) Lance un objet au hasard sur l'orateur, depuis la place du joueur local.
-func throw_at_speaker() -> void:
-	if Game.phase != Game.Phase.TALK or Game.is_local_speaker() or _speaker_avatar == null or not _speaker_avatar.visible:
-		return
-	if Time.get_ticks_msec() < _throw_ready_at:
-		return
-	_throw_ready_at = Time.get_ticks_msec() + int(throw_cooldown * 1000.0)
-	var items := _items()
-	if items.is_empty():
-		return
-	var definition := items[randi() % items.size()]
-	if not TalkEvents.item_allowed(definition.id):
-		definition = Game.throwables.find(TalkEvents.forced_item())
-	var origin := _camera.global_transform * throw_offset
-	var target := _speaker_avatar.get_eye_position() + Vector3(randf_range(-0.6, 0.6), randf_range(-0.9, 0.3), randf_range(-0.6, 0.6))
-	_launch_own(definition, origin, ItemEffects.lob(origin, target, definition))
-
-
 ## Objets que le public peut lancer (catalogue de Game).
 func _items() -> Array[ThrowableDef]:
 	var items: Array[ThrowableDef] = []
@@ -1199,11 +1181,7 @@ func _stop_drawing() -> void:
 	Sfx.stop_loop("marker_draw_loop")
 
 
-## Un bot ne capture jamais la souris : sa fenetre est cachee hors de l'ecran et
-## piegerait le curseur du joueur. Pareil pour une fenetre de test lancee avec --no-grab.
 func _grab_mode() -> Input.MouseMode:
-	if Args.has("bot") or Args.has("no-grab"):
-		return Input.MOUSE_MODE_VISIBLE
 	return Input.MOUSE_MODE_CAPTURED
 
 

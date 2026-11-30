@@ -6,7 +6,7 @@ var _label := Label.new()
 
 
 func _ready() -> void:
-	layer = 127  # juste sous DevScenes (128)
+	layer = 127  # par-dessus tout le jeu
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_label.position = Vector2(8, 8)
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE

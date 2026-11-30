@@ -7,17 +7,12 @@
 [ext_resource type="Texture2D" path="res://assets/icons/apps/messenger.svg" id="5_chat"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/user-plus.svg" id="6_invite"]
 [ext_resource type="Material" path="res://assets/ui/circle_material.tres" id="7_circle"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/dices.svg" id="8_random"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/drama.svg" id="9_larper"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/graduation-cap.svg" id="10_normal"]
 [ext_resource type="Texture2D" path="res://assets/icons/apps/invite.svg" id="11_invite_app"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/log-out.svg" id="12_leave"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/play.svg" id="13_start"]
 [ext_resource type="Texture2D" path="res://assets/ui/logo.svg" id="14_logo"]
 [ext_resource type="PackedScene" path="res://scenes/lobby/game_settings_window.tscn" id="15_game_settings"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/settings.svg" id="16_settings"]
-
-[sub_resource type="ButtonGroup" id="role_group"]
 
 [node name="LobbyUI" type="Control"]
 layout_mode = 3
@@ -346,60 +341,6 @@ layout_mode = 2
 auto_translate_mode = 2
 text = "3"
 horizontal_alignment = 2
-
-[node name="RoleRow" type="HBoxContainer" parent="LobbyWindow/VBox/Content/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-tooltip_text = "Your role when playing with bots"
-theme_override_constants/separation = 6
-
-[node name="RoleLabel" type="Label" parent="LobbyWindow/VBox/Content/VBox/RoleRow"]
-custom_minimum_size = Vector2(120, 0)
-layout_mode = 2
-text = "Role"
-
-[node name="RoleRandom" type="Button" parent="LobbyWindow/VBox/Content/VBox/RoleRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 50)
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-theme_type_variation = &"SegmentButton"
-theme_override_font_sizes/font_size = 21
-toggle_mode = true
-button_pressed = true
-button_group = SubResource("role_group")
-text = "Random"
-icon = ExtResource("8_random")
-expand_icon = true
-
-[node name="RoleLarper" type="Button" parent="LobbyWindow/VBox/Content/VBox/RoleRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 50)
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-theme_type_variation = &"SegmentButton"
-theme_override_font_sizes/font_size = 21
-toggle_mode = true
-button_group = SubResource("role_group")
-text = "Larper"
-icon = ExtResource("9_larper")
-expand_icon = true
-
-[node name="RoleNormal" type="Button" parent="LobbyWindow/VBox/Content/VBox/RoleRow"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 50)
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-theme_type_variation = &"SegmentButton"
-theme_override_font_sizes/font_size = 21
-toggle_mode = true
-button_group = SubResource("role_group")
-text = "Normal"
-icon = ExtResource("10_normal")
-expand_icon = true
 
 [node name="GameSettingsButton" type="Button" parent="LobbyWindow/VBox/Content/VBox"]
 unique_name_in_owner = true

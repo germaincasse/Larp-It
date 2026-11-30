@@ -1,8 +1,7 @@
 extends Node
 ## Profil local du joueur : pseudo, couleur preferee, chapeau equipe, emoji (tete de
 ## l'avatar), XP et niveau (qui debloquent les chapeaux, voir Cosmetics).
-## Sauvegarde dans user://profile.cfg. Les bots et les instances lancees avec --name
-## ne sauvegardent rien (plusieurs instances partagent le meme dossier user://).
+## Sauvegarde dans user://profile.cfg.
 
 signal changed
 
@@ -56,28 +55,15 @@ var show_chat: bool = true
 ## Messages des spectateurs Twitch qui sortent d'eux dans la salle (ChatterCrowd).
 var crowd_shouts: bool = true
 
-var _read_only := false
-
 
 func _ready() -> void:
 	_load()
 	_apply_audio()
 	_apply_window()
 	_apply_display()
-	if Args.has("lang"):
-		language = Args.get_str("lang")
 	TranslationServer.set_locale(language)
-	if Args.has("name"):
-		player_name = Args.get_str("name")
-		_read_only = true
-	if Args.has("bot"):
-		_read_only = true
-		twitch_channel = ""  # les bots ne lisent pas le chat du streamer
-		emoji = Emojis.random()
-		if player_name.is_empty() or not Args.has("name"):
-			player_name = "Bot %d" % (randi() % 900 + 100)
 	# Avec Steam, le pseudo est toujours celui du compte (plus de champ dans le menu).
-	if player_name.is_empty() or (SteamService.available and not Args.has("name")):
+	if player_name.is_empty() or SteamService.available:
 		player_name = _default_name()
 
 
@@ -223,10 +209,9 @@ func _apply_audio() -> void:
 		AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(volume, 0.001)))
 
 
-## Passe la fenetre en plein ecran ou la remet en fenetre. Les bots et les fenetres de
-## test gardent leur taille.
+## Passe la fenetre en plein ecran ou la remet en fenetre.
 func _apply_window() -> void:
-	if DisplayServer.get_name() == "headless" or Args.has("bot") or Args.has("no-grab"):
+	if DisplayServer.get_name() == "headless":
 		return
 	var mode := DisplayServer.window_get_mode()
 	var is_full := mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
@@ -267,8 +252,6 @@ func add_xp(amount: int) -> Array[String]:
 
 func save() -> void:
 	changed.emit()
-	if _read_only:
-		return
 	var cfg := ConfigFile.new()
 	cfg.set_value("player", "name", player_name)
 	cfg.set_value("player", "color_index", color_index)

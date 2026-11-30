@@ -98,7 +98,7 @@ func _process(delta: float) -> void:
 
 
 ## Photographie la zone d'ecran du moniteur et l'envoie a l'hote, qui la transmet au
-## larpeur. Les bots lances sans fenetre n'affichent rien : ils n'envoient rien.
+## larpeur. Une instance sans fenetre n affiche rien : elle n envoie rien.
 func _send_screen_frame() -> void:
 	if DisplayServer.get_name() == "headless" or _encoding:
 		return
@@ -153,7 +153,7 @@ func _exit_tree() -> void:
 ## A appeler quand la phase de recherche commence (c'est la scene du CDI qui le fait).
 func start_session() -> void:
 	# Le navigateur cache met une seconde ou deux a demarrer : on le lance des maintenant.
-	if DisplayServer.get_name() != "headless" and not Args.has("bot"):
+	if DisplayServer.get_name() != "headless":
 		HiddenBrowser.start()
 	var waiting_larper := Game.is_larper and not Game.larper_unlocked
 	_console.visible = waiting_larper
