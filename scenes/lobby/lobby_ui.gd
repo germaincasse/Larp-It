@@ -91,6 +91,7 @@ func _refresh() -> void:
 			if ids[i] != 1 and Net.is_ready(ids[i]):
 				tags.append(tr("ready"))
 			row.set_player(ids[i], "(%s)" % ", ".join(tags) if not tags.is_empty() else "")
+			row.set_moderation(Net.is_host() and ids[i] != 1)
 		else:
 			row.visible = false
 	# Couleurs deja prises par les autres.

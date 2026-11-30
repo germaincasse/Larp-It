@@ -136,7 +136,7 @@ const DEFS: Array[Dictionary] = [
 	{"id": LOVE_FEST, "name": "Love Fest", "text": "Roses are the only thing you can throw", "color": Color("#fd79a8")},
 	{"id": STICKY, "name": "Sticky Splats", "text": "Splats stay on your face 3 times longer", "color": Color("#b33939")},
 	{"id": AMMO, "name": "Ammo Limit", "text": "5 throws each per talk", "color": Color("#6ab04c")},
-	{"id": GLUED, "name": "Glued Seats", "text": "The audience can't stand up", "color": Color("#cd6133")},
+	{"id": GLUED, "name": "Glued Seats", "text": "The audience is glued to their podium", "color": Color("#cd6133")},
 	{"id": ZOOMIES, "name": "Zoomies", "text": "Everyone walks twice as fast", "color": Color("#ffb142")},
 	{"id": RAGDOLL, "name": "Ragdoll Hits", "text": "A hit on the head knocks the speaker over", "color": Color("#ff5252")},
 	{"id": SNAIL, "name": "Snail Pace", "text": "The speaker walks very slowly", "color": Color("#218c74")},
@@ -179,17 +179,29 @@ const QUESTIONS: PackedStringArray = [
 const ACCENTS: PackedStringArray = [
 	"Accent: pirate", "Accent: cowboy", "Accent: posh British royal",
 	"Accent: sports commentator", "Accent: movie trailer narrator", "Accent: nature documentary",
+	"Accent: robot", "Accent: medieval knight", "Accent: surfer dude", "Accent: evil villain",
+	"Accent: opera singer", "Accent: old-timey radio announcer", "Accent: Shakespearean actor",
+	"Accent: airline pilot", "Accent: game show host", "Accent: grumpy grandpa",
+	"Accent: film noir detective", "Accent: infomercial salesperson", "Accent: whispering ASMR",
+	"Accent: superhero",
 ]
 const KID_LINES: PackedStringArray = ["Explain it like the audience is 5 years old"]
 ## Defis de l'orateur : quand il reste `at` du temps (1.0 : des le debut), le defi arrive sur
-## son telephone (title, une ligne de lines, hint) et dans le chat du public (author).
+## son telephone (title, une ligne de lines, hint) et dans le chat du public (author). A la
+## fin de l'expose, le public juge s'il l'a tenu (Game JUDGE) : `ask`, avec le nom de l'orateur.
 const PROMPTS: Dictionary = {
-	SPONSOR: {"at": 0.5, "title": "SPONSOR BREAK", "hint": "Work it into your talk!", "author": "Sponsor", "lines": SPONSORS},
-	FORBIDDEN: {"at": 1.0, "title": "FORBIDDEN WORD", "hint": "Don't say it! The audience knows.", "author": "Forbidden word", "lines": FORBIDDEN_WORDS},
-	PLOT_TWIST: {"at": 0.5, "title": "PLOT TWIST", "hint": "Your talk takes a turn!", "author": "Plot twist", "lines": PLOT_TWISTS},
-	QNA: {"at": 0.25, "title": "AUDIENCE QUESTION", "hint": "Answer it now!", "author": "Audience", "lines": QUESTIONS},
-	ACCENT: {"at": 1.0, "title": "ACCENT ROULETTE", "hint": "Keep it up the whole talk!", "author": "Accent", "lines": ACCENTS},
-	KID_MODE: {"at": 1.0, "title": "KID MODE", "hint": "No big words allowed!", "author": "Kid Mode", "lines": KID_LINES},
+	SPONSOR: {"at": 0.5, "title": "SPONSOR BREAK", "hint": "Work it into your talk!", "author": "Sponsor", "lines": SPONSORS,
+		"ask": "Did %s work the sponsor into the talk?"},
+	FORBIDDEN: {"at": 1.0, "title": "FORBIDDEN WORD", "hint": "Don't say it! The audience knows.", "author": "Forbidden word", "lines": FORBIDDEN_WORDS,
+		"ask": "Did %s avoid the forbidden word?"},
+	PLOT_TWIST: {"at": 0.5, "title": "PLOT TWIST", "hint": "Your talk takes a turn!", "author": "Plot twist", "lines": PLOT_TWISTS,
+		"ask": "Did %s follow the plot twist?"},
+	QNA: {"at": 0.25, "title": "AUDIENCE QUESTION", "hint": "Answer it now!", "author": "Audience", "lines": QUESTIONS,
+		"ask": "Did %s answer the question?"},
+	ACCENT: {"at": 1.0, "title": "ACCENT ROULETTE", "hint": "Keep it up the whole talk!", "author": "Accent", "lines": ACCENTS,
+		"ask": "Did %s keep the accent?"},
+	KID_MODE: {"at": 1.0, "title": "KID MODE", "hint": "No big words allowed!", "author": "Kid Mode", "lines": KID_LINES,
+		"ask": "Did %s explain it like you're 5?"},
 }
 
 ## Voix VPN : tres grave ou tres aigue selon le joueur, avec un tremolo.
@@ -220,7 +232,7 @@ const STICKY_SCALE := 3.0
 const AMMO_LIMIT := 5
 const ZOOMIES_SCALE := 2.0
 const SNAIL_SCALE := 0.35
-const RAGDOLL_TIME := 0.5
+const RAGDOLL_TIME := 1.5
 ## Blackout : projecteurs (noeuds de Lights dans ted_stage) qui restent allumes, et part de
 ## la lumiere ambiante qui reste.
 const BLACKOUT_KEEP: PackedStringArray = ["KeyLeft", "KeyRight"]

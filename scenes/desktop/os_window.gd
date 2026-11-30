@@ -45,6 +45,8 @@ var _maximized := false
 var _restore_rect := Rect2()
 var _resize_from := Rect2()
 var _resize_mouse := Vector2.ZERO
+var _closing := false
+var _close_tween: Tween
 
 @onready var _title_label: Label = %Title
 @onready var _icon_rect: TextureRect = %Icon
@@ -80,9 +82,12 @@ func _input(event: InputEvent) -> void:
 
 
 func open() -> void:
-	if visible:
+	if visible and not _closing:
 		move_to_front()
 		return
+	if _close_tween != null:
+		_close_tween.kill()
+	_closing = false
 	visible = true
 	move_to_front()
 	if center_on_open and not _maximized:
@@ -98,19 +103,32 @@ func open() -> void:
 
 
 func close() -> void:
-	if not visible:
+	if not visible or _closing:
 		return
-	visible = false
 	Sfx.play("window_close", -6.0)
-	closed.emit()
+	_shrink_then(closed.emit)
 
 
 func minimize() -> void:
-	if not visible:
+	if not visible or _closing:
 		return
-	visible = false
 	Sfx.play("window_close", -10.0)
-	minimized.emit()
+	_shrink_then(minimized.emit)
+
+
+## Rapetisse vers le centre puis se cache ; le signal part une fois cachee, comme avant.
+func _shrink_then(done: Callable) -> void:
+	_closing = true
+	pivot_offset = size / 2.0
+	_close_tween = create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	_close_tween.tween_property(self, "scale", Vector2(0.8, 0.8), 0.1)
+	_close_tween.tween_property(self, "modulate:a", 0.0, 0.1)
+	_close_tween.chain().tween_callback(func() -> void:
+		_closing = false
+		visible = false
+		scale = Vector2.ONE
+		modulate.a = 1.0
+		done.call())
 
 
 func toggle_maximized() -> void:

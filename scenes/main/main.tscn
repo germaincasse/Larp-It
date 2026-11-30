@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://bx3nwy6ffhede" path="res://scripts/dev/dev_tools.gd" id="6_dev"]
 [ext_resource type="Resource" path="res://assets/ui/cursor_theme.tres" id="7_cursors"]
 [ext_resource type="PackedScene" path="res://scenes/main/pause_menu.tscn" id="8_pause"]
+[ext_resource type="Script" path="res://scripts/ui/loading_spinner.gd" id="9_spinner"]
 
 [node name="Main" type="Node" unique_id=1014112149]
 script = ExtResource("1_script")
@@ -59,6 +60,49 @@ theme_type_variation = &"HudLabel"
 text = "Message"
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="Loading" type="ColorRect" parent="Overlay" unique_id=1873402516]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.05, 0.07, 1)
+
+[node name="Spinner" type="Control" parent="Overlay/Loading" unique_id=1290466153]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -152.0
+offset_top = -152.0
+offset_right = -48.0
+offset_bottom = -48.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("9_spinner")
+
+[node name="LoadingLabel" type="Label" parent="Overlay/Loading" unique_id=904518377]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -572.0
+offset_top = -152.0
+offset_right = -172.0
+offset_bottom = -48.0
+grow_horizontal = 0
+grow_vertical = 0
+theme = ExtResource("5_theme")
+theme_type_variation = &"HudLabel"
+theme_override_font_sizes/font_size = 30
+text = "Loading..."
+horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="DevTools" type="Node" parent="." unique_id=237194147]
 script = ExtResource("6_dev")

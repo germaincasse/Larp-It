@@ -35,6 +35,8 @@ const GRAVITY: float = 14.0
 
 var definition: ThrowableDef
 var thrower_id := 0
+## Vrai : aucun son (lancer, impact). Pour le fond du menu principal ; a regler avant launch().
+var muted := false
 
 var _velocity := Vector3.ZERO
 var _targets: Array[Avatar] = []
@@ -146,7 +148,7 @@ func _fade_after(delay: float) -> void:
 
 ## Joue un son, moins fort quand l'objet est loin de la camera.
 func _play(sound: String, volume_db: float) -> void:
-	if sound.is_empty():
+	if sound.is_empty() or muted:
 		return
 	var camera := get_viewport().get_camera_3d()
 	var distance := camera.global_position.distance_to(global_position) if camera != null else 0.0

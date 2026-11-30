@@ -19,7 +19,7 @@ func _ready() -> void:
 		keys.append_array([event["name"], event["text"]])
 	for id: StringName in TalkEvents.PROMPTS:
 		var prompt: Dictionary = TalkEvents.PROMPTS[id]
-		keys.append_array([prompt["title"], prompt["hint"], prompt["author"]])
+		keys.append_array([prompt["title"], prompt["hint"], prompt["author"], prompt["ask"]])
 		keys.append_array(Array(prompt["lines"]))
 	for key in keys:
 		fails += _check(TranslationServer.translate(key) != key or key in ["Disco", "Clones", "Monochrome", "Accent", "important", "VPN ON", "Hear no Larp", "Speed Run", "Sponsor"],

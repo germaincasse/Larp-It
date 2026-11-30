@@ -83,6 +83,8 @@ const RAGDOLL_BONES: Dictionary = {
 ## Le pantin ne touche que le decor fixe (calque 1) : ni les corps qui marchent, ni les
 ## meubles mobiles, ni lui-meme.
 const RAGDOLL_LAYER: int = 8
+## Garde-fous que seul le pantin touche (bord de l'avancee de scene : on ne tombe pas dans les sieges).
+const RAGDOLL_FENCE_LAYER: int = 16
 ## Icone a droite du nom tant que le joueur parle (set_speaking).
 const SPEAKING_ICON := preload("res://assets/icons/lucide/volume-2.svg")
 
@@ -114,6 +116,13 @@ const SPEAKING_ICON := preload("res://assets/icons/lucide/volume-2.svg")
 		_pose = value
 		_apply_rig()
 		_apply_animation()
+
+## Nom flottant au-dessus de la tete (faux : apercus du menu, fond du menu, captures).
+@export var name_shown: bool = true:
+	set(value):
+		name_shown = value
+		if is_node_ready():
+			_apply_body_visibility()
 
 ## Le bonhomme tient un micro devant sa bouche (l'orateur sur scene).
 @export var mic_shown: bool = false:
@@ -345,7 +354,7 @@ func _apply_body_visibility() -> void:
 	# Head reste visible : il porte le micro, et hit_by vise sa position.
 	_emoji_head.visible = _body_visible
 	_hats.visible = _body_visible
-	_name_label.visible = _body_visible
+	_name_label.visible = _body_visible and name_shown
 	_phone.visible = _body_visible and _phone_blend > 0.0
 	_phone_glow.visible = _phone.visible
 	# Mouvements reduits : en vue a la premiere personne, on ne voit plus du tout son corps.
@@ -479,7 +488,7 @@ func _build_ragdoll() -> void:
 		body.bone_name = bone_name
 		body.joint_type = PhysicalBone3D.JOINT_TYPE_NONE if bone_name == &"Hips" else PhysicalBone3D.JOINT_TYPE_CONE
 		body.collision_layer = RAGDOLL_LAYER
-		body.collision_mask = 1
+		body.collision_mask = 1 | RAGDOLL_FENCE_LAYER
 		body.mass = 6.0 if radius > 0.1 else 2.0
 		body.linear_damp = 0.3
 		body.angular_damp = 1.5

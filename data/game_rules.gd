@@ -9,7 +9,10 @@ extends Resource
 ## Nombre minimum de joueurs pour lancer.
 @export_range(2, 8) var min_players: int = 2
 ## Avant chaque manche, chacun ecrit un sujet, donne au hasard a un autre joueur.
-@export var player_topics: bool = false
+## Mode normal ; decoche = "Expert Mode" (sujets tires dans la liste des themes).
+@export var player_topics: bool = true
+## Masque les gros mots dans ce qu'ecrivent les joueurs (noms, sujets, notes, chat), voir Profanity.
+@export var profanity_filter: bool = true
 
 @export_group("Durees (secondes)")
 ## Temps pour ecrire son sujet (mode player_topics).
@@ -26,6 +29,11 @@ extends Resource
 @export var talk_time: float = 90.0
 ## Temps pour voter.
 @export var vote_time: float = 60.0
+## Defis de la roue (TalkEvents.PROMPTS) : temps du public pour juger si l'orateur l'a tenu
+## (fini plus tot quand tout le monde a vote), et points donnes une fois selon la majorite
+## (+ si plus de oui, - si plus de non, rien en cas d egalite).
+@export var judge_time: float = 12.0
+@export var challenge_vote_points: int = 100
 ## Affichage des resultats avant de passer automatiquement a la suite.
 @export var results_time: float = 40.0
 
@@ -37,7 +45,7 @@ extends Resource
 ## n'a pas encore buzze (en plus du vote).
 @export var buzz_points_per_second: float = 1.0
 ## Quand tout le public a buzze : lumieres rouges pendant ces secondes, puis expose suivant.
-@export var buzz_out_delay: float = 7.0
+@export var buzz_out_delay: float = 3.0
 ## Points pour avoir demasque le larpeur.
 @export var found_larper_points: int = 400
 ## Points du larpeur pour chaque joueur qui ne l'a pas demasque.

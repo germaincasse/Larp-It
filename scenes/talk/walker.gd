@@ -23,6 +23,9 @@ extends CharacterBody3D
 ## Force avec laquelle on pousse un meuble mobile (MovableProp) en marchant dedans, en newtons.
 @export var push_force: float = 90.0
 
+## Vitesse de chute (m/s) a partir de laquelle un atterrissage fait du bruit.
+const LAND_SOUND_SPEED := 2.0
+
 ## Orientation du regard autour de la verticale, en radians (0 = vers -Z).
 var yaw := 0.0
 ## Faux : le joueur ne dirige plus son corps (telephone, souris liberee), mais la
@@ -77,12 +80,18 @@ func _physics_process(delta: float) -> void:
 	var ground := Vector3(velocity.x, 0.0, velocity.z).move_toward(wanted, acceleration * delta)
 	velocity.x = ground.x
 	velocity.z = ground.z
-	if is_on_floor():
+	var was_on_floor := is_on_floor()
+	if was_on_floor:
 		if controls_enabled and Input.is_action_just_pressed(&"jump"):
 			velocity.y = jump_speed
+			Sfx.play_random("footstep", 4, -8.0)
 	else:
 		velocity.y -= gravity * delta
+	var fall_speed := -velocity.y
 	move_and_slide()
+	# Atterrissage : plus on tombe vite, plus ca cogne (les petites marches restent muettes).
+	if not was_on_floor and is_on_floor() and fall_speed > LAND_SOUND_SPEED:
+		Sfx.play("thud_soft", clampf(-22.0 + fall_speed * 2.0, -20.0, -4.0), randf_range(0.9, 1.1))
 	# Meubles mobiles touches : pousses a l'horizontale, au point de contact (ils basculent).
 	for i in get_slide_collision_count():
 		var hit := get_slide_collision(i)

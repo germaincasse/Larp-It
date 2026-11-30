@@ -36,7 +36,7 @@ func refresh() -> void:
 	if TalkEvents.active(TalkEvents.CLOSED_BOOK):
 		_notes.text = tr("Notes are hidden")  # Closed Book (roue des evenements)
 	else:
-		var notes := TalkEvents.notes_text(Game.notes, Game.round_index * 31 + Game.talk_index)
+		var notes := TalkEvents.notes_text(Game.clean_text(Game.notes), Game.round_index * 31 + Game.talk_index)
 		_notes.text = notes if not notes.strip_edges().is_empty() else tr("(no notes)")
 	if not prompt.is_empty():
 		_notes.text = "%s\n\n%s" % [prompt, _notes.text]

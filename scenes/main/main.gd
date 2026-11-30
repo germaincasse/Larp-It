@@ -18,6 +18,8 @@ extends Node
 @export var talk_music_db: float = -22.0
 ## Duree du fondu enchaine quand la musique change, en secondes.
 @export var music_fade: float = 3.0
+## Duree minimale de l'ecran de chargement au lancement, en secondes.
+@export var loading_time: float = 3.5
 
 ## Musiques (res://assets/audio/sfx/), une piste au hasard dans la liste du moment.
 ## Menu et salle d'attente, recherche (experts et larpeur a part), presentations.
@@ -34,6 +36,7 @@ var _music := ""  ## piste en cours, "" si aucune
 @onready var _fade: ColorRect = %Fade
 @onready var _toast: PanelContainer = %Toast
 @onready var _toast_label: Label = %ToastLabel
+@onready var _loading: ColorRect = %Loading
 
 
 func _ready() -> void:
@@ -46,6 +49,24 @@ func _ready() -> void:
 	Game.phase_changed.connect(func(_phase: Game.Phase) -> void: _refresh_screen())
 	_show(menu_scene, false)
 	_update_music()
+	_preload()
+
+
+## Ecran de chargement au lancement : les spectateurs (Avatar assis fige, atlas des emojis)
+## et les emotes globales se preparent ici plutot qu'au premier passage dans la salle.
+func _preload() -> void:
+	var start := Time.get_ticks_msec()
+	Twitch.preload_emotes()  # pas attendu : les images continuent d'arriver apres l'ecran
+	var crowd := ChatterCrowd.new()
+	add_child(crowd)
+	await crowd.setup([])  # ne remplit que le cache partage (static) de ChatterCrowd
+	crowd.queue_free()
+	var hold := 0.0 if Args.has("bot") else loading_time
+	var left := hold - (Time.get_ticks_msec() - start) / 1000.0
+	if left > 0.0:
+		await get_tree().create_timer(left).timeout
+	await create_tween().tween_property(_loading, "modulate:a", 0.0, fade_time).finished
+	_loading.queue_free()  # le spinner redessine a chaque image : on ne le garde pas cache
 
 
 func _exit_tree() -> void:
@@ -82,7 +103,7 @@ func _update_music() -> void:
 	elif Game.phase in [Game.Phase.INTRO, Game.Phase.RESEARCH]:
 		# Le role est connu des l'annonce : sa musique arrive avec lui et continue en recherche.
 		tracks = LARPER_MUSIC if Game.is_larper else SEARCH_MUSIC
-	elif Game.phase in [Game.Phase.TALK_INTRO, Game.Phase.TALK]:
+	elif Game.phase in [Game.Phase.TALK_INTRO, Game.Phase.TALK, Game.Phase.JUDGE]:
 		tracks = TALK_MUSIC
 	if _music in tracks:
 		return  # la piste en cours convient : elle continue sans couper (menu -> lobby)

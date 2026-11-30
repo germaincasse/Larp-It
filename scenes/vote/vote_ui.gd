@@ -10,15 +10,24 @@ extends Control
 ## 0 = place libre, sinon l'id du joueur.
 var _slots: Array[int] = []
 var _sent := false
+## Mode Twitch : le chat designe le larpeur en tapant le numero d'un joueur (1, 2...), le
+## dernier numero d'un spectateur compte. Compte par cette machine, pour l'affichage
+## seulement : n'entre pas dans les points. "chaine/pseudo" -> index dans Game.talks.
+var _chat_votes: Dictionary = {}
 
 @onready var _rows: VBoxContainer = %VoteRows
 @onready var _timer: Label = %VoteTimer
 @onready var _submit: Button = %SubmitButton
 @onready var _progress: Label = %VoteProgress
+@onready var _stack: Control = $Center/Stack
+@onready var _chat_card: Control = %ChatCard
+@onready var _chat_rows: HBoxContainer = %ChatVoteRows
+@onready var _chat_total: Label = %ChatVoteTotal
 
 
 func _ready() -> void:
 	Game.phase_changed.connect(_on_phase_changed)
+	Twitch.message_received.connect(_on_chat_message)
 	Game.vote_progress_changed.connect(func(done: int, total: int) -> void:
 		_progress.text = "%d / %d" % [done, total])
 	_submit.pressed.connect(_send)
@@ -32,6 +41,10 @@ func _process(_delta: float) -> void:
 	if Game.phase != Game.Phase.VOTE:
 		return
 	_timer.text = "%d s" % ceili(Game.time_left)
+	# 8 joueurs + vote du chat : plus haut que l'ecran, on reduit le tout pour qu'il tienne.
+	var fit := minf(1.0, (size.y - 40.0) / maxf(_stack.size.y, 1.0))
+	_stack.pivot_offset = _stack.size / 2.0
+	_stack.scale = Vector2(fit, fit)
 	if not _sent and Game.time_left < 0.7:
 		_send()
 
@@ -54,6 +67,52 @@ func _on_phase_changed(phase: Game.Phase) -> void:
 		else:
 			row.visible = false
 	_refresh()
+	_setup_chat_vote()
+
+
+## Une case par expose (le joueur local compris : le chat n'est pas un joueur), numerotee.
+func _setup_chat_vote() -> void:
+	_chat_votes.clear()
+	_chat_card.visible = Profile.twitch_mode
+	for child in _chat_rows.get_children():
+		_chat_rows.remove_child(child)
+		child.queue_free()
+	for talk: Dictionary in Game.talks:
+		var label := Label.new()
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS  # long pseudo : la carte ne s'elargit pas
+		label.add_theme_color_override("font_color", Net.player_color(int(talk["id"])))
+		label.add_theme_font_size_override("font_size", 26)
+		_chat_rows.add_child(label)
+	_refresh_chat()
+
+
+func _on_chat_message(author: String, text: String, _color: Color, _emotes: Dictionary, channel: String) -> void:
+	if Game.phase != Game.Phase.VOTE or not _chat_card.visible:
+		return
+	var number := text.strip_edges()
+	if not number.is_valid_int():
+		return
+	var index := number.to_int() - 1
+	if index < 0 or index >= Game.talks.size():
+		return
+	_chat_votes[channel + "/" + author] = index
+	_refresh_chat()
+
+
+func _refresh_chat() -> void:
+	var counts: Array[int] = []
+	counts.resize(Game.talks.size())
+	counts.fill(0)
+	for index: int in _chat_votes.values():
+		counts[index] += 1
+	var total := _chat_votes.size()
+	_chat_total.text = tr("%d votes") % total
+	var labels := _chat_rows.get_children()
+	for i in mini(labels.size(), counts.size()):
+		(labels[i] as Label).text = "%d · %s\n%d%%" % [i + 1, Net.player_name(int(Game.talks[i]["id"])),
+			roundi(100.0 * counts[i] / maxi(total, 1))]
 
 
 func _on_rank_pressed(player_id: int, rank: int) -> void:

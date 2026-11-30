@@ -49,6 +49,8 @@ var voice_volume: float = 1.0
 var reduced_bobbing: bool = false
 ## Chaine Twitch dont le chat s'affiche en jeu (autoload Twitch), "" = aucune.
 var twitch_channel: String = ""
+## Mode Twitch : la chaine est lue et partagee (sinon ignoree), et le chat vote (ChatVote).
+var twitch_mode: bool = false
 ## Colonne de chat a l'ecran pendant les exposes (StreamOverlay).
 var show_chat: bool = true
 ## Messages des spectateurs Twitch qui sortent d'eux dans la salle (ChatterCrowd).
@@ -184,6 +186,16 @@ func set_reduced_bobbing(enabled: bool) -> void:
 	save()
 
 
+func set_twitch_mode(enabled: bool) -> void:
+	twitch_mode = enabled
+	save()
+
+
+## Chaine a lire et a partager : "" quand le mode Twitch est coupe.
+func active_twitch_channel() -> String:
+	return twitch_channel if twitch_mode else ""
+
+
 func set_twitch_channel(channel: String) -> void:
 	twitch_channel = channel.strip_edges().left(64)
 	save()
@@ -279,6 +291,7 @@ func save() -> void:
 	cfg.set_value("settings", "voice_volume", voice_volume)
 	cfg.set_value("settings", "reduced_bobbing", reduced_bobbing)
 	cfg.set_value("settings", "twitch_channel", twitch_channel)
+	cfg.set_value("settings", "twitch_mode", twitch_mode)
 	cfg.set_value("settings", "show_chat", show_chat)
 	cfg.set_value("settings", "crowd_shouts", crowd_shouts)
 	cfg.save(SAVE_PATH)
@@ -309,6 +322,8 @@ func _load() -> void:
 	voice_volume = clampf(float(cfg.get_value("settings", "voice_volume", voice_volume)), 0.0, 1.0)
 	reduced_bobbing = bool(cfg.get_value("settings", "reduced_bobbing", reduced_bobbing))
 	twitch_channel = str(cfg.get_value("settings", "twitch_channel", ""))
+	# Ancien profil sans ce reglage : mode actif s'il avait deja une chaine.
+	twitch_mode = bool(cfg.get_value("settings", "twitch_mode", not twitch_channel.is_empty()))
 	show_chat = bool(cfg.get_value("settings", "show_chat", show_chat))
 	crowd_shouts = bool(cfg.get_value("settings", "crowd_shouts", crowd_shouts))
 	xp = maxi(int(cfg.get_value("player", "xp", 0)), 0)

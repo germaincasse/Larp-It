@@ -448,7 +448,32 @@ layout_mode = 2
 size_flags_horizontal = 10
 focus_mode = 0
 
+[node name="TwitchModeRow" type="HBoxContainer" parent="VBox/Content/Scroll/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Scroll/Rows/TwitchModeRow"]
+modulate = Color(0.94, 0.95, 0.97, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("13_twitch")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="VBox/Content/Scroll/Rows/TwitchModeRow"]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+text = "Twitch mode"
+
+[node name="TwitchModeCheck" type="CheckButton" parent="VBox/Content/Scroll/Rows/TwitchModeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 10
+focus_mode = 0
+
 [node name="TwitchRow" type="HBoxContainer" parent="VBox/Content/Scroll/Rows"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 14
 

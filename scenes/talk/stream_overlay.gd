@@ -26,12 +26,19 @@ var _live_tween: Tween
 @onready var _subject: Label = %SpeakerSubject
 @onready var _messages: VBoxContainer = %Messages
 @onready var _items: HBoxContainer = %Items
-@onready var _sit_hint: Control = %SitHint
 ## Colonne de chat : du haut jusqu'au-dessus du bandeau de l'orateur ; masquable (Parametres).
 @onready var _chat: Control = $Chat
 
 ## Touche du menu radial (Q en QWERTY, A en AZERTY), affichee devant l'objet choisi.
 var _radial_key := ""
+
+
+## Vrai pour l'orateur : il ne garde que la colonne de chat, par-dessus son propre affichage
+## (son sujet est en bas a gauche, a la place du bandeau "Now Speaking").
+func set_chat_only(on: bool) -> void:
+	for child: Node in get_children():
+		if child != _chat and child is CanvasItem:
+			(child as CanvasItem).visible = not on
 
 
 func _ready() -> void:
@@ -50,7 +57,8 @@ func _ready() -> void:
 	($Actions/Move/HBox/Key/Label as Label).text = TalkHud.move_keys_label()
 	Game.chat_message.connect(add_message)
 	Twitch.message_received.connect(func(author: String, text: String, color: Color, emotes: Dictionary,
-			channel: String) -> void: add_message(author, text, color, emotes, Twitch.channel_icon(channel)))
+			channel: String) -> void: add_message(Game.clean_text(author), Game.clean_text(text), color, emotes,
+			Twitch.channel_icon(channel)))
 	Game.phase_changed.connect(_on_phase_changed)
 	Net.players_changed.connect(refresh)
 	Profile.changed.connect(refresh)
@@ -94,8 +102,6 @@ func set_item(index: int) -> void:
 
 
 ## Montre le rappel de la touche pour se rasseoir (le joueur est pres de son siege).
-func set_can_sit(possible: bool) -> void:
-	_sit_hint.visible = possible
 
 
 ## Ajoute une ligne en bas du chat.

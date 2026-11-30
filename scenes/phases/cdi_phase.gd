@@ -54,6 +54,8 @@ var _last_sent_move: Array = []
 var _camera_tween: Tween
 ## id du joueur -> derniere position recue { "position", "yaw", "pitch", "seated" }.
 var _remote: Dictionary = {}
+## id du joueur -> metres marches par son avatar depuis son dernier bruit de pas.
+var _remote_steps: Dictionary = {}
 ## Avatar -> sa place d'origine dans la scene (Transform3D local), assis a son poste.
 var _home: Dictionary = {}
 ## Avatar -> vrai tant qu'il se promene hors de son poste.
@@ -473,6 +475,10 @@ func _update_remote_avatars(delta: float) -> void:
 		var yaw := lerp_angle(avatar.global_rotation.y, float(state["yaw"]), weight)
 		var speed := Vector2(feet.x - before.x, feet.z - before.z).length() / maxf(delta, 0.0001)
 		_place(avatar, feet, yaw, float(state["pitch"]), clampf(speed / _walker.walk_speed, 0.0, 1.0))
+		_remote_steps[id] = float(_remote_steps.get(id, 0.0)) + speed * delta
+		if _remote_steps[id] >= step_length:
+			_remote_steps[id] = 0.0
+			Sfx.play_at("footstep_%d" % randi_range(1, 4), feet, step_volume_db + 6.0, randf_range(0.95, 1.05))
 
 
 # --- Camera --------------------------------------------------------------------

@@ -1,8 +1,9 @@
 class_name GameSettingsWindow
 extends OsWindow
 ## Reglages de partie de l'hote, ouverts depuis le lobby : duree des phases, recharge des
-## hacks, themes et sujets tires au sort. Chaque changement est applique et enregistre tout
-## de suite (Game.set_rule, set_hack_cooldown, set_topic_enabled) : pas de bouton de validation.
+## hacks, themes et sujets tires au sort, salon public et filtre de gros mots. Chaque
+## changement est applique et enregistre tout de suite (Game.set_rule, set_hack_cooldown,
+## set_topic_enabled...) : pas de bouton de validation.
 
 ## Durees de GameRules et leur libelle, dans l'ordre de la partie.
 const TIMER_LABELS := [
@@ -65,12 +66,12 @@ func _fill() -> void:
 					func(value: float) -> void: Game.set_hack_cooldown(hack.id, value))
 
 	var topics := _new_page("Topics", false)
-	var player_topics := CheckBox.new()
-	player_topics.text = "Players write the topics"
-	player_topics.button_pressed = Game.rules.player_topics
-	player_topics.toggled.connect(Game.set_player_topics)
-	topics.add_child(player_topics)
-	_hint(topics, "Before each round, everyone writes a topic that goes to someone else at random.")
+	var expert_mode := CheckBox.new()
+	expert_mode.text = "Expert Mode"
+	expert_mode.button_pressed = not Game.rules.player_topics
+	expert_mode.toggled.connect(func(on: bool) -> void: Game.set_player_topics(not on))
+	topics.add_child(expert_mode)
+	_hint(topics, "Topics are drawn from the themes below instead of written by the players.")
 	topics.add_child(HSeparator.new())
 	_hint(topics, "Unchecked themes and subjects are never drawn. A theme needs at least one subject per player.")
 	var tree := Tree.new()
@@ -95,6 +96,39 @@ func _fill() -> void:
 	tree.item_edited.connect(func() -> void:
 		var item := tree.get_edited()
 		Game.set_topic_enabled(str(item.get_metadata(0)), item.is_checked(0)))
+
+	var lobby := _new_page("Lobby")
+	var filter := CheckBox.new()
+	filter.text = "Profanity filter"
+	filter.button_pressed = Game.rules.profanity_filter
+	filter.toggled.connect(func(on: bool) -> void: Game.set_profanity_filter(on))
+	var public_lobby := CheckBox.new()
+	public_lobby.text = "Public lobby (matchmaking)"
+	public_lobby.button_pressed = SteamService.lobby_public
+	public_lobby.disabled = Net.transport != Net.Transport.STEAM
+	# Un salon public est ouvert a des inconnus : le filtre s'active avec (decochable ensuite).
+	public_lobby.toggled.connect(func(on: bool) -> void:
+		SteamService.set_lobby_public(on)
+		if on and not filter.button_pressed:
+			filter.set_pressed_no_signal(true)
+			Game.set_profanity_filter(true, false))
+	lobby.add_child(public_lobby)
+	_hint(lobby, "Players looking for a match can join a public lobby. Otherwise only your Steam friends can.")
+	lobby.add_child(HSeparator.new())
+	lobby.add_child(filter)
+	_hint(lobby, "Hides swear words and slurs in player names, topics, notes and chat.")
+	lobby.add_child(HSeparator.new())
+	var unban := Button.new()
+	unban.text = tr("Clear bans (%d)") % Net.ban_count()
+	unban.disabled = Net.ban_count() == 0
+	unban.custom_minimum_size.y = 44
+	unban.pressed.connect(func() -> void:
+		Sfx.play("ui_click")
+		Net.clear_bans()
+		unban.text = tr("Clear bans (%d)") % 0
+		unban.disabled = true)
+	lobby.add_child(unban)
+	_hint(lobby, "Banned players can't join your games again. Kick and ban from the player list.")
 
 	_show_page(mini(_current, _pages.get_child_count() - 1))
 

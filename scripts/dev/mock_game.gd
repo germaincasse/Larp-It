@@ -41,7 +41,8 @@ static func start(target: Game.Phase, speaker: Speaker, bots: int, role: Game.Te
 		Game.set_rounds(1)  # une seule manche a traverser
 	Game.start_game()
 	while not _reached(target, speaker):
-		var past := Game.phase > target and Game.phase != Game.Phase.WRITE  # WRITE est en fin d'enum mais ouvre la manche
+		# WRITE et JUDGE sont en fin d'enum : WRITE ouvre la manche, JUDGE suit un expose.
+		var past := Game.phase > target and Game.phase != Game.Phase.WRITE and Game.phase != Game.Phase.JUDGE
 		if Game.phase == Game.Phase.LOBBY or past or not Net.is_active():
 			return "the game went past %s without matching" % Game.Phase.keys()[target]
 		skip_phase()

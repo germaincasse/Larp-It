@@ -19,6 +19,9 @@ const RECONNECT_DELAY := 5.0
 const MAX_CHATTERS := 500
 ## Les images fixes plus hautes (images de profil) sont reduites a cette hauteur, en pixels.
 const MAX_STATIC_HEIGHT := 64
+## Un message attend au moins tant de ms avant d'etre affiche : le temps de charger ses
+## emotes, et aux modos (ou a l'automod) de le supprimer ou de bannir son auteur.
+const MESSAGE_DELAY_MS := 2000
 
 ## Pseudo -> { "color": Color, "channel": String }, du moins recent au plus recent a avoir ecrit.
 var chatters: Dictionary = {}
@@ -36,7 +39,8 @@ var _globals_requested := false
 ## url -> Texture2D, ou null si le chargement a echoue.
 var _textures: Dictionary = {}
 var _loading: Dictionary = {}
-## Messages en attente de leurs emotes, envoyes dans l'ordre : [auteur, texte, couleur, emotes, chaine].
+## Messages en attente (delai, emotes), envoyes dans l'ordre :
+## [auteur, texte, couleur, emotes, chaine, id du message, login de l'auteur, a afficher a (ms)].
 var _queue: Array = []
 
 
@@ -77,7 +81,7 @@ func _wanted_channels() -> PackedStringArray:
 		for id in Net.player_ids():
 			all.append(Net.player_twitch(id))
 	else:
-		all.append(clean_channel(Profile.twitch_channel))
+		all.append(clean_channel(Profile.active_twitch_channel()))
 	for channel in all:
 		if not channel.is_empty() and not channel in wanted:
 			wanted.append(channel)
@@ -154,14 +158,24 @@ func _on_line(line: String) -> void:
 	if not room.is_empty() and str(_rooms.get(channel, {}).get("id", "")) != room:
 		_rooms[channel] = {"id": room, "emotes": {}, "icon": ""}
 		_load_room(channel, room)
+	if parts[1] == "CLEARMSG":  # un modo supprime un message
+		var target := str(tags.get("target-msg-id", ""))
+		_queue = _queue.filter(func(entry: Array) -> bool: return entry[5] != target or entry[4] != channel)
+		return
+	if parts[1] == "CLEARCHAT":  # timeout / ban d'un pseudo, ou chat vide en entier
+		var login := parts[3].trim_prefix(":").to_lower() if parts.size() >= 4 else ""
+		_queue = _queue.filter(func(entry: Array) -> bool:
+			return entry[4] != channel or (not login.is_empty() and entry[6] != login))
+		return
 	if parts[1] != "PRIVMSG" or parts.size() < 4:
 		return
 	var text := parts[3].trim_prefix(":")
 	if text.begins_with("\u0001ACTION "):  # /me
 		text = text.substr(8).trim_suffix("\u0001")
+	var login := parts[0].trim_prefix(":").get_slice("!", 0).to_lower()
 	var author := str(tags.get("display-name", ""))
 	if author.is_empty():
-		author = parts[0].trim_prefix(":").get_slice("!", 0)
+		author = login
 	var color := Color.from_string(str(tags.get("color", "")),
 		Color.from_hsv(float(posmod(author.hash(), 360)) / 360.0, 0.6, 1.0))
 	var emotes := _native_emotes(str(tags.get("emotes", "")), text)
@@ -175,12 +189,8 @@ func _on_line(line: String) -> void:
 			emotes[word] = _global_emotes[word]
 	for url: String in emotes.values():
 		_fetch(url)
-	_queue.append([author, text, color, emotes, channel])
-	chatters.erase(author)
-	chatters[author] = {"color": color, "channel": channel}
-	while chatters.size() > MAX_CHATTERS:
-		chatters.erase(chatters.keys()[0])
-	chatters_changed.emit()
+	_queue.append([author, text, color, emotes, channel, str(tags.get("id", "")), login,
+		Time.get_ticks_msec() + MESSAGE_DELAY_MS])
 
 
 ## Tag "emotes" de Twitch, ex. "25:0-4,12-16/1902:6-10" -> { "Kappa": url, ... }.
@@ -195,14 +205,23 @@ func _native_emotes(tag: String, text: String) -> Dictionary:
 	return emotes
 
 
-## Envoie les messages dont toutes les emotes sont chargees (ou ont echoue), dans l'ordre.
+## Envoie les messages assez vieux (MESSAGE_DELAY_MS) dont toutes les emotes sont chargees (ou
+## ont echoue), dans l'ordre. L'auteur ne rejoint les spectateurs qu'a ce moment.
 func _flush_queue() -> void:
 	while not _queue.is_empty():
 		var entry: Array = _queue[0]
+		if Time.get_ticks_msec() < int(entry[7]):
+			return
 		for url: String in (entry[3] as Dictionary).values():
 			if not _textures.has(url):
 				return
 		_queue.pop_front()
+		var author: String = entry[0]
+		chatters.erase(author)
+		chatters[author] = {"color": entry[2], "channel": entry[4]}
+		while chatters.size() > MAX_CHATTERS:
+			chatters.erase(chatters.keys()[0])
+		chatters_changed.emit()
 		message_received.emit(entry[0], entry[1], entry[2], entry[3], entry[4])
 
 
@@ -259,10 +278,25 @@ func _load_globals() -> void:
 
 ## Emotes d'une chaine (FFZ puis BTTV puis 7TV) et son image de profil : celle de BTTV, sinon
 ## celle donnee par decapi.me (marche pour toute chaine).
+## Emotes globales puis leurs images, une seule fois : lance par l'ecran de chargement (ou la
+## premiere chaine), pour que les messages n'attendent plus leurs emotes en partie.
+func preload_emotes() -> void:
+	if _globals_requested:
+		return
+	_globals_requested = true
+	await _load_globals()
+	var urls: Array = _global_emotes.values()
+	for lane in 4:  # 4 telechargements a la fois : pas des centaines de connexions d'un coup
+		_fetch_lane(urls, lane, 4)
+
+
+func _fetch_lane(urls: Array, first: int, step: int) -> void:
+	for i in range(first, urls.size(), step):
+		await _fetch(urls[i])
+
+
 func _load_room(channel: String, room: String) -> void:
-	if not _globals_requested:
-		_globals_requested = true
-		_load_globals()
+	preload_emotes()
 	var found := {}
 	var ffz: Variant = await _json("https://api.frankerfacez.com/v1/room/id/" + room)
 	var bttv: Variant = await _json("https://api.betterttv.net/3/cached/users/twitch/" + room)

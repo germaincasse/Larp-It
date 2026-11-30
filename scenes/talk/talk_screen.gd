@@ -50,8 +50,9 @@ func _on_phase_changed(phase: Game.Phase) -> void:
 			_whiteboard.clear()
 			_show_speaker()
 			_timer.text = ""
-		Game.Phase.TALK:
+		Game.Phase.TALK, Game.Phase.JUDGE:
 			_show_speaker()  # aussi ici : l'ecran peut naitre en plein expose (partie de test)
+			# JUDGE : le dessin de l'expose reste au mur pendant que le public juge le defi.
 		Game.Phase.VOTE:
 			_show_idle("Vote")
 		Game.Phase.RESULTS:

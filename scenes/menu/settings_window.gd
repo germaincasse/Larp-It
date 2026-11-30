@@ -3,7 +3,7 @@ extends OsWindow
 ## Fenetre des parametres du joueur : langue (menu deroulant), volume general, de la musique
 ## et des sons, vitesse du regard a la souris, plein ecran, synchro verticale, limite d'images
 ## par seconde, champ de vision, compteur de FPS, chat vocal (micro, gain, volume des
-## voix), balancement de la tete reduit, chaine Twitch, chat en jeu, messages du public.
+## voix), balancement de la tete reduit, mode Twitch et sa chaine, chat en jeu, messages du public.
 ## Chaque reglage est applique et enregistre tout de suite (voir Profile) : pas de bouton
 ## de validation. La scene peut etre posee dans n'importe quel ecran.
 
@@ -35,6 +35,8 @@ const FPS_LIMITS: PackedInt32Array = [0, 30, 60, 120, 144, 165, 240]
 @onready var _mic_gain: HSlider = %MicGainSlider
 @onready var _voice_volume: HSlider = %VoiceVolumeSlider
 @onready var _bobbing: CheckButton = %BobbingCheck
+@onready var _twitch_mode: CheckButton = %TwitchModeCheck
+@onready var _twitch_row: Control = %TwitchRow
 @onready var _twitch: LineEdit = %TwitchEdit
 @onready var _show_chat: CheckButton = %ShowChatCheck
 @onready var _shouts: CheckButton = %ShoutsCheck
@@ -90,6 +92,13 @@ func _ready() -> void:
 	# Chaine Twitch : enregistree a la validation ou en quittant le champ (pas a chaque lettre,
 	# l'autoload Twitch se reconnecterait a chaque frappe).
 	_twitch.text = Profile.twitch_channel
+	# Mode Twitch : sans lui, le champ de la chaine est cache et la chaine n'est pas lue.
+	_twitch_mode.button_pressed = Profile.twitch_mode
+	_twitch_row.visible = Profile.twitch_mode
+	_twitch_mode.toggled.connect(func(enabled: bool) -> void:
+		Profile.set_twitch_mode(enabled)
+		_twitch_row.visible = enabled
+		Net.send_twitch_channel())
 	_twitch.text_submitted.connect(_on_twitch_entered)
 	_twitch.focus_exited.connect(func() -> void: _on_twitch_entered(_twitch.text))
 	# Colonne de chat a l'ecran, et messages qui sortent des spectateurs dans la salle.

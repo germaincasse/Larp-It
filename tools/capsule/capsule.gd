@@ -62,7 +62,7 @@ func _ready() -> void:
 		vp.add_child(av)
 		av.position = Vector3(c.pos.x, 0, c.pos.y)
 		av.rotation.y = PI + c.yaw  # avant = -Z : on le retourne vers la camera (+Z)
-		av.get_node(^"NameLabel").visible = false
+		av.name_shown = false
 		if c.hat != "":
 			av.set_hat(c.hat)
 		av.set_look(c.look, 0.0)

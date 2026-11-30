@@ -26,6 +26,8 @@ var index := -1
 var pickable := false
 ## Tenu en main par le joueur local : il suit `_target` sans etre simule.
 var held := false
+## Vivacite avec laquelle il suit la main quand on le tient (bas = lourd, il traine).
+var hold_follow := 30.0
 
 var _leading := false
 var _pushed_at := -100_000
@@ -107,7 +109,7 @@ func _take_lead() -> void:
 
 func _physics_process(delta: float) -> void:
 	if freeze:
-		global_transform = global_transform.interpolate_with(_target, 1.0 - exp(-(30.0 if held else 15.0) * delta))
+		global_transform = global_transform.interpolate_with(_target, 1.0 - exp(-(hold_follow if held else 15.0) * delta))
 		if not held and Time.get_ticks_msec() - _heard_at > FOLLOW_TIMEOUT:
 			global_transform = _target
 			freeze = false

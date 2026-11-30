@@ -10,7 +10,6 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/smartphone.svg" id="12_phone"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/footprints.svg" id="13_walk"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse.svg" id="14_mouse"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/armchair.svg" id="15_sit"]
 [ext_resource type="Texture2D" path="res://assets/icons/throw/tomato.svg" id="16_tomato"]
 [ext_resource type="Texture2D" path="res://assets/icons/throw/rose.svg" id="17_rose"]
 [ext_resource type="Texture2D" path="res://assets/icons/throw/paper_ball.svg" id="18_paper"]
@@ -449,38 +448,6 @@ layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 texture = ExtResource("19_banana")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="SitHint" type="PanelContainer" parent="Actions"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"HudPill"
-
-[node name="HBox" type="HBoxContainer" parent="Actions/SitHint"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 10
-
-[node name="Key" type="PanelContainer" parent="Actions/SitHint/HBox"]
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-theme_type_variation = &"HudKey"
-
-[node name="Label" type="Label" parent="Actions/SitHint/HBox/Key"]
-layout_mode = 2
-theme_type_variation = &"HudKeyLabel"
-text = "C"
-
-[node name="Icon" type="TextureRect" parent="Actions/SitHint/HBox"]
-custom_minimum_size = Vector2(34, 34)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("15_sit")
 expand_mode = 1
 stretch_mode = 5
 

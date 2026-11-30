@@ -103,6 +103,9 @@ func _process(delta: float) -> void:
 			_bot_research()
 		Game.Phase.TALK:
 			_bot_talk()
+		Game.Phase.JUDGE:
+			if not Game.has_judged and not Game.is_local_speaker():
+				Game.judge_challenge(_bot_rng.randf() < 0.6)
 		Game.Phase.VOTE:
 			_bot_vote()
 

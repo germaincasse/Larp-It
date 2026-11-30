@@ -1,10 +1,12 @@
 extends Control
 ## Menu principal : le titre a gauche, une carte avec les facons de jouer a droite.
-## Heberger par Steam, rejoindre un ami, ou lancer une partie locale pour tester.
+## Trouver une partie publique, heberger par Steam, rejoindre un ami, ou lancer une partie
+## locale pour tester.
 
 ## Nombre de bots lances par le bouton "Essayer en solo".
 @export_range(1, 7) var solo_bot_count: int = 3
 
+@onready var _matchmaking: Button = %MatchmakingButton
 @onready var _host_steam: Button = %HostSteamButton
 @onready var _join_friend: Button = %JoinFriendButton
 @onready var _host_local: Button = %HostLocalButton
@@ -51,6 +53,7 @@ func _ready() -> void:
 	SteamService.avatar_loaded.connect(_on_avatar_loaded)
 	SteamService.request_avatar(SteamService.steam_id)
 	_refresh_island()
+	_matchmaking.pressed.connect(_on_matchmaking)
 	_host_steam.pressed.connect(_on_host_steam)
 	_join_friend.pressed.connect(_open_friends)
 	_host_local.pressed.connect(_on_host_local)
@@ -73,6 +76,7 @@ func _ready() -> void:
 	var dev_button: Button = %DevScenesButton
 	dev_button.visible = OS.is_debug_build()
 	dev_button.pressed.connect(DevScenes.toggle)
+	_matchmaking.disabled = not SteamService.available
 	_host_steam.disabled = not SteamService.available
 	_join_friend.disabled = not SteamService.available
 	_set_status("")
@@ -126,6 +130,11 @@ func _on_avatar_loaded(user_id: int, texture: Texture2D) -> void:
 func _on_language_changed() -> void:
 	_set_status("")
 	_refresh_island()
+
+
+func _on_matchmaking() -> void:
+	Sfx.play("ui_click")
+	Net.find_match()  # _process affiche "Connecting..." pendant la recherche
 
 
 func _on_host_steam() -> void:

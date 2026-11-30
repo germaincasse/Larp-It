@@ -9,7 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/power.svg" id="8_quit"]
 [ext_resource type="Texture2D" path="res://assets/ui/logo.svg" id="9_logo"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/bot.svg" id="10_bot"]
-[ext_resource type="Shader" path="res://assets/shaders/wallpaper_waves.gdshader" id="11_wallpaper"]
+[ext_resource type="Script" path="res://scenes/menu/menu_background.gd" id="11_background"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/settings.svg" id="12_settings"]
 [ext_resource type="PackedScene" path="res://scenes/menu/settings_window.tscn" id="18_settings_window"]
 [ext_resource type="Texture2D" path="res://assets/icons/apps/friends.svg" id="13_friends_app"]
@@ -19,11 +19,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/apps/info.svg" id="17_info"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/heart.svg" id="19_credits"]
 [ext_resource type="PackedScene" path="res://scenes/menu/hats_window.tscn" id="20_hats_window"]
-
-[sub_resource type="ShaderMaterial" id="mat_wallpaper"]
-shader = ExtResource("11_wallpaper")
-shader_parameter/speed = 0.08
-shader_parameter/aspect = 1.78
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/globe.svg" id="21_match"]
 
 [sub_resource type="StyleBoxFlat" id="card"]
 content_margin_left = 36.0
@@ -145,14 +141,23 @@ grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_script")
 
-[node name="Background" type="ColorRect" parent="."]
-material = SubResource("mat_wallpaper")
+[node name="Background" type="SubViewportContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+stretch = true
+script = ExtResource("11_background")
+
+[node name="SubViewport" type="SubViewport" parent="Background"]
+own_world_3d = true
+handle_input_locally = false
+msaa_3d = 2
+size = Vector2i(1920, 1080)
+render_target_update_mode = 4
 
 [node name="Center" type="HBoxContainer" parent="."]
 layout_mode = 1
@@ -201,6 +206,17 @@ theme_override_styles/panel = SubResource("card")
 layout_mode = 2
 theme_override_constants/separation = 14
 alignment = 1
+
+[node name="MatchmakingButton" type="Button" parent="Center/Card/Right"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(640, 84)
+layout_mode = 2
+tooltip_text = "Join a public game, or open one if none is waiting"
+theme_type_variation = &"WelcomeTile"
+text = "Find a match"
+icon = ExtResource("21_match")
+alignment = 0
+expand_icon = true
 
 [node name="HostSteamButton" type="Button" parent="Center/Card/Right"]
 unique_name_in_owner = true

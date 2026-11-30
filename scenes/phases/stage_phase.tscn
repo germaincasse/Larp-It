@@ -182,32 +182,32 @@ mouse_filter = 2
 texture = SubResource("tex_shade_bottom")
 expand_mode = 1
 
-[node name="Topic" type="PanelContainer" parent="UI/TalkHud/SpeakerHud"]
-layout_mode = 0
+[node name="Topic" type="VBoxContainer" parent="UI/TalkHud/SpeakerHud"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
 offset_left = 36.0
-offset_top = 30.0
-offset_right = 760.0
-offset_bottom = 132.0
+offset_top = -110.0
+offset_right = 380.0
+offset_bottom = -32.0
+grow_vertical = 0
 mouse_filter = 2
-theme_type_variation = &"HudPanel"
+theme_override_constants/separation = 2
+alignment = 2
 
-[node name="Texts" type="VBoxContainer" parent="UI/TalkHud/SpeakerHud/Topic"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = -4
-
-[node name="HudSpeaker" type="Label" parent="UI/TalkHud/SpeakerHud/Topic/Texts"]
-layout_mode = 2
-theme_type_variation = &"HudSmall"
-text = "Your turn"
-
-[node name="HudSubject" type="Label" parent="UI/TalkHud/SpeakerHud/Topic/Texts"]
+[node name="HudSubject" type="Label" parent="UI/TalkHud/SpeakerHud/Topic"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"HudTitle"
+theme_type_variation = &"HudSmall"
 theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
 text = "Topic"
 text_overrun_behavior = 3
+
+[node name="HudSpeaker" type="Label" parent="UI/TalkHud/SpeakerHud/Topic"]
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+text = "Your turn"
 
 [node name="Timer" type="PanelContainer" parent="UI/TalkHud/SpeakerHud"]
 layout_mode = 1

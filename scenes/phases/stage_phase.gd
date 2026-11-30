@@ -28,8 +28,6 @@ enum View { OVERVIEW, PLAY }
 @export var camera_move_time: float = 0.9
 
 @export_group("Deplacement")
-## Distance a son siege en dessous de laquelle un spectateur peut se rasseoir, en metres.
-@export var sit_distance: float = 1.5
 ## Vivacite avec laquelle les avatars des autres rattrapent leur position recue. Plus
 ## c'est grand, plus ils collent au reseau (et saccadent s'il est mauvais).
 @export var remote_smoothing: float = 14.0
@@ -38,7 +36,7 @@ enum View { OVERVIEW, PLAY }
 ## Scene d'un objet en vol (res://scenes/talk/projectile.tscn).
 @export var projectile_scene: PackedScene
 ## Delai entre deux lancers du joueur, en secondes.
-@export var throw_cooldown: float = 0.45
+@export var throw_cooldown: float = 15.0
 ## Point de depart d'un lancer par rapport a la camera : a droite, un peu bas, devant.
 @export var throw_offset: Vector3 = Vector3(0.25, -0.2, -0.5)
 
@@ -60,6 +58,17 @@ enum View { OVERVIEW, PLAY }
 @export var stand_back: float = 0.55
 ## Distance a son pupitre en dessous de laquelle on peut buzzer, en metres.
 @export var buzz_distance: float = 1.4
+@export_group("Logo LARP IT")
+## Masse du logo : en marchant dedans, on le pousse a peine.
+@export var logo_mass: float = 400.0
+## Portee pour l'attraper, depuis les yeux, en metres.
+@export var logo_reach: float = 3.0
+## Vitesse de marche quand on le porte (part de la vitesse normale).
+@export var logo_walk_scale: float = 0.4
+## Vivacite avec laquelle il suit les mains (bas : il traine, il est lourd).
+@export var logo_follow: float = 3.0
+## Vitesse d'un lancer, en m/s (lourd : il ne va pas loin).
+@export var logo_throw_speed: float = 3.0
 
 const MOVE_SEND_INTERVAL := 0.08
 const STROKE_SEND_INTERVAL := 0.06
@@ -70,7 +79,7 @@ const CHAT_THROWS: Dictionary = {
 }
 ## Un lancer par spectateur toutes les CHAT_THROW_COOLDOWN s, et au plus CHAT_THROW_MAX objets
 ## en vol : un gros chat ne noie pas la salle sous les tomates.
-const CHAT_THROW_COOLDOWN := 3.0
+const CHAT_THROW_COOLDOWN := 15.0
 const CHAT_THROW_MAX := 40
 
 var _view := View.OVERVIEW
@@ -103,8 +112,26 @@ var _prompt_shown := false
 ## Ammo Limit : lancers du joueur local pendant l'expose en cours.
 var _ammo_used := 0
 var _base_walk_speed := 0.0
+## Le logo LARP IT, objet lourd qu'on peut prendre (seul meuble mobile de la salle : index 0).
+var _logo: MovableProp
+var _holding_logo := false
+var _logo_basis := Basis.IDENTITY
 ## Sleepy Eyes : voile noir par-dessus tout l'affichage.
 var _sleep_shade: ColorRect
+## Fin d'un expose : nom de l'orateur et points gagnes, avant l'annonce suivante (Game.talk_gain).
+var _gain_box: CenterContainer
+var _gain_card: PanelContainer
+var _gain_label: Label
+## Sous le total : les oui / non du public quand l'expose avait un defi (JUDGE).
+var _gain_detail: Label
+var _gain_tween: Tween
+## JUDGE : carte ou le public dit si l'orateur a tenu son defi (l'orateur attend le verdict).
+var _judge_box: CenterContainer
+var _judge_kind: Label
+var _judge_title: Label
+var _judge_line: Label
+var _judge_buttons: HBoxContainer
+var _judge_status: Label
 ## Blackout, Disco, Grayscale : lumieres de la salle -> [visible, couleur] d'origine.
 var _lights: Dictionary = {}
 var _env: Environment
@@ -137,6 +164,8 @@ var _event_label: Label
 var _phones_up: Dictionary = {}
 ## id du joueur -> derniere position recue { "position", "yaw", "pitch", "seated" }.
 var _remote: Dictionary = {}
+## id du joueur -> metres marches par son avatar depuis son dernier bruit de pas.
+var _remote_steps: Dictionary = {}
 ## Avatar -> sa place d'origine dans la scene (Transform3D local).
 var _home: Dictionary = {}
 ## Avatar -> vrai tant qu'il se promene hors de sa place.
@@ -156,6 +185,7 @@ var _roaming: Dictionary = {}
 @onready var _final_ui: Control = %FinalUI
 @onready var _leave_button: Button = %LeaveButton
 @onready var _phone: Phone = %Phone
+@onready var _overlay_crosshair: Control = %StreamOverlay.get_node("Crosshair")
 
 @onready var _screen_mesh: MeshInstance3D = _stage.get_node_or_null("BigScreen/ScreenMesh")
 @onready var _speaker_avatar: Avatar = _stage.get_node_or_null("SpeakerAvatar")
@@ -175,6 +205,7 @@ func _ready() -> void:
 	_build_item_fx()
 	_build_wheel()
 	_build_stands()
+	_build_logo()
 	_setup_crowd()
 	_base_walk_speed = _walker.walk_speed
 	_sleep_shade = ColorRect.new()
@@ -183,6 +214,33 @@ func _ready() -> void:
 	_sleep_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_sleep_shade.hide()
 	_hud.get_parent().add_child(_sleep_shade)
+	# Meme habillage que la carte d'annonce : carte de verre noir (HudCard, voir Glass) centree.
+	_gain_box = CenterContainer.new()
+	_gain_box.theme = _intro_card.theme
+	_gain_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_gain_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_gain_box.hide()
+	_gain_card = PanelContainer.new()
+	_gain_card.theme_type_variation = &"HudCard"
+	_gain_card.custom_minimum_size = Vector2(560, 0)
+	_gain_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_gain_card.resized.connect(func() -> void: _gain_card.pivot_offset = _gain_card.size / 2.0)
+	_gain_box.add_child(_gain_card)
+	var gain_rows := VBoxContainer.new()
+	_gain_card.add_child(gain_rows)
+	_gain_label = Label.new()
+	_gain_label.theme_type_variation = &"BigWhite"
+	_gain_label.add_theme_font_size_override("font_size", 96)
+	_gain_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	gain_rows.add_child(_gain_label)
+	_gain_detail = Label.new()
+	_gain_detail.theme_type_variation = &"BigWhite"
+	_gain_detail.add_theme_font_size_override("font_size", 34)
+	_gain_detail.add_theme_color_override("font_color", Color(1, 0.85, 0.35))
+	_gain_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	gain_rows.add_child(_gain_detail)
+	_hud.get_parent().add_child(_gain_box)
+	_build_judge_card()
 	for light in _stage.get_node("Lights").find_children("*", "Light3D", true, false):
 		_lights[light] = [light.visible, (light as Light3D).light_color]
 	var world_env := _stage.get_node_or_null("WorldEnvironment") as WorldEnvironment
@@ -224,6 +282,7 @@ func _apply_phase(phase: Game.Phase) -> void:
 	_phone.prompt = ""
 	_ammo_used = 0
 	_fx.reset()
+	_drop_logo(Vector3.ZERO)
 	_walker.set_active(false)
 	_seated = false
 	for avatar: Avatar in _home:
@@ -235,6 +294,10 @@ func _apply_phase(phase: Game.Phase) -> void:
 	_vote_ui.visible = phase == Game.Phase.VOTE
 	_results_ui.visible = phase == Game.Phase.RESULTS
 	_final_ui.visible = phase == Game.Phase.FINAL
+	_judge_box.visible = false
+	if phase == Game.Phase.JUDGE:
+		_fill_judge()
+	_show_gain()
 	_layout_stands()  # avant _enter_play : chacun commence derriere son pupitre
 	match phase:
 		Game.Phase.TALK_INTRO:
@@ -294,9 +357,9 @@ func _enter_play() -> void:
 		var slot := Net.player_slot(Net.local_id())
 		_seat = _stage.get_node_or_null("Audience/Seat%d" % slot) as Node3D
 		_anchor = _marker_transform("Audience/Seat%d/CameraPoint" % slot)
-		# Debout derriere son pupitre, face a l'orateur. Glued Seats : assis, on buzze de son siege.
+		# Debout derriere son pupitre, face a l'orateur (Glued Seats : colle a son pupitre).
 		var stand: BuzzerStand = _stand_by_id.get(Net.local_id())
-		if TalkEvents.active(TalkEvents.GLUED) or stand == null:
+		if stand == null:
 			_seated = _seat != null
 			_move_camera(_seat_camera(), camera_move_time)
 		else:
@@ -347,7 +410,8 @@ func _eye_position(fallback: Vector3) -> Vector3:
 # =============================================================================
 
 func _refresh_avatars() -> void:
-	var on_stage := Game.phase == Game.Phase.TALK_INTRO or Game.phase == Game.Phase.TALK
+	# JUDGE : l'orateur reste sur scene pendant que le public le juge.
+	var on_stage := Game.phase in [Game.Phase.TALK_INTRO, Game.Phase.TALK, Game.Phase.JUDGE]
 	var speaker := Game.speaker_id if on_stage else 0
 	var first_person := _view == View.PLAY
 	var by_slot := {}
@@ -566,6 +630,10 @@ func _update_remote_avatars(delta: float) -> void:
 		var yaw := lerp_angle(avatar.global_rotation.y, float(state["yaw"]), weight)
 		var speed := Vector2(feet.x - before.x, feet.z - before.z).length() / maxf(delta, 0.0001)
 		_place(avatar, feet, yaw, float(state["pitch"]), clampf(speed / _walker.walk_speed, 0.0, 1.0))
+		_remote_steps[id] = float(_remote_steps.get(id, 0.0)) + speed * delta
+		if _remote_steps[id] >= step_length:
+			_remote_steps[id] = 0.0
+			Sfx.play_at("footstep_%d" % randi_range(1, 4), feet, step_volume_db + 6.0, randf_range(0.95, 1.05))
 
 
 ## L'avatar du joueur local suit son corps : il est invisible pour lui, mais c'est sur
@@ -595,7 +663,7 @@ func _toggle_phone() -> void:
 
 
 # =============================================================================
-# Se lever, s'asseoir
+# Se lever (repli sans pupitre)
 # =============================================================================
 
 ## Le spectateur quitte son siege : son corps apparait dans le passage, devant le siege.
@@ -606,23 +674,6 @@ func _stand_up() -> void:
 	var feet := stand.global_position if stand != null else _seat.global_transform * Vector3(0.0, 0.0, -0.7)
 	_walker.set_active(true, feet, _seat.global_rotation.y + _yaw)
 	_seated = false
-
-
-func _can_sit() -> bool:
-	if _seat == null or _seated or Game.is_local_speaker():
-		return false
-	return _walker.global_position.distance_to(_seat.global_position) <= sit_distance
-
-
-func _sit_down() -> void:
-	_walker.set_active(false)
-	_seated = true
-	_yaw = 0.0
-	_pitch = 0.0
-	var avatar := _avatar_of(Net.local_id())
-	if avatar != null:
-		_send_home(avatar)
-	_move_camera(_seat_camera(), 0.35)
 
 
 # =============================================================================
@@ -680,6 +731,23 @@ func _build_apron() -> void:
 	cut.position = Vector3(0.0, 0.0, front - _stand_center.z + cut.size.z / 2.0)
 	apron.add_child(cut)
 	_stage.add_child(apron)
+	# Les pupitres sont a 0.55 m du bord : un spectateur renverse basculerait dans les sieges.
+	# Garde-fou invisible sur le demi-cercle avant, que seuls les pantins touchent.
+	var fence := StaticBody3D.new()
+	fence.name = "RagdollFence"
+	fence.collision_layer = Avatar.RAGDOLL_FENCE_LAYER
+	fence.collision_mask = 0
+	const POSTS := 32
+	for i in POSTS + 1:
+		var angle := PI * (float(i) / POSTS - 0.5)
+		var box := BoxShape3D.new()
+		box.size = Vector3(PI * apron_radius / POSTS + 0.05, 1.6, 0.1)
+		var post := CollisionShape3D.new()
+		post.shape = box
+		post.position = _stand_center + Vector3(sin(angle) * apron_radius, 0.8, -cos(angle) * apron_radius)
+		post.rotation.y = -angle  # a plat le long du bord, comme les pupitres
+		fence.add_child(post)
+	_stage.add_child(fence)
 
 
 ## Copie de la matiere d'une surface du modele, avec la couleur de son point le plus haut au
@@ -714,6 +782,10 @@ func _layout_stands() -> void:
 		stand.position = _stand_center + Vector3(sin(angle), 0.0, -cos(angle)) * stand_radius
 		stand.rotation.y = -angle  # le devant (+Z) vers l'orateur
 		_stand_by_id[audience[i]] = stand
+		# Chacun (bots compris) attend debout derriere son pupitre ; _home est vide au tout premier appel.
+		var avatar := _avatar_of(audience[i])
+		if avatar != null and _home.has(avatar):
+			_place(avatar, _stand_spot(stand), stand.global_rotation.y + PI, 0.0, 0.0)
 	_refresh_stands()
 
 
@@ -743,8 +815,6 @@ func _refresh_stands() -> void:
 func _can_buzz() -> bool:
 	if Game.is_local_speaker() or Net.local_id() in Game.buzzed:
 		return false
-	if _seated and TalkEvents.active(TalkEvents.GLUED):
-		return true
 	var stand: BuzzerStand = _stand_by_id.get(Net.local_id())
 	return not _seated and stand != null and _walker.global_position.distance_to(_stand_spot(stand)) <= buzz_distance
 
@@ -803,6 +873,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_phone.scroll_notes(-1)
 			return
+	if event.is_action_pressed(&"interact") and (_holding_logo or _aiming_logo()):
+		if _holding_logo:
+			_drop_logo(_walker.velocity)
+		else:
+			_grab_logo()
+		return
+	if _holding_logo and event.is_action_pressed(&"talk_throw"):
+		_drop_logo(_walker.velocity - _camera.global_basis.z * logo_throw_speed + Vector3.UP * 1.5)
+		Sfx.play("throw_whoosh", -6.0)
+		return
 	var slot := _pressed_slot(event)
 	if Game.is_local_speaker():
 		if event.is_action_pressed(&"talk_draw"):
@@ -825,9 +905,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"interact"):
 		if _can_buzz():
 			Game.buzz()
-	elif event.is_action_pressed(&"talk_sit"):
-		if _can_sit():
-			_sit_down()
 	elif slot >= 0:
 		_select_item(slot)
 
@@ -851,7 +928,7 @@ func _process(delta: float) -> void:
 	if mouse_free and _walker.wants_to_move() and DisplayServer.window_is_focused():
 		Input.mouse_mode = _grab_mode()
 	var in_control := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or _grab_mode() != Input.MOUSE_MODE_CAPTURED
-	_walker.controls_enabled = in_control
+	_walker.controls_enabled = in_control and not TalkEvents.active(TalkEvents.GLUED)
 	# Glued Seats : on reste assis.
 	if _seated and in_control and _walker.wants_to_move() and not TalkEvents.active(TalkEvents.GLUED):
 		_stand_up()
@@ -864,9 +941,12 @@ func _process(delta: float) -> void:
 			0.35 if Profile.reduced_bobbing else 1.0)
 	_update_remote_avatars(delta)
 	_fx.update(_hand())
+	# Le point blanc du direct masquerait le compte a rebours de l'anneau de recharge.
+	_overlay_crosshair.visible = not Game.is_local_speaker() and not _fx.is_cooling_down()
 	_play_steps(delta)
-	_hud.set_can_sit(_can_sit())
 	_hud.set_can_buzz(_can_buzz())
+	_carry_logo()
+	_hud.set_logo_hint(not _holding_logo and _aiming_logo(), _holding_logo)
 	_move_timer -= delta
 	if _move_timer <= 0.0:
 		_move_timer = MOVE_SEND_INTERVAL
@@ -952,6 +1032,8 @@ func _throw() -> void:
 		cooldown *= TalkEvents.FASTBALL_COOLDOWN
 		speed *= TalkEvents.FASTBALL_SPEED
 	_throw_ready_at = Time.get_ticks_msec() + int(cooldown * 1000.0)
+	_fx.throw_ready_at = _throw_ready_at
+	_fx.throw_cooldown_ms = int(cooldown * 1000.0)
 	_launch_own(definition, _fx.throw_origin(), _fx.throw_direction(definition.loft) * speed)
 
 
@@ -964,6 +1046,9 @@ func _hand() -> StringName:
 func throw_at_speaker() -> void:
 	if Game.phase != Game.Phase.TALK or Game.is_local_speaker() or _speaker_avatar == null or not _speaker_avatar.visible:
 		return
+	if Time.get_ticks_msec() < _throw_ready_at:
+		return
+	_throw_ready_at = Time.get_ticks_msec() + int(throw_cooldown * 1000.0)
 	var items := _items()
 	if items.is_empty():
 		return
@@ -1195,6 +1280,113 @@ func _show_prompt(event: StringName) -> void:
 			_toggle_phone()
 
 
+## Points du dernier expose : le nom de l'orateur surgit, le score monte, puis l'annonce
+## de l'orateur suivant (ou le vote) reprend la main.
+func _show_gain() -> void:
+	if _gain_tween != null:
+		_gain_tween.kill()
+	_gain_box.hide()
+	if Game.talk_gain.is_empty():
+		return
+	var id := int(Game.talk_gain["id"])
+	# Buzzers, plus le defi juge par le public (JUDGE) : le total peut etre negatif.
+	var points := int(Game.talk_gain["points"]) + int(Game.talk_gain.get("challenge", 0))
+	# VPN ON : l'annonce cache les noms jusqu'au vote, le gain aussi.
+	var hidden := Game.phase == Game.Phase.TALK_INTRO and TalkEvents.current() == TalkEvents.VPN
+	var player_name := "???" if hidden else Net.player_name(id)
+	_gain_label.add_theme_color_override("font_color", Color.WHITE if hidden else Net.player_color(id))
+	var judged := Game.talk_gain.has("challenge")
+	_gain_detail.visible = judged
+	if judged:
+		_gain_detail.text = tr("Challenge: %d yes, %d no") % [int(Game.talk_gain["yes"]), int(Game.talk_gain["no"])]
+	var intro_was_visible := _intro_card.visible
+	_intro_card.hide()
+	var set_points := func(value: float) -> void:
+		_gain_label.text = "%s\n%+d" % [player_name, roundi(value)]
+	set_points.call(0.0)
+	_gain_card.scale = Vector2.ZERO
+	_gain_box.show()
+	Sfx.play("popup", -4.0)
+	# La carte grossit et rapetisse (pas de fondu : le verre ne suivrait pas modulate).
+	_gain_tween = create_tween()
+	_gain_tween.tween_property(_gain_card, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_gain_tween.tween_method(set_points, 0.0, float(points), 0.8)
+	_gain_tween.tween_callback(Sfx.play.bind("score_tick" if points > 0 else "boo", -4.0 if points > 0 else -10.0))
+	_gain_tween.tween_interval(1.6 if judged else 1.0)  # le temps de lire les oui / non
+	_gain_tween.tween_property(_gain_card, "scale", Vector2.ZERO, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	_gain_tween.tween_callback(func() -> void:
+		_gain_box.hide()
+		_intro_card.visible = intro_was_visible)
+
+
+## Carte du JUDGE, sur le modele de la carte d'annonce : le defi, la question, Oui / Non.
+func _build_judge_card() -> void:
+	_judge_box = CenterContainer.new()
+	_judge_box.theme = _intro_card.theme
+	_judge_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_judge_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_judge_box.hide()
+	var card := PanelContainer.new()
+	card.theme_type_variation = &"HudCard"
+	card.custom_minimum_size = Vector2(900, 0)
+	_judge_box.add_child(card)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 14)
+	card.add_child(rows)
+	var label := func(size: int, color: Color) -> Label:
+		var made := Label.new()
+		made.theme_type_variation = &"BigWhite"
+		made.add_theme_font_size_override("font_size", size)
+		made.add_theme_color_override("font_color", color)
+		made.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		made.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		rows.add_child(made)
+		return made
+	_judge_kind = label.call(26, Color(1, 1, 1, 0.6))
+	_judge_title = label.call(48, Color.WHITE)
+	_judge_line = label.call(34, Color(1, 0.85, 0.35))
+	_judge_buttons = HBoxContainer.new()
+	_judge_buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	_judge_buttons.add_theme_constant_override("separation", 24)
+	rows.add_child(_judge_buttons)
+	for answer: bool in [true, false]:
+		var button := Button.new()
+		button.text = "Yes" if answer else "No"
+		button.custom_minimum_size = Vector2(240, 76)
+		button.add_theme_font_size_override("font_size", 34)
+		button.pressed.connect(func() -> void:
+			Game.judge_challenge(answer)
+			_judge_buttons.hide()
+			Sfx.play("vote_cast"))
+		_judge_buttons.add_child(button)
+	_judge_status = label.call(24, Color(1, 1, 1, 0.6))
+	Game.vote_progress_changed.connect(func(done: int, total: int) -> void:
+		if Game.phase == Game.Phase.JUDGE:
+			_set_judge_status(done, total))
+	_hud.get_parent().add_child(_judge_box)
+
+
+## Remplit la carte du JUDGE pour le defi de l'expose qui vient de finir.
+func _fill_judge() -> void:
+	var event := TalkEvents.current()
+	var prompt: Dictionary = TalkEvents.PROMPTS.get(event, {})
+	_judge_box.visible = not prompt.is_empty()
+	if prompt.is_empty():
+		return
+	var speaking := Game.is_local_speaker()
+	_judge_kind.text = tr(prompt["title"])
+	_judge_title.text = tr("The audience is judging your challenge") if speaking \
+		else tr(prompt["ask"]) % Net.player_name(Game.speaker_id)
+	_judge_line.text = tr(TalkEvents.prompt_line(event, Game.round_index, Game.talk_index))
+	_judge_buttons.visible = not speaking
+	_set_judge_status(0, Game.audience().size())
+
+
+func _set_judge_status(done: int, total: int) -> void:
+	var count := tr("%d / %d voted") % [done, total]
+	_judge_status.text = tr("Vote sent!") + "  ·  " + count if Game.has_judged else count
+
+
 func _show_intro_name(hidden: bool) -> void:
 	_intro_name.text = "???" if hidden else Net.player_name(Game.speaker_id)
 	_intro_name.add_theme_color_override("font_color", Color.WHITE if hidden else Net.player_color(Game.speaker_id))
@@ -1213,7 +1405,7 @@ func _apply_round_event() -> void:
 	AudioServer.set_bus_mute(0, TalkEvents.active(TalkEvents.DEAF) and Game.is_local_speaker())
 	# Closed Book, notes melangees... : le telephone relit l'etat.
 	_phone.refresh()
-	_walker.walk_speed = _base_walk_speed * TalkEvents.walk_scale(Game.is_local_speaker())
+	_apply_walk_speed()
 	# Blind Artist : l'ecran disparait chez l'orateur seulement (il vise toujours sa surface).
 	if _screen_mesh != null:
 		_screen_mesh.visible = not (TalkEvents.active(TalkEvents.BLIND_ARTIST) and Game.is_local_speaker())
@@ -1230,3 +1422,79 @@ func _set_lighting(blackout: bool, gray: bool) -> void:
 	if _env != null:
 		_env.adjustment_saturation = 0.0 if gray else _env_saturation
 		_env.ambient_light_energy = _env_ambient * (TalkEvents.BLACKOUT_AMBIENT if blackout else 1.0)
+
+
+# =============================================================================
+# Logo LARP IT (lourd, on peut le prendre)
+# =============================================================================
+
+## Le logo devient un meuble mobile lourd, avec une boite de collision a sa taille et a sa
+## place (son ancienne boite fixe etait restee la ou il etait avant).
+func _build_logo() -> void:
+	var mesh := _stage.get_node_or_null("LarpItLetters") as MeshInstance3D
+	if mesh == null:
+		return
+	var box := mesh.get_aabb()
+	var place := mesh.global_transform
+	mesh.get_parent().remove_child(mesh)
+	_logo = MovableProp.make(mesh, box.size, Transform3D.IDENTITY, logo_mass, box.get_center() - Vector3(0.0, box.size.y / 2.0, 0.0))
+	_logo.name = "LarpItLogo"
+	_logo.pickable = true
+	_logo.hold_follow = logo_follow
+	_logo.continuous_cd = true
+	_logo.sleeping = true  # il attend a sa place qu'on y touche
+	_logo.transform = _stage.global_transform.affine_inverse() * place
+	_stage.add_child(_logo)
+	_logo.index = 0
+	Game.prop_moved.connect(func(index: int, at: Transform3D) -> void:
+		if index == 0 and is_instance_valid(_logo):
+			_logo.follow(at))
+
+
+## Le joueur vise le logo, a portee de main.
+func _aiming_logo() -> bool:
+	if _logo == null or not _walker.is_active():
+		return false
+	var from := _camera.global_position
+	var query := PhysicsRayQueryParameters3D.create(from, from - _camera.global_basis.z * logo_reach,
+			1 | MovableProp.LAYER, [_walker.get_rid()])
+	return get_world_3d().direct_space_state.intersect_ray(query).get("collider") == _logo
+
+
+func _grab_logo() -> void:
+	_holding_logo = true
+	_logo_basis = Basis(Vector3.UP, _walker.yaw).inverse() * _logo.global_basis.orthonormalized()
+	_logo.add_collision_exception_with(_walker)
+	_apply_walk_speed()
+	_carry_logo()
+	Sfx.play("ui_click", -8.0)
+
+
+## Le logo suit le regard, porte bas devant soi, presque au sol : il est lourd (son origine
+## est a sa base ; ses lettres ajourees laissent voir devant).
+func _carry_logo() -> void:
+	if not _holding_logo:
+		return
+	var spot := _camera.global_position - Basis(Vector3.UP, _walker.yaw).z * 2.2 + Vector3.DOWN * 1.5
+	_logo.hold(Transform3D(Basis(Vector3.UP, _walker.yaw) * _logo_basis, spot))
+
+
+## Lache le logo a la vitesse `velocity` (un petit lancer s'il va vite).
+func _drop_logo(velocity: Vector3) -> void:
+	if not _holding_logo:
+		return
+	_holding_logo = false
+	_apply_walk_speed()
+	if not is_instance_valid(_logo):
+		return
+	_logo.release(velocity)
+	var logo := _logo
+	# Le temps qu'il s'eloigne avant que le corps du joueur ne bute dessus.
+	get_tree().create_timer(0.6).timeout.connect(func() -> void:
+		if is_instance_valid(logo) and is_instance_valid(_walker):
+			logo.remove_collision_exception_with(_walker))
+
+
+## Vitesse de marche : evenement de la roue, et plus lent en portant le logo.
+func _apply_walk_speed() -> void:
+	_walker.walk_speed = _base_walk_speed * TalkEvents.walk_scale(Game.is_local_speaker()) 			* (logo_walk_scale if _holding_logo else 1.0)

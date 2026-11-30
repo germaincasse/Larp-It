@@ -32,10 +32,14 @@ var _last_beep_second := -1
 var _splat_tween: Tween
 ## Rappel de la touche pour buzzer (la rangee des buzzers est sur l'ecran geant).
 var _buzz_hint: Label
+var _buzz_text := ""
+var _can_buzz := false
+var _logo_text := ""
 
 
 func _ready() -> void:
-	_buzz_hint = outlined_label(tr("%s: buzz to stop the talk") % key_label(&"interact"), 24, Color.WHITE)
+	_buzz_text = tr("%s: buzz to stop the talk") % key_label(&"interact")
+	_buzz_hint = outlined_label(_buzz_text, 24, Color.WHITE)
 	_buzz_hint.hide()
 	add_child(_buzz_hint)
 	_buzz_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE)
@@ -82,7 +86,8 @@ func _process(_delta: float) -> void:
 func _refresh() -> void:
 	var speaking := Game.is_local_speaker()
 	_speaker_hud.visible = speaking
-	_overlay.visible = not speaking
+	# L'orateur garde le chat du direct (et celui de Twitch) pour reagir a la salle.
+	_overlay.set_chat_only(speaking)
 	_subject.text = Game.speaker_subject
 	_last_beep_second = -1
 	_face_splat.visible = false
@@ -103,7 +108,20 @@ static func key_label(action: StringName) -> String:
 
 ## Montre (ou cache) le rappel de la touche pour buzzer.
 func set_can_buzz(possible: bool) -> void:
-	_buzz_hint.visible = possible
+	_can_buzz = possible
+	_update_hint()
+
+
+## Rappel pour le logo LARP IT : vise (le prendre) ou tenu (le lacher / le lancer).
+func set_logo_hint(aimed: bool, holding: bool) -> void:
+	var key := key_label(&"interact")
+	_logo_text = tr("%s: drop the logo, click: throw it") % key if holding else (tr("%s: grab the logo") % key if aimed else "")
+	_update_hint()
+
+
+func _update_hint() -> void:
+	_buzz_hint.text = _logo_text if _logo_text != "" else _buzz_text
+	_buzz_hint.visible = _logo_text != "" or _can_buzz
 
 
 ## Texte centre, contour noir : lisible sur n'importe quel fond (aussi sur l'ecran geant).
@@ -136,8 +154,6 @@ func set_item(index: int) -> void:
 
 
 ## Montre (ou cache) le rappel de la touche pour se rasseoir.
-func set_can_sit(possible: bool) -> void:
-	_overlay.set_can_sit(possible)
 
 
 ## Barbouille l'ecran du joueur pendant `seconds` secondes, puis la tache s'efface.

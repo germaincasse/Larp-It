@@ -8,7 +8,9 @@ extends Node
 ##   RESEARCH   recherches sur les PC ; le larpeur hacke, puis recupere son PC a la fin
 ##   TALK_INTRO annonce de l'orateur suivant et de son sujet
 ##   TALK       expose de l'orateur, les autres sont dans le public
-##   VOTE       classement des exposes + designation du larpeur
+##   JUDGE      (defis de la roue, TalkEvents.PROMPTS) le public vote oui/non : l'orateur
+##              a-t-il tenu son defi ? Puis expose suivant (TALK_INTRO) ou VOTE
+##   VOTE      classement des exposes + designation du larpeur
 ##   RESULTS    revelation et points
 ## Apres la derniere manche : FINAL (classement general), puis retour au LOBBY.
 ## Mode rules.player_topics : chaque manche commence par WRITE, ou chacun ecrit un sujet
@@ -50,7 +52,8 @@ signal phone_updated(player_id: int, raised: bool)
 ## Un spectateur vient de buzzer (Game.buzzed).
 signal buzzers_changed
 
-enum Phase { LOBBY, INTRO, RESEARCH, TALK_INTRO, TALK, VOTE, RESULTS, FINAL, WRITE }
+## JUDGE est en fin d'enum pour ne pas decaler les autres valeurs (comme WRITE).
+enum Phase { LOBBY, INTRO, RESEARCH, TALK_INTRO, TALK, VOTE, RESULTS, FINAL, WRITE, JUDGE }
 ## Role que l'hote s'impose pour tester une partie avec des bots (bouton du lobby).
 enum TestRole { RANDOM, LARPER, NORMAL }
 
@@ -71,6 +74,10 @@ const MAX_THROW_SPEED := 30.0
 const MIN_THROW_INTERVAL := 0.3
 ## Taille maximale d'une image d'ecran envoyee au larpeur, en octets.
 const MAX_SCREEN_BYTES := 160_000
+## Cote maximale d'une image recue du reseau (ecran d'un joueur, image du sujet), en pixels.
+const MAX_IMAGE_SIDE := 2560
+## Messages relayes par seconde au plus pour un meme joueur et une meme action (anti-flood).
+const MAX_RELAYS_PER_SECOND := 120
 ## Longueur maximale d'un sujet ecrit par un joueur (mode player_topics).
 const MAX_TOPIC_LENGTH := 60
 ## Debut de WRITE : le temps que la camera amene chacun a son poste, avant le champ du sujet.
@@ -95,6 +102,8 @@ var talk_count := 0
 var speaker_id := 0
 var speaker_subject := ""
 var speaker_image: Texture2D
+## Expose qui vient de finir : {"id", "points"} de buzzer gagnes (vide hors fin d'expose).
+var talk_gain: Dictionary = {}
 ## Evenement de la roue pour toute la manche (index dans TalkEvents.DEFS), tire a son debut.
 var round_event := 0
 ## Spectateurs qui ont buzze pendant l'expose en cours (un buzz ne s'annule pas).
@@ -132,6 +141,8 @@ var larper_unlocked := false
 ## Notes prises dans le bloc-notes, relues pendant l'expose.
 var notes := ""
 var has_voted := false
+## (JUDGE) le joueur local a deja dit si l'orateur a tenu son defi.
+var has_judged := false
 ## (mode player_topics) le joueur local a envoye son sujet pour cette manche.
 var topic_sent := false
 ## (larpeur) id de hack -> instant (Time.get_ticks_msec) ou il redevient disponible.
@@ -153,6 +164,11 @@ var _assignments: Dictionary = {}  ## id -> { "name", "wiki" }
 var _talk_order: Array[int] = []
 var _images: Dictionary = {}  ## id -> PackedByteArray (jpg)
 var _votes: Dictionary = {}  ## id du votant -> { "ranking": Array[int], "suspect": int }
+## (hote, JUDGE) id du spectateur -> vrai s'il juge que l'orateur a tenu son defi.
+var _judges: Dictionary = {}
+## (hote) Points de defi (+/- rules.challenge_vote_points selon la majorite) de chaque orateur
+## pendant la manche, ajoutes au vote comme les buzzers.
+var _challenge_points: Dictionary = {}
 var _larper_unlock_sent := false
 var _round_theme := ""  ## nom du theme de la manche en cours
 var _written: Dictionary = {}  ## (mode player_topics) id de l'auteur -> sujet ecrit
@@ -168,6 +184,8 @@ var _stats: Dictionary = {}
 ## Themes et sujets ecartes par l'hote dans les reglages du lobby (cles : topic_key()).
 var _disabled_topics: Dictionary = {}
 var _default_cooldowns: Dictionary = {}  ## id du hack -> recharge d'origine (hack_catalog.tres)
+var _host_profanity_filter := true  ## (client) rules.profanity_filter de l'hote, recu par _rpc_config
+var _srv_relay_counts: Dictionary = {}  ## (hote) "id:action" -> [debut de la seconde (ms), messages]
 
 @onready var _image_fetcher: SubjectImageFetcher = SubjectImageFetcher.new()
 
@@ -232,6 +250,7 @@ func _apply_fast_rules() -> void:
 	rules.talk_intro_time = 3.0
 	rules.talk_time = 12.0
 	rules.vote_time = 15.0
+	rules.judge_time = 6.0
 	rules.results_time = 10.0
 	rules.hack_global_cooldown = 1.5
 
@@ -272,6 +291,16 @@ func ranking() -> Array[int]:
 	var ids := Net.player_ids()
 	ids.sort_custom(func(a: int, b: int) -> bool: return score_of(a) > score_of(b))
 	return ids
+
+
+## Le filtre de gros mots de l'hote est actif pour cette partie.
+func filters_profanity() -> bool:
+	return rules.profanity_filter if not Net.is_active() or Net.is_host() else _host_profanity_filter
+
+
+## Texte ecrit par un joueur, gros mots masques si l'hote a active le filtre.
+func clean_text(text: String) -> String:
+	return Profanity.clean(text) if filters_profanity() else text
 
 
 func hack_cooldown_left(hack_id: StringName) -> float:
@@ -321,7 +350,7 @@ func host_continue() -> void:
 ## (hote) regle le nombre de manches depuis le lobby.
 func set_rounds(count: int) -> void:
 	if Net.is_host() and phase == Phase.LOBBY:
-		_rpc_config.rpc(clampi(count, 1, 10))
+		_rpc_config.rpc(clampi(count, 1, 10), rules.profanity_filter)
 
 
 ## (hote) choisit son role pour les prochaines manches, pour tester avec des bots.
@@ -359,6 +388,12 @@ func end_talk() -> void:
 func submit_vote(ranking_ids: Array, suspect_id: int) -> void:
 	has_voted = true
 	_req_vote.rpc_id(1, ranking_ids, suspect_id)
+
+
+## (JUDGE, spectateur) l'orateur a-t-il tenu son defi ?
+func judge_challenge(done: bool) -> void:
+	has_judged = true
+	_req_judge.rpc_id(1, done)
 
 
 func send_stroke(points: PackedVector2Array, color_index: int, width: float, begins: bool) -> void:
@@ -455,7 +490,7 @@ func post_chat(author: String, text: String, color: Color = Color.WHITE) -> void
 # =============================================================================
 
 func on_player_joined(id: int) -> void:
-	_rpc_config.rpc_id(id, rounds_total)
+	_rpc_config.rpc_id(id, rounds_total, rules.profanity_filter)
 
 
 func on_player_left(id: int) -> void:
@@ -466,6 +501,7 @@ func on_player_left(id: int) -> void:
 	if order_index >= 0 and order_index <= talk_index:
 		talk_index -= 1  # la liste se decale : l'orateur suivant garde son tour
 	_votes.erase(id)
+	_judges.erase(id)
 	if Net.players.size() < 2:
 		_return_to_lobby()
 		return
@@ -475,6 +511,11 @@ func on_player_left(id: int) -> void:
 				_start_next_talk()
 			else:
 				_check_all_buzzed()
+		Phase.JUDGE:
+			if id == speaker_id:
+				_start_next_talk()
+			else:
+				_check_all_judged()
 		Phase.VOTE:
 			_check_all_voted()
 		Phase.WRITE:
@@ -556,6 +597,17 @@ func set_player_topics(enabled: bool) -> void:
 	_save_settings()
 
 
+## Filtre de gros mots, envoye tout de suite aux joueurs deja la.
+func set_profanity_filter(enabled: bool, save: bool = true) -> void:
+	rules.profanity_filter = enabled
+	if save:
+		_save_settings()
+	else:
+		config_changed.emit()
+	if Net.is_host():
+		_rpc_config.rpc(rounds_total, enabled)
+
+
 func set_hack_cooldown(hack_id: StringName, seconds: float) -> void:
 	var def := catalog.find(hack_id)
 	if def != null:
@@ -569,6 +621,7 @@ func reset_settings() -> void:
 	for rule in TIMER_RULES:
 		rules.set(rule, defaults.get(rule))
 	rules.player_topics = defaults.player_topics
+	set_profanity_filter(defaults.profanity_filter, false)
 	for hack in catalog.hacks:
 		if hack != null:
 			hack.cooldown = float(_default_cooldowns.get(hack.id, hack.cooldown))
@@ -584,7 +637,8 @@ func _save_settings() -> void:
 		if hack != null:
 			cfg.set_value("hack_cooldowns", String(hack.id), hack.cooldown)
 	cfg.set_value("topics", "disabled", PackedStringArray(_disabled_topics.keys()))
-	cfg.set_value("topics", "player_topics", rules.player_topics)
+	cfg.set_value("topics", "expert_mode", not rules.player_topics)
+	cfg.set_value("chat", "profanity_filter", rules.profanity_filter)
 	cfg.save(SETTINGS_PATH)
 	config_changed.emit()
 
@@ -600,7 +654,9 @@ func _load_settings() -> void:
 			hack.cooldown = maxf(float(cfg.get_value("hack_cooldowns", String(hack.id), hack.cooldown)), 0.0)
 	for key: String in cfg.get_value("topics", "disabled", PackedStringArray()):
 		_disabled_topics[key] = true
-	rules.player_topics = bool(cfg.get_value("topics", "player_topics", rules.player_topics))
+	# nouvelle cle : les anciennes sauvegardes (player_topics=false par defaut) ne forcent pas l'Expert Mode
+	rules.player_topics = not bool(cfg.get_value("topics", "expert_mode", not rules.player_topics))
+	rules.profanity_filter = bool(cfg.get_value("chat", "profanity_filter", rules.profanity_filter))
 
 
 ## Liste de themes ecrite a la main (voir l'en-tete de topics_custom.txt) :
@@ -657,6 +713,7 @@ func _start_round(index: int) -> void:
 	var ids := Net.player_ids()
 	_votes.clear()
 	_buzz_points.clear()
+	_challenge_points.clear()
 	_images.clear()
 	_srv_hack_ready.clear()
 	_srv_hack_global_ready = 0
@@ -759,7 +816,7 @@ func _on_phase_timeout() -> void:
 			if TalkEvents.id_at(round_event) == TalkEvents.LARPER_CHOICE and chosen_event < 0:
 				_rpc_chosen_event.rpc(TalkEvents.pickable(wheel_events).pick_random())
 			_set_phase(Phase.TALK, _talk_duration())
-		Phase.TALK:
+		Phase.TALK, Phase.JUDGE:
 			_start_next_talk()
 		Phase.VOTE:
 			_finish_vote()
@@ -774,13 +831,22 @@ func _talk_duration() -> float:
 
 func _start_next_talk() -> void:
 	# Fin d'un expose : son temps compte pour Speedrunner et Filibuster.
+	var gain := {}
 	if phase == Phase.TALK:
 		add_stat(speaker_id, "talk_time", _talk_duration() - time_left)
+		# Defi de la roue tenu ou pas : le public juge avant la suite.
+		if _challenge_due() and Net.players.has(speaker_id) and not audience().is_empty():
+			_judges.clear()
+			_set_phase(Phase.JUDGE, rules.judge_time)
+			return
+		gain = _talk_gain()
+	elif phase == Phase.JUDGE:
+		gain = _talk_gain()
 	_srv_ammo.clear()
 	var next_index := talk_index + 1
 	# Les orateurs partis en cours de route ont ete retires de _talk_order.
 	if next_index >= _talk_order.size():
-		_start_vote()
+		_start_vote(gain)
 		return
 	var next_speaker := _talk_order[next_index]
 	_set_phase(Phase.TALK_INTRO, rules.talk_intro_time, {
@@ -789,10 +855,44 @@ func _start_next_talk() -> void:
 		"speaker": next_speaker,
 		"subject": str(_assignments[next_speaker]["name"]),
 		"image": _images.get(next_speaker, PackedByteArray()),
+		"gain": gain,
 	})
 
 
-func _start_vote() -> void:
+## L'expose qui finit avait un defi (TalkEvents.PROMPTS) et il etait deja arrive sur le
+## telephone de l'orateur (un expose ecourte avant n'est pas juge).
+func _challenge_due() -> bool:
+	var event := TalkEvents.current()
+	return TalkEvents.PROMPTS.has(event) \
+		and time_left <= _talk_duration() * float(TalkEvents.PROMPTS[event]["at"])
+
+
+## Points de l'expose qui finit, pour l'affichage (StagePhase._show_gain) : buzzers, et apres
+## JUDGE le defi (+/- rules.challenge_vote_points selon la majorite), compte pour le vote.
+func _talk_gain() -> Dictionary:
+	if not Net.players.has(speaker_id):
+		return {}
+	var gain := {"id": speaker_id, "points": buzz_points(speaker_id)}
+	if phase == Phase.JUDGE:
+		var yes := _judges.values().count(true)
+		var no := _judges.size() - yes
+		# La majorite l'emporte, une seule fois : + ou - les points, rien en cas d'egalite.
+		var challenge := signi(yes - no) * rules.challenge_vote_points
+		_challenge_points[speaker_id] = int(_challenge_points.get(speaker_id, 0)) + challenge
+		gain.merge({"challenge": challenge, "yes": yes, "no": no})
+	return gain
+
+
+func _check_all_judged() -> void:
+	if phase != Phase.JUDGE:
+		return
+	var voters := audience()
+	_rpc_vote_progress.rpc(_judges.size(), voters.size())
+	if voters.all(func(id: int) -> bool: return _judges.has(id)):
+		_start_next_talk()
+
+
+func _start_vote(gain: Dictionary = {}) -> void:
 	var talk_list: Array = []
 	for id in _talk_order:
 		talk_list.append({"id": id, "subject": str(_assignments[id]["name"])})
@@ -800,7 +900,7 @@ func _start_vote() -> void:
 	# celle du joueur designe comme larpeur : il reste donc un expose de moins a classer.
 	var picks := clampi(_talk_order.size() - 2, 0, maxi(rules.rank_points.size() - 1, 0))
 	_votes.clear()
-	_set_phase(Phase.VOTE, rules.vote_time, {"talks": talk_list, "picks": picks})
+	_set_phase(Phase.VOTE, rules.vote_time, {"talks": talk_list, "picks": picks, "gain": gain})
 
 
 func _check_all_voted() -> void:
@@ -854,6 +954,10 @@ func _finish_vote() -> void:
 	for id: int in _buzz_points:
 		if talk_points.has(id):
 			talk_points[id] += roundi(float(_buzz_points[id]))
+	# Defis de la roue juges par le public (JUDGE) : peut faire perdre des points.
+	for id: int in _challenge_points:
+		if talk_points.has(id):
+			talk_points[id] += int(_challenge_points[id])
 	# Bonus Points! (roue) : tous les points de la manche comptent double.
 	var multiplier := TalkEvents.BONUS_MULTIPLIER if TalkEvents.current() == TalkEvents.BONUS else 1
 	for id: int in talk_points:
@@ -917,8 +1021,23 @@ func _sender() -> int:
 	return id if id != 0 else multiplayer.get_unique_id()
 
 
+## (hote) Vrai si `sender` a deja envoye plus de `per_second` messages `kind` cette seconde :
+## un client modifie ne peut pas inonder les autres par l'hote, qui relaie a chacun.
+func is_flooding(sender: int, kind: StringName, per_second: int = MAX_RELAYS_PER_SECOND) -> bool:
+	var key := "%d:%s" % [sender, kind]
+	var now := Time.get_ticks_msec()
+	var entry: Array = _srv_relay_counts.get(key, [now, 0])
+	if now - int(entry[0]) >= 1000:
+		entry = [now, 0]
+	entry[1] = int(entry[1]) + 1
+	_srv_relay_counts[key] = entry
+	return int(entry[1]) > per_second
+
+
 ## Envoie un RPC a tous les joueurs sauf un (celui qui est a l'origine de l'action).
 func _relay(except_id: int, method: StringName, args: Array) -> void:
+	if is_flooding(except_id, method):
+		return
 	for id: int in Net.players:
 		if id != except_id:
 			callv(&"rpc_id", [id, method] + args)
@@ -929,9 +1048,10 @@ func _relay(except_id: int, method: StringName, args: Array) -> void:
 # =============================================================================
 
 @rpc("authority", "call_local", "reliable")
-func _rpc_config(new_rounds: int) -> void:
+func _rpc_config(new_rounds: int, profanity_filter: bool) -> void:
 	rounds_total = new_rounds
 	rules.rounds = new_rounds
+	_host_profanity_filter = profanity_filter
 	config_changed.emit()
 
 
@@ -990,6 +1110,8 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 			speaker_id = int(data["speaker"])
 			speaker_subject = str(data["subject"])
 			speaker_image = _decode_image(data["image"])
+		Phase.JUDGE:
+			has_judged = false  # speaker_id reste celui de l'expose juge
 		Phase.VOTE:
 			speaker_id = 0
 			talks = data["talks"]
@@ -1006,6 +1128,7 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 	if phase == Phase.LOBBY and new_phase != Phase.LOBBY:
 		start_countdown = 0.0
 		Sfx.play("game_start")
+	talk_gain = data.get("gain", {})
 	phase = new_phase
 	time_left = duration
 	phase_duration = duration
@@ -1035,7 +1158,7 @@ func _rpc_hack_ack(hack_id: String, cooldown: float, global_cooldown: float) -> 
 @rpc("authority", "call_local", "unreliable_ordered", 3)
 func _rpc_screen(player_id: int, jpg: PackedByteArray) -> void:
 	var frame := Image.new()
-	if frame.load_jpg_from_buffer(jpg) == OK:
+	if is_safe_jpg(jpg) and frame.load_jpg_from_buffer(jpg) == OK:
 		screen_received.emit(player_id, frame)
 
 
@@ -1108,6 +1231,7 @@ func _req_topic(text: String) -> void:
 		return
 	# Une ligne courte, sans BBCode : le sujet s'affiche dans des labels et sert de recherche.
 	var clean := text.replace("\n", " ").replace("[", "(").replace("]", ")").strip_edges().left(MAX_TOPIC_LENGTH)
+	clean = clean_text(clean)  # le sujet est donne a un autre joueur, et affiche a tous
 	if clean.is_empty():
 		return
 	_written[_sender()] = clean
@@ -1139,7 +1263,7 @@ func _req_screen(jpg: PackedByteArray) -> void:
 	var sender := _sender()
 	if phase != Phase.RESEARCH or _larper_unlock_sent or sender == _larper_id:
 		return
-	if jpg.size() <= MAX_SCREEN_BYTES and Net.players.has(sender) and Net.players.has(_larper_id):
+	if jpg.size() <= MAX_SCREEN_BYTES and is_safe_jpg(jpg) and Net.players.has(sender) and Net.players.has(_larper_id):
 		_rpc_screen.rpc_id(_larper_id, sender, jpg)
 
 
@@ -1190,6 +1314,18 @@ func _req_vote(ranking_ids: Array, suspect_id: int) -> void:
 			clean.append(target)
 	_votes[voter] = {"ranking": clean, "suspect": suspect}
 	_check_all_voted()
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _req_judge(done: bool) -> void:
+	if not multiplayer.is_server():
+		return
+	var voter := _sender()
+	# L'orateur ne se juge pas lui-meme ; un vote par spectateur.
+	if phase != Phase.JUDGE or _judges.has(voter) or voter not in audience():
+		return
+	_judges[voter] = done
+	_check_all_judged()
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -1357,8 +1493,36 @@ func add_stat(player_id: int, stat: String, amount: float = 1.0) -> void:
 	_stats[player_id] = entry
 
 
+## Taille annoncee par l'en-tete d'un JPEG (marqueur SOF), sans le decoder ; ZERO si illisible.
+static func jpg_size(bytes: PackedByteArray) -> Vector2i:
+	if bytes.size() < 4 or bytes[0] != 0xFF or bytes[1] != 0xD8:
+		return Vector2i.ZERO
+	var i := 2
+	while i + 3 < bytes.size():
+		if bytes[i] != 0xFF:
+			return Vector2i.ZERO
+		var marker := bytes[i + 1]
+		if marker == 0xFF:
+			i += 1  # octet de remplissage
+			continue
+		var is_sof := marker >= 0xC0 and marker <= 0xCF and marker not in [0xC4, 0xC8, 0xCC]
+		if is_sof:
+			if i + 8 >= bytes.size():
+				return Vector2i.ZERO
+			return Vector2i(bytes[i + 7] << 8 | bytes[i + 8], bytes[i + 5] << 8 | bytes[i + 6])
+		i += 2 + (bytes[i + 2] << 8 | bytes[i + 3])
+	return Vector2i.ZERO
+
+
+## Un JPEG recu du reseau peut annoncer une taille enorme pour quelques octets et faire
+## allouer des Go au decodage : on lit d'abord l'en-tete.
+static func is_safe_jpg(bytes: PackedByteArray) -> bool:
+	var dims := jpg_size(bytes)
+	return dims.x > 0 and dims.y > 0 and dims.x <= MAX_IMAGE_SIDE and dims.y <= MAX_IMAGE_SIDE
+
+
 func _decode_image(bytes: PackedByteArray) -> Texture2D:
-	if bytes.is_empty():
+	if bytes.is_empty() or not is_safe_jpg(bytes):
 		return null
 	var image := Image.new()
 	if image.load_jpg_from_buffer(bytes) != OK:
@@ -1374,6 +1538,7 @@ func _reset_round_state() -> void:
 	watched = false
 	notes = ""
 	has_voted = false
+	has_judged = false
 	speaker_id = 0
 	speaker_subject = ""
 	speaker_image = null

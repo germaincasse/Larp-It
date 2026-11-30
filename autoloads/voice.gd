@@ -210,7 +210,8 @@ func _req_voice(data: PackedByteArray) -> void:
 	var sender := multiplayer.get_remote_sender_id()
 	if sender == 0:
 		sender = multiplayer.get_unique_id()
-	if not Net.players.has(sender):
+	# 50 paquets par seconde en temps normal : au-dela du double, c'est du flood.
+	if not Net.players.has(sender) or Game.is_flooding(sender, &"voice", 100):
 		return
 	Game.add_stat(sender, "voice")  # paquets de 20 ms : Chatterbox (BonusStars)
 	for id: int in Net.players:
@@ -224,7 +225,8 @@ func _req_voice(data: PackedByteArray) -> void:
 
 @rpc("authority", "call_remote", "unreliable_ordered", VOICE_CHANNEL)
 func _rpc_voice(player_id: int, data: PackedByteArray) -> void:
-	_play(player_id, data)
+	if data.size() == FRAME:  # l'hote aussi peut etre un inconnu (matchmaking)
+		_play(player_id, data)
 
 
 # --- Codage mu-law (G.711) -------------------------------------------------------

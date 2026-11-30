@@ -1,11 +1,14 @@
 class_name Leaderboard
 extends PanelContainer
 ## Classement en direct, au centre de l'ecran tant que Tab (action "leaderboard") est
-## maintenue : score de la partie.
+## maintenue : score de la partie. Pour l'hote, chaque ligne a les boutons pour exclure ou
+## bannir (PlayerRow.set_moderation), et la souris est liberee le temps de cliquer.
 
 const ROW_SCENE := preload("res://scenes/lobby/player_row.tscn")
 
 var _rows: VBoxContainer
+## La souris etait capturee (vue a la premiere personne) quand le tableau s'est ouvert.
+var _freed_mouse := false
 
 
 func _ready() -> void:
@@ -42,6 +45,13 @@ func _process(_delta: float) -> void:
 	visible = held
 	if held:
 		_fill()
+		if Net.is_host() and Net.players.size() > 1 and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			_freed_mouse = true
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif _freed_mouse:
+		_freed_mouse = false
+		if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 func _fill() -> void:
@@ -52,3 +62,4 @@ func _fill() -> void:
 		var row := ROW_SCENE.instantiate() as PlayerRow
 		_rows.add_child(row)
 		row.set_player(id, "", str(Game.score_of(id)))
+		row.set_moderation(Net.is_host() and id != 1)
