@@ -20,7 +20,7 @@
     </g>
   </g></g>
   <rect x="10" y="10" width="1212" height="280" rx="48" fill="none" stroke="#FFFFFF" stroke-width="8"/>
-  <g fill-rule="evenodd">
+  <g fill-rule="nonzero">
     <g transform="translate(224.56 148.64) scale(0.56)">
     <g transform="translate(0 0)"><path d="M94.0 -103.0L94.0 0.0L49.8 0.0L49.8 -103.0L4.6 -103.0L4.6 -138.0L139.0 -138.0L139.0 -103.0L94.0 -103.0Z" transform="translate(0 16)" fill="#1E1250"/><path d="M94.0 -103.0L94.0 0.0L49.8 0.0L49.8 -103.0L4.6 -103.0L4.6 -138.0L139.0 -138.0L139.0 -103.0L94.0 -103.0Z" fill="#FFFFFF"/></g>
     <g transform="translate(0 0)"><path d="M251.6 0.0L251.6 -52.0L203.0 -52.0L203.0 0.0L158.8 0.0L158.8 -138.0L203.0 -138.0L203.0 -87.0L251.6 -87.0L251.6 -138.0L295.8 -138.0L295.8 0.0L251.6 0.0Z" transform="translate(0 16)" fill="#1E1250"/><path d="M251.6 0.0L251.6 -52.0L203.0 -52.0L203.0 0.0L158.8 0.0L158.8 -138.0L203.0 -138.0L203.0 -87.0L251.6 -87.0L251.6 -138.0L295.8 -138.0L295.8 0.0L251.6 0.0Z" fill="#FFFFFF"/></g>

@@ -13,6 +13,9 @@ const HOP := 30.0
 const HOP_SPAN := 0.22
 ## Toute la vague tient dans cette part de la boucle ; le reste est un temps de repos.
 const WAVE_SPAN := 0.55
+## Fond de la page Steam : le GIF n'a pas de transparence, les coins arrondis et l'ombre
+## de la carte se posent donc sur cette couleur.
+const STEAM_BLUE := Color("#1B2838")
 
 var _letters := RegEx.create_from_string("\\{\\{([LM]) (\\d+)\\}\\}")
 var _rotations := RegEx.create_from_string("\\{\\{R ([-\\d.]+) ([-\\d.]+) ([-\\d.]+) ([-\\d.]+)\\}\\}")
@@ -30,7 +33,11 @@ func _initialize() -> void:
 		for f in FRAMES:
 			var img := Image.new()
 			img.load_svg_from_string(_frame(tpl, float(f) / FRAMES, counts), scale)
-			frames.append(img)
+			var flat := Image.create(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8)
+			flat.fill(STEAM_BLUE)
+			flat.blend_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i.ZERO)
+			flat.convert(Image.FORMAT_RGB8)
+			frames.append(flat)
 		var data: PackedByteArray = GW.encode(frames, DELAY_CS)
 		FileAccess.open(a[i + 1], FileAccess.WRITE).store_buffer(data)
 		print(a[i + 1], " -> ", frames[0].get_size(), " ", data.size() / 1024, " KB")

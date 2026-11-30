@@ -18,6 +18,8 @@ glyphs_of() { "$G" --headless --script "$P/tools/capsule/glyphs.gd" -- "$FONT" "
 glyphs() { grep glyph "$(gfile "$1")" | sed 's/<!-- glyph -->//' | tr -d '\n'; }
 metric() { sed -n "s/.*$2 \([-0-9.]*\).*/\1/p" "$(gfile "$1")"; }
 icon() { grep -E '^\s*<(path|circle|rect|line|polyline|polygon|ellipse)' "$P/assets/icons/lucide/$1.svg"; }
+# Titres remplis en "nonzero" : les polices variables (Inter, Noto) gardent des contours qui se
+# chevauchent dans un meme glyphe, qu'un remplissage "evenodd" percerait.
 # Lettres du texte $1, une par groupe anime {{<$2> i}} : ombre decalee de $3 puis lettre de couleur $4.
 letters() {
   grep glyph "$(gfile "$1")" | sed 's/<!-- glyph -->//' | awk -v tag="$2" -v sh="$SH" -v dy="$3" -v col="$4" '
@@ -79,7 +81,7 @@ $ic
 $ic
   </g>
   </g>
-  <g transform="translate(236 $(base "$2" 128 "$k")) scale($k)" fill-rule="evenodd">
+  <g transform="translate(236 $(base "$2" 128 "$k")) scale($k)" fill-rule="nonzero">
 $(letters "$2" L 14 "$6")
   </g>
 $([ "$7" = chip ] && chip "$(awk "BEGIN{print 236 + $w + 24}")")
@@ -114,7 +116,7 @@ $ic
     </g>
   </g></g>
   <rect x="10" y="10" width="1212" height="280" rx="48" fill="none" stroke="#FFFFFF" stroke-width="8"/>
-  <g fill-rule="evenodd">
+  <g fill-rule="nonzero">
     <g transform="translate($x1 $(base "$2" 110 "$s1")) scale($s1)">
 $(letters "$2" L 16 "#FFFFFF")
     </g>

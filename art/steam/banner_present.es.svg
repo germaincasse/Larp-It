@@ -28,7 +28,7 @@
   <path d="m7 21 5-5 5 5" />
   </g>
   </g>
-  <g transform="translate(236 162.977) scale(0.506907)" fill-rule="evenodd">
+  <g transform="translate(236 162.977) scale(0.506907)" fill-rule="nonzero">
     <g transform="translate(0 0)"><path d="M107.0 0.0L101.2 -19.0L53.0 -19.0L47.2 0.0L2.0 0.0L52.2 -138.0L103.6 -138.0L153.8 0.0L107.0 0.0ZM62.2 -50.0L92.0 -50.0L77.6 -99.0L76.8 -99.0L62.2 -50.0Z" transform="translate(0 14)" fill="#1E1250"/><path d="M107.0 0.0L101.2 -19.0L53.0 -19.0L47.2 0.0L2.0 0.0L52.2 -138.0L103.6 -138.0L153.8 0.0L107.0 0.0ZM62.2 -50.0L92.0 -50.0L77.6 -99.0L76.8 -99.0L62.2 -50.0Z" fill="#FFFFFF"/></g>
     <g transform="translate(0 0)"><path d="M170.8 -138.0L215.0 -138.0L215.0 -35.0L285.6 -35.0L285.6 0.0L170.8 0.0L170.8 -138.0Z" transform="translate(0 14)" fill="#1E1250"/><path d="M170.8 -138.0L215.0 -138.0L215.0 -35.0L285.6 -35.0L285.6 0.0L170.8 0.0L170.8 -138.0Z" fill="#FFFFFF"/></g>
     <g transform="translate(0 0)"><path d="" transform="translate(0 14)" fill="#1E1250"/><path d="" fill="#FFFFFF"/></g>
