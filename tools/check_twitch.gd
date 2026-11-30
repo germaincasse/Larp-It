@@ -32,6 +32,10 @@ func _ready() -> void:
 	Twitch._on_line("@display-name=;emotes= :alice!alice@alice.tmi.twitch.tv PRIVMSG #chan :\u0001ACTION waves\u0001")
 	Twitch._on_line("@display-name=Carl;emotes=;room-id=2 :carl!carl@carl.tmi.twitch.tv PRIVMSG #other :OMEGALUL")
 	Twitch._flush_queue()
+	fails += _check(seen.is_empty(), "messages retenus MESSAGE_DELAY_MS avant d'etre affiches")
+	for entry: Array in Twitch._queue:
+		entry[7] = 0  # vieillis : le delai de moderation est passe
+	Twitch._flush_queue()
 	fails += _check(seen.size() == 3, "3 messages attendus, %d" % seen.size())
 	if seen.size() == 3:
 		fails += _check(seen[0][0] == "Bob" and seen[0][1] == "hello OMEGALUL" and seen[0][2].has("OMEGALUL"), "message Bob : " + str(seen[0]))

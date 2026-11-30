@@ -199,23 +199,30 @@ func _on_friends_join() -> void:
 const TUTORIAL := """[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]The game[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
-Everyone gets the same theme and their own subject. Research it, then give a short talk about it on stage. But one player is the [b]larper[/b]: they get no subject, and spend the research time sabotaging everyone else. It's a social deduction game: nobody knows who the larper is, so watch, listen and talk it out (voice chat is always on) to unmask them at the vote.
+Larp It is an [b]improv social deduction game[/b]. Everyone gets a subject, researches it, then improvises a short talk about it on stage. But one player is the [b]larper[/b]: they get no subject, and spend the research time sabotaging everyone else. Nobody knows who the larper is, so watch, listen and talk it out (voice chat is always on) to unmask them at the vote.
 
-[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. Research (%d s)[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Write (%d s)[/b]
+Each round starts with everyone writing a subject. It goes to another player at random, so make it fun to talk about. In Expert Mode (game settings), subjects come from the theme list instead.
+
+[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]2. Research (%d s)[/b]
 [center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
 Use the browser on your PC to learn about your subject. Wikipedia is blocked, so dig with Glouglou. Write what you find in the notepad: you can reread it on your phone during your talk.
 
-[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]2. The larper[/b]
+[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. The larper[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 The larper watches everyone's screens and fires hacks at them: pop-ups, captchas, gravity... Hang in there. In the last %d seconds the larper gets their PC back, learns their subject and gets Wikipedia. Then they have to wing it.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Talks (%d s each)[/b]
-[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-One by one, everyone takes the stage of the conference hall to present their subject. The speaker can draw on the big screen with markers (keys 1 to 8) and check their notes on their phone (F). The audience can get up and heckle: hold Q to pick a tomato, a rose, a paper ball or a banana, then left click to throw it. Before the first talk, a wheel picks one event for the whole round: VPN ON (anonymous alien voices), Hear no Larp (the speaker is deaf), Closed Book (no notes) or Bonus Points! (double points).
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. The wheel[/b]
+[center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
+Before the talks, a wheel picks the round's twist out of 50: alien voices, a deaf speaker, hidden notes, earthquakes, a food fight... Some are improv challenges that land mid-talk: a sponsor to plug, a forbidden word, a plot twist, a question from the audience, an accent, explaining it to 5-year-olds. After the talk, the audience votes on whether the speaker pulled it off: %d points, won or lost. On Larper's Choice, the larper secretly picks the twist.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Vote[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Talks (%d s each)[/b]
+[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
+One by one, everyone takes the stage to present their subject. The speaker can draw on the big screen with markers (keys 1 to 8) and check their notes on their phone (F). The audience stands at their podiums and heckles: hold Q to pick a tomato, a rose, a paper ball or a banana, then left click to throw it. Had enough? Press E at your podium to buzz. When the whole audience has buzzed, the talk is over. The speaker earns %d per second for each listener who hasn't buzzed yet.
+
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Vote[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
-Rank the best talks (not your own) and point out who you think the larper was. The player you accuse also counts as your 3rd place.
+Rank the best talks (not your own) and point out who you think the larper was. The player you accuse also counts as your 3rd place. Streaming? Turn on Twitch mode in the settings: your chat fills the empty seats and gets its own larper vote.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Points[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
@@ -231,8 +238,9 @@ Hold Tab to see the live leaderboard.
 func _open_tutorial() -> void:
 	Sfx.play("ui_click")
 	var r := Game.rules
-	_tutorial_text.text = tr(TUTORIAL) % [r.research_time, r.larper_window,
-		r.talk_time, r.rank_points[0], r.rank_points[1], r.rank_points[2],
+	_tutorial_text.text = tr(TUTORIAL) % [r.write_time, r.research_time, r.larper_window,
+		r.challenge_vote_points, r.talk_time, r.buzz_points_per_second,
+		r.rank_points[0], r.rank_points[1], r.rank_points[2],
 		r.found_larper_points, r.larper_fooled_points, r.larper_survive_bonus, BonusStars.POINTS,
 		r.rounds, r.min_players, Net.MAX_PLAYERS]
 	_tutorial_window.open()

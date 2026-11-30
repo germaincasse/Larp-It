@@ -86,7 +86,7 @@ func _input(event: InputEvent) -> void:
 		_walker.yaw = wrapf(_walker.yaw - turn.x, -PI, PI)
 		_pitch = clampf(_pitch - turn.y, -PITCH_LIMIT, PITCH_LIMIT)
 		_camera.rotation = Vector3(_pitch, _walker.yaw, 0.0)
-	elif event is InputEventMouseButton and event.pressed and not captured:
+	elif event is InputEventMouseButton and event.pressed and not captured and event.button_index < MOUSE_BUTTON_WHEEL_UP:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventKey and event.keycode == KEY_ESCAPE and event.pressed and captured:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

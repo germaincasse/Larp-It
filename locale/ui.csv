@@ -177,23 +177,30 @@ How to play,Comment jouer,玩法说明,Как играть,Cómo jugar,Como joga
 "[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]The game[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
-Everyone gets the same theme and their own subject. Research it, then give a short talk about it on stage. But one player is the [b]larper[/b]: they get no subject, and spend the research time sabotaging everyone else. It's a social deduction game: nobody knows who the larper is, so watch, listen and talk it out (voice chat is always on) to unmask them at the vote.
+Larp It is an [b]improv social deduction game[/b]. Everyone gets a subject, researches it, then improvises a short talk about it on stage. But one player is the [b]larper[/b]: they get no subject, and spend the research time sabotaging everyone else. Nobody knows who the larper is, so watch, listen and talk it out (voice chat is always on) to unmask them at the vote.
 
-[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. Research (%d s)[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Write (%d s)[/b]
+Each round starts with everyone writing a subject. It goes to another player at random, so make it fun to talk about. In Expert Mode (game settings), subjects come from the theme list instead.
+
+[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]2. Research (%d s)[/b]
 [center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
 Use the browser on your PC to learn about your subject. Wikipedia is blocked, so dig with Glouglou. Write what you find in the notepad: you can reread it on your phone during your talk.
 
-[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]2. The larper[/b]
+[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. The larper[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 The larper watches everyone's screens and fires hacks at them: pop-ups, captchas, gravity... Hang in there. In the last %d seconds the larper gets their PC back, learns their subject and gets Wikipedia. Then they have to wing it.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Talks (%d s each)[/b]
-[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-One by one, everyone takes the stage of the conference hall to present their subject. The speaker can draw on the big screen with markers (keys 1 to 8) and check their notes on their phone (F). The audience can get up and heckle: hold Q to pick a tomato, a rose, a paper ball or a banana, then left click to throw it. Before the first talk, a wheel of 8 random events picks one for the whole round: VPN ON (anonymous alien voices), Hear no Larp (the speaker is deaf), Closed Book (no notes), Bonus Points! (double points), Speed Run (half-length talks), Food Fight (no throw cooldown), Etch-a-Sketch (the screen wipes itself), Drunk View (wobbly view, slurred voices), Sponsor Break (an ad to work into your talk) or Larper's Choice (the larper secretly picks the event). Each audience member stands behind a buzzer (E): once everyone has buzzed, the talk ends early. The speaker earns points every second for each player who hasn't buzzed yet.
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. The wheel[/b]
+[center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
+Before the talks, a wheel picks the round's twist out of 50: alien voices, a deaf speaker, hidden notes, earthquakes, a food fight... Some are improv challenges that land mid-talk: a sponsor to plug, a forbidden word, a plot twist, a question from the audience, an accent, explaining it to 5-year-olds. After the talk, the audience votes on whether the speaker pulled it off: %d points, won or lost. On Larper's Choice, the larper secretly picks the twist.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Vote[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Talks (%d s each)[/b]
+[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
+One by one, everyone takes the stage to present their subject. The speaker can draw on the big screen with markers (keys 1 to 8) and check their notes on their phone (F). The audience stands at their podiums and heckles: hold Q to pick a tomato, a rose, a paper ball or a banana, then left click to throw it. Had enough? Press E at your podium to buzz. When the whole audience has buzzed, the talk is over. The speaker earns %d per second for each listener who hasn't buzzed yet.
+
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Vote[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
-Rank the best talks (not your own) and point out who you think the larper was. The player you accuse also counts as your 3rd place.
+Rank the best talks (not your own) and point out who you think the larper was. The player you accuse also counts as your 3rd place. Streaming? Turn on Twitch mode in the settings: your chat fills the empty seats and gets its own larper vote.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Points[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
@@ -206,23 +213,30 @@ Hold Tab to see the live leaderboard.
 %d rounds, %d to %d players. Highest score wins. Your score turns into XP: level up to unlock hats (click your profile in the main menu).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]Le jeu[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
-Tout le monde reçoit le même thème et son propre sujet. Renseigne-toi, puis fais un court exposé sur scène. Mais un joueur est le [b]larpeur[/b] : il n'a pas de sujet, et passe la recherche à saboter les autres. C'est un jeu de déduction sociale : personne ne sait qui est le larpeur, alors observe, écoute et discutes-en (le chat vocal est toujours ouvert) pour le démasquer au vote.
+Larp It est un [b]jeu d'impro et de déduction sociale[/b]. Chacun reçoit un sujet, se renseigne, puis improvise un court exposé sur scène. Mais un joueur est le [b]larpeur[/b] : il n'a pas de sujet, et passe la recherche à saboter les autres. Personne ne sait qui est le larpeur, alors observe, écoute et discutes-en (le chat vocal est toujours ouvert) pour le démasquer au vote.
 
-[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. Recherche (%d s)[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Écriture (%d s)[/b]
+Chaque manche commence par l'écriture d'un sujet par chacun. Il part chez un autre joueur au hasard : choisis-en un dont on a envie de parler. En Mode Expert (réglages de la partie), les sujets viennent plutôt de la liste des thèmes.
+
+[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]2. Recherche (%d s)[/b]
 [center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
 Utilise le navigateur de ton PC pour te renseigner sur ton sujet. Wikipédia est bloqué, alors fouille avec Glouglou. Note ce que tu trouves dans le bloc-notes : tu pourras le relire sur ton téléphone pendant ton exposé.
 
-[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]2. Le larpeur[/b]
+[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. Le larpeur[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 Le larpeur voit les écrans de tout le monde et leur envoie des hacks : pop-ups, captchas, gravité... Accroche-toi. Dans les %d dernières secondes, le larpeur récupère son PC, découvre son sujet et a droit à Wikipédia. Ensuite, il doit improviser.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Exposés (%d s chacun)[/b]
-[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Chacun son tour, tout le monde monte sur la scène de la salle de conférence pour présenter son sujet. L'orateur peut dessiner sur l'écran géant avec des feutres (touches 1 à 8) et relire ses notes sur son téléphone (F). Le public peut se lever et chahuter : maintiens A pour choisir une tomate, une rose, une boule de papier ou une banane, puis clic gauche pour le lancer. Avant le premier exposé, une roue de 8 événements au hasard en tire un pour toute la manche : VPN ON (voix d'extraterrestres anonymes), Hear no Larp (l'orateur est sourd), Closed Book (pas de notes), Bonus Points! (points doublés), Speed Run (exposés deux fois plus courts), Food Fight (lancers sans délai), Etch-a-Sketch (l'écran s'efface tout seul), Drunk View (vue qui tangue, voix pâteuses), Sponsor Break (une pub à caser dans ton exposé) ou Larper's Choice (le larpeur choisit l'événement en secret). Chaque spectateur se tient derrière un buzzer (E) : quand tout le monde a buzzé, l'exposé s'arrête. L'orateur gagne des points chaque seconde pour chaque joueur qui n'a pas encore buzzé.
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. La roue[/b]
+[center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
+Avant les exposés, une roue tire le rebondissement de la manche parmi 50 : voix d'extraterrestre, orateur sourd, notes cachées, tremblements de terre, bataille de bouffe... Certains sont des défis d'impro qui tombent en plein exposé : un sponsor à placer, un mot interdit, un retournement de situation, une question du public, un accent, tout expliquer à des enfants de 5 ans. Après l'exposé, le public vote : l'orateur a-t-il relevé le défi ? %d points, gagnés ou perdus. Sur Le choix du larpeur, c'est le larpeur qui choisit en secret.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Vote[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Exposés (%d s chacun)[/b]
+[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
+Chacun son tour, tout le monde monte sur scène pour présenter son sujet. L'orateur peut dessiner sur l'écran géant avec des feutres (touches 1 à 8) et relire ses notes sur son téléphone (F). Le public, debout à ses pupitres, chahute : maintiens A pour choisir une tomate, une rose, une boule de papier ou une banane, puis clic gauche pour la lancer. Tu en as assez ? Appuie sur E à ton pupitre pour buzzer. Quand tout le public a buzzé, l'exposé s'arrête. L'orateur gagne %d par seconde pour chaque spectateur qui n'a pas encore buzzé.
+
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Vote[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
-Classe les meilleurs exposés (pas le tien) et désigne celui que tu penses être le larpeur. Le joueur que tu accuses compte aussi comme ton 3e.
+Classe les meilleurs exposés (pas le tien) et désigne celui que tu penses être le larpeur. Le joueur que tu accuses compte aussi comme ton 3e. Tu streames ? Active le Mode Twitch dans les paramètres : ton chat remplit les sièges vides et a son propre vote pour le larpeur.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Points[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
@@ -235,23 +249,30 @@ Maintiens Tab pour voir le classement en direct.
 %d manches, de %d à %d joueurs. Le plus gros score gagne. Ton score devient de l'XP : monte de niveau pour débloquer des chapeaux (clique sur ton profil dans le menu principal).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]游戏规则[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
-所有人拿到同一个主题，每人还有自己的题目。查资料，然后上台做一个简短的演讲。但有一名玩家是[b]冒牌货[/b]：他没有题目，查资料的时间都用来破坏其他人。这是一款社交推理游戏：没人知道谁是冒牌货，所以要观察、倾听、一起讨论（语音聊天全程开启），在投票时把他揪出来。
+Larp It 是一款[b]即兴社交推理游戏[/b]。每个人拿到一个题目，查资料，然后上台即兴做一个简短的演讲。但有一名玩家是[b]冒牌货[/b]：他没有题目，查资料的时间都用来破坏其他人。没人知道谁是冒牌货，所以要观察、倾听、一起讨论（语音聊天全程开启），在投票时把他揪出来。
 
-[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. 查资料（%d 秒）[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. 出题（%d 秒）[/b]
+每一轮开始时，每个人都要写一个题目，它会随机交给另一名玩家，所以写个有意思的。在专家模式（游戏设置）下，题目改为从主题列表中抽取。
+
+[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]2. 查资料（%d 秒）[/b]
 [center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
 用电脑上的浏览器了解你的题目。维基百科被屏蔽了，所以用 Glouglou 去挖。把发现写进记事本：演讲时可以在手机上重看。
 
-[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]2. 冒牌货[/b]
+[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. 冒牌货[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 冒牌货能看到所有人的屏幕，并向他们发动黑客攻击：弹窗、验证码、重力……坚持住。最后 %d 秒，冒牌货拿回电脑，得知自己的题目，还能用维基百科。然后就只能硬着头皮即兴发挥了。
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]3. 演讲（每人 %d 秒）[/b]
-[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-所有人轮流登上会议厅的舞台介绍自己的题目。演讲者可以用记号笔在大屏幕上画画（按键 1 到 8），也可以在手机上看笔记（F）。观众可以站起来起哄：按住 Q 选择番茄、玫瑰、纸团或香蕉，再按左键扔出去。第一场演讲前，一个随机放入 8 个事件的转盘会为整轮抽一个：VPN ON（匿名外星人嗓音）、Hear no Larp（演讲者听不见）、Closed Book（没有笔记）、Bonus Points!（双倍得分）、Speed Run（演讲时间减半）、Food Fight（投掷无冷却）、Etch-a-Sketch（屏幕自动清空）、Drunk View（视角摇晃、口齿不清）、Sponsor Break（把广告融入演讲）或 Larper's Choice（Larper 秘密选择事件）。每位观众站在一个蜂鸣器后面（E）：所有人都按下后，演讲提前结束。演讲者每秒都会因每位尚未按下的玩家获得分数。
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. 转盘[/b]
+[center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
+演讲开始前，转盘会从 50 个事件中抽出本轮的变数：外星人声音、听不见的演讲者、隐藏笔记、地震、食物大战……有些是演讲中途出现的即兴挑战：要植入的赞助商、禁用词、剧情反转、观众提问、口音、讲给 5 岁小孩听。演讲结束后，观众投票判断演讲者是否完成挑战：%d 分，赢或输。抽到“Larper 的选择”时，由冒牌货秘密选择事件。
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. 投票[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. 演讲（每人 %d 秒）[/b]
+[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
+所有人轮流登台介绍自己的题目。演讲者可以用记号笔在大屏幕上画画（按键 1 到 8），也可以在手机上看笔记（F）。观众站在自己的讲台后起哄：按住 Q 选择番茄、玫瑰、纸团或香蕉，再按左键扔出去。听够了？在讲台前按 E 按下蜂鸣器。全体观众都按下后，演讲立即结束。每有一名观众还没按蜂鸣器，演讲者每秒就得 %d 分。
+
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. 投票[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
-给最佳演讲排名（不能投自己），并指出你认为谁是冒牌货。你指认的玩家也算作你的第 3 名。
+给最佳演讲排名（不能投自己），并指出你认为谁是冒牌货。你指认的玩家也算作你的第 3 名。 在直播？在设置里打开 Twitch 模式：你的聊天室观众会坐满空座位，还能单独投票指认冒牌货。
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]计分[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
@@ -264,23 +285,30 @@ Maintiens Tab pour voir le classement en direct.
 共 %d 轮，%d 到 %d 名玩家。得分最高者获胜。你的得分会变成经验值：升级可以解锁帽子（在主菜单点击你的个人资料）。","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]Игра[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
-Все получают одну и ту же тему и свой предмет. Изучи его, а потом выступи с коротким докладом на сцене. Но один игрок — [b]ларпер[/b]: у него нет предмета, и всё время поиска он саботирует остальных. Это игра на социальную дедукцию: никто не знает, кто ларпер, так что наблюдай, слушай и обсуждай (голосовой чат включён всегда), чтобы разоблачить его на голосовании.
+Larp It — это [b]импровизационная игра на социальную дедукцию[/b]. Каждый получает предмет, изучает его, а потом импровизирует короткий доклад на сцене. Но один игрок — [b]ларпер[/b]: у него нет предмета, и всё время поиска он саботирует остальных. Никто не знает, кто ларпер, так что наблюдай, слушай и обсуждай (голосовой чат включён всегда), чтобы разоблачить его на голосовании.
 
-[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. Поиск (%d с)[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Сочинение (%d с)[/b]
+Каждый раунд начинается с того, что все пишут по предмету. Он достаётся случайному другому игроку, так что придумай что-нибудь, о чём весело рассказывать. В режиме эксперта (настройки игры) предметы берутся из списка тем.
+
+[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]2. Поиск (%d с)[/b]
 [center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
 Используй браузер на своём ПК, чтобы узнать о предмете. Википедия заблокирована, так что копай через Glouglou. Записывай находки в блокнот: во время доклада их можно перечитать на телефоне.
 
-[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]2. Ларпер[/b]
+[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. Ларпер[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 Ларпер видит экраны всех игроков и запускает в них хаки: всплывающие окна, капчи, гравитация... Держись. В последние %d секунд ларпер получает свой ПК, узнаёт предмет и доступ к Википедии. А дальше — импровизация.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Доклады (по %d с)[/b]
-[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-По очереди все выходят на сцену конференц-зала и рассказывают о своём предмете. Докладчик может рисовать маркерами на большом экране (клавиши 1–8) и подглядывать в заметки на телефоне (F). Зрители могут встать и освистать его: зажми Q, чтобы выбрать помидор, розу, бумажный шарик или банан, и брось его левой кнопкой мыши. Перед первым докладом колесо из 8 случайных событий выбирает одно на весь раунд: VPN ON (анонимные голоса пришельцев), Hear no Larp (докладчик ничего не слышит), Closed Book (без заметок), Bonus Points! (двойные очки), Speed Run (доклады вдвое короче), Food Fight (броски без перезарядки), Etch-a-Sketch (экран сам стирается), Drunk View (картинка плывёт, речь заплетается), Sponsor Break (реклама, которую надо вставить в доклад) или Larper's Choice (ларпер тайно выбирает событие). Каждый зритель стоит за кнопкой-баззером (E): когда нажмут все, доклад заканчивается досрочно. Докладчик каждую секунду получает очки за каждого игрока, который ещё не нажал.
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. Колесо[/b]
+[center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
+Перед докладами колесо выбирает поворот раунда из 50 вариантов: инопланетные голоса, глухой докладчик, скрытые заметки, землетрясения, битва едой... Некоторые — импровизационные испытания посреди доклада: спонсор, которого надо упомянуть, запретное слово, сюжетный поворот, вопрос из зала, акцент, объяснить всё пятилетним. После доклада зрители голосуют, справился ли докладчик: %d очков, выигранных или потерянных. При «Выборе ларпера» поворот тайно выбирает ларпер.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Голосование[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Доклады (по %d с)[/b]
+[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
+По очереди все выходят на сцену и рассказывают о своём предмете. Докладчик может рисовать маркерами на большом экране (клавиши 1–8) и подглядывать в заметки на телефоне (F). Зрители стоят у своих трибун и мешают: зажми Q, чтобы выбрать помидор, розу, бумажный шарик или банан, и брось его левой кнопкой мыши. Надоело? Нажми E у своей трибуны, чтобы нажать на кнопку. Когда все зрители нажали, доклад заканчивается. Докладчик получает %d в секунду за каждого слушателя, который ещё не нажал.
+
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Голосование[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
-Расставь лучшие доклады по местам (кроме своего) и укажи, кто, по-твоему, ларпер. Обвинённый тобой игрок также получает твоё 3-е место.
+Расставь лучшие доклады по местам (кроме своего) и укажи, кто, по-твоему, ларпер. Обвинённый тобой игрок также получает твоё 3-е место. Стримишь? Включи режим Twitch в настройках: твой чат займёт пустые места и сам проголосует за ларпера.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Очки[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
@@ -293,23 +321,30 @@ Maintiens Tab pour voir le classement en direct.
 Раундов: %d, игроков: от %d до %d. Побеждает набравший больше всех очков. Очки превращаются в опыт: повышай уровень и открывай шляпы (нажми на свой профиль в главном меню).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]El juego[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
-Todos reciben la misma temática y su propio tema. Investígalo y luego da una charla corta sobre él en el escenario. Pero un jugador es el [b]larper[/b]: no tiene tema y pasa la investigación saboteando a los demás. Es un juego de deducción social: nadie sabe quién es el larper, así que observa, escucha y debatidlo (el chat de voz está siempre activo) para desenmascararlo en la votación.
+Larp It es un [b]juego de improvisación y deducción social[/b]. Todos reciben un tema, lo investigan y luego improvisan una charla corta en el escenario. Pero un jugador es el [b]larper[/b]: no tiene tema y pasa la investigación saboteando a los demás. Nadie sabe quién es el larper, así que observa, escucha y debatidlo (el chat de voz está siempre activo) para desenmascararlo en la votación.
 
-[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. Investigación (%d s)[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Escribir (%d s)[/b]
+Cada ronda empieza con todos escribiendo un tema. Va a parar a otro jugador al azar, así que elige algo divertido de contar. En el Modo experto (ajustes de la partida), los temas salen de la lista de temáticas.
+
+[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]2. Investigación (%d s)[/b]
 [center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
 Usa el navegador de tu PC para informarte sobre tu tema. Wikipedia está bloqueada, así que busca con Glouglou. Apunta lo que encuentres en el bloc de notas: podrás releerlo en el móvil durante tu charla.
 
-[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]2. El larper[/b]
+[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. El larper[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 El larper ve las pantallas de todos y les lanza hacks: ventanas emergentes, captchas, gravedad... Aguanta. En los últimos %d segundos, el larper recupera su PC, descubre su tema y tiene Wikipedia. Luego le toca improvisar.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Charlas (%d s cada una)[/b]
-[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Uno a uno, todos suben al escenario del auditorio a presentar su tema. El ponente puede dibujar en la pantalla gigante con rotuladores (teclas 1 a 8) y mirar sus notas en el móvil (F). El público puede levantarse y abuchear: mantén Q para elegir un tomate, una rosa, una bola de papel o un plátano, y haz clic izquierdo para lanzarlo. Antes de la primera charla, una ruleta con 8 eventos al azar elige uno para toda la ronda: VPN ON (voces alienígenas anónimas), Hear no Larp (el ponente está sordo), Closed Book (sin notas), Bonus Points! (puntos dobles), Speed Run (charlas a la mitad), Food Fight (lanzamientos sin espera), Etch-a-Sketch (la pantalla se borra sola), Drunk View (vista tambaleante, voces arrastradas), Sponsor Break (un anuncio que meter en tu charla) o Larper's Choice (el larper elige el evento en secreto). Cada espectador está detrás de un pulsador (E): cuando todos han pulsado, la charla termina antes. El ponente gana puntos cada segundo por cada jugador que aún no ha pulsado.
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. La ruleta[/b]
+[center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
+Antes de las charlas, una ruleta elige el giro de la ronda entre 50: voces de alien, un ponente sordo, notas ocultas, terremotos, una guerra de comida... Algunos son retos de improvisación que caen en plena charla: un patrocinador que mencionar, una palabra prohibida, un giro argumental, una pregunta del público, un acento, explicarlo como a niños de 5 años. Después de la charla, el público vota si el ponente lo consiguió: %d puntos, ganados o perdidos. Con La elección del larper, el larper elige el giro en secreto.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Votación[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Charlas (%d s cada una)[/b]
+[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
+Uno a uno, todos suben al escenario a presentar su tema. El ponente puede dibujar en la pantalla gigante con rotuladores (teclas 1 a 8) y mirar sus notas en el móvil (F). El público, de pie en sus atriles, abuchea: mantén Q para elegir un tomate, una rosa, una bola de papel o un plátano, y haz clic izquierdo para lanzarlo. ¿Ya basta? Pulsa E en tu atril para darle al pulsador. Cuando todo el público ha pulsado, la charla se acaba. El ponente gana %d por segundo por cada oyente que aún no ha pulsado.
+
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Votación[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
-Ordena las mejores charlas (no la tuya) y señala quién crees que era el larper. El jugador al que acusas cuenta también como tu 3.er puesto.
+Ordena las mejores charlas (no la tuya) y señala quién crees que era el larper. El jugador al que acusas cuenta también como tu 3.er puesto. ¿Haces directo? Activa el Modo Twitch en los ajustes: tu chat llena los asientos vacíos y tiene su propio voto para el larper.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Puntos[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
@@ -322,23 +357,30 @@ Mantén Tab para ver la clasificación en directo.
 %d rondas, de %d a %d jugadores. Gana la puntuación más alta. Tu puntuación se convierte en XP: sube de nivel para desbloquear sombreros (haz clic en tu perfil en el menú principal).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]O jogo[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
-Todo mundo recebe o mesmo tema e um assunto próprio. Pesquise e depois faça uma apresentação curta no palco. Mas um jogador é o [b]larper[/b]: ele não recebe assunto e passa a pesquisa sabotando os outros. É um jogo de dedução social: ninguém sabe quem é o larper, então observe, escute e discuta (o chat de voz fica sempre ligado) para desmascará-lo na votação.
+Larp It é um [b]jogo de improviso e dedução social[/b]. Todo mundo recebe um assunto, pesquisa e depois improvisa uma apresentação curta no palco. Mas um jogador é o [b]larper[/b]: ele não recebe assunto e passa a pesquisa sabotando os outros. Ninguém sabe quem é o larper, então observe, escute e discuta (o chat de voz fica sempre ligado) para desmascará-lo na votação.
 
-[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. Pesquisa (%d s)[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Escrever (%d s)[/b]
+Cada rodada começa com todo mundo escrevendo um assunto. Ele vai para outro jogador por sorteio, então escolha algo divertido de falar. No Modo especialista (configurações da partida), os assuntos vêm da lista de temas.
+
+[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]2. Pesquisa (%d s)[/b]
 [center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
 Use o navegador do seu PC para aprender sobre o seu assunto. A Wikipédia está bloqueada, então garimpe com o Glouglou. Anote o que achar no bloco de notas: dá para reler no celular durante a apresentação.
 
-[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]2. O larper[/b]
+[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. O larper[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 O larper vê a tela de todo mundo e dispara hacks: pop-ups, captchas, gravidade... Aguente firme. Nos últimos %d segundos, o larper recupera o PC, descobre o assunto dele e ganha a Wikipédia. Aí é improvisar.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Apresentações (%d s cada)[/b]
-[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Um por um, todos sobem ao palco do auditório para apresentar o assunto. Quem apresenta pode desenhar no telão com canetinhas (teclas 1 a 8) e conferir as anotações no celular (F). A plateia pode se levantar e zoar: segure Q para escolher um tomate, uma rosa, uma bolinha de papel ou uma banana, e clique com o esquerdo para jogar. Antes da primeira apresentação, uma roleta com 8 eventos aleatórios sorteia um para a rodada toda: VPN ON (vozes alienígenas anônimas), Hear no Larp (quem apresenta fica surdo), Closed Book (sem anotações), Bonus Points! (pontos em dobro), Speed Run (apresentações pela metade), Food Fight (arremessos sem espera), Etch-a-Sketch (a tela se apaga sozinha), Drunk View (visão balançando, vozes enroladas), Sponsor Break (um anúncio para encaixar na apresentação) ou Larper's Choice (o larper escolhe o evento em segredo). Cada espectador fica atrás de uma campainha (E): quando todos apertam, a apresentação acaba antes. Quem apresenta ganha pontos a cada segundo por cada jogador que ainda não apertou.
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. A roleta[/b]
+[center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
+Antes das apresentações, uma roleta sorteia a reviravolta da rodada entre 50: vozes de alienígena, um apresentador surdo, anotações escondidas, terremotos, guerra de comida... Algumas são desafios de improviso que caem no meio da apresentação: um patrocinador para citar, uma palavra proibida, uma reviravolta na história, uma pergunta da plateia, um sotaque, explicar para crianças de 5 anos. Depois da apresentação, a plateia vota se o apresentador conseguiu: %d pontos, ganhos ou perdidos. Em A escolha do larper, o larper escolhe a reviravolta em segredo.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Votação[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Apresentações (%d s cada)[/b]
+[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
+Um por um, todos sobem ao palco para apresentar o assunto. Quem apresenta pode desenhar no telão com canetinhas (teclas 1 a 8) e conferir as anotações no celular (F). A plateia fica de pé nos púlpitos e zoa: segure Q para escolher um tomate, uma rosa, uma bolinha de papel ou uma banana, e clique com o esquerdo para jogar. Cansou? Aperte E no seu púlpito para apertar o buzzer. Quando a plateia inteira apertou, a apresentação acaba. Quem apresenta ganha %d por segundo para cada espectador que ainda não apertou.
+
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Votação[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
-Classifique as melhores apresentações (menos a sua) e aponte quem você acha que era o larper. Quem você acusa também conta como o seu 3º lugar.
+Classifique as melhores apresentações (menos a sua) e aponte quem você acha que era o larper. Quem você acusa também conta como o seu 3º lugar. Faz live? Ative o Modo Twitch nas configurações: seu chat ocupa as cadeiras vazias e tem o próprio voto para o larper.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Pontos[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
@@ -351,23 +393,30 @@ Segure Tab para ver a classificação ao vivo.
 %d rodadas, de %d a %d jogadores. Vence a maior pontuação. Sua pontuação vira XP: suba de nível para desbloquear chapéus (clique no seu perfil no menu principal).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]Das Spiel[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
-Alle bekommen dasselbe Thema und ein eigenes Stichwort. Recherchiere dazu und halte dann einen kurzen Vortrag auf der Bühne. Aber ein Spieler ist der [b]Larper[/b]: Er bekommt kein Stichwort und sabotiert während der Recherche alle anderen. Es ist ein Social-Deduction-Spiel: Niemand weiß, wer der Larper ist, also beobachte, hör zu und diskutiere (der Sprachchat ist immer an), um ihn bei der Abstimmung zu entlarven.
+Larp It ist ein [b]Impro-Social-Deduction-Spiel[/b]. Alle bekommen ein Stichwort, recherchieren dazu und improvisieren dann einen kurzen Vortrag auf der Bühne. Aber ein Spieler ist der [b]Larper[/b]: Er bekommt kein Stichwort und sabotiert während der Recherche alle anderen. Niemand weiß, wer der Larper ist, also beobachte, hör zu und diskutiere (der Sprachchat ist immer an), um ihn bei der Abstimmung zu entlarven.
 
-[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. Recherche (%d s)[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Schreiben (%d s)[/b]
+Jede Runde beginnt damit, dass alle ein Stichwort schreiben. Es geht zufällig an einen anderen Spieler, also wähl etwas, worüber man gern redet. Im Expertenmodus (Spieleinstellungen) kommen die Stichwörter stattdessen aus der Themenliste.
+
+[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]2. Recherche (%d s)[/b]
 [center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
 Nutze den Browser auf deinem PC, um mehr über dein Stichwort zu erfahren. Wikipedia ist gesperrt, also wühl dich mit Glouglou durch. Schreib deine Funde in den Notizblock: Während des Vortrags kannst du sie auf dem Handy nachlesen.
 
-[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]2. Der Larper[/b]
+[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. Der Larper[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 Der Larper sieht alle Bildschirme und schießt Hacks auf sie ab: Pop-ups, Captchas, Schwerkraft... Halt durch. In den letzten %d Sekunden bekommt der Larper seinen PC zurück, erfährt sein Stichwort und darf Wikipedia nutzen. Danach muss er improvisieren.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Vorträge (je %d s)[/b]
-[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Nacheinander gehen alle auf die Bühne des Konferenzsaals und stellen ihr Stichwort vor. Der Vortragende kann mit Markern auf die Leinwand malen (Tasten 1 bis 8) und seine Notizen auf dem Handy nachlesen (F). Das Publikum kann aufstehen und dazwischenfunken: Halte Q, um eine Tomate, eine Rose, eine Papierkugel oder eine Banane zu wählen, und wirf das Ding mit der linken Maustaste. Vor dem ersten Vortrag lost ein Glücksrad mit 8 zufälligen Ereignissen eines für die ganze Runde aus: VPN ON (anonyme Alien-Stimmen), Hear no Larp (der Vortragende ist taub), Closed Book (keine Notizen), Bonus Points! (doppelte Punkte), Speed Run (halb so lange Vorträge), Food Fight (Werfen ohne Abklingzeit), Etch-a-Sketch (die Leinwand löscht sich selbst), Drunk View (schwankende Sicht, lallende Stimmen), Sponsor Break (Werbung, die in den Vortrag muss) oder Larper's Choice (der Larper wählt das Ereignis heimlich). Jeder Zuschauer steht hinter einem Buzzer (E): Haben alle gebuzzert, endet der Vortrag sofort. Der Vortragende bekommt jede Sekunde Punkte für jeden Spieler, der noch nicht gebuzzert hat.
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. Das Glücksrad[/b]
+[center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
+Vor den Vorträgen bestimmt ein Glücksrad die Wendung der Runde, aus 50 Möglichkeiten: Alienstimmen, ein tauber Vortragender, versteckte Notizen, Erdbeben, eine Essensschlacht... Manche sind Impro-Herausforderungen mitten im Vortrag: ein Sponsor zum Unterbringen, ein verbotenes Wort, eine überraschende Wendung, eine Frage aus dem Publikum, ein Akzent, alles für Fünfjährige erklären. Nach dem Vortrag stimmt das Publikum ab, ob es geklappt hat: %d Punkte, gewonnen oder verloren. Bei „Wahl des Larpers“ wählt der Larper die Wendung heimlich aus.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Abstimmung[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Vorträge (je %d s)[/b]
+[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
+Nacheinander gehen alle auf die Bühne und stellen ihr Stichwort vor. Der Vortragende kann mit Markern auf die Leinwand malen (Tasten 1 bis 8) und seine Notizen auf dem Handy nachlesen (F). Das Publikum steht an seinen Pulten und funkt dazwischen: Halte Q, um eine Tomate, eine Rose, eine Papierkugel oder eine Banane zu wählen, und wirf mit der linken Maustaste. Genug gehört? Drück E an deinem Pult, um zu buzzern. Wenn das ganze Publikum gebuzzert hat, ist der Vortrag vorbei. Der Vortragende bekommt %d pro Sekunde für jeden Zuhörer, der noch nicht gebuzzert hat.
+
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Abstimmung[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
-Ordne die besten Vorträge (nicht deinen eigenen) und tippe, wer der Larper war. Wen du beschuldigst, der zählt auch als dein 3. Platz.
+Ordne die besten Vorträge (nicht deinen eigenen) und tippe, wer der Larper war. Wen du beschuldigst, der zählt auch als dein 3. Platz. Du streamst? Schalte in den Einstellungen den Twitch-Modus ein: Dein Chat füllt die leeren Plätze und stimmt selbst über den Larper ab.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Punkte[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
@@ -380,23 +429,30 @@ Halte Tab für die Live-Rangliste.
 %d Runden, %d bis %d Spieler. Die höchste Punktzahl gewinnt. Deine Punkte werden zu XP: Steig im Level auf, um Hüte freizuschalten (klick im Hauptmenü auf dein Profil).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]ゲームの流れ[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
-全員に同じテーマと、それぞれ別の題材が配られます。題材を調べて、ステージで短い発表をしましょう。ただし1人は[b]ニセモノ[/b]：題材をもらえず、調べる時間に他のみんなを妨害します。これは正体隠匿の推理ゲーム。誰がニセモノかは誰にもわかりません。よく見て、よく聞いて、話し合おう（ボイスチャットは常にオン）。投票で正体を暴こう。
+Larp It は[b]即興×正体隠匿の推理ゲーム[/b]。全員が題材をもらって調べ、ステージで短い発表を即興でこなします。ただし1人は[b]ニセモノ[/b]：題材をもらえず、調べる時間に他のみんなを妨害します。誰がニセモノかは誰にもわかりません。よく見て、よく聞いて、話し合おう（ボイスチャットは常にオン）。投票で正体を暴こう。
 
-[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. 調べもの（%d 秒）[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. お題書き（%d 秒）[/b]
+各ラウンドは、全員がお題を1つ書くところから始まります。お題はランダムで別のプレイヤーに渡るので、話して楽しいものにしよう。エキスパートモード（ゲーム設定）では、テーマリストからお題が選ばれます。
+
+[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]2. 調べもの（%d 秒）[/b]
 [center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
 PCのブラウザで自分の題材を調べよう。ウィキペディアはブロック中なので、Glouglou で探そう。見つけたことはメモ帳に書いておけば、発表中にスマホで見返せます。
 
-[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]2. ニセモノ[/b]
+[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. ニセモノ[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 ニセモノは全員の画面を覗き、ハックを仕掛けます：ポップアップ、キャプチャ、重力……耐えよう。最後の %d 秒でニセモノはPCを取り戻し、自分の題材を知り、ウィキペディアも使えます。あとはアドリブ勝負。
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]3. 発表（各 %d 秒）[/b]
-[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-1人ずつ会議ホールのステージに上がって題材を発表します。発表者はマーカーで大画面に絵を描けて（キー1〜8）、スマホでメモも見られます（F）。観客は立ち上がってヤジを飛ばせます：Q 長押しでトマト、バラ、紙くず、バナナを選び、左クリックで投げよう。最初の発表の前にランダムな8つのイベントが載ったルーレットが回り、そのラウンド全体のイベントが決まります：VPN ON（匿名の宇宙人声）、Hear no Larp（発表者は何も聞こえない）、Closed Book（メモなし）、Bonus Points!（得点2倍）、Speed Run（発表時間が半分）、Food Fight（投げ放題）、Etch-a-Sketch（画面が勝手に消える）、Drunk View（視界ふらふら、ろれつが回らない）、Sponsor Break（広告を発表に盛り込む）、Larper's Choice（ラーパーがこっそりイベントを選ぶ）。観客はそれぞれブザーの前に立ちます（E）：全員が押すと発表はその場で終了。発表者は、まだ押していないプレイヤー1人ごとに毎秒ポイントを得ます。
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. ルーレット[/b]
+[center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
+発表の前に、ルーレットが50種類の中からラウンドのハプニングを決めます：宇宙人ボイス、耳が聞こえない発表者、隠されたメモ、地震、食べ物合戦……発表中に届く即興チャレンジもあります：スポンサーの宣伝、禁止ワード、どんでん返し、客席からの質問、なまり、5歳児向けの説明。発表のあと、観客がチャレンジ成功かを投票：%d 点を獲得または失います。「ラーパーの選択」では、ニセモノがこっそりハプニングを選びます。
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. 投票[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. 発表（各 %d 秒）[/b]
+[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
+1人ずつステージに上がって題材を発表します。発表者はマーカーで大画面に絵を描けて（キー1〜8）、スマホでメモも見られます（F）。観客は自分の演台に立ってヤジを飛ばせます：Q 長押しでトマト、バラ、紙くず、バナナを選び、左クリックで投げよう。もう十分？演台で E を押してブザーを鳴らそう。観客全員がブザーを鳴らすと発表は終了。まだブザーを押していない観客1人につき、発表者は毎秒 %d 点を獲得します。
+
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. 投票[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
-よかった発表を順位づけし（自分以外）、ニセモノだと思う人を指名しよう。指名した人はあなたの3位としても数えられます。
+よかった発表を順位づけし（自分以外）、ニセモノだと思う人を指名しよう。指名した人はあなたの3位としても数えられます。 配信中？設定で Twitchモードをオンにすると、チャットの視聴者が空席を埋め、独自にニセモノ投票もできます。
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]得点[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
@@ -409,23 +465,30 @@ Tab 長押しでリアルタイムのランキングを表示。
 %d ラウンド、%d〜%d 人。最高得点の人の勝ち。得点は経験値になります。レベルを上げて帽子を解放しよう（メインメニューで自分のプロフィールをクリック）。","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]Gra[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
-Wszyscy dostają ten sam temat i własne hasło. Poszukaj o nim informacji, a potem wygłoś na scenie krótkie wystąpienie. Ale jeden gracz jest [b]larperem[/b]: nie dostaje hasła i cały czas na szukanie spędza na sabotowaniu innych. To gra z dedukcją społeczną: nikt nie wie, kto jest larperem, więc obserwuj, słuchaj i dyskutuj (czat głosowy jest zawsze włączony), żeby zdemaskować go w głosowaniu.
+Larp It to [b]improwizowana gra z dedukcją społeczną[/b]. Każdy dostaje hasło, szuka o nim informacji, a potem improwizuje krótkie wystąpienie na scenie. Ale jeden gracz jest [b]larperem[/b]: nie dostaje hasła i cały czas na szukanie spędza na sabotowaniu innych. Nikt nie wie, kto jest larperem, więc obserwuj, słuchaj i dyskutuj (czat głosowy jest zawsze włączony), żeby zdemaskować go w głosowaniu.
 
-[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. Szukanie (%d s)[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Pisanie (%d s)[/b]
+Każda runda zaczyna się od tego, że każdy wpisuje hasło. Trafia ono losowo do innego gracza, więc wybierz coś, o czym fajnie się mówi. W trybie eksperta (ustawienia gry) hasła pochodzą z listy tematów.
+
+[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]2. Szukanie (%d s)[/b]
 [center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
 Użyj przeglądarki na swoim PC, żeby dowiedzieć się czegoś o haśle. Wikipedia jest zablokowana, więc kop w Glouglou. Zapisuj znaleziska w notatniku: podczas wystąpienia przeczytasz je na telefonie.
 
-[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]2. Larper[/b]
+[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. Larper[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 Larper widzi ekrany wszystkich i odpala w nich hacki: wyskakujące okienka, captche, grawitację... Trzymaj się. W ostatnich %d sekundach larper odzyskuje PC, poznaje swoje hasło i dostaje Wikipedię. Potem musi improwizować.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]3. Wystąpienia (po %d s)[/b]
-[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Po kolei każdy wchodzi na scenę sali konferencyjnej i przedstawia swoje hasło. Mówca może rysować markerami po wielkim ekranie (klawisze 1–8) i zerkać na notatki w telefonie (F). Publiczność może wstać i przeszkadzać: przytrzymaj Q, żeby wybrać pomidora, różę, papierową kulkę albo banana, i rzuć lewym przyciskiem myszy. Przed pierwszym wystąpieniem koło z 8 losowymi zdarzeniami wybiera jedno na całą rundę: VPN ON (anonimowe głosy kosmitów), Hear no Larp (mówca nic nie słyszy), Closed Book (bez notatek), Bonus Points! (podwójne punkty), Speed Run (o połowę krótsze wystąpienia), Food Fight (rzuty bez odnowienia), Etch-a-Sketch (ekran sam się czyści), Drunk View (kołyszący się obraz, bełkotliwe głosy), Sponsor Break (reklama do wplecenia w wystąpienie) albo Larper's Choice (larper potajemnie wybiera zdarzenie). Każdy widz stoi za buzzerem (E): gdy wszyscy wcisną, wystąpienie kończy się wcześniej. Mówca co sekundę dostaje punkty za każdego gracza, który jeszcze nie wcisnął.
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. Koło[/b]
+[center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
+Przed wystąpieniami koło losuje zwrot akcji rundy spośród 50: głosy kosmitów, głuchy mówca, ukryte notatki, trzęsienia ziemi, bitwa na jedzenie... Niektóre to wyzwania improwizacyjne w trakcie wystąpienia: sponsor do wplecenia, zakazane słowo, nagły zwrot akcji, pytanie z widowni, akcent, wytłumaczenie wszystkiego pięciolatkom. Po wystąpieniu publiczność głosuje, czy mówcy się udało: %d punktów, zdobytych albo straconych. Przy Wyborze larpera to larper w tajemnicy wybiera zwrot akcji.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. Głosowanie[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Wystąpienia (po %d s)[/b]
+[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
+Po kolei każdy wchodzi na scenę i przedstawia swoje hasło. Mówca może rysować markerami po wielkim ekranie (klawisze 1–8) i zerkać na notatki w telefonie (F). Publiczność stoi przy swoich pulpitach i przeszkadza: przytrzymaj Q, żeby wybrać pomidora, różę, papierową kulkę albo banana, i rzuć lewym przyciskiem myszy. Masz dość? Wciśnij E przy swoim pulpicie, żeby nacisnąć buzzer. Gdy cała publiczność naciśnie buzzer, wystąpienie się kończy. Mówca dostaje %d na sekundę za każdego słuchacza, który jeszcze nie nacisnął.
+
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Głosowanie[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
-Uszereguj najlepsze wystąpienia (nie swoje) i wskaż, kto twoim zdaniem był larperem. Oskarżony gracz liczy się też jako twoje 3. miejsce.
+Uszereguj najlepsze wystąpienia (nie swoje) i wskaż, kto twoim zdaniem był larperem. Oskarżony gracz liczy się też jako twoje 3. miejsce. Streamujesz? Włącz tryb Twitch w ustawieniach: twój czat zajmuje wolne miejsca i ma własny głos na larpera.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Punkty[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
@@ -438,23 +501,30 @@ Przytrzymaj Tab, żeby zobaczyć ranking na żywo.
 Rund: %d, graczy: od %d do %d. Wygrywa najwyższy wynik. Twój wynik zamienia się w XP: awansuj, żeby odblokować kapelusze (kliknij swój profil w menu głównym).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]게임 소개[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
-모두가 같은 테마와 각자의 주제를 받습니다. 주제를 조사한 뒤 무대에서 짧게 발표하세요. 하지만 한 명은 [b]가짜[/b]입니다. 가짜는 주제를 받지 못하고, 조사 시간 동안 다른 사람들을 방해합니다. 이 게임은 소셜 추리 게임입니다. 누가 가짜인지 아무도 모르니, 잘 보고 잘 듣고 이야기를 나눠(음성 채팅은 항상 켜져 있음) 투표에서 정체를 밝혀내세요.
+Larp It은 [b]즉흥 소셜 추리 게임[/b]입니다. 모두가 주제를 받아 조사한 뒤 무대에서 짧은 발표를 즉흥으로 해냅니다. 하지만 한 명은 [b]가짜[/b]입니다. 가짜는 주제를 받지 못하고, 조사 시간 동안 다른 사람들을 방해합니다. 누가 가짜인지 아무도 모르니, 잘 보고 잘 듣고 이야기를 나눠(음성 채팅은 항상 켜져 있음) 투표에서 정체를 밝혀내세요.
 
-[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]1. 조사 (%d초)[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. 주제 쓰기 (%d초)[/b]
+매 라운드는 모두가 주제를 하나씩 쓰는 것으로 시작합니다. 주제는 무작위로 다른 플레이어에게 가니, 이야기하기 재미있는 걸로 고르세요. 전문가 모드(게임 설정)에서는 주제가 테마 목록에서 나옵니다.
+
+[img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]2. 조사 (%d초)[/b]
 [center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
 PC의 브라우저로 주제를 알아보세요. 위키백과는 차단되어 있으니 Glouglou로 찾아보세요. 찾은 내용은 메모장에 적어 두면 발표 중에 휴대폰으로 다시 볼 수 있습니다.
 
-[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]2. 가짜[/b]
+[img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. 가짜[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 가짜는 모두의 화면을 보며 해킹을 날립니다: 팝업, 캡차, 중력... 버티세요. 마지막 %d초가 되면 가짜는 PC를 되찾고, 자기 주제를 알게 되며, 위키백과도 쓸 수 있습니다. 그다음은 즉흥 연기!
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]3. 발표 (각 %d초)[/b]
-[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-한 명씩 강연장 무대에 올라 주제를 발표합니다. 발표자는 마커로 대형 스크린에 그림을 그리고(키 1~8) 휴대폰으로 메모를 볼 수 있습니다(F). 관객은 일어나서 야유할 수 있습니다: Q를 누른 채 토마토, 장미, 종이 뭉치 또는 바나나를 고르고 좌클릭으로 던지세요. 첫 발표 전에 무작위 이벤트 8개가 담긴 룰렛이 돌아 라운드 전체의 이벤트를 고릅니다: VPN ON(익명 외계인 목소리), Hear no Larp(발표자는 아무것도 못 들음), Closed Book(메모 없음), Bonus Points!(점수 2배), Speed Run(발표 시간 절반), Food Fight(투척 쿨다운 없음), Etch-a-Sketch(화면이 저절로 지워짐), Drunk View(흔들리는 시야, 꼬인 목소리), Sponsor Break(발표에 녹여야 하는 광고), Larper's Choice(라퍼가 몰래 이벤트를 고름). 관객은 각자 버저 뒤에 섭니다(E): 모두 누르면 발표가 바로 끝납니다. 발표자는 아직 누르지 않은 플레이어 한 명당 매초 점수를 얻습니다.
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. 룰렛[/b]
+[center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
+발표 전에 룰렛이 50가지 중에서 이번 라운드의 변수를 고릅니다: 외계인 목소리, 귀가 안 들리는 발표자, 숨겨진 메모, 지진, 음식 싸움... 일부는 발표 중에 날아오는 즉흥 도전입니다: 홍보해야 할 스폰서, 금지어, 반전, 관객 질문, 억양 흉내, 5살 아이에게 설명하기. 발표가 끝나면 관객이 성공했는지 투표합니다: %d점을 얻거나 잃습니다. '라퍼의 선택'이 나오면 가짜가 몰래 변수를 고릅니다.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]4. 투표[/b]
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. 발표 (각 %d초)[/b]
+[center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
+한 명씩 무대에 올라 주제를 발표합니다. 발표자는 마커로 대형 스크린에 그림을 그리고(키 1~8) 휴대폰으로 메모를 볼 수 있습니다(F). 관객은 자기 단상에 서서 야유할 수 있습니다: Q를 누른 채 토마토, 장미, 종이 뭉치, 바나나를 고르고 좌클릭으로 던지세요. 그만 듣고 싶다면? 단상에서 E를 눌러 버저를 누르세요. 관객 전원이 버저를 누르면 발표가 끝납니다. 발표자는 아직 버저를 누르지 않은 관객 한 명당 매초 %d점을 얻습니다.
+
+[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. 투표[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
-최고의 발표 순위를 매기고(자기 발표 제외), 가짜라고 생각하는 사람을 지목하세요. 지목한 사람은 내 3위로도 계산됩니다.
+최고의 발표 순위를 매기고(자기 발표 제외), 가짜라고 생각하는 사람을 지목하세요. 지목한 사람은 내 3위로도 계산됩니다. 방송 중인가요? 설정에서 트위치 모드를 켜면 채팅 시청자들이 빈자리를 채우고 가짜 투표도 따로 합니다.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]점수[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
@@ -789,3 +859,4 @@ Banned players can't join your games again. Kick and ban from the player list.,L
 "Yes","Oui","是","Да","Sí","Sim","Ja","はい","Tak","예"
 "No","Non","否","Нет","No","Não","Nein","いいえ","Nie","아니요"
 "Challenge: %d yes, %d no","Défi : %d oui, %d non","挑战：%d 是，%d 否","Испытание: %d да, %d нет","Reto: %d sí, %d no","Desafio: %d sim, %d não","Challenge: %d ja, %d nein","チャレンジ：はい %d、いいえ %d","Wyzwanie: %d tak, %d nie","도전: 예 %d, 아니요 %d"
+"Challenge judging","Jugement du défi","挑战评判","Оценка испытания","Juicio del reto","Julgamento do desafio","Challenge-Bewertung","チャレンジ判定","Ocena wyzwania","도전 심사"

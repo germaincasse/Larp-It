@@ -9,7 +9,7 @@ extends OsWindow
 const TIMER_LABELS := [
 	["write_time", "Writing topics"], ["intro_time", "Theme announcement"], ["research_time", "Research"],
 	["larper_window", "Larper gets their PC back"], ["talk_intro_time", "Next speaker announcement"],
-	["talk_time", "Talk"], ["vote_time", "Vote"], ["results_time", "Results"],
+	["talk_time", "Talk"], ["judge_time", "Challenge judging"], ["vote_time", "Vote"], ["results_time", "Results"],
 ]
 
 var _tab_row: HBoxContainer

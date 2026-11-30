@@ -1,0 +1,7 @@
+293 208 suspect 0.672
+152 173 fan 0.618
+458 208 speaker 0.779
+624 208 thrower 0.668
+757 209 suspect 0.614
+556 320 tomato 0.721
+519 253 tomato 0.744

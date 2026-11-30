@@ -1,0 +1,7 @@
+139 453 suspect 0.948
+-72 401 fan 0.895
+372 454 speaker 1.045
+605 453 thrower 0.945
+806 453 suspect 0.891
+506 608 tomato 0.993
+455 515 tomato 1.015

@@ -560,7 +560,7 @@ func _load_topics() -> void:
 
 ## Durees reglables (proprietes de GameRules, en secondes).
 const TIMER_RULES: PackedStringArray = ["write_time", "intro_time", "research_time", "larper_window", "talk_intro_time",
-	"talk_time", "vote_time", "results_time", "hack_global_cooldown"]
+	"talk_time", "judge_time", "vote_time", "results_time", "hack_global_cooldown"]
 const SETTINGS_PATH := "user://game_settings.cfg"
 
 

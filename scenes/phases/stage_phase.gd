@@ -858,7 +858,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if captured else Input.MOUSE_MODE_CAPTURED
 		_stop_drawing()
 		return
-	if event is InputEventMouseButton and event.pressed and not captured:
+	# Molette exclue : en bout de liste (parametres) elle remonte ici et refermait le menu.
+	if event is InputEventMouseButton and event.pressed and not captured and event.button_index < MOUSE_BUTTON_WHEEL_UP:
 		Input.mouse_mode = _grab_mode()
 		return
 	# Le clic droit sert a viser (action "aim") quand on tient de quoi viser ; Tab reste.
@@ -1497,4 +1498,5 @@ func _drop_logo(velocity: Vector3) -> void:
 
 ## Vitesse de marche : evenement de la roue, et plus lent en portant le logo.
 func _apply_walk_speed() -> void:
-	_walker.walk_speed = _base_walk_speed * TalkEvents.walk_scale(Game.is_local_speaker()) 			* (logo_walk_scale if _holding_logo else 1.0)
+	_walker.walk_speed = _base_walk_speed * TalkEvents.walk_scale(Game.is_local_speaker()) \
+			* (logo_walk_scale if _holding_logo else 1.0)

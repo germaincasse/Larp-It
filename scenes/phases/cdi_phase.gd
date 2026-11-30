@@ -301,8 +301,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	var in_control := captured or _grab_mode() != Input.MOUSE_MODE_CAPTURED
 	if event.is_action_pressed(&"toggle_mouse"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if captured else _grab_mode()
-	elif event is InputEventMouseButton and event.pressed and not in_control:
-		# Clic dans la salle (pas sur une fenetre, qui l'aurait garde) : on reprend la souris.
+	elif event is InputEventMouseButton and event.pressed and not in_control and event.button_index < MOUSE_BUTTON_WHEEL_UP:
+		# Clic dans la salle (pas sur une fenetre, qui l'aurait garde) : on reprend la souris. Pas la molette :
+		# en bout de liste (parametres) elle remonte jusqu'ici et refermait le menu.
 		Input.mouse_mode = _grab_mode()
 	elif event.is_action_pressed(&"talk_sit") and _can_sit():
 		_sit_down()
