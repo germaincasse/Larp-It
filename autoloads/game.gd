@@ -39,8 +39,10 @@ signal whiteboard_cleared
 signal player_moved(player_id: int, position: Vector3, yaw: float, pitch: float, seated: bool)
 ## Un autre joueur a deplace le meuble mobile numero `index` (MovableProp).
 signal prop_moved(index: int, place: Transform3D)
-## Un autre joueur a lance une video YouTube sur l'enceinte de l'open space ("" : coupee).
-signal speaker_switched(video_id: String)
+## Un autre joueur a coupe l'enceinte de l'open space.
+signal speaker_stopped
+## Un autre joueur fait jouer un MP3 a l'enceinte (salon prive), deja verifie (mp3_stream).
+signal speaker_mp3_received(stream: AudioStreamMP3)
 ## Point vise par l'orateur sur l'ecran geant (uv de 0 a 1).
 signal pointer_updated(uv: Vector2, is_visible: bool)
 ## Un autre joueur lance un objet (voir ThrowableDef) depuis `origin`, a la vitesse `velocity`.
@@ -74,6 +76,11 @@ const MAX_THROW_SPEED := 30.0
 const MIN_THROW_INTERVAL := 0.3
 ## Taille maximale d'une image d'ecran envoyee au larpeur, en octets.
 const MAX_SCREEN_BYTES := 160_000
+## MP3 de l'enceinte : taille maximale, et envoi par morceaux de MP3_CHUNK_BYTES toutes les
+## MP3_CHUNK_INTERVAL secondes (~300 Ko/s : la partie reste fluide pendant l'envoi).
+const MAX_MP3_BYTES := 8_000_000
+const MP3_CHUNK_BYTES := 32_000
+const MP3_CHUNK_INTERVAL := 0.1
 ## Cote maximale d'une image recue du reseau (ecran d'un joueur, image du sujet), en pixels.
 const MAX_IMAGE_SIDE := 2560
 ## Messages relayes par seconde au plus pour un meme joueur et une meme action (anti-flood).
@@ -152,6 +159,7 @@ var hack_global_ready_at := 0
 var hacked_players: Array = []
 ## (expert) ce que l'hote croit : vrai depuis qu'il nous a envoye un hack, jusqu'a ce qu'on lui dise le contraire.
 var _hack_busy_sent := false
+var _hacks_pending := 0  ## hacks recus dont le delai (rules.hack_delay_min..max) n'est pas fini
 
 # --- Etat prive de l'hote ---
 ## Role de test choisi dans le lobby. Ne compte que s'il y a des bots dans la partie.
@@ -185,6 +193,9 @@ var _stats: Dictionary = {}
 var _disabled_topics: Dictionary = {}
 var _default_cooldowns: Dictionary = {}  ## id du hack -> recharge d'origine (hack_catalog.tres)
 var _host_profanity_filter := true  ## (client) rules.profanity_filter de l'hote, recu par _rpc_config
+var _host_lobby_public := false  ## (client) salon ouvert au matchmaking, recu par _rpc_config
+var _mp3_upload := 0  ## numero de l'envoi de MP3 en cours (send_speaker_mp3) : un nouveau son l'interrompt
+var _mp3_parts: Dictionary = {}  ## id du joueur qui envoie -> debut de son MP3 recu (PackedByteArray)
 var _srv_relay_counts: Dictionary = {}  ## (hote) "id:action" -> [debut de la seconde (ms), messages]
 
 @onready var _image_fetcher: SubjectImageFetcher = SubjectImageFetcher.new()
@@ -210,7 +221,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	if phase == Phase.RESEARCH and not is_larper:
-		var busy := get_tree().get_first_node_in_group(&"active_hacks") != null
+		var busy := _hacks_pending > 0 or get_tree().get_first_node_in_group(&"active_hacks") != null
 		if busy != _hack_busy_sent:
 			_hack_busy_sent = busy
 			_req_hack_state.rpc_id(1, busy)
@@ -350,7 +361,7 @@ func host_continue() -> void:
 ## (hote) regle le nombre de manches depuis le lobby.
 func set_rounds(count: int) -> void:
 	if Net.is_host() and phase == Phase.LOBBY:
-		_rpc_config.rpc(clampi(count, 1, 10), rules.profanity_filter)
+		_rpc_config.rpc(clampi(count, 1, 10), rules.profanity_filter, is_lobby_public())
 
 
 ## (hote) choisit son role pour les prochaines manches, pour tester avec des bots.
@@ -414,9 +425,48 @@ func send_prop(index: int, place: Transform3D) -> void:
 	_req_prop.rpc_id(1, index, place)
 
 
-## Le joueur local lance une video YouTube (son identifiant) sur l'enceinte, ou la coupe ("").
-func send_speaker(video_id: String) -> void:
-	_req_speaker.rpc_id(1, video_id)
+## Le joueur local coupe l'enceinte, ici et chez les autres.
+func send_speaker_stop() -> void:
+	_mp3_upload += 1  # un MP3 en cours d'envoi s'arrete
+	_req_speaker_stop.rpc_id(1)
+
+
+## Le joueur local fait jouer un MP3 a l'enceinte (salons prives seulement, voir
+## is_lobby_public) : envoye par morceaux, sans saturer la connexion.
+func send_speaker_mp3(data: PackedByteArray) -> void:
+	_mp3_upload += 1
+	var upload := _mp3_upload
+	for offset in range(0, data.size(), MP3_CHUNK_BYTES):
+		if upload != _mp3_upload or not Net.is_active():
+			return  # un autre son a ete choisi, ou on a quitte la partie
+		var last := offset + MP3_CHUNK_BYTES >= data.size()
+		_req_speaker_mp3.rpc_id(1, offset, data.slice(offset, offset + MP3_CHUNK_BYTES), last)
+		await get_tree().create_timer(MP3_CHUNK_INTERVAL).timeout
+
+
+## Un MP3 lisible, ou null. Les octets viennent d'un autre joueur : on verifie l'en-tete
+## (ID3, ou synchro de trame MPEG) avant de le donner au decodeur.
+static func mp3_stream(data: PackedByteArray) -> AudioStreamMP3:
+	if data.size() < 4 or data.size() > MAX_MP3_BYTES:
+		return null
+	var id3 := data[0] == 0x49 and data[1] == 0x44 and data[2] == 0x33
+	var frame_sync := data[0] == 0xFF and (data[1] & 0xE0) == 0xE0
+	if not id3 and not frame_sync:
+		return null
+	var stream := AudioStreamMP3.load_from_buffer(data)
+	return stream if stream != null and stream.get_length() > 0.0 else null
+
+
+## Salon ouvert au matchmaking (Steam public). L'hote le sait, les autres l'apprennent par _rpc_config.
+func is_lobby_public() -> bool:
+	return SteamService.lobby_public if Net.is_host() else _host_lobby_public
+
+
+## (hote) ouvre le salon au matchmaking ou le reserve aux amis, et le dit a tous.
+func set_lobby_public(public: bool) -> void:
+	SteamService.set_lobby_public(public)
+	if Net.is_host():
+		_rpc_config.rpc(rounds_total, rules.profanity_filter, public)
 
 
 func send_pointer(uv: Vector2, is_visible: bool) -> void:
@@ -490,7 +540,7 @@ func post_chat(author: String, text: String, color: Color = Color.WHITE) -> void
 # =============================================================================
 
 func on_player_joined(id: int) -> void:
-	_rpc_config.rpc_id(id, rounds_total, rules.profanity_filter)
+	_rpc_config.rpc_id(id, rounds_total, rules.profanity_filter, is_lobby_public())
 
 
 func on_player_left(id: int) -> void:
@@ -524,8 +574,10 @@ func on_player_left(id: int) -> void:
 
 ## Tous les themes de la langue de l'hote (et de topics_custom.txt), sans aucun filtre.
 func topic_entries() -> Array:
-	# Sans sujets dans la langue de l'hote, toute la partie (sujets, recherche) passe en anglais.
-	content_lang = Profile.language if FileAccess.file_exists(TOPICS_PATH % Profile.language) else "en"
+	# Salon Steam : sa langue (celle choisie au matchmaking). Sans sujets dans cette langue,
+	# toute la partie (sujets, recherche) passe en anglais.
+	var lang := SteamService.lobby_lang if SteamService.lobby_id != 0 and not SteamService.lobby_lang.is_empty() else Profile.language
+	content_lang = lang if FileAccess.file_exists(TOPICS_PATH % lang) else "en"
 	var topics_path := TOPICS_PATH % content_lang
 	var entries: Array = []
 	if FileAccess.file_exists(topics_path):
@@ -605,7 +657,7 @@ func set_profanity_filter(enabled: bool, save: bool = true) -> void:
 	else:
 		config_changed.emit()
 	if Net.is_host():
-		_rpc_config.rpc(rounds_total, enabled)
+		_rpc_config.rpc(rounds_total, enabled, is_lobby_public())
 
 
 func set_hack_cooldown(hack_id: StringName, seconds: float) -> void:
@@ -1048,10 +1100,11 @@ func _relay(except_id: int, method: StringName, args: Array) -> void:
 # =============================================================================
 
 @rpc("authority", "call_local", "reliable")
-func _rpc_config(new_rounds: int, profanity_filter: bool) -> void:
+func _rpc_config(new_rounds: int, profanity_filter: bool, lobby_public: bool) -> void:
 	rounds_total = new_rounds
 	rules.rounds = new_rounds
 	_host_profanity_filter = profanity_filter
+	_host_lobby_public = lobby_public
 	config_changed.emit()
 
 
@@ -1139,7 +1192,11 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 @rpc("authority", "call_local", "reliable")
 func _rpc_hack(hack_id: String, hack_seed: int) -> void:
 	_hack_busy_sent = true  # l'hote nous compte deja comme hacke : _process le detrompera si rien ne s'affiche
-	hack_received.emit(StringName(hack_id), hack_seed)
+	_hacks_pending += 1
+	await get_tree().create_timer(randf_range(rules.hack_delay_min, maxf(rules.hack_delay_max, rules.hack_delay_min))).timeout
+	_hacks_pending -= 1
+	if phase == Phase.RESEARCH:
+		hack_received.emit(StringName(hack_id), hack_seed)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -1375,17 +1432,48 @@ func _rpc_prop(index: int, place: Transform3D) -> void:
 
 
 @rpc("any_peer", "call_local", "reliable")
-func _req_speaker(video_id: String) -> void:
+func _req_speaker_stop() -> void:
 	if not multiplayer.is_server():
 		return
 	var sender := _sender()
-	if Net.players.has(sender) and (video_id.is_empty() or YoutubePlayer.is_valid_id(video_id)):
-		_relay(sender, &"_rpc_speaker", [video_id])
+	# Salon public (des inconnus) : l'enceinte ne sert pas.
+	if Net.players.has(sender) and not is_lobby_public():
+		_relay(sender, &"_rpc_speaker_stop", [sender])
 
 
 @rpc("authority", "call_local", "reliable")
-func _rpc_speaker(video_id: String) -> void:
-	speaker_switched.emit(video_id)
+func _rpc_speaker_stop(from_id: int) -> void:
+	_mp3_parts.erase(from_id)  # son MP3 encore en route ne jouera pas
+	speaker_stopped.emit()
+
+
+## Morceau du MP3 que `sender` fait jouer a l enceinte. Refuse dans un salon public (des
+## inconnus) : la, l enceinte ne joue rien.
+@rpc("any_peer", "call_local", "reliable", 5)
+func _req_speaker_mp3(offset: int, part: PackedByteArray, last: bool) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	if not Net.players.has(sender) or is_lobby_public() or offset < 0 or offset + part.size() > MAX_MP3_BYTES:
+		return
+	_relay(sender, &"_rpc_speaker_mp3", [sender, offset, part, last])
+
+
+@rpc("authority", "call_local", "reliable", 5)
+func _rpc_speaker_mp3(from_id: int, offset: int, part: PackedByteArray, last: bool) -> void:
+	# Un morceau d'offset 0 commence un nouveau MP3 ; un trou dans la suite l'abandonne.
+	var data: PackedByteArray = PackedByteArray() if offset == 0 else _mp3_parts.get(from_id, PackedByteArray())
+	if data.size() != offset or offset + part.size() > MAX_MP3_BYTES:
+		_mp3_parts.erase(from_id)
+		return
+	data.append_array(part)
+	if not last:
+		_mp3_parts[from_id] = data
+		return
+	_mp3_parts.erase(from_id)
+	var stream := mp3_stream(data)
+	if stream != null:
+		speaker_mp3_received.emit(stream)
 
 
 @rpc("any_peer", "call_local", "unreliable_ordered", 2)

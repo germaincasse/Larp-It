@@ -108,6 +108,14 @@ func _ready() -> void:
 	_shouts.toggled.connect(Profile.set_crowd_shouts)
 
 
+## Allume le mode Twitch (carte du menu) et ouvre les parametres sur le champ de la chaine.
+func enable_twitch_mode() -> void:
+	_twitch_mode.button_pressed = true  # toggled : enregistre, montre le champ, partage la chaine
+	open()
+	_twitch.grab_focus.call_deferred()
+	(_twitch.find_parent("Scroll") as ScrollContainer).ensure_control_visible.call_deferred(_twitch)
+
+
 ## En partie, les autres joueurs lisent aussi cette chaine (Net la partage).
 func _on_twitch_entered(text: String) -> void:
 	Profile.set_twitch_channel(text)

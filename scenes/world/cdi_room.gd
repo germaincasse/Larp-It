@@ -8,8 +8,9 @@ extends Node3D
 ##   cdi_phase.gd. Dans les .glb, ce sont des objets a part (tools/blender/build_cdi_props.py).
 ## - Les modeles qui les portent (etageres, cuisine, table de ping-pong) ont une collision
 ##   taillee dans leur maillage : les objets tiennent dessus et on peut les y reposer.
-## - L'enceinte (Grab_Speaker) joue une video YouTube choisie en cliquant dessus
-##   (set_music, YoutubePlayer). Elle se tait quand on quitte la salle.
+## - L'enceinte (Grab_Speaker) joue, quand on clique dessus, un MP3 du joueur
+##   (set_music_mp3), dans un salon prive seulement.
+##   Elle se tait quand on quitte la salle.
 
 ## Masse des petits objets : kg par m3 de leur boite, bornee a MASS_MIN..MASS_MAX.
 const DENSITY := 250.0
@@ -18,8 +19,8 @@ const MASS_MAX := 8.0
 
 ## L'enceinte posee sur la table de ping-pong (null si absente).
 var speaker: MovableProp
-## Video YouTube que joue l'enceinte ("" : aucune).
-var video := ""
+
+var _mp3_player: AudioStreamPlayer3D
 
 
 func _ready() -> void:
@@ -36,23 +37,28 @@ func _ready() -> void:
 			mesh.create_trimesh_collision()
 
 
-func _exit_tree() -> void:
-	set_music("")
-
-
 func is_music_on() -> bool:
-	return not video.is_empty()
+	return _mp3_player != null and _mp3_player.playing
 
 
-## Joue la video YouTube `video_id` sur l'enceinte, ou la coupe ("").
-func set_music(video_id: String) -> void:
-	if video_id == video:
+## Coupe l'enceinte.
+func stop_music() -> void:
+	if _mp3_player != null:
+		_mp3_player.stop()
+
+
+## Joue un MP3 (salon prive, voir Game.send_speaker_mp3) depuis l'enceinte : le son vient d'elle.
+func set_music_mp3(stream: AudioStreamMP3) -> void:
+	stop_music()
+	if speaker == null or Args.has("no-music"):
 		return
-	video = video_id
-	if video.is_empty():
-		YoutubePlayer.stop()
-	else:
-		YoutubePlayer.play(video)
+	if _mp3_player == null:
+		_mp3_player = AudioStreamPlayer3D.new()
+		_mp3_player.bus = Sfx.MUSIC_BUS
+		_mp3_player.unit_size = 8.0
+		speaker.add_child(_mp3_player)
+	_mp3_player.stream = stream
+	_mp3_player.play()
 
 ## Meuble de l'open space qui devient mobile : sa boite quitte le decor fixe (Collision).
 func _make_furniture_movable(node_name: String, weight: float, pickable: bool) -> void:

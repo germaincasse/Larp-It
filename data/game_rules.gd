@@ -7,7 +7,7 @@ extends Resource
 ## Nombre de manches d'une partie.
 @export_range(1, 10) var rounds: int = 3
 ## Nombre minimum de joueurs pour lancer.
-@export_range(2, 8) var min_players: int = 2
+@export_range(2, 8) var min_players: int = 3
 ## Avant chaque manche, chacun ecrit un sujet, donne au hasard a un autre joueur.
 ## Mode normal ; decoche = "Expert Mode" (sujets tires dans la liste des themes).
 @export var player_topics: bool = true
@@ -56,3 +56,7 @@ extends Resource
 @export_group("Hacks")
 ## Delai impose au larpeur entre deux hacks, quel que soit le hack.
 @export var hack_global_cooldown: float = 4.0
+## Le hack se declenche chez la victime apres un delai tire entre ces bornes (secondes) :
+## elle ne peut pas relier l'effet a ce que faisait le larpeur a cet instant.
+@export var hack_delay_min: float = 1.0
+@export var hack_delay_max: float = 6.0

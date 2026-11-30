@@ -38,6 +38,7 @@ var players: Dictionary = {}
 var connecting := false
 
 var _connect_time_left := 0.0
+var _match_lang := ""  ## langue choisie pour le matchmaking (find_match)
 ## (hote) pairs connectes mais pas (ou plus) admis -> instant (ms) ou on les deconnecte.
 var _kick_at: Dictionary = {}
 var _verifying: Dictionary = {}  ## (hote) pairs dont on verifie le compte Steam (_register)
@@ -174,13 +175,15 @@ func host_steam() -> void:
 	SteamService.create_lobby()
 
 
-## Matchmaking : rejoint un salon public au hasard, ou en cree un s'il n'y en a aucun.
-func find_match() -> void:
+## Matchmaking : rejoint un salon public de la langue `lang` au hasard, ou en cree un s'il
+## n'y en a aucun.
+func find_match(lang: String) -> void:
 	leave()
 	transport = Transport.STEAM
 	connecting = true
 	_connect_time_left = CONNECT_TIMEOUT
-	SteamService.find_public_lobby()
+	_match_lang = lang
+	SteamService.find_public_lobby(lang)
 
 
 func join_steam(lobby_id: int) -> void:
@@ -258,7 +261,7 @@ func _on_steam_lobby_search_done(found_lobby_id: int) -> void:
 		return
 	# Personne n'attend : on ouvre un salon public, filtre de gros mots actif (sans l'enregistrer).
 	Game.set_profanity_filter(true, false)
-	SteamService.create_lobby(true)
+	SteamService.create_lobby(true, _match_lang)
 
 
 func _on_steam_lobby_failed(reason: String) -> void:

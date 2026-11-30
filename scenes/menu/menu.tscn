@@ -20,6 +20,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/heart.svg" id="19_credits"]
 [ext_resource type="PackedScene" path="res://scenes/menu/hats_window.tscn" id="20_hats_window"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/globe.svg" id="21_match"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/video.svg" id="22_twitch"]
 
 [sub_resource type="StyleBoxFlat" id="card"]
 content_margin_left = 36.0
@@ -196,6 +197,54 @@ theme_override_font_sizes/font_size = 34
 text = "Don't get caught larping."
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="TwitchCard" type="MarginContainer" parent="Center/Left"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(654, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_constants/margin_top = 36
+
+[node name="Panel" type="PanelContainer" parent="Center/Left/TwitchCard"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("bar_tile")
+
+[node name="Row" type="HBoxContainer" parent="Center/Left/TwitchCard/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Icon" type="TextureRect" parent="Center/Left/TwitchCard/Panel/Row"]
+self_modulate = Color(0.69, 0.51, 1, 1)
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("22_twitch")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="Center/Left/TwitchCard/Panel/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Title" type="Label" parent="Center/Left/TwitchCard/Panel/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"MediumWhite"
+theme_override_font_sizes/font_size = 22
+text = "Streaming on Twitch?"
+
+[node name="Body" type="Label" parent="Center/Left/TwitchCard/Panel/Row/Text"]
+layout_mode = 2
+theme_type_variation = &"HudSmall"
+text = "Turn on Twitch mode. Every player can add their own channel: all your chats fill the same audience in game, a multi-stream crowd."
+autowrap_mode = 3
+
+[node name="TwitchButton" type="Button" parent="Center/Left/TwitchCard/Panel/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"PrimaryButton"
+text = "Enable"
 
 [node name="Card" type="PanelContainer" parent="Center"]
 layout_mode = 2
@@ -503,6 +552,33 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 text = "Join"
+
+[node name="MatchWindow" parent="." instance=ExtResource("3_window")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 560.0
+offset_top = 260.0
+offset_right = 760.0
+offset_bottom = 360.0
+title = "Find a match"
+icon = ExtResource("21_match")
+resizable = false
+
+[node name="VBox" type="VBoxContainer" parent="MatchWindow/VBox/Content" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="MatchHint" type="Label" parent="MatchWindow/VBox/Content/VBox"]
+layout_mode = 2
+text = "Pick the language of the game. Everyone in the lobby plays in it."
+horizontal_alignment = 1
+
+[node name="MatchLanguages" type="GridContainer" parent="MatchWindow/VBox/Content/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 2
 
 [node name="HelpButton" type="Button" parent="."]
 unique_name_in_owner = true

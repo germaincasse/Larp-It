@@ -69,10 +69,11 @@ var _props: Array[MovableProp] = []
 ## rapport au regard (il tourne avec le joueur).
 var _held: MovableProp
 var _held_basis := Basis.IDENTITY
-## Petite fenetre ou l'on colle le lien YouTube de l'enceinte.
+## Petite fenetre de l'enceinte : choisir un MP3, ou la couper.
 var _link_dialog := PanelContainer.new()
-var _link_edit := LineEdit.new()
 var _link_stop := Button.new()
+var _mp3_button := Button.new()
+var _mp3_picker := FileDialog.new()
 
 @onready var _room: CdiRoom = %Room
 @onready var _camera: Camera3D = %Camera
@@ -114,7 +115,8 @@ func _ready() -> void:
 	Game.prop_moved.connect(func(index: int, place: Transform3D) -> void:
 		if index < _props.size() and is_instance_valid(_props[index]):
 			_props[index].follow(place))
-	Game.speaker_switched.connect(_room.set_music)
+	Game.speaker_stopped.connect(_room.stop_music)
+	Game.speaker_mp3_received.connect(_room.set_music_mp3)
 	_build_link_dialog()
 	(%MoveKeysLabel as Label).text = TalkHud.move_keys_label()
 	for slot in Net.MAX_PLAYERS:
@@ -316,7 +318,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _held != null:
 			_drop(_walker.velocity - _camera.global_basis.z * throw_speed)
 			Sfx.play("throw_whoosh", -6.0)
-		elif _room.speaker != null and _aimed_prop() == _room.speaker:
+		elif _speaker_usable() and _aimed_prop() == _room.speaker:
 			_open_link_dialog()
 
 
@@ -340,7 +342,7 @@ func _process(delta: float) -> void:
 	_sit_pill.visible = _can_sit()
 	var aimed := _aimed_prop() if _held == null else null
 	_grab_pill.visible = _held != null or (aimed != null and aimed.pickable)
-	_use_pill.visible = _held != null or (aimed != null and aimed == _room.speaker)
+	_use_pill.visible = _held != null or (aimed != null and aimed == _room.speaker and _speaker_usable())
 	_use_icon.texture = THROW_ICON if _held != null else MUSIC_ICON
 	_play_steps(delta)
 	_update_remote_avatars(delta)
@@ -579,7 +581,7 @@ func _drop(velocity: Vector3) -> void:
 	_held = null
 
 
-# --- Enceinte : un lien YouTube joue chez tout le monde ---------------------------
+# --- Enceinte : un MP3 joue chez tout le monde (salon prive) ----------------------
 
 func _build_link_dialog() -> void:
 	_link_dialog.theme = OS_THEME
@@ -590,55 +592,64 @@ func _build_link_dialog() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 12)
 	_link_dialog.add_child(box)
-	_link_edit.placeholder_text = "Paste a YouTube link"
-	_link_edit.text_submitted.connect(func(_text: String) -> void: _submit_link())
-	box.add_child(_link_edit)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_END
 	box.add_child(row)
 	_link_stop.text = "Stop"
-	_link_stop.pressed.connect(func() -> void: _set_speaker(""))
+	_link_stop.pressed.connect(_stop_speaker)
 	row.add_child(_link_stop)
 	var cancel := Button.new()
 	cancel.text = "Cancel"
 	cancel.pressed.connect(_close_link_dialog)
 	row.add_child(cancel)
-	var play := Button.new()
-	play.text = "Play"
-	play.theme_type_variation = &"PrimaryButton"
-	play.pressed.connect(_submit_link)
-	row.add_child(play)
+	_mp3_button.text = tr("Choose an MP3 (%d MB max)") % roundi(Game.MAX_MP3_BYTES / 1_000_000.0)
+	_mp3_button.theme_type_variation = &"PrimaryButton"
+	_mp3_button.pressed.connect(_mp3_picker.popup_centered)
+	row.add_child(_mp3_button)
+	_mp3_picker.use_native_dialog = true
+	_mp3_picker.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	_mp3_picker.access = FileDialog.ACCESS_FILESYSTEM
+	_mp3_picker.filters = PackedStringArray(["*.mp3 ; MP3"])
+	_mp3_picker.file_selected.connect(_play_mp3_file)
+	_link_dialog.add_child(_mp3_picker)
 	_link_dialog.hide()
 	$UI.add_child(_link_dialog)
 
 
 func _open_link_dialog() -> void:
-	_link_edit.text = ""
 	_link_stop.visible = _room.is_music_on()
 	_link_dialog.show()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_link_edit.grab_focus()
 	Sfx.play("ui_click")
 
 
 func _close_link_dialog() -> void:
 	_link_dialog.hide()
-	_link_edit.release_focus()
 	Input.mouse_mode = _grab_mode()
 
 
-func _submit_link() -> void:
-	var video_id := YoutubePlayer.parse_link(_link_edit.text)
-	if video_id.is_empty():
-		Sfx.play("ui_error")
+## L'enceinte sert seulement dans un salon prive (entre amis) : pas de son d'inconnus.
+func _speaker_usable() -> bool:
+	return _room.speaker != null and not Game.is_lobby_public()
+
+
+## Fichier choisi (salon prive) : il joue ici tout de suite, chez les autres une fois recu.
+func _play_mp3_file(path: String) -> void:
+	var data := FileAccess.get_file_as_bytes(path)
+	var stream := Game.mp3_stream(data)
+	if stream == null:
+		Sfx.play("ui_error")  # pas un MP3, ou trop gros
 		return
-	_set_speaker(video_id)
+	_room.set_music_mp3(stream)
+	Game.send_speaker_mp3(data)
+	Sfx.play("ui_click")
+	_close_link_dialog()
 
 
-## Lance (ou coupe, "") la video sur l'enceinte, ici et chez les autres.
-func _set_speaker(video_id: String) -> void:
-	_room.set_music(video_id)
-	Game.send_speaker(video_id)
+## Coupe l'enceinte, ici et chez les autres.
+func _stop_speaker() -> void:
+	_room.stop_music()
+	Game.send_speaker_stop()
 	Sfx.play("ui_click")
 	_close_link_dialog()
 

@@ -24,7 +24,7 @@ jumpscare) fournies par Commons, sans retouche.
 
 Utilisation :
 - `pate_*`, `louche_*`, `chat_*`, `dahu_*` : cases du hack Captcha.
-- `pate_croute.jpg` : le pâté à cliquer du hack Pâté Clicker.
+- `pate.png` : le pâté à cliquer du hack Pâté Clicker (fourni par l'équipe, fond transparent ; source à préciser).
 - `pate_terrine_campagne.jpg`, `chat_gris.jpg` : aussi deux pubs du hack Popups.
 - `chat_yeux_bleus.jpg` : le chat qui tourne (hack Chat qui tourne).
 - `jumpscare_goya_soupe.jpg` : l'image du hack Jumpscare.

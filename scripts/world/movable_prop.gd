@@ -8,6 +8,9 @@ extends RigidBody3D
 ## suivent sans le simuler (gele, cinematique : on bute toujours dessus). Le toucher chez
 ## soi en reprend la main. La scene donne a chacun son numero (`index`, le meme chez tous)
 ## et lui passe ce qu'elle recoit (follow).
+##
+## Tenu en main, il reste simule (sans gravite) et rejoint la main par sa vitesse : il bute
+## sur les murs et les meubles au lieu de passer au travers.
 
 ## Calque de collision des meubles mobiles : les corps qui marchent et les objets lances les
 ## voient (masque), les pantins (ragdolls) non, pour qu'un pantin ne les deplace pas chez
@@ -20,11 +23,16 @@ const FOLLOW_TIMEOUT := 600
 const PUSH_HOLD := 300
 ## Tombe sous cette hauteur (sorti de la salle) : il revient a sa place de depart.
 const FALL_LIMIT := -3.0
+## Vitesse maximale (m/s) a laquelle un objet tenu rattrape la main.
+const HOLD_MAX_SPEED := 12.0
+## Position de repos envoyee tant de fois (messages non fiables : un seul pourrait se perdre,
+## et les autres garderaient l'objet ailleurs).
+const REST_SENDS := 3
 
 var index := -1
 ## Petit objet qu'on peut prendre en main et lancer.
 var pickable := false
-## Tenu en main par le joueur local : il suit `_target` sans etre simule.
+## Tenu en main par le joueur local : il rejoint `_target` par sa vitesse (voir _steer_to_target).
 var held := false
 ## Vivacite avec laquelle il suit la main quand on le tient (bas = lourd, il traine).
 var hold_follow := 30.0
@@ -34,6 +42,7 @@ var _pushed_at := -100_000
 var _heard_at := -100_000
 var _target := Transform3D.IDENTITY
 var _send_timer := 0.0
+var _rest_sends_left := 0
 var _start := Transform3D.IDENTITY
 
 
@@ -59,6 +68,15 @@ func _init() -> void:
 	collision_mask = 1 | LAYER
 	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	can_sleep = true
+	# Un meuble que notre objet percute bouge chez nous : on le mene aussi, sinon chacun
+	# le verrait ailleurs.
+	contact_monitor = true
+	max_contacts_reported = 4
+	body_entered.connect(func(body: Node) -> void:
+		var other := body as MovableProp
+		# Gele (il suit un autre joueur) : il ne bouge pas chez nous, rien a faire.
+		if _leading and other != null and not other._leading and not other.freeze:
+			other._take_lead())
 
 
 func _ready() -> void:
@@ -78,7 +96,8 @@ func push(impulse: Vector3, at: Vector3) -> void:
 func hold(place: Transform3D) -> void:
 	if not held:
 		held = true
-		freeze = true
+		freeze = false
+		gravity_scale = 0.0
 	_take_lead()
 	_target = place
 
@@ -87,6 +106,7 @@ func hold(place: Transform3D) -> void:
 func release(velocity: Vector3) -> void:
 	held = false
 	freeze = false
+	gravity_scale = 1.0
 	_take_lead()
 	linear_velocity = velocity
 	angular_velocity = Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * velocity.length() * 0.4
@@ -104,17 +124,19 @@ func follow(place: Transform3D) -> void:
 
 func _take_lead() -> void:
 	_leading = true
+	_rest_sends_left = REST_SENDS
 	_pushed_at = Time.get_ticks_msec()
 
 
 func _physics_process(delta: float) -> void:
-	if freeze:
-		global_transform = global_transform.interpolate_with(_target, 1.0 - exp(-(hold_follow if held else 15.0) * delta))
-		if not held and Time.get_ticks_msec() - _heard_at > FOLLOW_TIMEOUT:
+	if held:
+		_steer_to_target()
+	elif freeze:
+		global_transform = global_transform.interpolate_with(_target, 1.0 - exp(-15.0 * delta))
+		if Time.get_ticks_msec() - _heard_at > FOLLOW_TIMEOUT:
 			global_transform = _target
 			freeze = false
-		if not held:
-			return
+		return
 	elif global_position.y < FALL_LIMIT:
 		global_transform = _start
 		linear_velocity = Vector3.ZERO
@@ -126,6 +148,18 @@ func _physics_process(delta: float) -> void:
 		return
 	_send_timer = SEND_INTERVAL
 	Game.send_prop(index, global_transform)
-	# Immobile : sa derniere position est partie, on arrete de mener.
+	# Immobile : sa position de repos est partie (REST_SENDS fois), on arrete de mener.
 	if sleeping and not held:
-		_leading = false
+		_rest_sends_left -= 1
+		if _rest_sends_left <= 0:
+			_leading = false
+
+
+## Objet tenu : vitesses qui l'amenent vers `_target` (meme vivacite que l'ancien suivi
+## direct), le moteur physique l'arrete contre ce qu'il touche.
+func _steer_to_target() -> void:
+	linear_velocity = ((_target.origin - global_position) * hold_follow).limit_length(HOLD_MAX_SPEED)
+	var turn := (_target.basis.orthonormalized() * global_basis.orthonormalized().inverse()).get_rotation_quaternion()
+	if turn.w < 0.0:
+		turn = -turn  # le plus court chemin
+	angular_velocity = turn.get_axis() * turn.get_angle() * minf(hold_follow, 20.0)

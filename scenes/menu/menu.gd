@@ -17,6 +17,9 @@ extends Control
 @onready var _settings: Button = %SettingsButton
 @onready var _settings_window: SettingsWindow = %SettingsWindow
 @onready var _status: Label = %StatusLabel
+@onready var _twitch_card: Control = %TwitchCard
+@onready var _match_window: OsWindow = %MatchWindow
+@onready var _match_languages: GridContainer = %MatchLanguages
 @onready var _friends_window: OsWindow = %FriendsWindow
 @onready var _friends_list: ItemList = %FriendsList
 @onready var _friends_join: Button = %FriendsJoinButton
@@ -37,6 +40,8 @@ extends Control
 @onready var _credits_text: RichTextLabel = %CreditsText
 
 const _GREY := Color(0.55, 0.55, 0.62)
+## Drapeau de chaque langue (Profile.LANGUAGES), pour le choix du salon au matchmaking.
+const FLAG_PATH := "res://assets/icons/flags/%s.svg"
 ## Etat Steam (SteamService.get_persona_state) -> texte et couleur de la pastille.
 const _PERSONA_STATES := {
 	1: ["Online", Color(0.3, 0.85, 0.45)],
@@ -54,6 +59,14 @@ func _ready() -> void:
 	SteamService.request_avatar(SteamService.steam_id)
 	_refresh_island()
 	_matchmaking.pressed.connect(_on_matchmaking)
+	_fill_match_languages()
+	# Carte "Twitch" : cachee une fois le mode Twitch allume (il se coupe dans les parametres).
+	_twitch_card.visible = not Profile.twitch_mode
+	%TwitchButton.pressed.connect(func() -> void:
+		Sfx.play("ui_click")
+		_settings_window.enable_twitch_mode()
+		_twitch_card.hide())
+	_settings_window.closed.connect(func() -> void: _twitch_card.visible = not Profile.twitch_mode)
 	_host_steam.pressed.connect(_on_host_steam)
 	_join_friend.pressed.connect(_open_friends)
 	_host_local.pressed.connect(_on_host_local)
@@ -132,9 +145,30 @@ func _on_language_changed() -> void:
 	_refresh_island()
 
 
+## "Trouver une partie" : on choisit d'abord la langue du salon (un drapeau par langue).
 func _on_matchmaking() -> void:
 	Sfx.play("ui_click")
-	Net.find_match()  # _process affiche "Connecting..." pendant la recherche
+	_match_window.open()
+	var own := _match_languages.get_child(maxi(Profile.LANGUAGES.find(Profile.language), 0)) as Button
+	own.grab_focus.call_deferred()
+
+
+func _fill_match_languages() -> void:
+	for code in Profile.LANGUAGES:
+		var button := Button.new()
+		button.text = str(SettingsWindow.LANGUAGE_NAMES.get(code, code))
+		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # chaque langue ecrite dans sa langue
+		button.icon = load(FLAG_PATH % code)
+		button.expand_icon = true
+		button.custom_minimum_size = Vector2(360, 64)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.add_theme_constant_override("icon_max_width", 60)
+		button.pressed.connect(func() -> void:
+			Sfx.play("ui_click")
+			_match_window.close()
+			Net.find_match(code))  # _process affiche "Connecting..." pendant la recherche
+		_match_languages.add_child(button)
 
 
 func _on_host_steam() -> void:

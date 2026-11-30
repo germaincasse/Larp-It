@@ -1,7 +1,9 @@
 extends HackEffect
-## Hack "Gravite" (hack de page) : tous les blocs de la page web (titre, paragraphes,
-## resultats de recherche) tombent les uns apres les autres et s'entassent de travers
-## en bas de la zone de page. On peut encore lire... en penchant la tete.
+## Hack "Gravite" (hack de page) : toute la page web (en-tete, titre, paragraphes, images,
+## resultats de recherche, pied de page) tombe bloc apres bloc et s'entasse de travers en
+## bas de la zone de page. On peut encore lire... en penchant la tete.
+## Les blocs qui apparaissent apres coup (images chargees en arriere-plan) tombent a leur
+## tour sur le tas : la page reste par terre tant que le hack est la.
 ## Quand la victime quitte la page, tout est remis en place ; si elle revient, ca
 ## retombe.
 ##
@@ -25,48 +27,83 @@ extends HackEffect
 @export_range(0.1, 1.0) var max_pile_ratio: float = 0.65
 ## Rebond a l'atterrissage (0 = aucun, 1 = rebond parfait).
 @export_range(0.0, 0.9) var bounce: float = 0.25
+## Tous les combien (secondes) on regarde si de nouveaux blocs sont apparus.
+@export var scan_interval: float = 0.25
 
 ## Un element par bloc : { block, delay, fallen, speed, landed, target, tilt }
 var _falling: Array[Dictionary] = []
 var _time := 0.0
+var _scan_left := 0.0
+## Haut du tas (y global) : le prochain bloc s'y pose.
+var _cursor := 0.0
+## Tassement du tas, calcule une fois au depart (voir _start).
+var _squeeze := 1.0
 
 
 func _start() -> void:
-	var blocks := browser.get_page_blocks()
+	var blocks := _page_blocks()
 	# Les blocs du bas de la page tombent en premier : ils se retrouvent sous le tas.
 	blocks.sort_custom(func(a: Control, b: Control) -> bool:
 		return a.global_position.y > b.global_position.y)
 	var area := page_area_rect()
-	var count := blocks.size()
-	if count == 0:
-		return
+	_cursor = area.end.y
 	var steps := 0.0
 	for block in blocks:
-		steps += maxf(block.size.y * (1.0 - pile_overlap), min_visible_height)
+		steps += _step(block)
 	# Si le tas est trop haut, on le tasse : il doit rester en bas de la page.
-	var squeeze := minf(1.0, area.size.y * max_pile_ratio / maxf(steps, 1.0))
-	var cursor := area.end.y
-	for i in count:
-		var block := blocks[i]
-		var width_factor := clampf(390.0 / maxf(block.size.x, 1.0), 0.25, 1.0)
-		var tilt := deg_to_rad(rng.randf_range(-max_tilt_degrees, max_tilt_degrees) * width_factor)
-		var free_x := maxf(area.size.x - block.size.x, 0.0)
-		var center_x := area.position.x + block.size.x / 2.0 + free_x * rng.randf()
-		# Les blocs plus larges que la page sont simplement decales de cote.
-		if free_x <= 0.0:
-			center_x = area.get_center().x + rng.randf_range(-90.0, 90.0)
-		var center_y := cursor - block.size.y / 2.0
-		cursor -= maxf(block.size.y * (1.0 - pile_overlap), min_visible_height) * squeeze
-		block.offset_transform_enabled = true
-		_falling.append({
-			"block": block,
-			"delay": rng.randf_range(0.0, max_start_delay) + i * 0.04,
-			"fallen": 0.0,
-			"speed": 0.0,
-			"landed": false,
-			"target": Vector2(center_x, center_y),
-			"tilt": tilt,
-		})
+	_squeeze = minf(1.0, area.size.y * max_pile_ratio / maxf(steps, 1.0))
+	for i in blocks.size():
+		_drop(blocks[i], rng.randf_range(0.0, max_start_delay) + i * 0.04)
+
+
+## Toute la page : les blocs de contenu (Browser.get_page_blocks) et les autres morceaux
+## visibles de la page (en-tete, recherche, pied de page), sans leurs conteneurs.
+func _page_blocks() -> Array[Control]:
+	var blocks := browser.get_page_blocks()
+	for child in browser.get_active_page().get_children():
+		var part := child as Control
+		if part == null or not part.visible or blocks.has(part):
+			continue
+		# Conteneur de blocs (meme si ses images chargent encore) : ses blocs tombent, pas lui.
+		if blocks.any(func(block: Control) -> bool: return part.is_ancestor_of(block)) \
+				or not part.find_children("*", "PageBlock", true, false).is_empty():
+			continue
+		blocks.append(part)
+	# Pas encore mis en page (taille nulle) : il sera pris a un prochain passage.
+	var laid_out: Array[Control] = []
+	for block in blocks:
+		if block.size.y > 0.0:
+			laid_out.append(block)
+	return laid_out
+
+
+func _step(block: Control) -> float:
+	return maxf(block.size.y * (1.0 - pile_overlap), min_visible_height)
+
+
+## Fait tomber `block` sur le haut du tas, apres `delay` secondes.
+func _drop(block: Control, delay: float) -> void:
+	var area := page_area_rect()
+	var width_factor := clampf(390.0 / maxf(block.size.x, 1.0), 0.25, 1.0)
+	var tilt := deg_to_rad(rng.randf_range(-max_tilt_degrees, max_tilt_degrees) * width_factor)
+	var free_x := maxf(area.size.x - block.size.x, 0.0)
+	var center_x := area.position.x + block.size.x / 2.0 + free_x * rng.randf()
+	# Les blocs plus larges que la page sont simplement decales de cote.
+	if free_x <= 0.0:
+		center_x = area.get_center().x + rng.randf_range(-90.0, 90.0)
+	# Le tas ne monte pas plus haut que le haut de la page, meme avec des blocs ajoutes.
+	var center_y := maxf(_cursor - block.size.y / 2.0, area.position.y + block.size.y / 2.0)
+	_cursor = maxf(_cursor - _step(block) * _squeeze, area.position.y + min_visible_height)
+	block.offset_transform_enabled = true
+	_falling.append({
+		"block": block,
+		"delay": _time + delay,
+		"fallen": 0.0,
+		"speed": 0.0,
+		"landed": false,
+		"target": Vector2(center_x, center_y),
+		"tilt": tilt,
+	})
 
 
 ## La zone de page visible, en coordonnees globales.
@@ -79,6 +116,10 @@ func _process(delta: float) -> void:
 	if is_queued_for_deletion():
 		return
 	_time += delta
+	_scan_left -= delta
+	if _scan_left <= 0.0:
+		_scan_left = scan_interval
+		_drop_new_blocks()
 	for entry in _falling:
 		if not is_instance_valid(entry["block"]):
 			continue
@@ -111,6 +152,17 @@ func _process(delta: float) -> void:
 		var offset_x := (target.x - layout_center.x) * progress
 		block.offset_transform_position = Vector2(offset_x, offset_y)
 		block.offset_transform_rotation = float(entry["tilt"]) * progress
+
+
+## Les blocs apparus depuis le debut (images arrivees, page affichee apres chargement)
+## tombent a leur tour.
+func _drop_new_blocks() -> void:
+	var known: Dictionary = {}
+	for entry in _falling:
+		known[entry["block"]] = true
+	for block in _page_blocks():
+		if not known.has(block):
+			_drop(block, rng.randf_range(0.0, 0.3))
 
 
 func _layout_center(block: Control) -> Vector2:

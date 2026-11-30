@@ -95,6 +95,9 @@ albedo_color = Color(0.23, 0.43, 0.85, 1)
 [sub_resource type="BoxShape3D" id="box_Floor"]
 size = Vector3(16, 0.2, 13)
 
+[sub_resource type="BoxShape3D" id="box_Ceiling"]
+size = Vector3(16, 0.4, 13)
+
 [sub_resource type="BoxShape3D" id="box_WallBack"]
 size = Vector3(16, 4, 0.2)
 
@@ -453,6 +456,10 @@ fov = 68.0
 [node name="Floor" type="CollisionShape3D" parent="Collision" unique_id=1938471202]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
 shape = SubResource("box_Floor")
+
+[node name="Ceiling" type="CollisionShape3D" parent="Collision" unique_id=1938471218]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 0)
+shape = SubResource("box_Ceiling")
 
 [node name="WallBack" type="CollisionShape3D" parent="Collision" unique_id=1938471203]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -5.6)

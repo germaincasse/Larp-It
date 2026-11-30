@@ -1105,7 +1105,11 @@ func _on_projectile_landed(projectile: Projectile, avatar: Avatar, on_head: bool
 			Game.add_stat(avatar.player_id, "speaker_hits")
 	# Qui est touche tombe un moment (chaque machine voit le meme objet le toucher).
 	if avatar != null and not avatar.is_ragdoll():
-		avatar.set_ragdoll(true, (avatar.global_position - projectile.global_position).normalized() * 4.0)
+		var knock := (avatar.global_position - projectile.global_position).normalized() * 4.0
+		avatar.set_ragdoll(true, knock)
+		# Renverse, on lache ce qu'on porte : il part dans le sens du coup.
+		if avatar == _avatar_of(Net.local_id()):
+			_drop_logo(knock + Vector3.UP * 2.0)
 		get_tree().create_timer(TalkEvents.RAGDOLL_TIME).timeout.connect(func() -> void:
 			if is_instance_valid(avatar):
 				avatar.set_ragdoll(false))
@@ -1463,6 +1467,9 @@ func _aiming_logo() -> bool:
 
 
 func _grab_logo() -> void:
+	var me := _avatar_of(Net.local_id())
+	if me != null and me.is_ragdoll():
+		return  # renverse : on ne ramasse rien
 	_holding_logo = true
 	_logo_basis = Basis(Vector3.UP, _walker.yaw).inverse() * _logo.global_basis.orthonormalized()
 	_logo.add_collision_exception_with(_walker)

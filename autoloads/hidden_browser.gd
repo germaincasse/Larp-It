@@ -506,10 +506,3 @@ func _write_text(path: String, text: String) -> void:
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file != null:
 		file.store_string(text)
-
-
-
-## Chemin du navigateur Chromium installe sur le PC ("" s'il n'y en a pas). Sert aussi a
-## l'enceinte (YoutubePlayer), qui lance sa propre fenetre.
-func browser_path() -> String:
-	return _find_browser()

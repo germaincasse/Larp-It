@@ -39,6 +39,16 @@ func _process(_delta: float) -> bool:
 	assert(net.clean_name("x".repeat(50)).length() == 20)
 	assert(net.clean_name("Zoë 李") == "Zoë 李")
 
+	# MP3 de l'enceinte : octets quelconques, vide, en-tete seul, trop gros -> refuses sans planter.
+	assert(game.mp3_stream(PackedByteArray()) == null)
+	assert(game.mp3_stream("not an mp3 at all".to_utf8_buffer()) == null)
+	assert(game.mp3_stream(PackedByteArray([0x49, 0x44, 0x33, 0x04, 0, 0, 0, 0, 0, 0])) == null)
+	var huge := PackedByteArray()
+	huge.resize(game.MAX_MP3_BYTES + 1)
+	huge[0] = 0xFF
+	huge[1] = 0xFB
+	assert(game.mp3_stream(huge) == null)
+
 	# Anti-flood : au-dela de la limite par seconde, les messages sont refuses.
 	var flooded := 0
 	for i in 200:

@@ -108,7 +108,7 @@ func _fill() -> void:
 	public_lobby.disabled = Net.transport != Net.Transport.STEAM
 	# Un salon public est ouvert a des inconnus : le filtre s'active avec (decochable ensuite).
 	public_lobby.toggled.connect(func(on: bool) -> void:
-		SteamService.set_lobby_public(on)
+		Game.set_lobby_public(on)
 		if on and not filter.button_pressed:
 			filter.set_pressed_no_signal(true)
 			Game.set_profanity_filter(true, false))

@@ -8,8 +8,8 @@ extends Node
 ##   hote   : create_lobby() -> signal lobby_created -> Net cree le SteamMultiplayerPeer
 ##   invite : invitation acceptee -> signal join_requested -> Net appelle join_lobby()
 ##            -> signal lobby_joined -> Net cree le peer client vers le proprietaire du lobby
-##   matchmaking : find_public_lobby() -> signal lobby_search_done -> Net rejoint ce salon,
-##            ou en cree un public s'il n'y en a aucun
+##   matchmaking : find_public_lobby(langue) -> signal lobby_search_done -> Net rejoint ce
+##            salon, ou en cree un public dans cette langue s'il n'y en a aucun
 
 signal lobby_created(lobby_id: int)
 signal lobby_joined(lobby_id: int, owner_steam_id: int)
@@ -29,7 +29,7 @@ const GAME_TAG := "larp_it"
 const MAX_MEMBERS := 8
 ## Version du protocole reseau : le matchmaking ne melange pas deux versions du jeu.
 ## A augmenter quand les RPC changent.
-const NET_VERSION := "1"
+const NET_VERSION := "2"
 
 const _LOBBY_TYPE_FRIENDS_ONLY := 1
 const _LOBBY_TYPE_PUBLIC := 2
@@ -45,6 +45,9 @@ var persona_name := ""
 var lobby_id := 0
 ## Le salon est public (ouvert au matchmaking), sinon reserve aux amis.
 var lobby_public := false
+## Langue du salon (donnee "lang" du lobby, filtre du matchmaking) : celle choisie en cherchant
+## une partie, sinon celle du jeu de l hote. La partie (sujets, recherche) se joue dans cette langue.
+var lobby_lang := ""
 ## Lobby a rejoindre des que le menu est pret (lancement par invitation).
 var pending_join_lobby := 0
 ## Salons dont on a ete renvoye (exclu ou banni) : le matchmaking ne nous y remet pas.
@@ -110,11 +113,13 @@ func _read_launch_arguments() -> void:
 # --- Lobby ------------------------------------------------------------------
 
 ## `public` : ouvert au matchmaking, sinon reserve aux amis (et aux invites).
-func create_lobby(public: bool = false) -> void:
+## `lang` : langue du salon (Profile.LANGUAGES), celle du jeu par defaut.
+func create_lobby(public: bool = false, lang: String = "") -> void:
 	if not available:
 		lobby_failed.emit("Steam unavailable")
 		return
 	lobby_public = public
+	lobby_lang = lang if lang in Profile.LANGUAGES else Profile.language
 	_steam.createLobby(_LOBBY_TYPE_PUBLIC if public else _LOBBY_TYPE_FRIENDS_ONLY, MAX_MEMBERS)
 
 
@@ -126,13 +131,15 @@ func set_lobby_public(public: bool) -> void:
 
 
 ## Cherche un salon public du jeu, de la meme version, avec une place libre. Les salons en
-## partie sont fermes (set_lobby_joinable) et Steam ne les renvoie pas. Reponse : lobby_search_done.
-func find_public_lobby() -> void:
+## partie sont fermes (set_lobby_joinable) et Steam ne les renvoie pas. Seulement les salons
+## de la langue `lang`. Reponse : lobby_search_done.
+func find_public_lobby(lang: String) -> void:
 	if not available:
 		lobby_failed.emit("Steam unavailable")
 		return
 	_steam.addRequestLobbyListStringFilter("game", GAME_TAG, _LOBBY_COMPARISON_EQUAL)
 	_steam.addRequestLobbyListStringFilter("version", NET_VERSION, _LOBBY_COMPARISON_EQUAL)
+	_steam.addRequestLobbyListStringFilter("lang", lang, _LOBBY_COMPARISON_EQUAL)
 	_steam.addRequestLobbyListFilterSlotsAvailable(1)
 	_steam.addRequestLobbyListDistanceFilter(_LOBBY_DISTANCE_WORLDWIDE)
 	_steam.requestLobbyList()
@@ -160,6 +167,7 @@ func leave_lobby() -> void:
 		_steam.setRichPresence("connect", "")
 	lobby_id = 0
 	lobby_public = false
+	lobby_lang = ""
 
 
 ## Ferme ou rouvre le lobby aux nouveaux arrivants (ferme pendant une partie).
@@ -176,6 +184,7 @@ func _on_lobby_created(connect_result: int, new_lobby_id: int) -> void:
 	_steam.setLobbyJoinable(lobby_id, true)
 	_steam.setLobbyData(lobby_id, "game", GAME_TAG)
 	_steam.setLobbyData(lobby_id, "version", NET_VERSION)
+	_steam.setLobbyData(lobby_id, "lang", lobby_lang)
 	_steam.setLobbyData(lobby_id, "name", "%s's game" % persona_name)
 	_steam.setRichPresence("connect", "+connect_lobby %d" % lobby_id)
 	lobby_created.emit(lobby_id)

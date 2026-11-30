@@ -33,8 +33,12 @@ var aiming := false
 var throw_ready_at := 0
 var throw_cooldown_ms := 0
 
+## Hauteur (pixels) de l'anneau de recharge au-dessus du bas de l'ecran.
+const COOLDOWN_MARGIN := 90.0
+
 var _projectiles: Array[Projectile] = []
 var _crosshair: Control
+var _cooldown: Control
 
 
 ## Construit l'affichage (menu radial, viseur, classement) dans ce calque.
@@ -47,23 +51,29 @@ func setup(layer: Node, theme: Theme) -> void:
 	_crosshair.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_crosshair.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_crosshair.draw.connect(func() -> void:
-		# Recharge : un anneau se remplit autour du viseur, les secondes restantes au milieu.
-		var left := throw_ready_at - Time.get_ticks_msec()
-		if is_cooling_down():
-			var top := -PI / 2.0
-			_crosshair.draw_arc(Vector2.ZERO, 22.0, 0.0, TAU, 64, Color(0, 0, 0, 0.45), 6.0, true)
-			_crosshair.draw_arc(Vector2.ZERO, 22.0, top, top + TAU * (1.0 - float(left) / throw_cooldown_ms), 64, Color.WHITE, 3.5, true)
-			var font := _crosshair.get_theme_default_font()
-			var text := str(ceili(left / 1000.0))
-			var at := Vector2(-20.0, (font.get_ascent(16) - font.get_descent(16)) / 2.0)
-			_crosshair.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 40.0, 16, 4, Color.BLACK)
-			_crosshair.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 40.0, 16, Color.WHITE)
-			return
 		_crosshair.draw_circle(Vector2.ZERO, 4.5, Color(0, 0, 0, 0.55))
 		_crosshair.draw_circle(Vector2.ZERO, 2.5, Color.WHITE)
 		_crosshair.draw_arc(Vector2.ZERO, 11.0, 0.0, TAU, 32, Color(1, 1, 1, 0.6), 1.5, true))
 	_crosshair.hide()
 	layer.add_child(_crosshair)
+	# Recharge : un anneau se remplit en bas de l'ecran (pas sur le viseur, ou il genait),
+	# les secondes restantes au milieu.
+	_cooldown = Control.new()
+	_cooldown.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cooldown.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_cooldown.position.y -= COOLDOWN_MARGIN
+	_cooldown.draw.connect(func() -> void:
+		var left := throw_ready_at - Time.get_ticks_msec()
+		var top := -PI / 2.0
+		_cooldown.draw_arc(Vector2.ZERO, 22.0, 0.0, TAU, 64, Color(0, 0, 0, 0.45), 6.0, true)
+		_cooldown.draw_arc(Vector2.ZERO, 22.0, top, top + TAU * (1.0 - float(left) / throw_cooldown_ms), 64, Color.WHITE, 3.5, true)
+		var font := _cooldown.get_theme_default_font()
+		var text := str(ceili(left / 1000.0))
+		var at := Vector2(-20.0, (font.get_ascent(16) - font.get_descent(16)) / 2.0)
+		_cooldown.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 40.0, 16, 4, Color.BLACK)
+		_cooldown.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, 40.0, 16, Color.WHITE))
+	_cooldown.hide()
+	layer.add_child(_cooldown)
 	var board := Leaderboard.new()
 	board.theme = theme
 	layer.add_child(board)
@@ -80,6 +90,7 @@ func reset() -> void:
 	aiming = false
 	if _crosshair != null:
 		_crosshair.hide()
+		_cooldown.hide()
 		camera.fov = Profile.field_of_view
 
 
@@ -150,8 +161,9 @@ static func lob(from: Vector3, target: Vector3, definition: ThrowableDef) -> Vec
 ## "aim" est maintenue.
 func update(hand: StringName = &"") -> void:
 	_crosshair.visible = not radial.is_open() and can_aim(hand)
-	if _crosshair.visible:
-		_crosshair.queue_redraw()
+	_cooldown.visible = _crosshair.visible and is_cooling_down()
+	if _cooldown.visible:
+		_cooldown.queue_redraw()
 	aiming = _crosshair.visible and Input.is_action_pressed(&"aim")
 	var fov := Profile.field_of_view * TalkEvents.fov_scale() * (AIM_FOV_SCALE if aiming else 1.0)
 	camera.fov = lerpf(camera.fov, fov, 1.0 - exp(-14.0 * get_process_delta_time()))
