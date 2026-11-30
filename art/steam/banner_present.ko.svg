@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1232" height="264" viewBox="0 0 1232 264">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF8AC2"/><stop offset="1" stop-color="#DB2C7B"/>
+    </linearGradient>
+    <linearGradient id="chip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A4150"/><stop offset="1" stop-color="#11141B"/>
+    </linearGradient>
+    <clipPath id="card"><rect x="10" y="10" width="1212" height="236" rx="44"/></clipPath>
+  </defs>
+  <rect x="10" y="20" width="1212" height="236" rx="44" fill="#1E1250" stroke="#1E1250" stroke-width="8"/>
+  <rect x="10" y="10" width="1212" height="236" rx="44" fill="url(#g)"/>
+  <g clip-path="url(#card)"><g transform="translate(0 0)">
+    <g transform="translate(980 -30) rotate(-12 144 144) scale(13)" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2 3h20" />
+  <path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" />
+  <path d="m7 21 5-5 5 5" />
+    </g>
+  </g></g>
+  <rect x="10" y="10" width="1212" height="236" rx="44" fill="none" stroke="#FFFFFF" stroke-width="8"/>
+  <g transform="translate(318 0)">
+  <rect x="52" y="62" width="152" height="152" rx="38" fill="#1E1250"/>
+  <g transform="translate(0 0)">
+  <rect x="52" y="52" width="152" height="152" rx="38" fill="#FFFFFF"/>
+  <g transform="translate(76 76) scale(4.33)" fill="none" stroke="#DB2C7B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M2 3h20" />
+  <path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" />
+  <path d="m7 21 5-5 5 5" />
+  </g>
+  </g>
+  <g transform="translate(236 170.966) scale(0.576)" fill-rule="evenodd">
+    <g transform="translate(0 0)"><path d="M7.8 -65.6L177.6 -65.6L177.6 -40.0L7.8 -40.0L7.8 -65.6ZM75.8 -49.0L108.0 -49.0L108.0 19.4L75.8 19.4L75.8 -49.0ZM26.0 -160.2L158.0 -160.2L158.0 -83.0L26.0 -83.0L26.0 -160.2ZM126.4 -135.0L57.8 -135.0L57.8 -108.2L126.4 -108.2L126.4 -135.0Z" transform="translate(0 14)" fill="#1E1250"/><path d="M7.8 -65.6L177.6 -65.6L177.6 -40.0L7.8 -40.0L7.8 -65.6ZM75.8 -49.0L108.0 -49.0L108.0 19.4L75.8 19.4L75.8 -49.0ZM26.0 -160.2L158.0 -160.2L158.0 -83.0L26.0 -83.0L26.0 -160.2ZM126.4 -135.0L57.8 -135.0L57.8 -108.2L126.4 -108.2L126.4 -135.0Z" fill="#FFFFFF"/></g>
+    <g transform="translate(0 0)"><path d="M323.0 -168.6L353.6 -168.6L353.6 18.6L323.0 18.6L323.0 -168.6ZM301.4 -98.0L330.2 -98.0L330.2 -72.2L301.4 -72.2L301.4 -98.0ZM281.2 -165.8L311.0 -165.8L311.0 10.2L281.2 10.2L281.2 -165.8ZM196.0 -47.8L209.6 -47.8Q220.0 -47.8 230.2 -48.1Q240.4 -48.4 250.7 -49.4Q261.1 -50.4 272.3 -52.1L274.7 -26.2Q263.3 -24.2 252.5 -23.1Q241.7 -22.0 231.2 -21.7Q220.6 -21.4 209.6 -21.4L196.0 -21.4L196.0 -47.8ZM196.0 -147.8L265.0 -147.8L265.0 -122.0L227.8 -122.0L227.8 -35.0L196.0 -35.0L196.0 -147.8Z" transform="translate(0 14)" fill="#1E1250"/><path d="M323.0 -168.6L353.6 -168.6L353.6 18.6L323.0 18.6L323.0 -168.6ZM301.4 -98.0L330.2 -98.0L330.2 -72.2L301.4 -72.2L301.4 -98.0ZM281.2 -165.8L311.0 -165.8L311.0 10.2L281.2 10.2L281.2 -165.8ZM196.0 -47.8L209.6 -47.8Q220.0 -47.8 230.2 -48.1Q240.4 -48.4 250.7 -49.4Q261.1 -50.4 272.3 -52.1L274.7 -26.2Q263.3 -24.2 252.5 -23.1Q241.7 -22.0 231.2 -21.7Q220.6 -21.4 209.6 -21.4L196.0 -21.4L196.0 -47.8ZM196.0 -147.8L265.0 -147.8L265.0 -122.0L227.8 -122.0L227.8 -35.0L196.0 -35.0L196.0 -147.8Z" fill="#FFFFFF"/></g>
+    <g transform="translate(0 0)"><path d="M375.4 -26.4L545.2 -26.4L545.2 -0.4L375.4 -0.4L375.4 -26.4ZM444.0 -59.8L476.2 -59.8L476.2 -16.0L444.0 -16.0L444.0 -59.8ZM393.8 -157.4L527.0 -157.4L527.0 -92.0L426.0 -92.0L426.0 -63.8L394.0 -63.8L394.0 -117.0L495.0 -117.0L495.0 -132.0L393.8 -132.0L393.8 -157.4ZM394.0 -76.2L531.4 -76.2L531.4 -51.0L394.0 -51.0L394.0 -76.2Z" transform="translate(0 14)" fill="#1E1250"/><path d="M375.4 -26.4L545.2 -26.4L545.2 -0.4L375.4 -0.4L375.4 -26.4ZM444.0 -59.8L476.2 -59.8L476.2 -16.0L444.0 -16.0L444.0 -59.8ZM393.8 -157.4L527.0 -157.4L527.0 -92.0L426.0 -92.0L426.0 -63.8L394.0 -63.8L394.0 -117.0L495.0 -117.0L495.0 -132.0L393.8 -132.0L393.8 -157.4ZM394.0 -76.2L531.4 -76.2L531.4 -51.0L394.0 -51.0L394.0 -76.2Z" fill="#FFFFFF"/></g>
+  </g>
+
+  </g>
+</svg>

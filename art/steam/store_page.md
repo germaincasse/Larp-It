@@ -6,6 +6,10 @@ wobbles) with the description editor's image button, which inserts
 `[img]{STEAM_APP_IMAGE}/extras/<file>[/img]` like the lines below. A still `banner_*.png` of
 each one is there too, if you ever want them static.
 
+Translations: `store_page.<language>.md` (fr, de, es, pt_BR, pl, ru, zh_CN, ja, ko) go into the
+same Steamworks page under each language, and use that language's banners
+(`banner_*.<language>.gif`). Upload every banner to the same extras folder.
+
 Also add the user tags Social Deduction, Party Game, Comedy, Funny and Online PvP in
 Steamworks > Store Page > Tags, so the game shows up where social deduction and improv
 players look.

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1232" height="264" viewBox="0 0 1232 264">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9A7BFF"/><stop offset="1" stop-color="#5B34D9"/>
+    </linearGradient>
+    <linearGradient id="chip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A4150"/><stop offset="1" stop-color="#11141B"/>
+    </linearGradient>
+    <clipPath id="card"><rect x="10" y="10" width="1212" height="236" rx="44"/></clipPath>
+  </defs>
+  <rect x="10" y="20" width="1212" height="236" rx="44" fill="#1E1250" stroke="#1E1250" stroke-width="8"/>
+  <rect x="10" y="10" width="1212" height="236" rx="44" fill="url(#g)"/>
+  <g clip-path="url(#card)"><g transform="translate(0 0)">
+    <g transform="translate(980 -30) rotate(-12 144 144) scale(13)" fill="none" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" />
+  <path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" />
+  <path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" />
+  <path d="M4 22h16" />
+  <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" />
+  <path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" />
+    </g>
+  </g></g>
+  <rect x="10" y="10" width="1212" height="236" rx="44" fill="none" stroke="#FFFFFF" stroke-width="8"/>
+  <g transform="translate(371 0)">
+  <rect x="52" y="62" width="152" height="152" rx="38" fill="#1E1250"/>
+  <g transform="translate(0 0)">
+  <rect x="52" y="52" width="152" height="152" rx="38" fill="#FFFFFF"/>
+  <g transform="translate(76 76) scale(4.33)" fill="none" stroke="#5B34D9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M10 14.66V17a1 1 0 0 1-1 1 2 2 0 0 0-2 2v2" />
+  <path d="M14 14.66V17a1 1 0 0 0 1 1 2 2 0 0 1 2 2v2" />
+  <path d="M17.916 10H19.5A2.5 2.5 0 0 0 22 7.5V5a1 1 0 0 0-1-1h-3" />
+  <path d="M4 22h16" />
+  <path d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z" />
+  <path d="M6.084 10H4.5A2.5 2.5 0 0 1 2 7.5V5a1 1 0 0 1 1-1h3" />
+  </g>
+  </g>
+  <g transform="translate(236 169.067) scale(0.576)" fill-rule="evenodd">
+    <g transform="translate(0 0)"><path d="M6.4 -58.4L176.2 -58.4L176.2 -32.4L6.4 -32.4L6.4 -58.4ZM75.0 -49.0L107.2 -49.0L107.2 19.4L75.0 19.4L75.0 -49.0ZM27.0 -94.4L159.2 -94.4L159.2 -69.1L27.0 -69.1L27.0 -94.4ZM27.0 -162.0L157.4 -162.0L157.4 -137.0L59.0 -137.0L59.0 -89.0L27.0 -89.0L27.0 -162.0ZM50.0 -128.0L153.6 -128.0L153.6 -103.8L50.0 -103.8L50.0 -128.0Z" transform="translate(0 14)" fill="#1E1250"/><path d="M6.4 -58.4L176.2 -58.4L176.2 -32.4L6.4 -32.4L6.4 -58.4ZM75.0 -49.0L107.2 -49.0L107.2 19.4L75.0 19.4L75.0 -49.0ZM27.0 -94.4L159.2 -94.4L159.2 -69.1L27.0 -69.1L27.0 -94.4ZM27.0 -162.0L157.4 -162.0L157.4 -137.0L59.0 -137.0L59.0 -89.0L27.0 -89.0L27.0 -162.0ZM50.0 -128.0L153.6 -128.0L153.6 -103.8L50.0 -103.8L50.0 -128.0Z" fill="#FFFFFF"/></g>
+    <g transform="translate(0 0)"><path d="M230.0 -66.0L262.0 -66.0L262.0 -17.4L230.0 -17.4L230.0 -66.0ZM290.0 -65.8L322.0 -65.8L322.0 -17.2L290.0 -17.2L290.0 -65.8ZM191.2 -26.0L361.4 -26.0L361.4 -0.2L191.2 -0.2L191.2 -26.0ZM203.2 -155.4L348.2 -155.4L348.2 -129.8L203.2 -129.8L203.2 -155.4ZM204.4 -82.0L347.8 -82.0L347.8 -56.0L204.4 -56.0L204.4 -82.0ZM226.8 -134.0L259.0 -134.0L259.0 -79.0L226.8 -79.0L226.8 -134.0ZM292.8 -134.0L325.0 -134.0L325.0 -79.0L292.8 -79.0L292.8 -134.0Z" transform="translate(0 14)" fill="#1E1250"/><path d="M230.0 -66.0L262.0 -66.0L262.0 -17.4L230.0 -17.4L230.0 -66.0ZM290.0 -65.8L322.0 -65.8L322.0 -17.2L290.0 -17.2L290.0 -65.8ZM191.2 -26.0L361.4 -26.0L361.4 -0.2L191.2 -0.2L191.2 -26.0ZM203.2 -155.4L348.2 -155.4L348.2 -129.8L203.2 -129.8L203.2 -155.4ZM204.4 -82.0L347.8 -82.0L347.8 -56.0L204.4 -56.0L204.4 -82.0ZM226.8 -134.0L259.0 -134.0L259.0 -79.0L226.8 -79.0L226.8 -134.0ZM292.8 -134.0L325.0 -134.0L325.0 -79.0L292.8 -79.0L292.8 -134.0Z" fill="#FFFFFF"/></g>
+  </g>
+
+  </g>
+</svg>
