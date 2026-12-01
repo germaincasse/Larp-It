@@ -26,9 +26,6 @@ const SIT_DROP: float = -0.38
 ## Assis : le clip pose le bassin a 0.58 m du sol mais 0.29 m derriere l'origine. Le
 ## bonhomme (deja descendu de SIT_DROP avec Body) est recale sur l'assise.
 const SIT_STICKMAN_OFFSET: Vector3 = Vector3(0.0, 0.38, -0.29)
-## Assis en train de taper : le bonhomme monte un peu de plus, pour que ses mains arrivent
-## sur le clavier et non sous le bord du bureau.
-const TYPING_LIFT: Vector3 = Vector3(0.0, 0.1, 0.0)
 ## Bibliotheque d'animations (noms des clips apres import : suffixe _Loop retire).
 const ANIMATIONS_SCENE: String = "res://assets/models/animations/ual1_standard.glb"
 const ANIM_IDLE: StringName = &"Idle"
@@ -57,11 +54,14 @@ const PHONE_STOW_DROP: float = 0.2
 const PHONE_GLOW_OFFSET: Vector3 = Vector3(0.0, 0.0, 0.08)
 ## Assis en train de taper : direction des bras vers le clavier, dans l'espace du squelette
 ## (avant = +Z, gauche du bonhomme = +X), par-dessus le clip assis. Parents avant enfants :
-## chaque os est vise apres que son parent a bouge.
-const TYPING_AIMS: Dictionary = {
-	&"LeftUpperArm": Vector3(0.12, -1.0, 0.2), &"LeftLowerArm": Vector3(-0.1, -0.25, 1.0),
-	&"RightUpperArm": Vector3(-0.12, -1.0, 0.2), &"RightLowerArm": Vector3(0.1, -0.25, 1.0),
-}
+## chaque os est vise apres que son parent a bouge (voir _typing_aims). Le bonhomme reste pose
+## sur l'assise (il n'est plus souleve pour atteindre le clavier, retour client) : les
+## avant-bras remontent.
+const TYPING_UPPER_FORWARD: float = 0.3
+const TYPING_FOREARM_RISE: float = 0.02
+## Les mains tapent a tour de role (variation de la montee des avant-bras) ; le corps, lui,
+## ne bouge plus (retour client : pas de balancement gauche-droite devant l'ordi).
+const TYPING_TAP: float = 0.12
 ## Micro : cote vers lequel part le coude du bras qui le tient, dans l'espace du squelette
 ## (vers le bas, la droite du bonhomme et un peu l'arriere).
 const MIC_ELBOW_SIDE: Vector3 = Vector3(-0.6, -1.0, -0.2)
@@ -426,6 +426,17 @@ func _apply_body_visibility() -> void:
 		_speaking_icon.visible = false
 
 
+## Bras vers le clavier, mains qui tapent a tour de role.
+func _typing_aims() -> Dictionary:
+	var tap := TYPING_TAP * sin(_typing_phase * TAU)
+	return {
+		&"LeftUpperArm": Vector3(0.12, -1.0, TYPING_UPPER_FORWARD),
+		&"LeftLowerArm": Vector3(-0.1, TYPING_FOREARM_RISE + tap, 1.0),
+		&"RightUpperArm": Vector3(-0.12, -1.0, TYPING_UPPER_FORWARD),
+		&"RightLowerArm": Vector3(0.1, TYPING_FOREARM_RISE - tap, 1.0),
+	}
+
+
 func _start_typing_tween() -> void:
 	# Pas d'animation dans l'editeur (@tool) : elle tournerait pendant l'edition de la scene.
 	if Engine.is_editor_hint():
@@ -497,11 +508,11 @@ func _after_animation() -> void:
 	# Pantin : la hauteur est figee, les os simules sont places dans le repere du squelette.
 	if not _ragdoll_on:
 		_foot_lift = _floor_lift() if _pose == &"stand" else 0.0
-	_stickman.position = _stickman_base + Vector3(0.0, _foot_lift, 0.0) + (SIT_STICKMAN_OFFSET + (TYPING_LIFT if _typing else Vector3.ZERO) if _pose == &"sit" else Vector3.ZERO)
+	_stickman.position = _stickman_base + Vector3(0.0, _foot_lift, 0.0) + (SIT_STICKMAN_OFFSET if _pose == &"sit" else Vector3.ZERO)
 	_skeleton.set_bone_pose_scale(_neck_bone, Vector3.ONE * 0.01)
 	_head.position = _bone_in_body(_skeleton.get_bone_global_pose(_neck_bone).origin) + _head_offset
 	_update_eyes()
-	var aims := TYPING_AIMS.duplicate() if _typing and _pose == &"sit" else {}
+	var aims := _typing_aims() if _typing and _pose == &"sit" else {}
 	# Pantin : le micro suit la main (_follow_ragdoll), pas l'inverse.
 	if mic_shown and not _ragdoll_on:
 		aims.merge(_mic_arm_aims(), true)
@@ -802,11 +813,6 @@ func _apply_rig() -> void:
 		return
 	var lift := SIT_DROP if _pose == &"sit" else 0.0
 
-	var bob := 0.0
-	var rock := 0.0
-	if _typing:
-		bob = 0.025 * absf(sin(_typing_phase * TAU))
-		rock = 0.05 * sin(_typing_phase * TAU)
 
 	var yaw := wrapf(_look_yaw, -PI, PI)
 	var pitch := clampf(_look_pitch, -PITCH_MAX, PITCH_MAX)
@@ -819,9 +825,9 @@ func _apply_rig() -> void:
 	var lean_basis := Basis.IDENTITY
 	if lean.length() > 0.0001:
 		lean_basis = Basis(Vector3.UP.cross(lean).normalized(), lean.length())
-	var body_basis := lean_basis * Basis(Vector3.BACK, rock)
+	var body_basis := lean_basis
 
-	_body.transform = Transform3D(body_basis, Vector3(0.0, lift + bob, 0.0))
+	_body.transform = Transform3D(body_basis, Vector3(0.0, lift, 0.0))
 	_phone.position = _phone_base + Vector3(0.0, -PHONE_STOW_DROP * (1.0 - _phone_blend), 0.0)
 	_phone.visible = _body_visible and _phone_blend > 0.0
 	_phone_glow.visible = _phone.visible

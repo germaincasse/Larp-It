@@ -59,6 +59,16 @@ func _init() -> void:
 	set_buzzed(false)
 
 
+## Le gros bouton rouge (pour le contour quand on le vise).
+func buzzer() -> MeshInstance3D:
+	return _buzzer
+
+
+## Centre du dessus du bouton, en coordonnees globales.
+func buzzer_top() -> Vector3:
+	return global_transform * Vector3(0.0, SIZE.y + BUZZER_HEIGHT, 0.0)
+
+
 ## Le pupitre sert (aux couleurs du joueur) ou disparait, collisions comprises.
 func set_player(color: Color, used: bool) -> void:
 	visible = used

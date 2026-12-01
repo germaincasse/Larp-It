@@ -62,6 +62,10 @@ enum View { OVERVIEW, PLAY }
 @export var stand_back: float = 0.55
 ## Distance a son pupitre en dessous de laquelle on peut buzzer, en metres.
 @export var buzz_distance: float = 1.4
+## Portee (m) du viseur pour toucher son buzzer.
+@export var buzz_reach: float = 2.2
+## Le viseur doit tomber a moins de tant (m) du centre du bouton.
+@export var buzz_aim_radius: float = 0.3
 @export_group("Public anonyme")
 ## Part des sieges occupes par des figurants anonymes au premier rang et au dernier.
 @export_range(0.0, 1.0) var extra_fill_front: float = 0.7
@@ -139,6 +143,8 @@ var _base_walk_speed := 0.0
 ## Le logo LARP IT, objet lourd qu'on peut prendre (seul meuble mobile de la salle : index 0).
 var _logo: MovableProp
 var _holding_logo := false
+## Buzzer entoure (vise et a portee), pour retirer le contour quand on ne le vise plus.
+var _outlined_buzzer: MeshInstance3D
 var _logo_basis := Basis.IDENTITY
 ## Sleepy Eyes : voile noir par-dessus tout l'affichage.
 var _sleep_shade: ColorRect
@@ -864,12 +870,36 @@ func _refresh_stands() -> void:
 		stand.set_buzzed(id in Game.buzzed)
 
 
-## Le spectateur local peut buzzer : pas encore fait, et a son pupitre (ou colle a son siege).
+## Le spectateur local peut buzzer : pas encore fait, a son pupitre, et le viseur sur le
+## bouton (retour client : pas de buzz par accident en cliquant ailleurs).
 func _can_buzz() -> bool:
 	if Game.is_local_speaker() or Net.local_id() in Game.buzzed:
 		return false
 	var stand: BuzzerStand = _stand_by_id.get(Net.local_id())
-	return not _seated and stand != null and _walker.global_position.distance_to(_stand_spot(stand)) <= buzz_distance
+	return not _seated and stand != null and _walker.global_position.distance_to(_stand_spot(stand)) <= buzz_distance \
+			and _aiming_buzzer(stand)
+
+
+## Contour jaune sur son buzzer tant qu'on le vise et qu'on peut buzzer.
+func _outline_buzzer(on: bool) -> void:
+	var stand: BuzzerStand = _stand_by_id.get(Net.local_id())
+	var target: MeshInstance3D = stand.buzzer() if on and stand != null else null
+	if target == _outlined_buzzer:
+		return
+	if is_instance_valid(_outlined_buzzer):
+		GrabOutline.set_aimed(_outlined_buzzer, false)
+	_outlined_buzzer = target
+	if target != null:
+		GrabOutline.set_aimed(target, true)
+
+
+## Le rayon du viseur touche le pupitre pres du bouton.
+func _aiming_buzzer(stand: BuzzerStand) -> bool:
+	var from := _camera.global_position
+	var query := PhysicsRayQueryParameters3D.create(from, from - _camera.global_basis.z * buzz_reach,
+			1, [_walker.get_rid()])
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return hit.get("collider") == stand and (hit["position"] as Vector3).distance_to(stand.buzzer_top()) <= buzz_aim_radius
 
 
 # =============================================================================
@@ -965,8 +995,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"throw") and not _fx.radial.is_open():
 		_throw()
 	elif event.is_action_pressed(&"grab"):
-		# Buzzer : a son pupitre, un clic ou qu'on regarde. On y garde les yeux sur l'orateur,
-		# le bouton est sous le regard : le viser obligerait a baisser la tete pour buzzer.
+		# Buzzer : a son pupitre, en visant le bouton.
 		if _can_buzz():
 			Game.buzz()
 	elif slot >= 0:
@@ -1007,7 +1036,9 @@ func _process(delta: float) -> void:
 	# Pendant la recharge (anneau sur l'objet de la barre), le point blanc du direct s'efface.
 	_overlay_crosshair.visible = not Game.is_local_speaker() and not _fx.is_cooling_down()
 	_play_steps(delta)
-	_hud.set_can_buzz(_can_buzz())
+	var can_buzz := _can_buzz()
+	_hud.set_can_buzz(can_buzz)
+	_outline_buzzer(can_buzz)
 	_carry_logo()
 	_update_logo_aim()
 	# Point vise sur l'ecran geant (orateur seulement : lui seul dessine).
