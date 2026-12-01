@@ -2,8 +2,8 @@ class_name StreamOverlay
 extends Control
 ## Habillage "direct" de la vue des spectateurs pendant un expose : pastille LIVE,
 ## nombre de spectateurs, chrono, "Now Speaking" en bas a gauche, colonne de chat, viseur, et en
-## bas le rappel des touches avec les objets a lancer (noeud Items, un emplacement par
-## objet du catalogue Game.throwables).
+## bas le rappel des touches (touche, icone, un mot) avec les objets a lancer (noeud Items, un
+## emplacement par objet du catalogue Game.throwables, chacun avec son anneau de recharge).
 ##
 ## Le chat affiche tout ce qui passe par Game.chat_message, plus le chat Twitch de la chaine
 ## du joueur (autoload Twitch, avec ses emotes). Pour brancher une autre source, appeler
@@ -49,12 +49,10 @@ func _ready() -> void:
 		(slots[i] as Control).visible = known
 		if known:
 			(slots[i].get_node("Icon") as TextureRect).texture = Game.throwables.items[i].icon
-	var key := KEY_Q
-	if DisplayServer.get_name() != "headless":
-		key = DisplayServer.keyboard_get_label_from_physical(KEY_Q)
-	_radial_key = OS.get_keycode_string(key)
 	set_item(0)
-	($Actions/Move/HBox/Key/Label as Label).text = TalkHud.move_keys_label()
+	_refresh_keys()
+	# Touches reattribuees dans les parametres (menu Echap) : les rappels suivent.
+	Profile.bindings_changed.connect(_refresh_keys)
 	Game.chat_message.connect(add_message)
 	Twitch.message_received.connect(func(author: String, text: String, color: Color, emotes: Dictionary,
 			channel: String) -> void: add_message(Game.clean_text(author), Game.clean_text(text), color, emotes,
@@ -100,8 +98,25 @@ func set_item(index: int) -> void:
 		(slots[i].get_node("Key/Label") as Label).text = _radial_key
 
 
+## Le clic lance-t-il l'objet choisi ? Non quand on porte le logo (le clic lance le logo) :
+## la pastille Throw de la barre palit, pour ne pas afficher deux "Throw" actifs.
+func set_throw_available(available: bool) -> void:
+	($Actions/Throw as CanvasItem).modulate.a = 1.0 if available else 0.45
 
-## Montre le rappel de la touche pour se rasseoir (le joueur est pres de son siege).
+
+## Recharge du lancer local : affichee sur l'icone de l'objet choisi (CooldownRing). Tous
+## les emplacements la recoivent, pour qu'elle suive un changement d'objet en pleine recharge.
+func set_cooldown(ready_at: int, duration_ms: int) -> void:
+	for slot in _items.get_children():
+		(slot.get_node("Icon/Cooldown") as CooldownRing).start(ready_at, duration_ms)
+
+
+func _refresh_keys() -> void:
+	_radial_key = TalkHud.key_label(&"radial_menu")
+	for slot in _items.get_children():
+		(slot.get_node("Key/Label") as Label).text = _radial_key
+	# Pas de pastille Move : marcher, sauter, Echap sont des commandes classiques (retour du
+	# 2026-12-01). Le rappel du telephone est pose sur le telephone lui-meme (Phone, noeud Hint).
 
 
 ## Ajoute une ligne en bas du chat.

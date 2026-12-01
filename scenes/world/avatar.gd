@@ -3,8 +3,8 @@ class_name Avatar
 extends Node3D
 ## Avatar d'un joueur : bonhomme baton (assets/models/stickman.fbx) a tete d'emoji.
 ##
-## Origine = entre les pieds, au sol ; avant = -Z. Les chapeaux et le pointeur laser
-## viennent de assets/models/avatar.glb (instance "Model"), dont le corps et la tete du
+## Origine = entre les pieds, au sol ; avant = -Z. Les chapeaux viennent de
+## assets/models/avatar.glb (instance "Model"), dont le corps et la tete du
 ## pion d'origine sont vides dans avatar.tscn ; le bonhomme ("Stickman") et la boule emoji
 ## ("EmojiHead") y sont greffes. Le corps, la boule et le fond du visage de l'emoji
 ## prennent la couleur du joueur. Ce script est @tool pour que la pose, les couleurs et le
@@ -20,7 +20,7 @@ extends Node3D
 ## LeftUpperArm, RightLowerArm... Le micro et la frappe au clavier reorientent des bras
 ## par-dessus le clip.
 
-## Assis, les accessoires (telephone, laser, volume de collision) descendent de la hauteur
+## Assis, les accessoires (telephone, volume de collision) descendent de la hauteur
 ## debout a celle d'une personne assise.
 const SIT_DROP: float = -0.38
 ## Assis : le clip pose le bassin a 0.58 m du sol mais 0.29 m derriere l'origine. Le
@@ -80,11 +80,25 @@ const RAGDOLL_BONES: Dictionary = {
 	&"LeftUpperLeg": [&"LeftLowerLeg", 0.06], &"LeftLowerLeg": [&"LeftFoot", 0.05],
 	&"RightUpperLeg": [&"RightLowerLeg", 0.06], &"RightLowerLeg": [&"RightFoot", 0.05],
 }
+## Os sur lequel le telephone (qui flotte devant le torse) reste pose pendant que le
+## pantin tombe.
+const RAGDOLL_CARRY_BONE: StringName = &"UpperChest"
+## Os des pieds dont la semelle ne doit pas passer sous le sol (voir _floor_lift).
+const FOOT_BONES: Array[StringName] = [&"LeftFoot", &"RightFoot"]
+## Nombre de directions pour reduire chaque chaussure a ses points extremes.
+const SOLE_DIRECTIONS: int = 64
 ## Le pantin ne touche que le decor fixe (calque 1) : ni les corps qui marchent, ni les
 ## meubles mobiles, ni lui-meme.
 const RAGDOLL_LAYER: int = 8
 ## Garde-fous que seul le pantin touche (bord de l'avancee de scene : on ne tombe pas dans les sieges).
 const RAGDOLL_FENCE_LAYER: int = 16
+## Yeux (CameraPoint, la camera a la premiere personne) : ils ne gardent que cette part du
+## balancement de la tete animee (pas, respiration). Retour client : suivi en entier, le
+## balancement de la marche etait trop fort ; l'option qui le coupait est retiree.
+const EYE_BOB_KEPT: float = 0.2
+## Vitesse (1/s) a laquelle la position moyenne des yeux rejoint la tete animee : assez lente
+## pour lisser le pas, assez vive pour suivre le passage de l'arret a la course.
+const EYE_STEADY_RATE: float = 3.0
 ## Icone a droite du nom tant que le joueur parle (set_speaking).
 const SPEAKING_ICON := preload("res://assets/icons/lucide/volume-2.svg")
 
@@ -135,6 +149,14 @@ const SPEAKING_ICON := preload("res://assets/icons/lucide/volume-2.svg")
 
 # Bibliotheque partagee par tous les avatars, chargee une fois.
 static var _library: AnimationLibrary
+# Sommets des chaussures qui peuvent toucher le sol (_load_soles), partages par tous les
+# avatars : _sole_stride entrees par sommet (os du squelette, sommet dans le repere de l'os,
+# poids), os -1 pour une entree vide.
+static var _soles_loaded: bool = false
+static var _sole_stride: int = 4
+static var _sole_bones: PackedInt32Array
+static var _sole_local: PackedVector3Array
+static var _sole_weights: PackedFloat32Array
 
 @onready var _body: Node3D = $Model/Avatar/Body
 @onready var _stickman: Node3D = $Model/Avatar/Body/Stickman
@@ -146,8 +168,6 @@ static var _library: AnimationLibrary
 @onready var _emoji_head: MeshInstance3D = $Model/Avatar/Body/Head/EmojiHead
 @onready var _hats: Node3D = $Model/Avatar/Body/Head/Hats
 @onready var _mic: Node3D = get_node_or_null(^"Model/Avatar/Body/Head/Mic")
-@onready var _laser_pivot: Node3D = $Model/Avatar/Body/LaserPivot
-@onready var _laser: Node3D = $Model/Avatar/Body/LaserPivot/LaserPointer
 @onready var _phone_pivot: Node3D = $Model/Avatar/Body/PhonePivot
 @onready var _phone: Node3D = $Model/Avatar/Body/PhonePivot/Phone
 @onready var _name_label: Label3D = $NameLabel
@@ -158,7 +178,6 @@ var _pose: StringName = &"stand"
 var _hat: StringName = &""
 var _look_yaw: float = 0.0
 var _look_pitch: float = 0.0
-var _laser_on: bool = false
 var _phone_on: bool = false
 # 0 = telephone range, 1 = sorti : anime la sortie et le mouvement de tete.
 var _phone_blend: float = 0.0
@@ -176,11 +195,24 @@ var _neck_bone: int = -1
 var _head_offset: Vector3
 var _ragdoll: PhysicalBoneSimulator3D
 var _ragdoll_on: bool = false
+# Pendant la chute : micro dans le repere de la main droite, pivot du telephone dans celui
+# du torse (RAGDOLL_CARRY_BONE), figes au moment ou il tombe.
+var _mic_in_hand: Transform3D
+var _phone_on_chest: Transform3D
+# Places des accessoires dans la scene, rendues quand il se releve.
+var _mic_base: Transform3D
+var _phone_pivot_base: Vector3
+# Remontee du bonhomme pour que la semelle la plus basse ne passe pas sous le sol.
+var _foot_lift: float = 0.0
 # Positions de reference lues dans la scene (pose debout) : les reglages faits dans
 # l'editeur restent la source de verite.
 var _name_base: Vector3
 # Yeux (CameraPoint) dans le repere de la tete : ils suivent la tete animee et son regard.
 var _eye_local: Vector3
+# Position lissee de la tete dans le repere de Body (voir EYE_BOB_KEPT), et l'instant (us) de
+# sa derniere mise a jour. Remise a la tete exacte quand l'avatar change de place.
+var _steady_head: Vector3
+var _steady_usec: int = -1
 var _phone_base: Vector3
 ## Hauteur du nom : celle de la pose (assis plus bas), plus le decalage que NameTags ajoute
 ## pour qu'il ne chevauche pas celui d'un voisin.
@@ -194,10 +226,11 @@ var _speaking_icon: Sprite3D
 func _ready() -> void:
 	_name_base = _name_label.position
 	add_to_group(&"avatars")
-	if not Engine.is_editor_hint():
-		Profile.changed.connect(_apply_body_visibility)
 	_eye_local = (_body.transform * _head.transform).affine_inverse() * _camera_point.position
 	_phone_base = _phone.position
+	_phone_pivot_base = _phone_pivot.position
+	if _mic != null:
+		_mic_base = _mic.transform
 	_propeller = _hats.get_node_or_null(^"propeller/Blades") as Node3D
 	_stickman_base = _stickman.position
 	_neck_bone = _skeleton.find_bone(&"Neck")
@@ -210,7 +243,6 @@ func _ready() -> void:
 	_skeleton.skeleton_updated.connect(_follow_ragdoll)
 	# Les appels d'API faits avant _ready (scene pas encore dans l'arbre) ont seulement
 	# memorise leur etat : on l'applique maintenant.
-	_laser.visible = _laser_on
 	_phone_blend = 1.0 if _phone_on else 0.0
 	_name_label.text = display_name
 	_apply_color()
@@ -289,14 +321,6 @@ func set_typing(active: bool) -> void:
 	_apply_rig()
 
 
-## Pointeur laser qui flotte a droite du pion, a hauteur d'epaule, et suit le regard.
-func set_laser_visible(v: bool) -> void:
-	_laser_on = v
-	if is_node_ready():
-		_laser.visible = v
-	_apply_rig()
-
-
 ## Telephone qui flotte devant la poitrine du bonhomme, ecran vers sa tete, dans la
 ## direction du regard : il baisse la tete et se voute dessus. Cache avec le corps (en vue
 ## premiere personne, c'est l'interface 2D qui montre le telephone).
@@ -320,7 +344,7 @@ func set_phone_visible(shown: bool) -> void:
 
 ## Vue premiere personne (false) : cache la boule emoji, le chapeau, le nom et le
 ## telephone (l'interface 2D le montre), mais garde le bonhomme et le micro, que le joueur
-## voit en baissant les yeux. La camera est dans la tete. Le laser reste gere a part.
+## voit en baissant les yeux. La camera est dans la tete.
 func set_body_visible(v: bool) -> void:
 	_body_visible = v
 	if is_node_ready():
@@ -328,9 +352,19 @@ func set_body_visible(v: bool) -> void:
 
 
 ## Position des yeux dans la salle (la ou se place la camera en vue premiere personne) :
-## suit la tete du bonhomme anime (assis, respiration, pas).
+## suit la tete du bonhomme anime (assis, debout, regard), avec un balancement attenue
+## (EYE_BOB_KEPT).
 func get_eye_position() -> Vector3:
 	return _camera_point.global_position
+
+
+## Vrai si `point` (repere global) est dans la boule emoji, ou a moins de `margin` metres de
+## sa surface : la scene ne cache la tete de son propre avatar qu'une fois la camera dedans.
+func head_contains(point: Vector3, margin: float = 0.0) -> bool:
+	var box := _emoji_head.get_aabb()
+	var center := _emoji_head.global_transform * box.get_center()
+	var radius := (_emoji_head.global_basis * Vector3(box.size.x / 2.0, 0.0, 0.0)).length()
+	return point.distance_to(center) < radius + margin
 
 
 ## Un objet qui vole de `from` a `to` (repere global) touche-t-il ce bonhomme ? Renvoie {}
@@ -357,11 +391,8 @@ func _apply_body_visibility() -> void:
 	_name_label.visible = _body_visible and name_shown
 	_phone.visible = _body_visible and _phone_blend > 0.0
 	_phone_glow.visible = _phone.visible
-	# Mouvements reduits : en vue a la premiere personne, on ne voit plus du tout son corps.
-	var hide_all := not _body_visible and not Engine.is_editor_hint() and Profile.reduced_bobbing
-	_mesh.visible = not hide_all
 	if _mic != null:
-		_mic.visible = mic_shown and not hide_all
+		_mic.visible = mic_shown
 
 
 func _start_typing_tween() -> void:
@@ -418,6 +449,8 @@ func _apply_animation() -> void:
 		return
 	# S'asseoir ou se lever est une teleportation (le bonhomme change de place) : pas de fondu.
 	var swap_seat := (clip == ANIM_SIT) != (_anim.assigned_animation == ANIM_SIT)
+	if swap_seat:
+		_steady_usec = -1  # les yeux sautent avec lui, sans glisser depuis l'ancienne pose
 	_anim.play(clip, 0.0 if swap_seat else ANIM_BLEND)
 	# Pose appliquee tout de suite : la tete et les yeux sont justes des cet appel (camera).
 	_anim.advance(0.0)
@@ -430,12 +463,16 @@ func _apply_animation() -> void:
 ## ou du clavier sont reorientes. Le cou et la tete du bonhomme (lies a l'os Neck) sont
 ## ecrases : la boule emoji les remplace.
 func _after_animation() -> void:
-	_stickman.position = _stickman_base + (SIT_STICKMAN_OFFSET + (TYPING_LIFT if _typing else Vector3.ZERO) if _pose == &"sit" else Vector3.ZERO)
+	# Pantin : la hauteur est figee, les os simules sont places dans le repere du squelette.
+	if not _ragdoll_on:
+		_foot_lift = _floor_lift() if _pose == &"stand" else 0.0
+	_stickman.position = _stickman_base + Vector3(0.0, _foot_lift, 0.0) + (SIT_STICKMAN_OFFSET + (TYPING_LIFT if _typing else Vector3.ZERO) if _pose == &"sit" else Vector3.ZERO)
 	_skeleton.set_bone_pose_scale(_neck_bone, Vector3.ONE * 0.01)
 	_head.position = _bone_in_body(_skeleton.get_bone_global_pose(_neck_bone).origin) + _head_offset
-	_camera_point.position = _body.transform * (_head.transform * _eye_local)
+	_update_eyes()
 	var aims := TYPING_AIMS.duplicate() if _typing and _pose == &"sit" else {}
-	if mic_shown:
+	# Pantin : le micro suit la main (_follow_ragdoll), pas l'inverse.
+	if mic_shown and not _ragdoll_on:
 		aims.merge(_mic_arm_aims(), true)
 	for bone_name: StringName in aims:
 		var bone := _skeleton.find_bone(bone_name)
@@ -447,19 +484,49 @@ func _after_animation() -> void:
 		_skeleton.set_bone_pose_rotation(bone, (parent_basis.inverse() * turn * current).get_rotation_quaternion())
 
 
+## Place les yeux (CameraPoint) : la position de la tete est lissee dans le repere de Body,
+## puis on y rajoute EYE_BOB_KEPT de son ecart a la tete animee. Seule la position est lissee :
+## le regard (rotation de la tete) et l'inclinaison du corps restent immediats, sinon la
+## camera flotterait derriere la souris.
+func _update_eyes() -> void:
+	var now := Time.get_ticks_usec()
+	if _steady_usec < 0 or Engine.is_editor_hint():
+		_steady_head = _head.position
+	else:
+		# Plusieurs applications du clip dans la meme image : le temps ecoule compte une fois.
+		var elapsed := (now - _steady_usec) / 1_000_000.0
+		_steady_head = _steady_head.lerp(_head.position, 1.0 - exp(-EYE_STEADY_RATE * elapsed))
+	_steady_usec = now
+	var head := _steady_head + (_head.position - _steady_head) * EYE_BOB_KEPT
+	_camera_point.position = _body.transform * (head + _head.basis * _eye_local)
+
+
 ## Renverse (true) : le bonhomme s'effondre en pantin, lance a la vitesse `push` (globale,
 ## en m/s). false : il reprend son clip a la place de l'avatar. En jeu seulement.
 func set_ragdoll(on: bool, push: Vector3 = Vector3.ZERO) -> void:
 	if on == _ragdoll_on or Engine.is_editor_hint() or not is_node_ready() or not is_inside_tree():
 		return
-	_ragdoll_on = on
 	if _ragdoll == null:
 		_build_ragdoll()
 	if not on:
+		_ragdoll_on = false
 		_ragdoll.physical_bones_stop_simulation()
 		_ragdoll.active = false
-		_apply_rig()  # la tete reprend sa place et son regard
+		# Le micro, le telephone et la tete reprennent leur place et leur regard.
+		if _mic != null:
+			_mic.transform = _mic_base
+		_apply_rig()
 		return
+	# Les accessoires suivent le corps qui tombe : on note ou ils sont par rapport a la main
+	# et au torse au moment de la chute (pose animee, bras du micro compris). Sans cela le
+	# telephone restait en l'air a hauteur d'epaule et le micro suivait la boule emoji, loin
+	# de la main (retour client).
+	var hand_world := _bone_world(_skeleton.find_bone(&"RightHand"))
+	var chest_world := _bone_world(_skeleton.find_bone(RAGDOLL_CARRY_BONE))
+	if _mic != null:
+		_mic_in_hand = hand_world.affine_inverse() * _mic.global_transform
+	_phone_on_chest = chest_world.affine_inverse() * _phone_pivot.global_transform
+	_ragdoll_on = true
 	_ragdoll.active = true
 	_ragdoll.physical_bones_start_simulation()
 	for bone: PhysicalBone3D in _ragdoll.get_children():
@@ -520,11 +587,118 @@ func _follow_ragdoll() -> void:
 	var rest := _skeleton.get_bone_global_rest(_neck_bone)
 	var turn := (to_body.basis * neck.basis.orthonormalized() * rest.basis.orthonormalized().inverse() * to_body.basis.inverse()).orthonormalized()
 	_head.transform = Transform3D(turn, to_body * neck.origin + turn * _head_offset)
+	# Le micro reste dans la main droite, le telephone reste sur le torse.
+	var chest_world := _bone_world(_skeleton.find_bone(RAGDOLL_CARRY_BONE))
+	_phone_pivot.global_transform = chest_world * _phone_on_chest
+	_phone_glow.global_position = _phone.global_transform * PHONE_GLOW_OFFSET
+	if _mic != null:
+		_mic.global_transform = _bone_world(_skeleton.find_bone(&"RightHand")) * _mic_in_hand
 
 
 ## Point de l'espace du squelette ramene dans le repere de Body (parent de Head).
 func _bone_in_body(point: Vector3) -> Vector3:
 	return _stickman.transform * (_skeleton.transform * point)
+
+
+## Pose courante d'un os dans le repere global (celle du pantin pendant la simulation).
+func _bone_world(bone: int) -> Transform3D:
+	return _skeleton.global_transform * _skeleton.get_bone_global_pose(bone)
+
+
+## De combien remonter le bonhomme (debout) pour que la semelle la plus basse touche le sol
+## sans s'y enfoncer. Les clips de la Universal Animation Library, recibles, posent le
+## bassin et les chevilles comme sur le mannequin source, mais les longues chaussures du
+## bonhomme, tournees comme ses pieds, plongent sous la cheville : semelle 13 cm sous le sol
+## immobile, jusqu'a 15 cm en marchant et 21 cm en trottinant (mesure sur le maillage). En
+## l'air (trot), on ne le redescend pas.
+func _floor_lift() -> float:
+	_load_soles()
+	if _sole_bones.is_empty():
+		return 0.0
+	# Os du pied (et voisins) dans le repere de l'avatar (sol a y = 0), sans la remontee en
+	# cours mais avec l'inclinaison du corps vers le regard (un pied devant monte ou descend).
+	var to_body := _body.transform * Transform3D(_stickman.basis, _stickman_base) * _skeleton.transform
+	var poses := {}
+	for bone in _sole_bones:
+		if bone >= 0 and not poses.has(bone):
+			poses[bone] = to_body * _skeleton.get_bone_global_pose(bone)
+	var lowest := INF
+	var height := 0.0
+	for i in _sole_bones.size():
+		var bone := _sole_bones[i]
+		if bone >= 0:
+			height += _sole_weights[i] * ((poses[bone] as Transform3D) * _sole_local[i]).y
+		if i % _sole_stride == _sole_stride - 1:
+			lowest = minf(lowest, height)
+			height = 0.0
+	return maxf(-lowest, 0.0) if lowest != INF else 0.0
+
+
+## Lit une fois dans le maillage du bonhomme les sommets des chaussures qui peuvent toucher
+## le sol : pour chaque os de pied, ses sommets extremes dans SOLE_DIRECTIONS directions (le
+## point le plus bas, quelle que soit la pose, en fait partie), gardes avec leur peau
+## complete (os, poids) pour que leur hauteur soit exactement celle du rendu.
+func _load_soles() -> void:
+	if _soles_loaded:
+		return
+	_soles_loaded = true
+	var mesh := _mesh.mesh
+	var skin := _mesh.skin
+	if mesh == null or skin == null or mesh.get_surface_count() == 0:
+		return
+	var arrays := mesh.surface_get_arrays(0)
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+	var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+	if vertices.is_empty() or bones.is_empty() or weights.size() != bones.size():
+		return
+	@warning_ignore("integer_division")
+	var stride := bones.size() / vertices.size()
+	# Liaison de la peau -> os du squelette (les noms sont ceux du profil humanoide).
+	var bind_bone := PackedInt32Array()
+	for bind in skin.get_bind_count():
+		var bone := skin.get_bind_bone(bind)
+		if bone < 0:
+			bone = _skeleton.find_bone(skin.get_bind_name(bind))
+		bind_bone.append(bone)
+	# Sommets de chaque chaussure (os dominant = un os de pied), dans le repere de cet os.
+	var per_foot := {}
+	for v in vertices.size():
+		var best := 0
+		for k in range(1, stride):
+			if weights[v * stride + k] > weights[v * stride + best]:
+				best = k
+		var bind := bones[v * stride + best]
+		var bone := bind_bone[bind] if bind < bind_bone.size() else -1
+		if bone < 0 or not _skeleton.get_bone_name(bone) in FOOT_BONES:
+			continue
+		var group: Array = per_foot.get(bind, [])
+		group.append(v)
+		per_foot[bind] = group
+	var kept := {}
+	for bind: int in per_foot:
+		var group: Array = per_foot[bind]
+		var bind_pose := skin.get_bind_pose(bind)
+		for i in SOLE_DIRECTIONS:
+			# Directions reparties sur la sphere (spirale de Fibonacci).
+			var y := 1.0 - 2.0 * (i + 0.5) / SOLE_DIRECTIONS
+			var ring := sqrt(1.0 - y * y)
+			var angle := i * PI * (3.0 - sqrt(5.0))
+			var direction := Vector3(cos(angle) * ring, y, sin(angle) * ring)
+			var best_vertex: int = group[0]
+			for v: int in group:
+				if (bind_pose * vertices[v]).dot(direction) > (bind_pose * vertices[best_vertex]).dot(direction):
+					best_vertex = v
+			kept[best_vertex] = true
+	_sole_stride = stride
+	for v: int in kept:
+		for k in stride:
+			var bind := bones[v * stride + k]
+			var weight := weights[v * stride + k]
+			var usable := weight > 0.0 and bind < bind_bone.size() and bind_bone[bind] >= 0
+			_sole_bones.append(bind_bone[bind] if usable else -1)
+			_sole_local.append(skin.get_bind_pose(bind) * vertices[v] if usable else Vector3.ZERO)
+			_sole_weights.append(weight if usable else 0.0)
 
 
 ## Directions du bras droit pour que la main arrive sur le manche du micro (noeud Mic) :
@@ -570,7 +744,7 @@ func _update_processing() -> void:
 	set_process(not Engine.is_editor_hint() and _hat == &"propeller")
 
 
-## Recalcule les transformations a partir de l'etat (pose, regard, frappe, laser,
+## Recalcule les transformations a partir de l'etat (pose, regard, frappe,
 ## telephone) : un seul endroit les ecrit, les animations ne se marchent pas dessus. Le
 ## squelette, lui, est pose par le clip (_apply_animation, _after_animation).
 func _apply_rig() -> void:
@@ -598,16 +772,18 @@ func _apply_rig() -> void:
 	var body_basis := lean_basis * Basis(Vector3.BACK, rock)
 
 	_body.transform = Transform3D(body_basis, Vector3(0.0, lift + bob, 0.0))
-	_head.rotation = Vector3(head_pitch, yaw, 0.0)
-	_laser_pivot.rotation = Vector3(pitch, yaw, 0.0)
-	# Le telephone reste droit devant le regard pendant que le bonhomme se voute dessus :
-	# son pivot annule l'inclinaison du corps.
-	_phone_pivot.basis = body_basis.inverse() * Basis(Vector3.UP, yaw)
 	_phone.position = _phone_base + Vector3(0.0, -PHONE_STOW_DROP * (1.0 - _phone_blend), 0.0)
 	_phone.visible = _body_visible and _phone_blend > 0.0
-	# La lueur de l'ecran suit le telephone et eclaire la tete par en dessous.
-	_phone_glow.position = _body.transform * (_phone_pivot.transform * (_phone.transform * PHONE_GLOW_OFFSET))
 	_phone_glow.visible = _phone.visible
+	# Pantin : la tete et le telephone suivent le corps simule (_follow_ragdoll).
+	# Transformations completes (pas seulement la rotation) : la chute les a deplaces.
+	if not _ragdoll_on:
+		_head.rotation = Vector3(head_pitch, yaw, 0.0)
+		# Le telephone reste droit devant le regard pendant que le bonhomme se voute dessus :
+		# son pivot annule l'inclinaison du corps.
+		_phone_pivot.transform = Transform3D(body_basis.inverse() * Basis(Vector3.UP, yaw), _phone_pivot_base)
+		# La lueur de l'ecran suit le telephone et eclaire la tete par en dessous.
+		_phone_glow.position = _body.transform * (_phone_pivot.transform * (_phone.transform * PHONE_GLOW_OFFSET))
 	_name_lift = lift
 	_name_label.position = _name_base + Vector3(0.0, lift + _name_offset, 0.0)
 

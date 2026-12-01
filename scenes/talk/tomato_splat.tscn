@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" uid="uid://c501bywxcgpe0" path="res://assets/images/decals/tomato_splat_albedo.png" id="1_albedo"]
+[ext_resource type="Texture2D" uid="uid://cqf5880bt450q" path="res://assets/images/decals/tomato_splat_normal.png" id="2_normal"]
+[ext_resource type="Texture2D" uid="uid://0k2es3xlno08" path="res://assets/images/decals/tomato_splat_orm.png" id="3_orm"]
+
+[node name="TomatoSplat" type="Decal"]
+size = Vector3(0.7, 0.6, 0.7)
+texture_albedo = ExtResource("1_albedo")
+texture_normal = ExtResource("2_normal")
+texture_orm = ExtResource("3_orm")
+upper_fade = 0.15
+lower_fade = 0.15
+normal_fade = 0.5

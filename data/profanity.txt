@@ -102,6 +102,7 @@ footjob*
 bukkake*
 gangbang*
 anal
+!anales
 horny
 boner
 boners
@@ -610,3 +611,570 @@ gaesaekki
 !via do
 !ver ga
 !va dia
+
+## LDNOOBW : entrees ignorees
+# Liste libre en plus de celle-ci : data/profanity_ldnoobw.txt (CC BY 4.0). Elle melange gros
+# mots et vocabulaire neutre (anatomie, sante, histoire, mots courants d'une autre langue) :
+# "-entree" ignore cette entree de LDNOOBW, pour ne pas masquer des textes normaux (pages
+# web, sujets). Ne touche pas aux entrees de ce fichier-ci.
+# en
+-alaskan pipeline
+-anus
+-baby batter
+-baby juice
+-babeland
+-ball kicking
+-bareback
+-barenaked
+-bastard
+-bastardo
+-bastinado
+-big black
+-blonde action
+-blonde on blonde action
+-booty call
+-brunette action
+-bung hole
+-bunghole
+-butt
+-chocolate rosebuds
+-cialis
+-clitoris
+-coon
+-coons
+-cornhole
+-cumming
+-cunnilingus
+-date rape
+-daterape
+-deep throat
+-dirty pillows
+-domination
+-ejaculation
+-erotic
+-erotism
+-escort
+-eunuch
+-fecal
+-fingering
+-gay sex
+-genitals
+-girl on
+-girl on top
+-golden shower
+-group sex
+-guro
+-hard core
+-hardcore
+-homoerotic
+-hooker
+-horny
+-hot chick
+-how to kill
+-how to murder
+-huge fat
+-incest
+-intercourse
+-jelly donut
+-kinky
+-lemon party
+-lolita
+-lovemaking
+-make me come
+-masturbation
+-missionary position
+-mong
+-negro
+-neonazi
+-nipple
+-nipples
+-nude
+-nudity
+-octopussy
+-paedophile
+-panties
+-panty
+-pedophile
+-pegging
+-penis
+-playboy
+-pleasure chest
+-poof
+-pornography
+-prince albert piercing
+-rape
+-raping
+-rapist
+-rectum
+-s&m
+-sadism
+-santorum
+-scat
+-scissoring
+-semen
+-sex
+-sexo
+-sexual
+-sexually
+-sexuality
+-sexy
+-shota
+-shrimping
+-skeet
+-snatch
+-snowballing
+-sodomy
+-spastic
+-spread legs
+-spunk
+-strap on
+-strappado
+-strip club
+-suck
+-sucks
+-sultry women
+-swastika
+-swinger
+-tainted love
+-taste my
+-tied up
+-tight white
+-tit
+-tongue in a
+-topless
+-twinkie
+-undressing
+-vagina
+-viagra
+-vibrator
+-violet wand
+-voyeur
+-voyuer
+-vulva
+-wet dream
+-wrapping men
+-xx
+-xxx
+-yaoi
+-zoophilia
+# fr
+-baiser
+-bander
+-bite
+-bitte
+-bordel
+-bourré
+-bourrée
+-caca
+-chatte
+-clitoris
+-con
+-cul
+-folle
+-gerbe
+-gerber
+-gueule
+-jouir
+-meuf
+-negro
+-pédale
+-péter
+-pipi
+-ramoner
+-suce
+-tanche
+-tapette
+-trique
+-turlute
+# es
+-asesinato
+-asno
+-caca
+-chupada
+-chupetón
+-concha
+-coprofagía
+-drogas
+-esperma
+-fiesta de salchichas
+-haciendo el amor
+-heroína
+-idiota
+-imbécil
+-infierno
+-maciza
+-maldito
+-martillo
+-nazi
+-orina
+-pedo
+-pervertido
+-pezón
+-pinche
+-pis
+-prostituta
+-racista
+-sádico
+-semen
+-sexo
+-sexo oral
+-tía buena
+-travesti
+-trio
+-vulva
+# pt
+-aborto
+-amador
+-ânus
+-aranha
+-ariano
+-bicha
+-biscate
+-bissexual
+-bumbum
+-burro
+-camisinha
+-cerveja
+-chupar
+-clitoris
+-cocaína
+-coito
+-comer
+-consolo
+-corno
+-cu
+-dum raio
+-fecal
+-frango assado
+-gozar
+-grelho
+-heroína
+-heterosexual
+-homem gay
+-homoerótico
+-homosexual
+-inferno
+-lésbica
+-lolita
+-mama
+-passar um cheque
+-pau
+-pênis
+-pinto
+-saco
+-torneira
+-transar
+-veado
+-vibrador
+# de
+-bonze
+-fratze
+-ische
+-kimme
+-lümmel
+-möpse
+-mufti
+-nackt
+-nippel
+-orgasmus
+-penis
+-pinkeln
+-popel
+-rosette
+-schabracke
+-schiesser
+-schnackeln
+-vögeln
+-wichse
+# pl
+-debil
+-dmuchać
+-duperele
+-jajco
+-jajko
+-pieprzyć
+-rzygać
+-syf
+# ru
+-byk
+-gol
+-petuh
+-uboy
+-бугор
+-голый
+-другой дразнится
+-какая разница
+-курите мою трубку
+-мент
+-на фиг
+-обнаженный
+-офигеть
+-половое сношение
+-секс
+-фига
+-хапать
+-хохол
+-хрен
+-ты мне ваньку не валяй
+# ja
+-3p
+-s ＆ m
+-sm
+-xx
+-アジアのかわいい女の子
+-いたずら
+-エクスタシー
+-エスコート
+-エッチ
+-おしっこ
+-おしり
+-オシリ
+-おもらし
+-お尻
+-カーマスートラ
+-カント
+-クリトリス
+-グロ
+-コカイン
+-ゴックン
+-サディズム
+-しばり
+-スウィンガー
+-スリット
+-セクシーな
+-ディック
+-デブ
+-トップレス
+-なめ
+-ヌード
+-ネオ・ナチ
+-ハードコア
+-バイブレーター
+-パンティー
+-ファンタジー
+-フィスト
+-フェティッシュ
+-ぶっかけ
+-フック
+-プリンス アルバート ピアス
+-プレイボーイ
+-ベアバック
+-ペニス
+-ボーイズラブ
+-ぽっちゃり
+-ホモ
+-やおい
+-ラティーナ
+-ラバー
+-ランジェリー
+-レイプ
+-レズビアン
+-ローター
+-ロリータ
+-陰毛
+-強姦犯
+-近親相姦
+-嫌い
+-合意の性交
+-拷問
+-殺し方
+-殺人事件
+-殺人方法
+-支配
+-児童性虐待
+-自己愛性
+-射精
+-女の子
+-女王様
+-女子高生
+-女装
+-人妻
+-人種
+-性交
+-生殖器
+-精液
+-挿入
+-足を広げる
+-大陰唇
+-脱衣
+-直腸
+-剃毛
+-貞操帯
+-奴隷
+-乳首
+-覗き
+-売春婦
+-縛り
+-噴出
+-糞
+-糞便
+-平手打ち
+-変態
+-勃起する
+-夢精
+-毛深い
+-誘惑
+-幼児性愛者
+-裸
+-裸の女性
+-両性
+-両性具有
+-両刀
+-卍
+-宦官
+-肛門
+-膣
+# ko
+-강간
+-고자
+-근친
+-노모
+-로리타
+-망가
+-몰카
+-미친
+-변태
+-보지
+-스와핑
+-암캐
+-애자
+-야사
+-에로
+-유모
+-육갑
+-자위
+-자지
+-하드코어
+-호로
+-후장
+# zh
+-13.
+-13点
+-十三点
+-九游
+-乳
+-乳头
+-乳房
+-交配
+-他奶奶
+-他妈
+-他娘
+-你全家
+-你妈
+-你娘
+-做爱
+-军妓
+-几八
+-几巴
+-刚度
+-包皮
+-卖比
+-卖淫
+-卵
+-卵子
+-口肯
+-后庭
+-吹箫
+-处女
+-外阴
+-大卵子
+-奶
+-奶子
+-奸
+-妈妈的
+-妈比
+-妈的
+-妓
+-妓女
+-妓院
+-姘头
+-姦
+-娘的
+-嫖娼
+-嫖客
+-密洞
+-射你
+-射精
+-小乳头
+-小卵子
+-小肉粒
+-小鸡鸡
+-屁股
+-干七八
+-干你
+-干死CS
+-干死GM
+-干死客服
+-幹
+-强奸
+-性
+-性交
+-性器
+-性无能
+-性爱
+-情色
+-懒8
+-懒八
+-懒教
+-成人
+-扒光
+-打炮
+-打飞机
+-招妓
+-插你
+-撒尿
+-操比
+-放荡
+-日你
+-月经
+-机八
+-机巴
+-杂种
+-淫
+-淫秽
+-激情
+-爛
+-玉杵
+-祖宗
+-私服
+-笨蛋
+-精子
+-老二
+-老味
+-老母
+-肥西
+-色情
+-花柳
+-賤
+-轮奸
+-迷药
+-逼
+-野鸡
+-阳具
+-阳萎
+-阴唇
+-阴户
+-阴核
+-阴毛
+-阴茎
+-阴道
+-阴部
+-靠爸
+-靠背
+-靠腰
+-鬼公
+-鸡八
+-鸡吧
+-鸡奸
+-鸡鸡
+-龟头
+-陰莖
+-尻
+-鳩
+-撚
+-柒
+-笨實
+-粉腸
+-你老闆
+-你老母
+-硬膠

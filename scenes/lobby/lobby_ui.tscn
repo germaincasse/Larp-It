@@ -6,13 +6,21 @@
 [ext_resource type="PackedScene" path="res://scenes/lobby/player_row.tscn" id="4_row"]
 [ext_resource type="Texture2D" path="res://assets/icons/apps/messenger.svg" id="5_chat"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/user-plus.svg" id="6_invite"]
-[ext_resource type="Material" path="res://assets/ui/circle_material.tres" id="7_circle"]
+[ext_resource type="PackedScene" path="res://scenes/lobby/look_panel.tscn" id="7_look"]
+[ext_resource type="Script" path="res://scenes/lobby/friend_list.gd" id="19_friend_list"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/user.svg" id="20_user"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/languages.svg" id="21_lang"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/dices.svg" id="8_random"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/drama.svg" id="9_larper"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/graduation-cap.svg" id="10_normal"]
 [ext_resource type="Texture2D" path="res://assets/icons/apps/invite.svg" id="11_invite_app"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/log-out.svg" id="12_leave"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/play.svg" id="13_start"]
 [ext_resource type="Texture2D" path="res://assets/ui/logo.svg" id="14_logo"]
 [ext_resource type="PackedScene" path="res://scenes/lobby/game_settings_window.tscn" id="15_game_settings"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/settings.svg" id="16_settings"]
+
+[sub_resource type="ButtonGroup" id="role_group"]
 
 [node name="LobbyUI" type="Control"]
 layout_mode = 3
@@ -51,7 +59,7 @@ title = "Larp Messenger"
 icon = ExtResource("5_chat")
 closable = false
 resizable = false
-draggable = false
+keep_inside = true
 open_at_start = true
 
 [node name="VBox" type="VBoxContainer" parent="LobbyWindow/VBox/Content" index="0"]
@@ -104,216 +112,39 @@ layout_mode = 2
 [node name="Player7" parent="LobbyWindow/VBox/Content/VBox/PlayersPanel/PlayersScroll/Players" instance=ExtResource("4_row")]
 layout_mode = 2
 
-[node name="ColorRow" type="HBoxContainer" parent="LobbyWindow/VBox/Content/VBox"]
+[node name="LangRow" type="HBoxContainer" parent="LobbyWindow/VBox/Content/VBox"]
 layout_mode = 2
+tooltip_text = "Topics and research are in this language"
 theme_override_constants/separation = 9
 
-[node name="ColorLabel" type="Label" parent="LobbyWindow/VBox/Content/VBox/ColorRow"]
-custom_minimum_size = Vector2(120, 0)
+[node name="LangIcon" type="TextureRect" parent="LobbyWindow/VBox/Content/VBox/LangRow"]
+custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
-text = "Color"
-
-[node name="Colors" type="HBoxContainer" parent="LobbyWindow/VBox/Content/VBox/ColorRow"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="Color0" type="Button" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors"]
-custom_minimum_size = Vector2(50, 50)
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"GhostButton"
-
-[node name="Color" type="ColorRect" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors/Color0"]
-material = ExtResource("7_circle")
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 7.0
-offset_top = 7.0
-offset_right = -7.0
-offset_bottom = -7.0
-grow_horizontal = 2
-grow_vertical = 2
+size_flags_vertical = 4
 mouse_filter = 2
+texture = ExtResource("21_lang")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Color1" type="Button" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors"]
-custom_minimum_size = Vector2(50, 50)
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"GhostButton"
-
-[node name="Color" type="ColorRect" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors/Color1"]
-material = ExtResource("7_circle")
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 7.0
-offset_top = 7.0
-offset_right = -7.0
-offset_bottom = -7.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="Color2" type="Button" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors"]
-custom_minimum_size = Vector2(50, 50)
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"GhostButton"
-
-[node name="Color" type="ColorRect" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors/Color2"]
-material = ExtResource("7_circle")
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 7.0
-offset_top = 7.0
-offset_right = -7.0
-offset_bottom = -7.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="Color3" type="Button" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors"]
-custom_minimum_size = Vector2(50, 50)
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"GhostButton"
-
-[node name="Color" type="ColorRect" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors/Color3"]
-material = ExtResource("7_circle")
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 7.0
-offset_top = 7.0
-offset_right = -7.0
-offset_bottom = -7.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="Color4" type="Button" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors"]
-custom_minimum_size = Vector2(50, 50)
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"GhostButton"
-
-[node name="Color" type="ColorRect" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors/Color4"]
-material = ExtResource("7_circle")
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 7.0
-offset_top = 7.0
-offset_right = -7.0
-offset_bottom = -7.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="Color5" type="Button" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors"]
-custom_minimum_size = Vector2(50, 50)
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"GhostButton"
-
-[node name="Color" type="ColorRect" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors/Color5"]
-material = ExtResource("7_circle")
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 7.0
-offset_top = 7.0
-offset_right = -7.0
-offset_bottom = -7.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="Color6" type="Button" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors"]
-custom_minimum_size = Vector2(50, 50)
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"GhostButton"
-
-[node name="Color" type="ColorRect" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors/Color6"]
-material = ExtResource("7_circle")
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 7.0
-offset_top = 7.0
-offset_right = -7.0
-offset_bottom = -7.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="Color7" type="Button" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors"]
-custom_minimum_size = Vector2(50, 50)
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"GhostButton"
-
-[node name="Color" type="ColorRect" parent="LobbyWindow/VBox/Content/VBox/ColorRow/Colors/Color7"]
-material = ExtResource("7_circle")
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 7.0
-offset_top = 7.0
-offset_right = -7.0
-offset_bottom = -7.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-
-[node name="HatRow" type="HBoxContainer" parent="LobbyWindow/VBox/Content/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 9
-
-[node name="HatLabel" type="Label" parent="LobbyWindow/VBox/Content/VBox/HatRow"]
-custom_minimum_size = Vector2(120, 0)
-layout_mode = 2
-text = "Hat"
-
-[node name="HatOption" type="OptionButton" parent="LobbyWindow/VBox/Content/VBox/HatRow"]
-unique_name_in_owner = true
+[node name="LangLabel" type="Label" parent="LobbyWindow/VBox/Content/VBox/LangRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-focus_mode = 0
+text = "Language"
 
-[node name="EmojiRow" type="HBoxContainer" parent="LobbyWindow/VBox/Content/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 9
-
-[node name="EmojiLabel" type="Label" parent="LobbyWindow/VBox/Content/VBox/EmojiRow"]
-custom_minimum_size = Vector2(120, 0)
-layout_mode = 2
-text = "Face"
-
-[node name="EmojiOption" type="OptionButton" parent="LobbyWindow/VBox/Content/VBox/EmojiRow"]
+[node name="LangOption" type="OptionButton" parent="LobbyWindow/VBox/Content/VBox/LangRow"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 48)
 layout_mode = 2
-size_flags_horizontal = 3
 focus_mode = 0
+auto_translate_mode = 2
 theme_override_colors/icon_normal_color = Color(1, 1, 1, 1)
 theme_override_colors/icon_focus_color = Color(1, 1, 1, 1)
 theme_override_colors/icon_pressed_color = Color(1, 1, 1, 1)
 theme_override_colors/icon_hover_color = Color(1, 1, 1, 1)
 theme_override_colors/icon_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/icon_disabled_color = Color(1, 1, 1, 0.5)
-theme_override_constants/icon_max_width = 36
+theme_override_colors/icon_disabled_color = Color(1, 1, 1, 1)
+theme_override_constants/icon_max_width = 40
+fit_to_longest_item = false
 
 [node name="RoundsRow" type="HBoxContainer" parent="LobbyWindow/VBox/Content/VBox"]
 layout_mode = 2
@@ -341,6 +172,60 @@ layout_mode = 2
 auto_translate_mode = 2
 text = "3"
 horizontal_alignment = 2
+
+[node name="RoleRow" type="HBoxContainer" parent="LobbyWindow/VBox/Content/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Your role when playing with bots"
+theme_override_constants/separation = 6
+
+[node name="RoleLabel" type="Label" parent="LobbyWindow/VBox/Content/VBox/RoleRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+text = "Role"
+
+[node name="RoleRandom" type="Button" parent="LobbyWindow/VBox/Content/VBox/RoleRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"SegmentButton"
+theme_override_font_sizes/font_size = 21
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("role_group")
+text = "Random"
+icon = ExtResource("8_random")
+expand_icon = true
+
+[node name="RoleLarper" type="Button" parent="LobbyWindow/VBox/Content/VBox/RoleRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"SegmentButton"
+theme_override_font_sizes/font_size = 21
+toggle_mode = true
+button_group = SubResource("role_group")
+text = "Larper"
+icon = ExtResource("9_larper")
+expand_icon = true
+
+[node name="RoleNormal" type="Button" parent="LobbyWindow/VBox/Content/VBox/RoleRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_type_variation = &"SegmentButton"
+theme_override_font_sizes/font_size = 21
+toggle_mode = true
+button_group = SubResource("role_group")
+text = "Normal"
+icon = ExtResource("10_normal")
+expand_icon = true
 
 [node name="GameSettingsButton" type="Button" parent="LobbyWindow/VBox/Content/VBox"]
 unique_name_in_owner = true
@@ -390,6 +275,18 @@ text = "Leave"
 icon = ExtResource("12_leave")
 expand_icon = true
 
+[node name="LookPanel" parent="." instance=ExtResource("7_look")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 700.0
+offset_top = -280.0
+offset_right = 1160.0
+offset_bottom = 70.0
+grow_vertical = 2
+
 [node name="InviteWindow" parent="." instance=ExtResource("3_window")]
 unique_name_in_owner = true
 layout_mode = 0
@@ -400,6 +297,7 @@ offset_bottom = 870.0
 title = "Invite"
 icon = ExtResource("11_invite_app")
 resizable = false
+keep_inside = true
 
 [node name="VBox" type="VBoxContainer" parent="InviteWindow/VBox/Content" index="0"]
 layout_mode = 2
@@ -410,6 +308,10 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 select_mode = 1
+theme_override_constants/icon_margin = 14
+fixed_icon_size = Vector2i(44, 44)
+script = ExtResource("19_friend_list")
+placeholder = ExtResource("20_user")
 
 [node name="Buttons" type="HBoxContainer" parent="InviteWindow/VBox/Content/VBox"]
 layout_mode = 2
@@ -436,3 +338,4 @@ offset_left = 470.0
 offset_top = 130.0
 offset_right = 1190.0
 offset_bottom = 950.0
+keep_inside = true

@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scenes/menu/hats_window.gd" id="2_script"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/crown.svg" id="3_icon"]
 [ext_resource type="PackedScene" path="res://scenes/world/avatar.tscn" id="4_avatar"]
+[ext_resource type="PackedScene" path="res://scenes/lobby/color_grid.tscn" id="5_grid"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -55,6 +56,47 @@ auto_translate_mode = 2
 layout_mode = 2
 theme_type_variation = &"SmallLabel"
 text = "1 / 28 hats"
+
+[node name="LookRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="FaceLabel" type="Label" parent="VBox/Content/Rows/LookRow"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_vertical = 0
+text = "Face"
+vertical_alignment = 1
+
+[node name="FaceOption" type="OptionButton" parent="VBox/Content/Rows/LookRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 50)
+layout_mode = 2
+size_flags_vertical = 0
+focus_mode = 0
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_hover_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_disabled_color = Color(1, 1, 1, 0.5)
+theme_override_constants/icon_max_width = 36
+fit_to_longest_item = false
+
+[node name="Spacer" type="Control" parent="VBox/Content/Rows/LookRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ColorLabel" type="Label" parent="VBox/Content/Rows/LookRow"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+size_flags_vertical = 0
+text = "Color"
+vertical_alignment = 1
+
+[node name="ColorGrid" parent="VBox/Content/Rows/LookRow" instance=ExtResource("5_grid")]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="Body" type="HBoxContainer" parent="VBox/Content/Rows"]
 layout_mode = 2

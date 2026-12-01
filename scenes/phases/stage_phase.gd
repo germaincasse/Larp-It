@@ -24,6 +24,8 @@ enum View { OVERVIEW, PLAY }
 @export var pitch_limit: float = 75.0
 ## Epaisseur du feutre sur l'ecran geant, en pixels de l'ecran.
 @export var marker_width: float = 8.0
+## Volume du bruit du feutre, en dB.
+@export var marker_volume_db: float = -12.0
 ## Duree du mouvement de camera entre deux points de vue, en secondes.
 @export var camera_move_time: float = 0.9
 
@@ -58,6 +60,15 @@ enum View { OVERVIEW, PLAY }
 @export var stand_back: float = 0.55
 ## Distance a son pupitre en dessous de laquelle on peut buzzer, en metres.
 @export var buzz_distance: float = 1.4
+@export_group("Public anonyme")
+## Part des sieges occupes par des figurants anonymes au premier rang et au dernier.
+@export_range(0.0, 1.0) var extra_fill_front: float = 0.7
+@export_range(0.0, 1.0) var extra_fill_back: float = 0.3
+## Ecart de probabilite selon que le voisin de rangee est assis ou non : des petits groupes.
+@export_range(0.0, 0.5) var extra_grouping: float = 0.12
+## Figurants qui sautent de joie quand un objet touche l'orateur.
+@export var extra_cheers: int = 8
+
 @export_group("Logo LARP IT")
 ## Masse du logo : en marchant dedans, on le pousse a peine.
 @export var logo_mass: float = 400.0
@@ -72,6 +83,8 @@ enum View { OVERVIEW, PLAY }
 
 const MOVE_SEND_INTERVAL := 0.08
 const STROKE_SEND_INTERVAL := 0.06
+## Duree pendant laquelle un trait recu fait entendre le feutre, en ms (gigue reseau comprise).
+const STROKE_HEARD_MSEC := 250
 ## Mots du chat Twitch qui font lancer un objet au spectateur sur l'orateur (le premier trouve).
 const CHAT_THROWS: Dictionary = {
 	"tomato": &"tomato", "tomatoes": &"tomato", "flower": &"rose", "flowers": &"rose",
@@ -98,7 +111,8 @@ var _stroke_begins := true
 var _pending := PackedVector2Array()
 var _last_point := Vector2.INF
 var _stroke_timer := 0.0
-var _last_sent_pointer := Vector2.INF
+## Fin (Time.get_ticks_msec) du bruit de feutre declenche par le dernier trait recu.
+var _heard_stroke_until := 0
 var _move_timer := 0.0
 var _last_sent_move: Array = []
 
@@ -197,6 +211,7 @@ func _ready() -> void:
 	Game.player_moved.connect(_on_player_moved)
 	Game.item_thrown.connect(_on_item_thrown)
 	Game.phone_updated.connect(_on_phone_updated)
+	Game.whiteboard_stroke.connect(_on_stroke_heard)
 	Game.buzzers_changed.connect(func() -> void:
 		Sfx.play("buzzer", -4.0)
 		_refresh_stands())
@@ -386,10 +401,10 @@ func _marker_transform(path: String) -> Transform3D:
 	return marker.global_transform if marker != null else _camera.global_transform
 
 
-## Camera aux yeux du corps qui marche, tournee selon le regard. Balancement reduit
-## (Parametres) : les yeux fixes du corps, sans suivre la tete animee.
+## Camera aux yeux de son avatar (qui suit le corps qui marche), tournee selon le regard. Les
+## yeux de l'avatar ne gardent qu'une petite part du balancement de la tete (Avatar.get_eye_position).
 func _walking_camera() -> Transform3D:
-	var eyes := _walker.get_eye_position() if Profile.reduced_bobbing else _eye_position(_walker.get_eye_position())
+	var eyes := _eye_position(_walker.get_eye_position())
 	return Transform3D(Basis(Vector3.UP, _walker.yaw) * Basis(Vector3.RIGHT, _pitch), eyes)
 
 
@@ -432,7 +447,6 @@ func _refresh_avatars() -> void:
 		if _speaker_avatar.visible:
 			_dress(_speaker_avatar, speaker)
 			_speaker_avatar.mic_shown = true
-			_speaker_avatar.set_laser_visible(not TalkEvents.active(TalkEvents.LASER_OFF))
 			_speaker_avatar.set_body_visible(not (first_person and speaker == Net.local_id()))
 		_speaker_avatar.set_phone_visible(_speaker_avatar.visible and bool(_phones_up.get(speaker, false)))
 
@@ -455,19 +469,50 @@ func _dress(avatar: Avatar, id: int) -> void:
 
 
 ## Spectateurs Twitch : la salle se remplit dans l'ordre d'arrivee (ceux qui ont deja ecrit,
-## puis chaque nouveau qui ecrit). Une fois assis, un spectateur garde sa place : salle
-## pleine, les nouveaux restent debout (dehors). Les dummies sont prets apres quelques images.
+## puis chaque nouveau qui ecrit), par-dessus les figurants anonymes (_seat_extras). Une fois
+## assis, un spectateur garde sa place : salle pleine, les nouveaux restent debout (dehors).
+## Les dummies sont prets apres quelques images.
 func _setup_crowd() -> void:
 	_crowd = ChatterCrowd.new()
 	_stage.add_child(_crowd)
 	await _crowd.setup(_row_seats())
 	if not is_inside_tree():
 		return
+	_seat_extras()
 	Twitch.message_received.connect(_on_twitch_message)
 	Twitch.chatters_changed.connect(_unseat_gone_chatters)
 	Twitch.channel_icons_changed.connect(_refresh_chatter_icons)
 	for author: String in Twitch.chatters:
 		_seat_chatter(author, Twitch.chatters[author]["color"], Twitch.chatters[author]["channel"])
+
+
+## Figurants anonymes (ChatterCrowd.seat_extra), meme sans Twitch : une salle pleine aux
+## premiers rangs, plus clairsemee au fond, par petits groupes. Tire avec une graine commune
+## (manche et nom de l'hote) : chacun voit les memes figurants aux memes places. Couleurs un
+## peu passees, pour que les joueurs a leurs pupitres ressortent.
+func _seat_extras() -> void:
+	var seats := _row_seats()
+	if seats.is_empty():
+		return
+	var rng := RandomNumberGenerator.new()
+	# Nom brut : player_name passe par le filtre de grossieretes, qui depend du reglage de chacun.
+	rng.seed = hash([Game.round_index, str(Net.players.get(1, {}).get("name", ""))])
+	var center := _stage.global_transform * _stand_center
+	var near := INF
+	var far := 0.0
+	for seat in seats:
+		near = minf(near, seat.origin.distance_to(center))
+		far = maxf(far, seat.origin.distance_to(center))
+	var faces := Emojis.FACES.size()
+	var previous := false
+	for i in seats.size():
+		var depth := inverse_lerp(near, far, seats[i].origin.distance_to(center)) if far > near else 0.0
+		# Les sieges se suivent rangee par rangee : un voisin assis rend la place plus probable.
+		var chance := lerpf(extra_fill_front, extra_fill_back, depth) + (extra_grouping if previous else -extra_grouping)
+		previous = rng.randf() < chance
+		if previous:
+			var color := Color.from_hsv(rng.randf(), rng.randf_range(0.35, 0.7), rng.randf_range(0.6, 0.9))
+			_crowd.seat_extra(i, color, rng.randi_range(0, faces - 1))
 
 
 ## Siege du spectateur (l'assoit s'il reste de la place), -1 si la salle est pleine. Le siege
@@ -887,10 +932,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	var slot := _pressed_slot(event)
 	if Game.is_local_speaker():
 		if event.is_action_pressed(&"talk_draw"):
+			# Le bruit du feutre part de _update_marker_sound, seulement sur l'ecran geant.
 			_drawing = true
 			_stroke_begins = true
 			_last_point = Vector2.INF
-			Sfx.play_loop("marker_draw_loop", -12.0)
 		elif event.is_action_released(&"talk_draw"):
 			_stop_drawing()
 		elif event.is_action_pressed(&"talk_clear"):
@@ -937,23 +982,26 @@ func _process(delta: float) -> void:
 	_update_local_avatar()
 	if _camera_tween == null or not _camera_tween.is_running():
 		_camera.global_transform = _seat_camera() if _seated else _walking_camera()
-		# Drunk View, Earthquake, Upside Down : attenues pour qui a reduit le balancement de tete.
-		_camera.global_basis *= TalkEvents.camera_tilt(Time.get_ticks_msec() / 1000.0, Game.is_local_speaker(),
-			0.35 if Profile.reduced_bobbing else 1.0)
+		# Drunk View, Earthquake, Upside Down.
+		_camera.global_basis *= TalkEvents.camera_tilt(Time.get_ticks_msec() / 1000.0, Game.is_local_speaker(), 1.0)
 	_update_remote_avatars(delta)
 	_fx.update(_hand())
-	# Le point blanc du direct masquerait le compte a rebours de l'anneau de recharge.
+	# Pendant la recharge (anneau sur l'objet de la barre), le point blanc du direct s'efface.
 	_overlay_crosshair.visible = not Game.is_local_speaker() and not _fx.is_cooling_down()
 	_play_steps(delta)
 	_hud.set_can_buzz(_can_buzz())
 	_carry_logo()
-	_hud.set_logo_hint(not _holding_logo and _aiming_logo(), _holding_logo)
+	_update_logo_aim()
+	# Point vise sur l'ecran geant (orateur seulement : lui seul dessine).
+	var aim_uv := _aimed_uv() if Game.is_local_speaker() else Vector2.INF
+	if Game.is_local_speaker():
+		# Tenir le logo prend le clic (lancer) : pas de dessin tant qu'on le porte.
+		_hud.set_draw_aim(aim_uv != Vector2.INF and not _holding_logo)
+	_update_marker_sound(aim_uv)
 	_move_timer -= delta
 	if _move_timer <= 0.0:
 		_move_timer = MOVE_SEND_INTERVAL
 		_send_move()
-		if Game.is_local_speaker():
-			_send_pointer()
 	# Defis (Sponsor Break, Plot Twist...) : au moment prevu, il arrive chez tout le monde.
 	var event := TalkEvents.current()
 	if TalkEvents.PROMPTS.has(event) and not _prompt_shown \
@@ -1035,6 +1083,7 @@ func _throw() -> void:
 	_throw_ready_at = Time.get_ticks_msec() + int(cooldown * 1000.0)
 	_fx.throw_ready_at = _throw_ready_at
 	_fx.throw_cooldown_ms = int(cooldown * 1000.0)
+	_hud.set_throw_cooldown(_throw_ready_at, _fx.throw_cooldown_ms)
 	_launch_own(definition, _fx.throw_origin(), _fx.throw_direction(definition.loft) * speed)
 
 
@@ -1085,6 +1134,11 @@ func _on_projectile_landed(projectile: Projectile, avatar: Avatar, on_head: bool
 			Game.add_stat(projectile.thrower_id, "head_hits")
 		if avatar.player_id == Game.speaker_id:
 			Game.add_stat(avatar.player_id, "speaker_hits")
+			if on_head:
+				Game.add_stat(projectile.thrower_id, "speaker_head_hits")  # succes Sharpshooter
+	# L'orateur touche : quelques figurants du public sautent de joie.
+	if avatar != null and avatar == _speaker_avatar and _crowd != null:
+		_crowd.cheer(extra_cheers)
 	# Qui est touche tombe un moment (chaque machine voit le meme objet le toucher).
 	if avatar != null and not avatar.is_ragdoll():
 		var knock := (avatar.global_position - projectile.global_position).normalized() * 4.0
@@ -1135,16 +1189,6 @@ func _aimed_uv() -> Vector2:
 	return uv
 
 
-func _send_pointer() -> void:
-	var uv := _aimed_uv()
-	if uv.is_equal_approx(_last_sent_pointer):
-		return
-	_last_sent_pointer = uv
-	var on_screen := uv != Vector2.INF
-	Game.pointer_updated.emit(uv, on_screen)
-	Game.send_pointer(uv if on_screen else Vector2.ZERO, on_screen)
-
-
 func _update_drawing(delta: float) -> void:
 	if not _drawing:
 		return
@@ -1178,7 +1222,39 @@ func _stop_drawing() -> void:
 	if _drawing:
 		_flush_stroke()
 	_drawing = false
-	Sfx.stop_loop("marker_draw_loop")
+	_set_marker_sound(false)
+
+
+## Bruit du feutre, seulement quand le tableau est concerne : le sien quand on dessine
+## vraiment sur l'ecran geant (pas en cliquant ailleurs), celui des traits des autres quand
+## l'ecran est dans le champ de la camera. Avant, on entendait l'orateur gribouiller depuis
+## n'importe ou dans la salle, meme dos au tableau.
+func _update_marker_sound(aim_uv: Vector2) -> void:
+	var own := _drawing and aim_uv != Vector2.INF
+	var others := Time.get_ticks_msec() < _heard_stroke_until and _board_in_view()
+	_set_marker_sound(own or others)
+
+
+func _set_marker_sound(on: bool) -> void:
+	if on:
+		Sfx.play_loop("marker_draw_loop", marker_volume_db)
+	else:
+		Sfx.stop_loop("marker_draw_loop", 0.08)
+
+
+## L'ecran geant est a l'image : son centre est dans le champ de la camera du joueur local.
+func _board_in_view() -> bool:
+	if _screen_mesh == null or _screen_mesh.mesh == null or not _screen_mesh.is_visible_in_tree():
+		return false
+	var center := _screen_mesh.global_transform * _screen_mesh.mesh.get_aabb().get_center()
+	return _camera.is_position_in_frustum(center)
+
+
+## Trait recu d'un autre (l'orateur, vu depuis le public) : le feutre s'entend un instant,
+## le temps que le trait suivant arrive (Game.send_stroke en envoie toutes les 0.06 s).
+func _on_stroke_heard(_points: PackedVector2Array, _color: int, _width: float, _begins: bool) -> void:
+	if not Game.is_local_speaker():
+		_heard_stroke_until = Time.get_ticks_msec() + STROKE_HEARD_MSEC
 
 
 func _grab_mode() -> Input.MouseMode:
@@ -1429,9 +1505,16 @@ func _build_logo() -> void:
 	_logo.transform = _stage.global_transform.affine_inverse() * place
 	_stage.add_child(_logo)
 	_logo.index = 0
+	# Pas de contour GrabOutline sur ce logo (retour du 2026-12-01) : il est assez gros pour
+	# se voir, seule l'aide Grab / Drop signale qu'on peut le prendre.
 	Game.prop_moved.connect(func(index: int, at: Transform3D) -> void:
 		if index == 0 and is_instance_valid(_logo):
 			_logo.follow(at))
+
+
+## Logo vise : l'aide Grab / Drop suit (pas de contour sur le logo).
+func _update_logo_aim() -> void:
+	_hud.set_logo_hint(not _holding_logo and _aiming_logo(), _holding_logo)
 
 
 ## Le joueur vise le logo, a portee de main.

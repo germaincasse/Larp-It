@@ -17,8 +17,10 @@ const WIKI_HOSTS: PackedStringArray = ["wikipedia.org", "wikimedia.org", "vikidi
 
 ## Renvoie { "ok": bool, "code": int, "headers": PackedStringArray, "body": PackedByteArray }.
 ## `form_body` non vide : la requete part en POST, comme un formulaire web
-## (corps du type "q=mots&page=2").
-func fetch(url: String, timeout: float = 10.0, max_bytes: int = 3_000_000, form_body: String = "") -> Dictionary:
+## (corps du type "q=mots&page=2"). `extra_headers` : en-tetes en plus ("Referer: ..."),
+## un "Accept: ..." y remplace celui par defaut.
+func fetch(url: String, timeout: float = 10.0, max_bytes: int = 3_000_000, form_body: String = "",
+		extra_headers: PackedStringArray = PackedStringArray()) -> Dictionary:
 	var failure := {"ok": false, "code": 0, "headers": PackedStringArray(), "body": PackedByteArray()}
 	if not is_inside_tree():
 		return failure
@@ -36,11 +38,10 @@ func fetch(url: String, timeout: float = 10.0, max_bytes: int = 3_000_000, form_
 	for wiki_host in WIKI_HOSTS:
 		if url.get_slice("/", 2).ends_with(wiki_host):
 			agent = WIKI_USER_AGENT
-	var headers := PackedStringArray([
-		"User-Agent: " + agent,
-		"Accept: text/html,application/xhtml+xml,application/json;q=0.9,image/webp,image/*;q=0.8,*/*;q=0.5",
-		"Accept-Language: " + accept_language,
-	])
+	var headers := PackedStringArray(["User-Agent: " + agent, "Accept-Language: " + accept_language])
+	if not Array(extra_headers).any(func(line: String) -> bool: return line.to_lower().begins_with("accept:")):
+		headers.append("Accept: text/html,application/xhtml+xml,application/json;q=0.9,image/webp,image/*;q=0.8,*/*;q=0.5")
+	headers.append_array(extra_headers)
 	var method := HTTPClient.METHOD_GET
 	if not form_body.is_empty():
 		method = HTTPClient.METHOD_POST

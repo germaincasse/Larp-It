@@ -6,12 +6,11 @@
 [ext_resource type="PackedScene" path="res://scenes/desktop/desktop.tscn" id="4_desktop"]
 [ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="5_theme"]
 [ext_resource type="Script" path="res://scenes/talk/walker.gd" id="6_walker"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/footprints.svg" id="7_walk"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse.svg" id="8_mouse"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/armchair.svg" id="9_sit"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/hand.svg" id="10_hand"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse-pointer-click.svg" id="11_click"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/send.svg" id="12_throw"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/log-out.svg" id="14_stand"]
 
 [sub_resource type="CapsuleShape3D" id="walker_capsule"]
 radius = 0.25
@@ -125,70 +124,6 @@ theme = ExtResource("5_theme")
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="MovePill" type="PanelContainer" parent="UI/WalkHud"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"HudPill"
-
-[node name="HBox" type="HBoxContainer" parent="UI/WalkHud/MovePill"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 10
-
-[node name="Key" type="PanelContainer" parent="UI/WalkHud/MovePill/HBox"]
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-theme_type_variation = &"HudKey"
-
-[node name="MoveKeysLabel" type="Label" parent="UI/WalkHud/MovePill/HBox/Key"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"HudKeyLabel"
-text = "ZQSD"
-
-[node name="Icon" type="TextureRect" parent="UI/WalkHud/MovePill/HBox"]
-custom_minimum_size = Vector2(34, 34)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("7_walk")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="MousePill" type="PanelContainer" parent="UI/WalkHud"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"HudPill"
-
-[node name="HBox" type="HBoxContainer" parent="UI/WalkHud/MousePill"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 10
-
-[node name="Key" type="PanelContainer" parent="UI/WalkHud/MousePill/HBox"]
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-theme_type_variation = &"HudKey"
-
-[node name="MouseKeyLabel" type="Label" parent="UI/WalkHud/MousePill/HBox/Key"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"HudKeyLabel"
-text = "Esc"
-
-[node name="Icon" type="TextureRect" parent="UI/WalkHud/MousePill/HBox"]
-custom_minimum_size = Vector2(34, 34)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("8_mouse")
-expand_mode = 1
-stretch_mode = 5
-
 [node name="SitPill" type="PanelContainer" parent="UI/WalkHud"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -220,6 +155,13 @@ mouse_filter = 2
 texture = ExtResource("9_sit")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="SitText" type="Label" parent="UI/WalkHud/SitPill/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+theme_override_font_sizes/font_size = 20
+text = "Sit"
 
 [node name="GrabPill" type="PanelContainer" parent="UI/WalkHud"]
 unique_name_in_owner = true
@@ -253,6 +195,13 @@ texture = ExtResource("10_hand")
 expand_mode = 1
 stretch_mode = 5
 
+[node name="GrabText" type="Label" parent="UI/WalkHud/GrabPill/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+theme_override_font_sizes/font_size = 20
+text = "Grab"
+
 [node name="UsePill" type="PanelContainer" parent="UI/WalkHud"]
 unique_name_in_owner = true
 visible = false
@@ -284,6 +233,71 @@ texture = ExtResource("12_throw")
 expand_mode = 1
 stretch_mode = 5
 
+[node name="UseText" type="Label" parent="UI/WalkHud/UsePill/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+theme_override_font_sizes/font_size = 20
+text = "Throw"
+
 [node name="Desktop" parent="UI" instance=ExtResource("4_desktop")]
 unique_name_in_owner = true
 visible = false
+
+[node name="SeatHud" type="HBoxContainer" parent="UI"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+visible = false
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -460.0
+offset_top = -176.0
+offset_right = -64.0
+offset_bottom = -120.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("5_theme")
+alignment = 2
+
+[node name="StandPill" type="PanelContainer" parent="UI/SeatHud"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="UI/SeatHud/StandPill"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Key" type="PanelContainer" parent="UI/SeatHud/StandPill/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKey"
+
+[node name="StandKeyLabel" type="Label" parent="UI/SeatHud/StandPill/HBox/Key"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudKeyLabel"
+text = "ZQSD"
+
+[node name="Icon" type="TextureRect" parent="UI/SeatHud/StandPill/HBox"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("14_stand")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StandText" type="Label" parent="UI/SeatHud/StandPill/HBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+theme_override_font_sizes/font_size = 20
+text = "Stand up"

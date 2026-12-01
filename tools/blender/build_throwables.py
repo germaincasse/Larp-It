@@ -9,7 +9,10 @@ grossies : ils doivent se lire de loin, en plein vol.
   Microphone  0.24 m, origine au milieu du manche (la ou la main le tient), +Y vers la boule
   Tomato      0.20 m de diametre, origine au centre
   TomatoSplat eclaboussure de 0.7 m a plat (plan XZ, normale +Y), 2 cm d'epaisseur,
-              origine au centre, a la base
+              origine au centre, a la base (decor de la capsule Steam)
+  assets/images/decals/tomato_splat_*.png : textures du decal de tache laisse en jeu
+              (scenes/talk/tomato_splat.tscn), coulures et pepins comme le modele
+  assets/icons/throw/splat.svg : tache plein ecran du joueur touche en pleine tete
   Rose        0.45 m, tige le long de +Y, fleur en haut, origine a mi-hauteur
   PaperBall   0.16 m, origine au centre
   Banana      0.28 m, couchee le long de X, origine au centre
@@ -170,6 +173,197 @@ def build_tomato_splat():
     return b.to_object("TomatoSplat")
 
 
+SPLAT_TEX = 512
+SPLAT_TEX_DIR = os.path.join(L.REPO, "assets", "images", "decals")
+
+
+def splat_pieces(rnd: random.Random) -> list:
+    """Morceaux de la tache vue de dessus, dans le carre [-1, 1] : des capsules effilees
+    (ax, ay, bx, by, rayon en a, rayon en b), une boule quand a == b. Un coeur bosse, des
+    coulures de longueurs inegales (certaines finies par une goutte), des gouttes isolees."""
+    pieces = [(0.0, 0.0, 0.0, 0.0, 0.48, 0.48)]
+    for k in range(7):
+        a = math.tau * k / 7.0 + rnd.uniform(-0.35, 0.35)
+        d = rnd.uniform(0.1, 0.24)
+        r = rnd.uniform(0.26, 0.36)
+        pieces.append((math.cos(a) * d, math.sin(a) * d, math.cos(a) * d, math.sin(a) * d, r, r))
+    count = 10
+    for k in range(count):
+        a = math.tau * (k + rnd.uniform(-0.35, 0.35)) / count
+        reach = rnd.uniform(0.42, 0.56) if k % 3 == 1 else rnd.uniform(0.52, 0.78)
+        bend = rnd.uniform(-0.12, 0.12)
+        root, tip = rnd.uniform(0.11, 0.15), rnd.uniform(0.038, 0.056)
+        # Coulure legerement courbe : deux capsules, la seconde deviee de `bend`
+        mid = 0.25 + (reach - 0.25) * 0.55
+        p0 = (math.cos(a) * 0.25, math.sin(a) * 0.25)
+        p1 = (math.cos(a) * mid, math.sin(a) * mid)
+        p2 = (math.cos(a + bend) * reach, math.sin(a + bend) * reach)
+        r_mid = root * 0.55 + tip * 0.45
+        pieces.append((p0[0], p0[1], p1[0], p1[1], root, r_mid))
+        pieces.append((p1[0], p1[1], p2[0], p2[1], r_mid, tip))
+        if rnd.random() < 0.7:
+            # Goutte au bout, un peu plus grosse que le col
+            blob = rnd.uniform(0.062, 0.095)
+            end = reach + blob * 0.35
+            pieces.append((math.cos(a + bend) * end, math.sin(a + bend) * end,
+                           math.cos(a + bend) * end, math.sin(a + bend) * end, blob, blob))
+        # Gouttes projetees au-dela, entre les coulures, parfois etirees dans le sens du jet
+        b_a = a + math.tau / count / 2.0 + rnd.uniform(-0.12, 0.12)
+        if rnd.random() < 0.75:
+            d = rnd.uniform(0.62, 0.92)
+            r = rnd.uniform(0.022, 0.055)
+            stretch = rnd.uniform(0.0, 0.06)
+            pieces.append((math.cos(b_a) * d, math.sin(b_a) * d, math.cos(b_a) * (d + stretch),
+                           math.sin(b_a) * (d + stretch), r, r * 0.7))
+    return pieces
+
+
+def build_tomato_splat_textures():
+    """Textures du decal de tache (scenes/talk/tomato_splat.tscn) : couleur avec alpha,
+    normales (convention OpenGL, Y vers le haut de l'image) et ORM (brillance humide).
+    Calculees ici plutot que dessinees : la forme reste reglable dans ce script."""
+    import bpy
+    import numpy as np
+
+    rnd = random.Random(23)
+    n = SPLAT_TEX
+    ys, xs = np.mgrid[0:n, 0:n].astype(np.float64)
+    u = (xs + 0.5) / n * 2.0 - 1.0
+    v = (ys + 0.5) / n * 2.0 - 1.0
+    field = np.zeros((n, n))
+    for (ax, ay, bx, by, ra, rb) in splat_pieces(rnd):
+        # Point le plus proche sur le segment ab, rayon interpole le long du segment
+        dx, dy = bx - ax, by - ay
+        length2 = dx * dx + dy * dy
+        t = np.clip(((u - ax) * dx + (v - ay) * dy) / length2, 0.0, 1.0) if length2 > 1e-9 else 0.0
+        r = ra + (rb - ra) * t
+        d2 = ((u - ax - dx * t) ** 2 + (v - ay - dy * t) ** 2) / (r * r)
+        c = np.where(d2 < 1.0, (1.0 - d2) ** 2, 0.0)
+        # Moitie somme (les morceaux fusionnent), moitie maximum (pas de bourrelet aux jonctions)
+        field = 0.5 * (field + c + np.maximum(field, c))
+    threshold = 0.32
+    gy, gx = np.gradient(field)
+    grad = np.maximum(np.hypot(gx, gy), 1e-6)
+    # Bord anti-crenele sur un pixel : distance au seuil divisee par la pente du champ
+    edge = (field - threshold) / grad
+    alpha = np.clip(edge + 0.5, 0.0, 1.0)
+    inside = np.clip(field - threshold, 0.0, None)
+    # Epaisseur : bombee sur les bords (tension de surface), plate au coeur
+    height = 1.0 - np.exp(-inside * 5.0)
+    # Pulpe : petites bosses et pepins dans le coeur epais
+    pulp = np.zeros((n, n))
+    seeds = np.zeros((n, n))
+    for _ in range(28):
+        a, d = rnd.uniform(0.0, math.tau), rnd.uniform(0.0, 0.3)
+        cx, cy, r = math.cos(a) * d, math.sin(a) * d, rnd.uniform(0.04, 0.09)
+        d2 = ((u - cx) ** 2 + (v - cy) ** 2) / (r * r)
+        pulp += np.where(d2 < 1.0, (1.0 - d2) ** 2, 0.0) * rnd.uniform(0.4, 1.0)
+    for _ in range(11):
+        a, d = rnd.uniform(0.0, math.tau), rnd.uniform(0.04, 0.3)
+        cx, cy = math.cos(a) * d, math.sin(a) * d
+        rot = rnd.uniform(0.0, math.pi)
+        du, dv = u - cx, v - cy
+        pu = du * math.cos(rot) + dv * math.sin(rot)
+        pv = -du * math.sin(rot) + dv * math.cos(rot)
+        d2 = (pu / 0.028) ** 2 + (pv / 0.016) ** 2
+        seeds = np.maximum(seeds, np.clip(1.5 - d2 * 1.5, 0.0, 1.0))
+    core = np.clip(inside * 1.6, 0.0, 1.0)
+    pulp = np.clip(pulp, 0.0, 1.0) * core
+    seeds *= core
+    relief = height * 0.9 + pulp * 0.25 + seeds * 0.12
+
+    def toward(color, target, t):
+        t = t[..., None]
+        return color * (1.0 - t) + np.array(target) * t
+
+    # Rouge sombre sur le liseret, rouge vif dans l'epaisseur, pulpe orangee, pepins jaunes
+    rim = np.clip(edge / 6.0, 0.0, 1.0)
+    color = toward(np.full((n, n, 3), (0.42, 0.0, 0.01)), (0.78, 0.04, 0.03), rim)
+    color = toward(color, (0.9, 0.1, 0.05), np.clip(height * 1.3, 0.0, 1.0) * 0.8)
+    color = toward(color, (0.98, 0.3, 0.1), pulp * 0.75)
+    color = toward(color, (1.0, 0.86, 0.45), seeds)
+    rgba = np.dstack([color, alpha])
+
+    hy, hx = np.gradient(relief)
+    strength = n / 18.0
+    nx, ny, nz = -hx * strength, hy * strength, np.ones((n, n))
+    length = np.sqrt(nx * nx + ny * ny + nz * nz)
+    normal = np.dstack([nx / length * 0.5 + 0.5, ny / length * 0.5 + 0.5, nz / length * 0.5 + 0.5,
+                        np.ones((n, n))])
+    # ORM : occlusion pleine, rugosite basse (aspect mouille), pas de metal
+    orm = np.dstack([np.ones((n, n)), 0.28 - seeds * 0.1, np.zeros((n, n)), np.ones((n, n))])
+
+    os.makedirs(SPLAT_TEX_DIR, exist_ok=True)
+    outputs = (("tomato_splat_albedo", rgba, "sRGB"), ("tomato_splat_normal", normal, "Non-Color"),
+               ("tomato_splat_orm", orm, "Non-Color"))
+    for name, pixels, colorspace in outputs:
+        img = bpy.data.images.new(name, n, n, alpha=True)
+        img.colorspace_settings.name = colorspace
+        # Blender range les lignes de bas en haut : on retourne le tableau (ligne 0 = haut)
+        img.pixels.foreach_set(np.flipud(pixels).astype(np.float32).ravel())
+        path = os.path.join(SPLAT_TEX_DIR, name + ".png")
+        img.filepath_raw = path
+        img.file_format = "PNG"
+        img.save()
+        bpy.data.images.remove(img)
+        print("[larp] png :", path)
+
+
+def build_face_splat_svg():
+    """Tache sur l'ecran du joueur touche en pleine tete (assets/icons/throw/splat.svg,
+    teintee en rouge par le HUD) : contour organique a coulures, gouttes autour, degrade
+    de gris pour le relief. Vectoriel pour rester net en plein ecran."""
+    rnd = random.Random(5)
+    size, c = 256.0, 128.0
+    lobes = []
+    count = 9
+    for k in range(count):
+        a = math.tau * (k + rnd.uniform(-0.3, 0.3)) / count
+        lobes.append((a, rnd.uniform(0.18, 0.42) if k % 3 else rnd.uniform(0.08, 0.16), rnd.uniform(0.08, 0.12)))
+    phases = [rnd.uniform(0.0, math.tau) for _ in range(3)]
+
+    def radius(a):
+        r = 0.36 + 0.025 * math.sin(3 * a + phases[0]) + 0.018 * math.sin(5 * a + phases[1]) \
+            + 0.008 * math.sin(11 * a + phases[2])
+        for (la, amp, width) in lobes:
+            d = (a - la + math.pi) % math.tau - math.pi
+            r += amp * math.exp(-(d / width) ** 2)
+        return r * c * 0.92
+
+    pts = []
+    for i in range(240):
+        a = math.tau * i / 240
+        r = radius(a)
+        pts.append("%.1f %.1f" % (c + math.cos(a) * r, c + math.sin(a) * r))
+    shapes = ['<path d="M%s Z" fill="url(#g)" stroke="#9a9a9a" stroke-width="2.5" stroke-linejoin="round"/>'
+              % " L".join(pts)]
+    # Goutte ronde au bout de chaque longue coulure, puis gouttes isolees entre elles
+    for (la, amp, width) in lobes:
+        if amp < 0.17:
+            continue
+        r = radius(la) - 3.0
+        blob = 4.0 + amp * 14.0
+        shapes.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="url(#g)" stroke="#9a9a9a" stroke-width="2"/>'
+                      % (c + math.cos(la) * r, c + math.sin(la) * r, blob))
+    for k in range(count):
+        a = (lobes[k][0] + lobes[(k + 1) % count][0] + (math.tau if k == count - 1 else 0.0)) / 2.0
+        a += rnd.uniform(-0.1, 0.1)
+        d = min(radius(a) + rnd.uniform(14.0, 30.0), c - 8.0)
+        rx = rnd.uniform(2.5, 6.0)
+        shapes.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" transform="rotate(%.1f %.1f %.1f)" '
+                      'fill="url(#g)"/>' % (c + math.cos(a) * d, c + math.sin(a) * d, rx * 1.5, rx,
+                                            math.degrees(a), c + math.cos(a) * d, c + math.sin(a) * d))
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">\n'
+           '  <defs><radialGradient id="g" gradientUnits="userSpaceOnUse" cx="%.0f" cy="%.0f" r="%.0f">'
+           '<stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#f4f4f4"/>'
+           '<stop offset="1" stop-color="#c4c4c4"/></radialGradient></defs>\n  %s\n</svg>\n'
+           % (size, size, size, size, c, c, c, "\n  ".join(shapes)))
+    path = os.path.join(L.REPO, "assets", "icons", "throw", "splat.svg")
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(svg)
+    print("[larp] svg :", path)
+
+
 def build_rose():
     b = L.MeshBuilder()
     # Tige legerement courbe, de y -0.225 a la base de la fleur
@@ -274,6 +468,8 @@ def main():
     build_microphone()
     build_tomato()
     build_tomato_splat()
+    build_tomato_splat_textures()
+    build_face_splat_svg()
     build_rose()
     build_paper_ball()
     build_banana()

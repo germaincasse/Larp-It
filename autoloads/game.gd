@@ -28,8 +28,10 @@ signal config_changed
 signal hack_received(hack_id: StringName, hack_seed: int)
 ## (larpeur) l'hote a accepte un hack, les temps de recharge ont change.
 signal hack_cooldowns_changed
-## (larpeur) une image de l'ecran d'un joueur vient d'arriver.
-signal screen_received(player_id: int, frame: Image)
+## (larpeur) la place des fenetres d'un joueur vient d'arriver (voir screen_layouts).
+signal screen_layout_received(player_id: int)
+## (larpeur) le contenu de l'ecran d'un joueur vient d'arriver (voir screen_pages).
+signal screen_page_received(player_id: int)
 signal vote_progress_changed(done: int, total: int)
 signal whiteboard_stroke(points: PackedVector2Array, color_index: int, width: float, begins: bool)
 signal whiteboard_cleared
@@ -43,8 +45,6 @@ signal prop_moved(index: int, place: Transform3D)
 signal speaker_stopped
 ## Un autre joueur fait jouer un MP3 a l'enceinte (salon prive), deja verifie (mp3_stream).
 signal speaker_mp3_received(stream: AudioStreamMP3)
-## Point vise par l'orateur sur l'ecran geant (uv de 0 a 1).
-signal pointer_updated(uv: Vector2, is_visible: bool)
 ## Un autre joueur lance un objet (voir ThrowableDef) depuis `origin`, a la vitesse `velocity`.
 signal item_thrown(player_id: int, item_id: StringName, origin: Vector3, velocity: Vector3)
 ## Un message arrive dans le chat du direct (plus tard : chat Twitch).
@@ -56,6 +56,8 @@ signal buzzers_changed
 
 ## JUDGE est en fin d'enum pour ne pas decaler les autres valeurs (comme WRITE).
 enum Phase { LOBBY, INTRO, RESEARCH, TALK_INTRO, TALK, VOTE, RESULTS, FINAL, WRITE, JUDGE }
+## Role que l'hote s'impose pour tester une partie avec des bots (bouton du lobby).
+enum TestRole { RANDOM, LARPER, NORMAL }
 
 const RULES_PATH := "res://data/game_rules.tres"
 const CATALOG_PATH := "res://data/hack_catalog.tres"
@@ -72,14 +74,22 @@ const MAX_ROAM_DISTANCE := 80.0
 const MAX_THROW_SPEED := 30.0
 ## Delai minimal entre deux lancers d'un meme joueur, en secondes (l'hote le fait respecter).
 const MIN_THROW_INTERVAL := 0.3
-## Taille maximale d'une image d'ecran envoyee au larpeur, en octets.
-const MAX_SCREEN_BYTES := 160_000
 ## MP3 de l'enceinte : taille maximale, et envoi par morceaux de MP3_CHUNK_BYTES toutes les
 ## MP3_CHUNK_INTERVAL secondes (~300 Ko/s : la partie reste fluide pendant l'envoi).
 const MAX_MP3_BYTES := 8_000_000
 const MP3_CHUNK_BYTES := 32_000
 const MP3_CHUNK_INTERVAL := 0.1
-## Cote maximale d'une image recue du reseau (ecran d'un joueur, image du sujet), en pixels.
+## Etat d'ecran d'un expert (place des fenetres, contenu), voir scripts/desktop/screen_state.gd.
+## Charge par son chemin : un autoload ne doit pas dependre du cache des class_name.
+const ScreenStateScript := preload("res://scripts/desktop/screen_state.gd")
+## Succes Steam (scripts/achievements.gd), charges par leur chemin pour la meme raison.
+const AchievementsScript := preload("res://scripts/achievements.gd")
+## Filtre de gros mots (scripts/text_filter.gd), charge par son chemin pour la meme raison.
+const TextFilterScript := preload("res://scripts/text_filter.gd")
+## Messages d'ecran relayes par seconde au plus pour un meme joueur (anti-flood).
+const MAX_SCREEN_LAYOUTS_PER_SECOND := 12
+const MAX_SCREEN_PAGES_PER_SECOND := 4
+## Cote maximale d'une image recue du reseau (image du sujet), en pixels.
 const MAX_IMAGE_SIDE := 2560
 ## Messages relayes par seconde au plus pour un meme joueur et une meme action (anti-flood).
 const MAX_RELAYS_PER_SECOND := 120
@@ -130,24 +140,22 @@ var content_lang := "en"
 var results: Dictionary = {}
 ## Etoiles bonus de fin de partie (BonusStars), recues avec FINAL : [{ "id", "winners" }].
 var bonuses: Array = []
+## XP du joueur local pour la partie qui vient de finir, donnee a la reception de FINAL
+## (voir _reward_local_player) : { "gained", "level_before", "unlocked" }, vide avant.
+var last_reward: Dictionary = {}
 ## Secondes avant le lancement de la partie (l'hote a appuye sur Lancer), 0 : pas de compte a rebours.
 var start_countdown := 0.0
 
 # --- Etat prive du joueur local ---
 var is_larper := false
-## (expert) le larpeur regarde notre ecran en grand : on l'envoie plus vite et plus net.
+## (expert) le larpeur regarde notre ecran en grand : on l'envoie plus souvent.
 var watched := false
 var theme := ""
 var subject := ""
 ## Titre de l'article Wikipedia du sujet (pour la cle USB), dans la langue de la partie.
 var subject_wiki := ""
-## (larpeur) vrai pendant la fenetre ou il a son PC (rules.larper_window secondes).
+## (larpeur) vrai quand il a recupere son PC et connait son sujet.
 var larper_unlocked := false
-## time_left auquel le larpeur recupere son PC, tire au hasard a chaque manche par l'hote.
-var larper_pc_at := 0.0
-## time_left auquel le larpeur rend son PC ; -1 tant qu'il ne s'est pas assis devant.
-var larper_pc_end := -1.0
-var _pc_start_asked := false
 ## Notes prises dans le bloc-notes, relues pendant l'expose.
 var notes := ""
 var has_voted := false
@@ -160,11 +168,17 @@ var hack_ready_at: Dictionary = {}
 var hack_global_ready_at := 0
 ## (larpeur) joueurs qui subissent deja un hack : on ne peut pas les hacker en plus.
 var hacked_players: Array = []
+## (larpeur) id du joueur -> derniere place de ses fenetres (ScreenState.read_layout).
+var screen_layouts: Dictionary = {}
+## (larpeur) id du joueur -> dernier contenu de son ecran (ScreenState.clean_page).
+var screen_pages: Dictionary = {}
 ## (expert) ce que l'hote croit : vrai depuis qu'il nous a envoye un hack, jusqu'a ce qu'on lui dise le contraire.
 var _hack_busy_sent := false
 var _hacks_pending := 0  ## hacks recus dont le delai (rules.hack_delay_min..max) n'est pas fini
 
 # --- Etat prive de l'hote ---
+## Role de test choisi dans le lobby. Ne compte que s'il y a des bots dans la partie.
+var test_role := TestRole.RANDOM
 var _themes: Array = []
 var _used_themes: Array[String] = []
 var _larper_id := 0
@@ -190,11 +204,19 @@ var _srv_last_throw: Dictionary = {}  ## id du joueur -> instant (ms) de son der
 var _srv_ammo: Dictionary = {}  ## (Ammo Limit) id du joueur -> lancers pendant l'expose en cours
 ## id du joueur -> { stat -> nombre } : de quoi decerner les etoiles bonus (BonusStars).
 var _stats: Dictionary = {}
+## Comme _stats, mais pour l'expose en cours seulement (succes Steam "en un expose").
+var _talk_stats: Dictionary = {}
+## Succes Steam deja envoyes pendant la partie : "id:NOM" -> vrai.
+var _achievements_sent: Dictionary = {}
 ## Themes et sujets ecartes par l'hote dans les reglages du lobby (cles : topic_key()).
 var _disabled_topics: Dictionary = {}
 var _default_cooldowns: Dictionary = {}  ## id du hack -> recharge d'origine (hack_catalog.tres)
 var _host_profanity_filter := true  ## (client) rules.profanity_filter de l'hote, recu par _rpc_config
 var _host_lobby_public := false  ## (client) salon ouvert au matchmaking, recu par _rpc_config
+## (hote) identifiant de la partie en cours, tire au lancement et envoye avec FINAL.
+var _game_id := 0
+## Derniere partie dont le joueur local a recu l'XP : une seule fois par partie.
+var _rewarded_game_id := 0
 var _mp3_upload := 0  ## numero de l'envoi de MP3 en cours (send_speaker_mp3) : un nouveau son l'interrompt
 var _mp3_parts: Dictionary = {}  ## id du joueur qui envoie -> debut de son MP3 recu (PackedByteArray)
 var _srv_relay_counts: Dictionary = {}  ## (hote) "id:action" -> [debut de la seconde (ms), messages]
@@ -210,6 +232,10 @@ func _ready() -> void:
 		if hack != null:
 			_default_cooldowns[hack.id] = hack.cooldown
 	_load_settings()
+	if Args.has("fast"):
+		_apply_fast_rules()
+	if Args.has("rounds"):
+		rules.rounds = clampi(Args.get_int("rounds", rules.rounds), 1, 10)
 	rounds_total = rules.rounds
 	content_lang = Profile.language
 	add_child(_image_fetcher)
@@ -244,14 +270,23 @@ func _process(delta: float) -> void:
 	if phase == Phase.TALK:
 		_buzz_points[speaker_id] = float(_buzz_points.get(speaker_id, 0.0)) \
 			+ delta * rules.buzz_points_per_second * unbuzzed().size()
-	if phase == Phase.RESEARCH:
-		# PC rendu a l'instant tire au hasard, repris larper_window s apres que le larpeur s'est assis.
-		if not _larper_unlock_sent and larper_pc_end < 0.0 and time_left <= larper_pc_at:
-			_set_larper_pc(true)
-		elif _larper_unlock_sent and larper_pc_end >= 0.0 and time_left <= larper_pc_end:
-			_set_larper_pc(false)
+	if phase == Phase.RESEARCH and not _larper_unlock_sent and time_left <= rules.larper_window:
+		_unlock_larper()
 	if time_left <= 0.0:
 		_on_phase_timeout()
+
+
+func _apply_fast_rules() -> void:
+	rules.rounds = 2
+	rules.intro_time = 4.0
+	rules.research_time = 40.0
+	rules.larper_window = 12.0
+	rules.talk_intro_time = 3.0
+	rules.talk_time = 12.0
+	rules.vote_time = 15.0
+	rules.judge_time = 6.0
+	rules.results_time = 10.0
+	rules.hack_global_cooldown = 1.5
 
 
 # =============================================================================
@@ -266,21 +301,9 @@ func is_local_speaker() -> bool:
 	return speaker_id != 0 and speaker_id == Net.local_id()
 
 
-## Vrai quand le joueur local a un PC utilisable (les experts toujours, le larpeur pendant sa fenetre).
+## Vrai quand le joueur local a un PC utilisable (les experts toujours, le larpeur a la fin).
 func has_computer() -> bool:
 	return not is_larper or larper_unlocked
-
-
-## Vrai pendant les rules.larper_window secondes ou le larpeur est sur son PC (lancees quand il s'assoit).
-func larper_has_pc() -> bool:
-	return phase == Phase.RESEARCH and larper_pc_end >= 0.0 and time_left > larper_pc_end
-
-
-## (larpeur) Assis devant son PC rendu : demande a l'hote de lancer ses larper_window secondes.
-func larper_sat_down() -> void:
-	if is_larper and larper_unlocked and larper_pc_end < 0.0 and not _pc_start_asked:
-		_pc_start_asked = true
-		_req_larper_seated.rpc_id(1)
 
 
 func can_start() -> bool:
@@ -304,14 +327,17 @@ func ranking() -> Array[int]:
 	return ids
 
 
-## Le filtre de gros mots de l'hote est actif pour cette partie.
+## Le filtre de gros mots de l'hote est actif pour cette partie (listes du jeu, quand le
+## filtre de Steam n'est pas la : voir TextFilter).
 func filters_profanity() -> bool:
 	return rules.profanity_filter if not Net.is_active() or Net.is_host() else _host_profanity_filter
 
 
-## Texte ecrit par un joueur, gros mots masques si l'hote a active le filtre.
-func clean_text(text: String) -> String:
-	return Profanity.clean(text) if filters_profanity() else text
+## Texte ecrit par un joueur, tel que le joueur local doit le voir : filtre de Steam (selon ses
+## reglages Steam), sinon listes du jeu si l'hote a laisse le filtre actif. `context` :
+## TextFilter.Context ; `source_steam_id` : compte Steam de l'auteur, 0 si inconnu.
+func clean_text(text: String, context: int = TextFilterScript.Context.CHAT, source_steam_id: int = 0) -> String:
+	return TextFilterScript.clean(text, context, source_steam_id)
 
 
 func hack_cooldown_left(hack_id: StringName) -> float:
@@ -334,6 +360,9 @@ func start_game() -> void:
 		start_scores[id] = 0
 	scores = start_scores
 	_stats = {}
+	_talk_stats = {}
+	_achievements_sent = {}
+	_game_id = randi_range(1, 0x7FFFFFFF)
 	SteamService.set_lobby_joinable(false)
 	_begin_round(0)
 
@@ -364,6 +393,12 @@ func set_rounds(count: int) -> void:
 		_rpc_config.rpc(clampi(count, 1, 10), rules.profanity_filter, is_lobby_public())
 
 
+## (hote) choisit son role pour les prochaines manches, pour tester avec des bots.
+func set_test_role(role: TestRole) -> void:
+	test_role = role
+	config_changed.emit()
+
+
 ## (mode player_topics) envoie le sujet ecrit par le joueur local.
 func submit_topic(text: String) -> void:
 	topic_sent = true
@@ -374,14 +409,21 @@ func request_hack(target_id: int, hack_id: StringName) -> void:
 	_req_hack.rpc_id(1, target_id, String(hack_id))
 
 
-## (expert) envoie une image de son ecran. L'hote la transmet au larpeur, et a lui seul.
-func send_screen(jpg: PackedByteArray) -> void:
-	if phase == Phase.RESEARCH and not is_larper and jpg.size() <= MAX_SCREEN_BYTES:
-		_req_screen.rpc_id(1, jpg)
+## (expert) envoie la place de ses fenetres (ScreenState.make_layout). L'hote la transmet
+## au larpeur, et a lui seul. Sans garantie d'arrivee : la suivante la remplace.
+func send_screen_layout(layout: PackedInt32Array) -> void:
+	if phase == Phase.RESEARCH and not is_larper:
+		_req_screen_layout.rpc_id(1, layout)
+
+
+## (expert) envoie le contenu de son ecran (ScreenState.make_page), au larpeur seulement.
+func send_screen_page(page: Dictionary) -> void:
+	if phase == Phase.RESEARCH and not is_larper:
+		_req_screen_page.rpc_id(1, page)
 
 
 ## (larpeur) regarde l'ecran d'un joueur en grand (0 : plus personne). Ce joueur
-## envoie alors son ecran plus vite et plus net.
+## envoie alors la place de ses fenetres plus souvent.
 func watch_screen(player_id: int) -> void:
 	_req_watch.rpc_id(1, player_id)
 
@@ -463,8 +505,15 @@ func set_lobby_public(public: bool) -> void:
 		_rpc_config.rpc(rounds_total, rules.profanity_filter, public)
 
 
-func send_pointer(uv: Vector2, is_visible: bool) -> void:
-	_req_pointer.rpc_id(1, uv, is_visible)
+## (dev, hote) Scene de test des buzzers : seul l'orateur local peut finir l'expose avant
+## le chrono (les bots ne le font plus).
+var debug_hold_talk := false
+
+
+## (dev, hote) Fait buzzer un joueur comme s'il avait appuye (bots de la scene de test).
+func debug_buzz(player_id: int) -> void:
+	if OS.is_debug_build() and Net.is_host():
+		_accept_buzz(player_id)
 
 
 ## Points de buzzer gagnes par `player_id` comme orateur pendant la manche (connus de l'hote).
@@ -557,9 +606,9 @@ func on_player_left(id: int) -> void:
 
 ## Tous les themes de la langue de l'hote (et de topics_custom.txt), sans aucun filtre.
 func topic_entries() -> Array:
-	# Salon Steam : sa langue (celle choisie au matchmaking). Sans sujets dans cette langue,
+	# Langue du salon (reglage de l'hote, Net.lobby_lang). Sans sujets dans cette langue,
 	# toute la partie (sujets, recherche) passe en anglais.
-	var lang := SteamService.lobby_lang if SteamService.lobby_id != 0 and not SteamService.lobby_lang.is_empty() else Profile.language
+	var lang := Net.lobby_lang if not Net.lobby_lang.is_empty() else Profile.language
 	content_lang = lang if FileAccess.file_exists(TOPICS_PATH % lang) else "en"
 	var topics_path := TOPICS_PATH % content_lang
 	var entries: Array = []
@@ -767,6 +816,19 @@ func _start_round(index: int) -> void:
 	# Larpeur : au hasard, mais pas deux manches de suite le meme.
 	var larper_pool := ids.filter(func(id: int) -> bool: return id != _last_larper_id)
 	_larper_id = (larper_pool if not larper_pool.is_empty() else ids).pick_random()
+	# Role de test : choisi dans le lobby (avec des bots) ou force par la ligne de commande.
+	var forced := test_role if Net.has_bots() else TestRole.RANDOM
+	if Args.has("larper-host"):
+		forced = TestRole.LARPER
+	elif Args.has("larper-guest"):
+		forced = TestRole.NORMAL
+	if forced == TestRole.LARPER:
+		_larper_id = 1  # l'hote est le larpeur
+	elif forced == TestRole.NORMAL:
+		# le larpeur est un invite : l'hote fait ses recherches et subit les hacks
+		var guests := ids.filter(func(id: int) -> bool: return id != 1)
+		if not guests.is_empty():
+			_larper_id = guests.pick_random()
 	_last_larper_id = _larper_id
 
 	# Un sujet different par joueur, larpeur compris.
@@ -799,11 +861,9 @@ func _start_round(index: int) -> void:
 	var wheel := range(TalkEvents.DEFS.size())
 	wheel.shuffle()
 	wheel = wheel.slice(0, TalkEvents.WHEEL_SLOTS)
-	# La fenetre du PC du larpeur tombe n'importe ou dans la recherche.
-	var pc_at := randf_range(rules.larper_window, maxf(rules.research_time, rules.larper_window))
 	_set_phase(Phase.INTRO, rules.intro_time, {
 		"round": index, "rounds": rules.rounds, "scores": scores,
-		"larper_window": rules.larper_window, "larper_at": pc_at, "lang": content_lang, "event": wheel.pick_random(), "wheel": wheel,
+		"larper_window": rules.larper_window, "lang": content_lang, "event": wheel.pick_random(), "wheel": wheel,
 	})
 	_fetch_images()
 
@@ -818,16 +878,12 @@ func _fetch_images() -> void:
 		_images[id] = bytes
 
 
-## Rend (on) ou reprend (off) son PC au larpeur ; hors fenetre il repasse sur la console de hack.
-func _set_larper_pc(on: bool) -> void:
-	_larper_unlock_sent = on
+func _unlock_larper() -> void:
+	_larper_unlock_sent = true
 	if not Net.players.has(_larper_id):
 		return
-	if on:
-		_rpc_larper_unlock.rpc_id(_larper_id, _round_theme, str(_assignments[_larper_id]["name"]),
-			str(_assignments[_larper_id]["wiki"]))
-	else:
-		_rpc_larper_lock.rpc_id(_larper_id)
+	_rpc_larper_unlock.rpc_id(_larper_id, _round_theme, str(_assignments[_larper_id]["name"]),
+		str(_assignments[_larper_id]["wiki"]))
 
 
 func _on_phase_timeout() -> void:
@@ -862,6 +918,7 @@ func _start_next_talk() -> void:
 	var gain := {}
 	if phase == Phase.TALK:
 		add_stat(speaker_id, "talk_time", _talk_duration() - time_left)
+		_grant_achievement(speaker_id, AchievementsScript.FIRST_TALK)
 		# Defi de la roue tenu ou pas : le public juge avant la suite.
 		if _challenge_due() and Net.players.has(speaker_id) and not audience().is_empty():
 			_judges.clear()
@@ -871,6 +928,7 @@ func _start_next_talk() -> void:
 	elif phase == Phase.JUDGE:
 		gain = _talk_gain()
 	_srv_ammo.clear()
+	_talk_stats.clear()
 	var next_index := talk_index + 1
 	# Les orateurs partis en cours de route ont ete retires de _talk_order.
 	if next_index >= _talk_order.size():
@@ -978,6 +1036,7 @@ func _finish_vote() -> void:
 	var larper_points := fooled * rules.larper_fooled_points
 	if survived:
 		larper_points += rules.larper_survive_bonus
+		_grant_achievement(_larper_id, AchievementsScript.MASTER_LARPER)
 	# Buzzers : ce que chaque orateur a tenu sans se faire buzzer, en plus du vote.
 	for id: int in _buzz_points:
 		if talk_points.has(id):
@@ -1029,7 +1088,8 @@ func _after_results() -> void:
 		for bonus: Dictionary in awarded:
 			for id: int in bonus["winners"]:
 				scores[id] = score_of(id) + BonusStars.POINTS
-		_set_phase(Phase.FINAL, 0.0, {"scores": scores, "bonuses": awarded})
+		_grant_final_achievements()
+		_set_phase(Phase.FINAL, 0.0, {"scores": scores, "bonuses": awarded, "game": _game_id})
 
 
 func _return_to_lobby() -> void:
@@ -1094,16 +1154,17 @@ func _rpc_countdown(seconds: float) -> void:
 func _rpc_brief(larper: bool, theme_name: String, subject_name: String, wiki_title: String) -> void:
 	is_larper = larper
 	theme = theme_name
-	subject = subject_name
-	subject_wiki = wiki_title
+	subject = clean_text(subject_name)  # peut avoir ete ecrit par un autre joueur
+	subject_wiki = clean_text(wiki_title)
 	larper_unlocked = false
-	_pc_start_asked = false
 	watched = false
 	notes = ""
 	has_voted = false
 	hack_ready_at.clear()
 	hack_global_ready_at = 0
 	hacked_players = []
+	screen_layouts = {}
+	screen_pages = {}
 	_hack_busy_sent = false
 	brief_changed.emit()
 
@@ -1111,21 +1172,10 @@ func _rpc_brief(larper: bool, theme_name: String, subject_name: String, wiki_tit
 @rpc("authority", "call_local", "reliable")
 func _rpc_larper_unlock(theme_name: String, subject_name: String, wiki_title: String) -> void:
 	theme = theme_name
-	subject = subject_name
-	subject_wiki = wiki_title
+	subject = clean_text(subject_name)
+	subject_wiki = clean_text(wiki_title)
 	larper_unlocked = true
 	brief_changed.emit()
-
-
-@rpc("authority", "call_local", "reliable")
-func _rpc_larper_lock() -> void:
-	larper_unlocked = false
-	brief_changed.emit()
-
-
-@rpc("authority", "call_local", "reliable")
-func _rpc_larper_pc_end(end: float) -> void:
-	larper_pc_end = end
 
 
 @rpc("authority", "call_local", "reliable")
@@ -1140,8 +1190,6 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 			rounds_total = int(data["rounds"])
 			scores = data["scores"]
 			rules.larper_window = float(data["larper_window"])
-			larper_pc_at = float(data.get("larper_at", rules.larper_window))
-			larper_pc_end = -1.0
 			content_lang = str(data.get("lang", "en"))
 			round_event = int(data.get("event", 0))
 			wheel_events.assign(data.get("wheel", range(TalkEvents.DEFS.size())))
@@ -1151,21 +1199,29 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 			talk_index = int(data["index"])
 			talk_count = int(data["count"])
 			speaker_id = int(data["speaker"])
-			speaker_subject = str(data["subject"])
+			speaker_subject = clean_text(str(data["subject"]))
 			speaker_image = _decode_image(data["image"])
 		Phase.JUDGE:
 			has_judged = false  # speaker_id reste celui de l'expose juge
 		Phase.VOTE:
 			speaker_id = 0
 			talks = data["talks"]
+			for talk: Variant in talks:
+				if talk is Dictionary:
+					talk["subject"] = clean_text(str(talk.get("subject", "")))
 			vote_picks = int(data["picks"])
 			has_voted = false
 		Phase.RESULTS:
 			results = data["results"]
+			var subjects: Variant = results.get("subjects")
+			if subjects is Dictionary:
+				for id: Variant in subjects:
+					subjects[id] = clean_text(str(subjects[id]))
 			scores = data["scores"]
 		Phase.FINAL:
 			scores = data["scores"]
 			bonuses = data.get("bonuses", [])
+			_reward_local_player(int(data.get("game", 0)))
 		Phase.LOBBY:
 			_reset_round_state()
 	if phase == Phase.LOBBY and new_phase != Phase.LOBBY:
@@ -1202,11 +1258,23 @@ func _rpc_hack_ack(hack_id: String, cooldown: float, global_cooldown: float) -> 
 	hack_cooldowns_changed.emit()
 
 
+## Ce qui arrive est relu comme si l'hote pouvait se tromper : nombres bornes, textes recoupes.
 @rpc("authority", "call_local", "unreliable_ordered", 3)
-func _rpc_screen(player_id: int, jpg: PackedByteArray) -> void:
-	var frame := Image.new()
-	if is_safe_jpg(jpg) and frame.load_jpg_from_buffer(jpg) == OK:
-		screen_received.emit(player_id, frame)
+func _rpc_screen_layout(player_id: int, layout: PackedInt32Array) -> void:
+	var clean: Dictionary = ScreenStateScript.read_layout(layout)
+	if is_larper and Net.players.has(player_id) and not clean.is_empty():
+		screen_layouts[player_id] = clean
+		screen_layout_received.emit(player_id)
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_screen_page(player_id: int, page: Dictionary) -> void:
+	var clean: Dictionary = ScreenStateScript.clean_page(page)
+	if is_larper and Net.players.has(player_id) and not clean.is_empty():
+		# Notes et recherches de l'autre joueur, texte de ses pages : filtres chez nous.
+		clean = TextFilterScript.clean_screen_page(clean, int(Net.players[player_id].get("steam_id", 0)))
+		screen_pages[player_id] = clean
+		screen_page_received.emit(player_id)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -1229,11 +1297,6 @@ func _rpc_move(player_id: int, position: Vector3, yaw: float, pitch: float, seat
 	player_moved.emit(player_id, position, yaw, pitch, seated)
 
 
-@rpc("authority", "call_local", "unreliable_ordered", 2)
-func _rpc_pointer(uv: Vector2, is_visible: bool) -> void:
-	pointer_updated.emit(uv, is_visible)
-
-
 @rpc("authority", "call_local", "reliable")
 func _rpc_throw(player_id: int, item_id: String, origin: Vector3, velocity: Vector3) -> void:
 	item_thrown.emit(player_id, StringName(item_id), origin, velocity)
@@ -1242,6 +1305,12 @@ func _rpc_throw(player_id: int, item_id: String, origin: Vector3, velocity: Vect
 @rpc("authority", "call_local", "reliable")
 func _rpc_phone(player_id: int, raised: bool) -> void:
 	phone_updated.emit(player_id, raised)
+
+
+## Succes Steam gagne (voir _grant_achievement). Le nom est relu par SteamService.unlock_achievement.
+@rpc("authority", "call_local", "reliable")
+func _rpc_achievement(api_name: String) -> void:
+	SteamService.unlock_achievement(api_name)
 
 
 # =============================================================================
@@ -1253,8 +1322,8 @@ func _req_hack(target_id: int, hack_id: String) -> void:
 	if not multiplayer.is_server():
 		return
 	var sender := _sender()
-	if phase != Phase.RESEARCH or sender != _larper_id:
-		return  # pendant sa fenetre aussi : l'icone Hacks le ramene a la console
+	if phase != Phase.RESEARCH or sender != _larper_id or _larper_unlock_sent:
+		return
 	if target_id == sender or not Net.players.has(target_id) or _srv_hacked.has(target_id):
 		return
 	var def := catalog.find(StringName(hack_id))
@@ -1278,7 +1347,10 @@ func _req_topic(text: String) -> void:
 		return
 	# Une ligne courte, sans BBCode : le sujet s'affiche dans des labels et sert de recherche.
 	var clean := text.replace("\n", " ").replace("[", "(").replace("]", ")").strip_edges().left(MAX_TOPIC_LENGTH)
-	clean = clean_text(clean)  # le sujet est donne a un autre joueur, et affiche a tous
+	# Le sujet est donne a un autre joueur, affiche a tous et sert de recherche (images, web) :
+	# l'hote le passe aux listes du jeu si son filtre est actif. Chacun le refiltre a la reception.
+	if filters_profanity():
+		clean = Profanity.clean(clean)
 	if clean.is_empty():
 		return
 	_written[_sender()] = clean
@@ -1304,14 +1376,34 @@ func _set_hacked(id: int, busy: bool) -> void:
 
 
 @rpc("any_peer", "call_local", "unreliable_ordered", 3)
-func _req_screen(jpg: PackedByteArray) -> void:
-	if not multiplayer.is_server():
+func _req_screen_layout(layout: PackedInt32Array) -> void:
+	var sender := _screen_sender()
+	if sender == 0 or is_flooding(sender, &"screen_layout", MAX_SCREEN_LAYOUTS_PER_SECOND):
 		return
+	if not ScreenStateScript.read_layout(layout).is_empty():
+		_rpc_screen_layout.rpc_id(_larper_id, sender, layout)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _req_screen_page(page: Dictionary) -> void:
+	var sender := _screen_sender()
+	if sender == 0 or is_flooding(sender, &"screen_page", MAX_SCREEN_PAGES_PER_SECOND):
+		return
+	# Le larpeur recoit la version nettoyee, jamais ce que le client a envoye tel quel.
+	var clean: Dictionary = ScreenStateScript.clean_page(page)
+	if not clean.is_empty():
+		_rpc_screen_page.rpc_id(_larper_id, sender, clean)
+
+
+## (hote) Joueur qui envoie un message d'ecran, s'il en a le droit (sinon 0) : recherche
+## en cours, larpeur connu et pas encore debloque, envoyeur connu qui n'est pas le larpeur.
+func _screen_sender() -> int:
+	if not multiplayer.is_server() or phase != Phase.RESEARCH or _larper_unlock_sent:
+		return 0
 	var sender := _sender()
-	if phase != Phase.RESEARCH or sender == _larper_id:  # pendant sa fenetre aussi (icone Hacks)
-		return
-	if jpg.size() <= MAX_SCREEN_BYTES and is_safe_jpg(jpg) and Net.players.has(sender) and Net.players.has(_larper_id):
-		_rpc_screen.rpc_id(_larper_id, sender, jpg)
+	if sender == _larper_id or not Net.players.has(sender) or not Net.players.has(_larper_id):
+		return 0
+	return sender
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -1337,6 +1429,9 @@ func _rpc_watched(on: bool) -> void:
 @rpc("any_peer", "call_local", "reliable")
 func _req_end_talk() -> void:
 	if not multiplayer.is_server():
+		return
+	# Scene de test des buzzers : un bot orateur ne rend pas l'antenne tout seul.
+	if debug_hold_talk and _sender() != multiplayer.get_unique_id():
 		return
 	if phase == Phase.TALK and _sender() == speaker_id:
 		_start_next_talk()
@@ -1390,14 +1485,6 @@ func _req_clear_whiteboard() -> void:
 	var sender := _sender()
 	if phase == Phase.TALK and sender == speaker_id:
 		_relay(sender, &"_rpc_clear_whiteboard", [])
-
-
-@rpc("any_peer", "call_local", "reliable")
-func _req_larper_seated() -> void:
-	if not multiplayer.is_server() or _sender() != _larper_id or phase != Phase.RESEARCH:
-		return
-	if _larper_unlock_sent and larper_pc_end < 0.0:
-		_rpc_larper_pc_end.rpc(maxf(time_left - rules.larper_window, 0.0))
 
 
 @rpc("any_peer", "call_local", "unreliable_ordered", 1)
@@ -1469,15 +1556,6 @@ func _rpc_speaker_mp3(from_id: int, offset: int, part: PackedByteArray, last: bo
 	var stream := mp3_stream(data)
 	if stream != null:
 		speaker_mp3_received.emit(stream)
-
-
-@rpc("any_peer", "call_local", "unreliable_ordered", 2)
-func _req_pointer(uv: Vector2, is_visible: bool) -> void:
-	if not multiplayer.is_server():
-		return
-	var sender := _sender()
-	if phase == Phase.TALK and sender == speaker_id:
-		_relay(sender, &"_rpc_pointer", [uv, is_visible])
 
 
 ## Un spectateur buzze (une seule fois par expose). Quand tout le public a buzze, l'expose
@@ -1574,6 +1652,34 @@ func add_stat(player_id: int, stat: String, amount: float = 1.0) -> void:
 	var entry: Dictionary = _stats.get(player_id, {})
 	entry[stat] = float(entry.get(stat, 0.0)) + amount
 	_stats[player_id] = entry
+	var talk_entry: Dictionary = _talk_stats.get(player_id, {})
+	talk_entry[stat] = float(talk_entry.get(stat, 0.0)) + amount
+	_talk_stats[player_id] = talk_entry
+	var api_name := AchievementsScript.for_stat(stat, float(entry[stat]), float(talk_entry[stat]))
+	if not api_name.is_empty():
+		_grant_achievement(player_id, api_name)
+
+
+## (hote) Fait debloquer un succes Steam a `player_id`, sur sa machine et a lui seul : l'hote
+## est le seul a savoir ce qui s'est passe, le client ne fait que recevoir. Une fois par
+## partie, et jamais pour un bot.
+func _grant_achievement(player_id: int, api_name: String) -> void:
+	var key := "%d:%s" % [player_id, api_name]
+	if not Net.is_host() or _achievements_sent.has(key) or not Net.players.has(player_id):
+		return
+	if bool(Net.players[player_id].get("bot", false)):
+		return
+	_achievements_sent[key] = true
+	_rpc_achievement.rpc_id(player_id, api_name)
+
+
+## (hote) Fin de partie : tous l'ont finie, les premiers (ex aequo compris) l'ont gagnee.
+func _grant_final_achievements() -> void:
+	var order := ranking()
+	for id in order:
+		_grant_achievement(id, AchievementsScript.FIRST_GAME)
+		if score_of(id) > 0 and score_of(id) == score_of(order[0]):
+			_grant_achievement(id, AchievementsScript.WINNER)
 
 
 ## Taille annoncee par l'en-tete d'un JPEG (marqueur SOF), sans le decoder ; ZERO si illisible.
@@ -1618,8 +1724,9 @@ func _reset_round_state() -> void:
 	theme = ""
 	subject = ""
 	larper_unlocked = false
-	_pc_start_asked = false
 	watched = false
+	screen_layouts = {}
+	screen_pages = {}
 	notes = ""
 	has_voted = false
 	has_judged = false
@@ -1629,6 +1736,22 @@ func _reset_round_state() -> void:
 	talks = []
 	results = {}
 	round_index = 0
+
+
+## XP de fin de partie du joueur local : Cosmetics.PLAY_XP plus son score, une seule fois
+## par partie (`game_id` vient de l'hote ; 0 : une fois par passage en FINAL). Donnee ici,
+## a la reception de FINAL, et pas par l'ecran final : elle ne depend pas de la scene affichee.
+func _reward_local_player(game_id: int) -> void:
+	if (game_id != 0 and game_id == _rewarded_game_id) or (game_id == 0 and phase == Phase.FINAL):
+		return
+	_rewarded_game_id = game_id
+	var score := score_of(Net.local_id())
+	var gained := Cosmetics.PLAY_XP + maxi(score, 0)
+	var before := Profile.level()
+	var unlocked := Profile.add_xp(gained)
+	last_reward = {"gained": gained, "level_before": before, "unlocked": unlocked}
+	if Args.has("quit-after"):  # tests automatiques : XP donnee, meme si le profil n'est pas sauvegarde
+		print("[xp] %s id=%d score=%d +%d xp=%d" % [Profile.player_name, Net.local_id(), score, gained, Profile.xp])
 
 
 ## La session reseau s'est terminee : on revient a l'etat d'avant partie.

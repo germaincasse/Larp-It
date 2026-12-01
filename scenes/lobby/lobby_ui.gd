@@ -1,13 +1,15 @@
 extends Control
 ## Salle d'attente, facon application de messagerie.
-## Liste des joueurs, choix de la couleur, du chapeau et de l'emoji, invitations Steam,
-## et pour l'hote : nombre de manches, reglages de partie (GameSettingsWindow) et lancement.
+## Liste des joueurs, langue du salon, invitations Steam, et pour l'hote : langue du salon,
+## nombre de manches, reglages de partie (GameSettingsWindow), role de test (avec des bots)
+## et lancement. La couleur, le chapeau et la tete se choisissent dans le petit panneau a
+## cote de l'avatar (LookPanel).
+
+const FLAG_PATH := "res://assets/icons/flags/%s.svg"
 
 @onready var _count: Label = %CountLabel
 @onready var _players: VBoxContainer = %Players
-@onready var _colors: HBoxContainer = %Colors
-@onready var _hat_option: OptionButton = %HatOption
-@onready var _emoji_option: OptionButton = %EmojiOption
+@onready var _lang_option: OptionButton = %LangOption
 @onready var _invite: Button = %InviteButton
 @onready var _rounds: HSlider = %RoundsSpin
 @onready var _rounds_value: Label = %RoundsValue
@@ -15,13 +17,15 @@ extends Control
 @onready var _wait: Label = %WaitLabel
 @onready var _leave: Button = %LeaveButton
 @onready var _invite_window: OsWindow = %InviteWindow
-@onready var _friends_list: ItemList = %FriendsList
+@onready var _friends_list: FriendList = %FriendsList
 @onready var _invite_selected: Button = %InviteSelectedButton
 @onready var _overlay_button: Button = %OverlayButton
+@onready var _role_row: Control = %RoleRow
 @onready var _game_settings: Button = %GameSettingsButton
 @onready var _game_settings_window: GameSettingsWindow = %GameSettingsWindow
+## Meme ordre que Game.TestRole : hasard, larpeur, normal.
+@onready var _role_buttons: Array[Button] = [%RoleRandom as Button, %RoleLarper as Button, %RoleNormal as Button]
 
-var _hat_ids: Array[String] = []
 ## Bouton "Je suis pret" des invites, copie du bouton Lancer (meme allure, meme place).
 var _ready_button: Button
 var _last_count_second := -1
@@ -38,8 +42,8 @@ func _ready() -> void:
 		Sfx.play("ui_click")
 		Net.send_ready(on))
 	Net.players_changed.connect(_refresh)
+	Net.lobby_lang_changed.connect(_on_lobby_lang_changed)
 	Game.config_changed.connect(_refresh)
-	Profile.changed.connect(_fill_hats)
 	_invite.pressed.connect(_open_invites)
 	_invite_selected.pressed.connect(_invite_selected_friend)
 	_overlay_button.pressed.connect(SteamService.open_invite_overlay)
@@ -53,18 +57,14 @@ func _ready() -> void:
 	_rounds.value_changed.connect(func(value: float) -> void:
 		_rounds_value.text = str(int(value))
 		Game.set_rounds(int(value)))
-	_hat_option.item_selected.connect(_on_hat_selected)
-	_emoji_option.item_selected.connect(_on_emoji_selected)
-	for emoji_id: String in Emojis.FACES:
-		_emoji_option.add_icon_item(Emojis.texture(emoji_id), tr(Emojis.emoji_name(emoji_id)))
-		_emoji_option.get_popup().set_item_icon_max_width(_emoji_option.item_count - 1, 36)
-	_emoji_option.select(Emojis.FACES.keys().find(Profile.emoji))
-	var buttons := _colors.get_children()
-	for i in buttons.size():
-		var button := buttons[i] as Button
-		(button.get_node("Color") as ColorRect).color = Net.PLAYER_COLORS[i]
-		button.pressed.connect(_on_color_pressed.bind(i))
-	_fill_hats()
+	for role in _role_buttons.size():
+		_role_buttons[role].pressed.connect(_on_role_pressed.bind(role))
+	# Chaque langue ecrite dans sa langue, avec son drapeau.
+	for code in Profile.LANGUAGES:
+		_lang_option.add_icon_item(load(FLAG_PATH % code), str(SettingsWindow.LANGUAGE_NAMES.get(code, code)))
+	_lang_option.item_selected.connect(func(index: int) -> void:
+		Sfx.play("ui_click")
+		Net.set_lobby_lang(Profile.LANGUAGES[index]))
 	_refresh()
 
 
@@ -88,17 +88,11 @@ func _refresh() -> void:
 			row.set_moderation(Net.is_host() and ids[i] != 1)
 		else:
 			row.visible = false
-	# Couleurs deja prises par les autres.
-	var buttons := _colors.get_children()
-	for i in buttons.size():
-		var taken := false
-		for id in ids:
-			if id != Net.local_id() and int(Net.players[id]["color"]) == i:
-				taken = true
-		(buttons[i] as Button).disabled = taken
-		(buttons[i] as Button).modulate.a = 0.25 if taken else 1.0
 
 	var is_host := Net.is_host()
+	# Langue : reglable par l'hote seulement, les autres la voient.
+	_lang_option.select(maxi(Profile.LANGUAGES.find(Net.lobby_lang), 0))
+	_lang_option.disabled = not is_host
 	_rounds.editable = is_host
 	_rounds.set_value_no_signal(Game.rounds_total)
 	_rounds_value.text = str(Game.rounds_total)
@@ -109,6 +103,11 @@ func _refresh() -> void:
 	_ready_button.visible = not is_host
 	_ready_button.set_pressed_no_signal(Net.is_ready(Net.local_id()))
 	_game_settings.visible = is_host
+	_invite.visible = Net.transport == Net.Transport.STEAM
+	# Choisir son role n'a de sens que pour tester : seulement pour l'hote, avec des bots.
+	_role_row.visible = is_host and Net.has_bots()
+	for role in _role_buttons.size():
+		_role_buttons[role].set_pressed_no_signal(role == Game.test_role)
 	var missing := Game.rules.min_players - ids.size()
 	if missing > 0:
 		_wait.text = tr("1 more player needed") if missing == 1 else tr("%d more players needed") % missing
@@ -123,6 +122,13 @@ func _refresh() -> void:
 	_wait.visible = _wait.text != ""
 
 
+## Les themes proposes dependent de la langue : la fenetre des reglages se refait si ouverte.
+func _on_lobby_lang_changed() -> void:
+	_refresh()
+	if _game_settings_window.visible:
+		_game_settings_window.open()
+
+
 func _process(_delta: float) -> void:
 	if Game.start_countdown <= 0.0:
 		_last_count_second = -1
@@ -134,48 +140,13 @@ func _process(_delta: float) -> void:
 		_refresh()
 
 
-func _fill_hats() -> void:
-	_hat_ids = [""]
-	_hat_option.clear()
-	_hat_option.add_item(tr("No hat"))
-	# Tous les chapeaux sont listes ; ceux d'un niveau superieur sont grises.
-	for hat_id: String in Cosmetics.HATS:
-		_hat_ids.append(hat_id)
-		var owned := Profile.owns_hat(hat_id)
-		var detail := tr(Cosmetics.RARITY_NAMES[Cosmetics.hat_rarity(hat_id)]) if owned \
-				else tr("locked, level %d") % Cosmetics.hat_level(hat_id)
-		_hat_option.add_item("%s (%s)" % [tr(Cosmetics.hat_name(hat_id)), detail])
-		_hat_option.set_item_disabled(_hat_ids.size() - 1, not owned)
-	_hat_option.select(maxi(_hat_ids.find(Profile.hat), 0))
-	_hat_option.tooltip_text = tr("Level %d") % Profile.level() + "  ·  %d XP" % Profile.xp
-
-
-func _on_color_pressed(color_index: int) -> void:
+func _on_role_pressed(role: int) -> void:
 	Sfx.play("ui_click")
-	Profile.set_look(color_index, Profile.hat)
-	Net.request_look(color_index, Profile.hat, Profile.emoji)
-
-
-func _on_hat_selected(index: int) -> void:
-	Sfx.play("ui_click")
-	Profile.set_look(Profile.color_index, _hat_ids[index])
-	Net.request_look(-1, Profile.hat, Profile.emoji)
-
-
-func _on_emoji_selected(index: int) -> void:
-	Sfx.play("ui_click")
-	Profile.set_emoji(Emojis.FACES.keys()[index])
-	Net.request_look(-1, Profile.hat, Profile.emoji)
+	Game.set_test_role(role as Game.TestRole)
 
 
 func _open_invites() -> void:
-	_friends_list.clear()
-	for friend in SteamService.get_online_friends():
-		var index := _friends_list.add_item(str(friend["name"]))
-		_friends_list.set_item_metadata(index, int(friend["id"]))
-	if _friends_list.item_count == 0:
-		_friends_list.add_item(tr("No friends online"))
-		_friends_list.set_item_disabled(0, true)
+	_friends_list.fill(SteamService.get_online_friends(), "id", "No friends online")
 	_invite_window.open()
 
 

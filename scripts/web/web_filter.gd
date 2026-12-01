@@ -15,6 +15,17 @@ extends Resource
 
 enum Verdict { OK, UNREADABLE, BLOCKED }
 
+## Moteurs de recherche : parametre de recherche sure ajoute (ou remplace) sur toute adresse du
+## moteur, meme tapee a la main ou suivie depuis une page (voir safe_search_url).
+## Site (meme ecriture que les listes ci-dessous) -> [parametre, valeur].
+const SAFE_SEARCH := {
+	"google.*": ["safe", "active"],
+	"bing.com": ["adlt", "strict"],
+	"duckduckgo.com": ["kp", "1"],
+	"search.brave.com": ["safesearch", "strict"],
+	"search.yahoo.com": ["vm", "r"],
+}
+
 @export_group("Rien a lire")
 ## Sites retires des resultats parce qu'ils n'ont pas de texte explicatif.
 @export var unreadable_hosts: PackedStringArray = []
@@ -103,6 +114,49 @@ func clean_results(results: Array[Dictionary], extra_unreadable: Dictionary = {}
 			continue
 		kept.append(result)
 	return kept
+
+
+## `url` avec la recherche sure forcee si c'est une adresse d'un moteur de SAFE_SEARCH
+## ("https://www.google.com/search?q=x&safe=off" -> "...?q=x&safe=active"), sinon `url`.
+static func safe_search_url(url: String) -> String:
+	var host := HtmlReader.host_of(url).to_lower()
+	if host.is_empty() or is_search_redirect(url):
+		return url  # lien de resultat Google : le site vise n'est pas un moteur
+	var labels := host.split(".")
+	for site: String in SAFE_SEARCH:
+		var matches := false
+		if site.ends_with(".*"):
+			matches = labels.slice(0, labels.size() - 1).has(site.trim_suffix(".*"))
+		else:
+			matches = host == site or host.ends_with("." + site)
+		if matches:
+			return _with_param(url, SAFE_SEARCH[site][0], SAFE_SEARCH[site][1])
+	return url
+
+
+## `url` ou le parametre `key` vaut `value` (ajoute, ou remplace les valeurs existantes).
+static func _with_param(url: String, key: String, value: String) -> String:
+	var fragment := ""
+	var hash_at := url.find("#")
+	if hash_at >= 0:
+		fragment = url.substr(hash_at)
+		url = url.left(hash_at)
+	var query := ""
+	var query_at := url.find("?")
+	if query_at >= 0:
+		query = url.substr(query_at + 1)
+		url = url.left(query_at)
+	var pairs := PackedStringArray()
+	var found := PackedStringArray()
+	for pair in query.split("&", false):
+		if pair.get_slice("=", 0) != key:
+			pairs.append(pair)
+		else:
+			found.append(pair)
+	if found == PackedStringArray(["%s=%s" % [key, value]]):
+		return url + ("?" + query if query_at >= 0 else "") + fragment  # deja sure : adresse inchangee
+	pairs.append("%s=%s" % [key, value])
+	return "%s?%s%s" % [url, "&".join(pairs), fragment]
 
 
 ## Vrai pour le lien de redirection d'un resultat Google (l'adresse du site n'y est pas lisible).

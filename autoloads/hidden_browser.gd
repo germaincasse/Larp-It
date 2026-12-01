@@ -38,6 +38,10 @@ signal ready_changed
 @export var google_cooldown: float = 120.0
 ## Langue demandee aux sites.
 @export var language: String = "en-US"
+## Tri des sites (WebFilter) : une page d'un site interdit n'est jamais chargee par le
+## navigateur cache, meme au bout d'une redirection (lien de resultat Google). Type
+## Resource et appel par nom : les class_name des autoloads ne sont pas toujours resolus.
+@export var filter: Resource = preload("res://data/web_filter.tres")
 
 ## Vrai quand le navigateur cache tourne et repond.
 var available := false
@@ -55,6 +59,10 @@ var _dom_events := 0
 var _ticket := 0
 var _busy := false
 var _google_blocked_until := 0
+## Derniere page d'un site interdit que le navigateur a voulu charger (et qu'on a refusee).
+var _blocked_url := ""
+## Identifiant du cadre principal de l'onglet (les autres sont des cadres dans la page).
+var _main_frame := ""
 
 
 func _ready() -> void:
@@ -165,6 +173,8 @@ func _launch() -> bool:
 	engine_name = "Edge" if agent.contains("Edg/") else "Chrome"
 	var major := agent.get_slice("Chrome/", 1).get_slice(".", 0)
 	await _command("Page.enable")
+	var tree := await _command("Page.getFrameTree")
+	_main_frame = str(tree.get("result", {}).get("frameTree", {}).get("frame", {}).get("id", ""))
 	await _command("Emulation.setUserAgentOverride", {
 		"userAgent": agent,
 		"acceptLanguage": "%s,%s;q=0.9" % [language, language.get_slice("-", 0)],
@@ -182,6 +192,16 @@ func _launch() -> bool:
 	})
 	# Jamais de telechargement de fichier par le navigateur cache.
 	await _command("Browser.setDownloadBehavior", {"behavior": "deny"})
+	# Sans les regles de securite de contenu des sites, le navigateur peut relire leurs
+	# images pour le jeu (voir fetch_image).
+	await _command("Page.setBypassCSP", {"enabled": true})
+	# Chaque page demandee passe par _on_request_paused (sites interdits). Videos et polices
+	# n'apportent rien au mode lecture : refusees, la page charge plus vite.
+	await _command("Fetch.enable", {"patterns": [
+		{"urlPattern": "*", "resourceType": "Document", "requestStage": "Request"},
+		{"urlPattern": "*", "resourceType": "Media", "requestStage": "Request"},
+		{"urlPattern": "*", "resourceType": "Font", "requestStage": "Request"},
+	]})
 	available = true
 	return true
 
@@ -210,6 +230,31 @@ func _process(_delta: float) -> void:
 		elif str(message.get("method", "")) == "Page.javascriptDialogOpening":
 			# Une page ouvre une boite "alert" ou "confirm" : on la referme aussitot.
 			_send("Page.handleJavaScriptDialog", {"accept": false})
+		elif str(message.get("method", "")) == "Fetch.requestPaused":
+			_on_request_paused(message.get("params", {}))
+
+
+## Une requete interceptee attend notre verdict (voir Fetch.enable dans _launch).
+func _on_request_paused(params: Dictionary) -> void:
+	var request_id := str(params.get("requestId", ""))
+	var url := str((params.get("request", {}) as Dictionary).get("url", ""))
+	var refused := str(params.get("resourceType", "")) != "Document"
+	if not refused and filter != null and url.begins_with("http") \
+			and int(filter.call("check_url", url)) == WebFilter.Verdict.BLOCKED:
+		refused = true
+		# Un cadre de pub d'un site interdit dans une page normale ne condamne pas la page.
+		if str(params.get("frameId", "")) == _main_frame:
+			_blocked_url = url
+	# Page d'un moteur de recherche (tapee, ou suivie depuis une page) : recherche sure forcee.
+	var safe_url := WebFilter.safe_search_url(url) if not refused and url.begins_with("http") else url
+	if refused:
+		_send("Fetch.failRequest", {"requestId": request_id, "errorReason": "BlockedByClient"})
+	elif safe_url != url:
+		# Vraie redirection : la requete suivante repasse ici, deja sure.
+		_send("Fetch.fulfillRequest", {"requestId": request_id, "responseCode": 302,
+			"responseHeaders": [{"name": "Location", "value": safe_url}]})
+	else:
+		_send("Fetch.continueRequest", {"requestId": request_id})
 
 
 # =============================================================================
@@ -230,7 +275,12 @@ func search_google(query: String, page: int = 0) -> Dictionary:
 		return failure
 	var lang := language.get_slice("-", 0)
 	# safe=active : Google retire lui-meme les resultats pour adultes.
-	var url := "https://www.google.com/search?q=%s&hl=%s&gl=%s&safe=active" % [query.uri_encode(), lang, language.get_slice("-", 1).to_lower()]
+	# oq, sourceid et ie : l'adresse exacte d'une recherche tapee dans Chrome. Sans eux, des la
+	# deuxieme recherche de la session Google ne cherche plus qu'un des mots ("Mari Lwyd
+	# tradition" donnait des dictionnaires et des fusils "Traditions").
+	var encoded := query.uri_encode().replace("%20", "+")
+	var url := "https://www.google.com/search?q=%s&oq=%s&sourceid=chrome&ie=UTF-8&hl=%s&gl=%s&safe=active" \
+		% [encoded, encoded, lang, language.get_slice("-", 1).to_lower()]
 	if page > 0:
 		url += "&start=%d" % (page * 10)
 	var loaded := await _navigate(url, ticket)
@@ -260,13 +310,16 @@ func search_google(query: String, page: int = 0) -> Dictionary:
 	return {"ok": not results.is_empty(), "results": results, "has_more": bool(data.get("has_more", false)), "aborted": false}
 
 
-## Contenu lisible d'une page. Renvoie { "ok", "title", "url", "blocks", "text_length",
-## "wall", "aborted" } avec des blocs au format de HtmlReader. `url` est l'adresse
-## reellement atteinte, apres redirections (les liens des resultats Google en sont).
+## Contenu lisible d'une page. Renvoie { "ok", "title", "headline", "url", "blocks", "nav",
+## "text_length", "wall", "aborted" } avec des blocs au format de HtmlReader (voir
+## WebExtractors.READ_PAGE). `url` est l'adresse reellement atteinte, apres redirections
+## (les liens des resultats Google en sont) : pour un site interdit, c'est la sienne, et la
+## page n'a pas ete chargee. `headline` : titre principal de la page. `nav` : son menu.
 ## `wall` : "" pour une vraie page, sinon ce qui a ete servi a la place ("consent" : mur de
 ## cookies, "blocked" : acces refuse, "challenge" : verification anti-robot jamais resolue).
 func read_page(url: String) -> Dictionary:
-	var failure := {"ok": false, "title": "", "url": url, "blocks": [], "text_length": 0, "wall": "", "aborted": false}
+	var failure := {"ok": false, "title": "", "headline": "", "url": url, "blocks": [], "nav": [],
+		"text_length": 0, "wall": "", "aborted": false}
 	if _starting:
 		await ready_changed
 	if not available:
@@ -275,6 +328,7 @@ func read_page(url: String) -> Dictionary:
 	if ticket < 0:
 		failure["aborted"] = true
 		return failure
+	_blocked_url = ""
 	var loaded := await _navigate(url, ticket)
 	var data: Variant = null
 	if loaded and _is_google_redirect(url):
@@ -309,19 +363,43 @@ func read_page(url: String) -> Dictionary:
 	if ticket != _ticket:
 		failure["aborted"] = true
 		return failure
+	if not _blocked_url.is_empty():
+		# Site interdit refuse en route : le jeu affiche sa page de refus a partir de `url`.
+		failure["ok"] = true
+		failure["url"] = _blocked_url
+		return failure
 	if not data is Dictionary:
 		return failure
 	var blocks: Array[Dictionary] = []
 	for block: Variant in data.get("blocks", []):
 		if block is Dictionary:
-			if block.has("level"):
-				block["level"] = int(block["level"])
+			for key: String in ["level", "depth", "w", "h"]:
+				if block.has(key):
+					block[key] = int(block[key])
 			blocks.append(block)
+	var nav: Array[Dictionary] = []
+	for link: Variant in data.get("nav", []):
+		if link is Dictionary:
+			nav.append({"text": str(link.get("text", "")), "url": str(link.get("url", ""))})
 	return {
-		"ok": true, "title": str(data.get("title", "")), "url": str(data.get("url", url)),
-		"blocks": HtmlReader.clean_blocks(blocks),
+		"ok": true, "title": str(data.get("title", "")), "headline": str(data.get("headline", "")),
+		"url": str(data.get("url", url)), "blocks": HtmlReader.clean_blocks(blocks), "nav": nav,
 		"text_length": int(data.get("text_length", 0)), "wall": str(data.get("wall", "")), "aborted": false,
 	}
+
+
+## Telecharge une image par le navigateur cache et la convertit en JPEG (voir
+## WebExtractors.FETCH_IMAGE), puis appelle `done` avec les octets (vides en cas d'echec).
+## Ne prend pas le tour des pages : l'image est lue depuis la page affichee, quelle qu'elle
+## soit. `done` n'est pas appele si son objet a disparu entre-temps (page quittee).
+func fetch_image(url: String, done: Callable) -> void:
+	var bytes := PackedByteArray()
+	if available and url.begins_with("http"):
+		var data: Variant = await _evaluate(WebExtractors.FETCH_IMAGE.replace("__URL__", JSON.stringify(url)))
+		if data is String and not (data as String).is_empty():
+			bytes = Marshalls.base64_to_raw(data)
+	if done.is_valid():
+		done.call(bytes)
 
 
 func _is_google_redirect(url: String) -> bool:

@@ -1,0 +1,151 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/desktop/os_window.tscn" id="1_window"]
+[ext_resource type="Script" path="res://scenes/menu/lobby_browser.gd" id="2_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/globe.svg" id="3_icon"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/languages.svg" id="4_lang"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/rotate-cw.svg" id="5_refresh"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/zap.svg" id="6_quick"]
+
+[node name="LobbyBrowser" instance=ExtResource("1_window")]
+offset_right = 1140.0
+offset_bottom = 780.0
+script = ExtResource("2_script")
+title = "Find a match"
+icon = ExtResource("3_icon")
+min_window_size = Vector2(900, 520)
+
+[node name="VBox" type="VBoxContainer" parent="VBox/Content" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="FilterRow" type="HBoxContainer" parent="VBox/Content/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="FilterIcon" type="TextureRect" parent="VBox/Content/VBox/FilterRow"]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("4_lang")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LangFilters" type="HFlowContainer" parent="VBox/Content/VBox/FilterRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+
+[node name="AllLanguages" type="Button" parent="VBox/Content/VBox/FilterRow/LangFilters"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 46)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SegmentButton"
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_hover_pressed_color = Color(1, 1, 1, 1)
+theme_override_constants/icon_max_width = 40
+toggle_mode = true
+button_pressed = true
+text = "All"
+icon_alignment = 1
+
+[node name="Header" type="MarginContainer" parent="VBox/Content/VBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_right = 10
+
+[node name="Row" type="HBoxContainer" parent="VBox/Content/VBox/Header"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Host" type="Label" parent="VBox/Content/VBox/Header/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SmallLabel"
+text = "Hosted by"
+
+[node name="Players" type="Label" parent="VBox/Content/VBox/Header/Row"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "Players"
+horizontal_alignment = 1
+
+[node name="Lang" type="Label" parent="VBox/Content/VBox/Header/Row"]
+custom_minimum_size = Vector2(230, 0)
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "Language"
+
+[node name="Region" type="Label" parent="VBox/Content/VBox/Header/Row"]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "Region"
+horizontal_alignment = 1
+
+[node name="Ping" type="Label" parent="VBox/Content/VBox/Header/Row"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "Ping"
+horizontal_alignment = 1
+
+[node name="JoinSpace" type="Control" parent="VBox/Content/VBox/Header/Row"]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Scroll" type="ScrollContainer" parent="VBox/Content/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="LobbyRows" type="VBoxContainer" parent="VBox/Content/VBox/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="EmptyLabel" type="Label" parent="VBox/Content/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "No lobbies found"
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="VBox/Content/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="RefreshButton" type="Button" parent="VBox/Content/VBox/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+focus_mode = 0
+text = "Refresh"
+icon = ExtResource("5_refresh")
+expand_icon = true
+
+[node name="Spacer" type="Control" parent="VBox/Content/VBox/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="QuickMatchButton" type="Button" parent="VBox/Content/VBox/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 54)
+layout_mode = 2
+focus_mode = 0
+tooltip_text = "Join the closest lobby, or open one if none is waiting"
+theme_type_variation = &"PrimaryButton"
+text = "Quick match"
+icon = ExtResource("6_quick")
+expand_icon = true

@@ -1,18 +1,22 @@
 extends Node
-## Session reseau : transport Steam et registre des joueurs.
+## Session reseau : transport (Steam ou ENet local) et registre des joueurs.
 ##
 ## L'hote est toujours le pair 1 et fait autorite. Chaque client s'annonce avec
 ## `_register`, l'hote tient `players` a jour et le rediffuse a tout le monde.
-## Le reste du jeu ne connait que `Net.players` et les identifiants de pairs.
+## Le reste du jeu ne connait que `Net.players` et les identifiants de pairs :
+## il ne sait pas si on passe par Steam ou par ENet.
 
 signal players_changed
 signal session_started
 ## La session s'est terminee (depart volontaire, hote parti, connexion refusee).
 ## `reason` est vide pour un depart volontaire.
 signal session_ended(reason: String)
+## La langue du salon a change (reglage de l'hote, ou recue en arrivant).
+signal lobby_lang_changed
 
-enum Transport { NONE, STEAM }
+enum Transport { NONE, ENET, STEAM }
 
+const DEFAULT_PORT := 24815
 const MAX_PLAYERS := 8
 const CONNECT_TIMEOUT := 15.0
 ## Secondes laissees a Steam pour ajouter un nouvel arrivant a la liste du salon.
@@ -24,23 +28,41 @@ const BANS_PATH := "user://bans.cfg"
 const KICKED_REASON := "You were kicked by the host"
 const BANNED_REASON := "You are banned from this game"
 
-## Couleurs des joueurs, une par joueur dans la session.
+## Palette des joueurs, une couleur par joueur. Partout (profil, reseau, pastilles du lobby et
+## du menu) une couleur se designe par son index ici : le color picker libre a ete retire
+## (retour de Germain, trop de choix pour rien), on garde des couleurs franches.
+## Trois rangees de 8 teintes rangees par teinte (vives, claires, profondes) : c'est l'ordre
+## des pastilles de ColorGrid. Toutes ecartees d'au moins 0.1 dans l'espace Oklab (sinon on
+## les confond sur les avatars et les etiquettes) et assez claires pour se lire en texte sur
+## les fenetres sombres. Ni blanc ni gris : ils servent aux noms caches (VPN).
+## Garder la scene scenes/lobby/color_grid.tscn alignee (une pastille par couleur).
 const PLAYER_COLORS: Array[Color] = [
-	Color("ff4d4d"), Color("4d8dff"), Color("4dd964"), Color("ffcc33"),
-	Color("b266ff"), Color("ff8a3d"), Color("33d6d6"), Color("ff6fb5"),
+	Color("ff4d4d"), Color("ff8a3d"), Color("ffcc33"), Color("4dd964"),
+	Color("33d6d6"), Color("4d8dff"), Color("b266ff"), Color("ff6fb5"),
+	Color("ffaaa0"), Color("c8a078"), Color("fff09a"), Color("b8f040"),
+	Color("70f0b8"), Color("a8dcff"), Color("a4a0ff"), Color("eaa8ff"),
+	Color("c42a3c"), Color("a2622e"), Color("9a9420"), Color("249a4c"),
+	Color("128c98"), Color("3a5ee0"), Color("8438e0"), Color("cc3399"),
 ]
+## Les premieres couleurs de la palette (rangee des vives) : l'hote les donne en priorite a
+## ceux qui n'ont rien choisi, bots compris. Il y en a autant que de places dans une partie.
+const VIVID_COLORS := 8
 
 var transport := Transport.NONE
-## id de pair -> { "id", "name", "color", "hat", "emoji", "steam_id", "twitch" }
+## id de pair -> { "id", "name", "color_index" (index dans PLAYER_COLORS), "color" (la Color
+## correspondante, pour le code qui la lit directement), "hat", "emoji", "steam_id", "bot", "twitch" }
 var players: Dictionary = {}
 var connecting := false
+## Langue du salon (Profile.LANGUAGES) : reglage de l'hote, garde dans son profil, et recu par
+## les autres en arrivant. Les sujets et la recherche de la partie sont dans cette langue (Game).
+var lobby_lang := ""
 
 var _connect_time_left := 0.0
-var _match_lang := ""  ## langue choisie pour le matchmaking (find_match)
 ## (hote) pairs connectes mais pas (ou plus) admis -> instant (ms) ou on les deconnecte.
 var _kick_at: Dictionary = {}
 var _verifying: Dictionary = {}  ## (hote) pairs dont on verifie le compte Steam (_register)
 var _banned_steam: Dictionary = {}  ## (hote) compte Steam banni -> son nom au moment du ban
+var _banned_addresses: Dictionary = {}  ## (hote) adresses IP bannies en partie locale (ENet)
 
 ## Caracteres invisibles ou qui retournent le texte (U+202E...) : un nom pourrait imiter un autre.
 const _NAME_JUNK := "[\\p{Cc}\\x{200B}-\\x{200F}\\x{202A}-\\x{202E}\\x{2060}-\\x{2069}\\x{FEFF}]"
@@ -92,6 +114,14 @@ func local_id() -> int:
 	return multiplayer.get_unique_id() if is_active() else 0
 
 
+## Vrai si au moins un joueur automatique (bot) est dans la partie.
+func has_bots() -> bool:
+	for id: int in players:
+		if bool(players[id].get("bot", false)):
+			return true
+	return false
+
+
 func player_ids() -> Array[int]:
 	var ids: Array[int] = []
 	ids.assign(players.keys())
@@ -99,13 +129,42 @@ func player_ids() -> Array[int]:
 	return ids
 
 
+## Pseudo affichable, passe par le filtre de gros mots du joueur local (TextFilter).
 func player_name(id: int) -> String:
-	return Game.clean_text(clean_name(str(players.get(id, {}).get("name", "???"))))
+	var info: Dictionary = players.get(id, {})
+	return Game.clean_text(clean_name(str(info.get("name", "???"))), Game.TextFilterScript.Context.NAME,
+		int(info.get("steam_id", 0)))
 
 
 func player_color(id: int) -> Color:
-	var index := int(players.get(id, {}).get("color", 0))
-	return PLAYER_COLORS[index % PLAYER_COLORS.size()]
+	return PLAYER_COLORS[player_color_index(id)]
+
+
+## Index de la couleur du joueur dans PLAYER_COLORS (0 s'il n'est pas dans la partie).
+func player_color_index(id: int) -> int:
+	var index: Variant = players.get(id, {}).get("color_index", 0)
+	return int(index) if index is int and is_palette_index(int(index)) else 0
+
+
+## Joueur qui porte la couleur `index`, 0 si elle est libre.
+func color_owner(index: int) -> int:
+	for id: int in players:
+		if player_color_index(id) == index:
+			return id
+	return 0
+
+
+static func is_palette_index(index: int) -> bool:
+	return index >= 0 and index < PLAYER_COLORS.size()
+
+
+## Couleur de la palette la plus proche de `color` (anciens profils a couleur libre).
+static func nearest_color_index(color: Color) -> int:
+	var best := 0
+	for index in PLAYER_COLORS.size():
+		if color_distance(PLAYER_COLORS[index], color) < color_distance(PLAYER_COLORS[best], color):
+			best = index
+	return best
 
 
 func player_hat(id: int) -> String:
@@ -134,6 +193,28 @@ func player_slot(id: int) -> int:
 
 # --- Demarrer / rejoindre / quitter ---------------------------------------------
 
+func host_enet(port: int = DEFAULT_PORT) -> Error:
+	leave()
+	var peer := ENetMultiplayerPeer.new()
+	var err := peer.create_server(port, MAX_PLAYERS - 1)
+	if err != OK:
+		return err
+	transport = Transport.ENET
+	_start_as_host(peer)
+	return OK
+
+
+func join_enet(address: String, port: int = DEFAULT_PORT) -> Error:
+	leave()
+	var peer := ENetMultiplayerPeer.new()
+	var err := peer.create_client(address, port)
+	if err != OK:
+		return err
+	transport = Transport.ENET
+	_start_connecting(peer)
+	return OK
+
+
 func host_steam() -> void:
 	leave()
 	transport = Transport.STEAM
@@ -142,15 +223,14 @@ func host_steam() -> void:
 	SteamService.create_lobby()
 
 
-## Matchmaking : rejoint un salon public de la langue `lang` au hasard, ou en cree un s'il
-## n'y en a aucun.
-func find_match(lang: String) -> void:
+## Partie rapide : rejoint le salon public le plus proche dans une des langues du filtre de la
+## liste des salons (Profile.lobby_filter, vide = toutes), ou en ouvre un s'il n'y en a aucun.
+func find_match() -> void:
 	leave()
 	transport = Transport.STEAM
 	connecting = true
 	_connect_time_left = CONNECT_TIMEOUT
-	_match_lang = lang
-	SteamService.find_public_lobby(lang)
+	SteamService.find_public_lobby(Profile.lobby_filter)
 
 
 func join_steam(lobby_id: int) -> void:
@@ -170,6 +250,8 @@ func leave() -> void:
 func _start_as_host(peer: MultiplayerPeer) -> void:
 	multiplayer.multiplayer_peer = peer
 	connecting = false
+	lobby_lang = Profile.host_language()
+	SteamService.set_lobby_lang(lobby_lang)
 	players = {1: _sanitize(_local_info(), 1)}
 	session_started.emit()
 	players_changed.emit()
@@ -188,8 +270,10 @@ func _end_session(reason: String) -> void:
 	transport = Transport.NONE
 	connecting = false
 	players = {}
+	lobby_lang = ""
 	_kick_at.clear()
 	_verifying.clear()
+	_banned_addresses.clear()  # bans locaux : le temps de la session
 	if multiplayer.multiplayer_peer != null:
 		multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
@@ -225,9 +309,10 @@ func _on_steam_lobby_search_done(found_lobby_id: int) -> void:
 	if found_lobby_id != 0:
 		SteamService.join_lobby(found_lobby_id)
 		return
-	# Personne n'attend : on ouvre un salon public, filtre de gros mots actif (sans l'enregistrer).
+	# Personne n'attend : on ouvre un salon public dans notre langue d'hote, filtre de gros mots
+	# actif (sans l'enregistrer).
 	Game.set_profanity_filter(true, false)
-	SteamService.create_lobby(true, _match_lang)
+	SteamService.create_lobby(true)
 
 
 func _on_steam_lobby_failed(reason: String) -> void:
@@ -269,11 +354,12 @@ func _on_peer_disconnected(id: int) -> void:
 func _local_info() -> Dictionary:
 	return {
 		"name": Profile.player_name,
-		"color": Profile.color_index,
+		"color_index": Profile.color_index(),
 		"hat": Profile.hat,
 		"level": Profile.level(),
 		"emoji": Profile.emoji,
 		"steam_id": SteamService.steam_id,
+		"bot": Args.has("bot"),
 		"twitch": Profile.active_twitch_channel(),
 	}
 
@@ -308,7 +394,7 @@ func _register(info: Dictionary) -> void:
 			refusal = "Game is full"
 		if steam_id >= 0:
 			info["steam_id"] = steam_id
-	if refusal.is_empty() and _is_banned(int(info.get("steam_id", 0))):
+	if refusal.is_empty() and _is_banned(id, int(info.get("steam_id", 0)) if transport == Transport.STEAM else 0):
 		refusal = BANNED_REASON
 	if not refusal.is_empty():
 		_refuse.rpc_id(id, refusal)
@@ -316,20 +402,24 @@ func _register(info: Dictionary) -> void:
 		return
 	_kick_at.erase(id)
 	players[id] = _sanitize(info, id)
+	_sync_lobby_lang.rpc_id(id, lobby_lang)  # avant la liste : son lobby s'affiche deja dans la bonne langue
 	_sync_players.rpc(players)
 	Game.on_player_joined(id)
 
 
-## (hote) renvoie un joueur. `ban` : il ne peut plus revenir, par son compte Steam (garde
-## d'une partie a l'autre, BANS_PATH).
+## (hote) renvoie un joueur. `ban` : il ne peut plus revenir ; par son compte Steam (garde
+## d'une partie a l'autre, BANS_PATH), ou par son adresse en partie locale (jusqu'a la fin
+## de la session). Les bots ne se bannissent pas : ils partagent l'adresse de l'hote.
 func kick(id: int, ban: bool = false) -> void:
 	if not is_host() or id == 1 or not players.has(id):
 		return
-	if ban:
+	if ban and not bool(players[id].get("bot", false)):
 		var steam_id := int(players[id].get("steam_id", 0))
-		if steam_id > 0:
+		if transport == Transport.STEAM and steam_id > 0:
 			_banned_steam[steam_id] = str(players[id].get("name", ""))
 			_save_bans()
+		elif not _peer_address(id).is_empty():
+			_banned_addresses[_peer_address(id)] = true
 	_refuse.rpc_id(id, BANNED_REASON if ban else KICKED_REASON)
 	_kick_at[id] = Time.get_ticks_msec() + REFUSE_LINGER_MS
 	players.erase(id)
@@ -339,16 +429,29 @@ func kick(id: int, ban: bool = false) -> void:
 
 ## Nombre de joueurs bannis par l'hote (fenetre des reglages de partie).
 func ban_count() -> int:
-	return _banned_steam.size()
+	return _banned_steam.size() + _banned_addresses.size()
 
 
 func clear_bans() -> void:
 	_banned_steam.clear()
+	_banned_addresses.clear()
 	_save_bans()
 
 
-func _is_banned(steam_id: int) -> bool:
-	return steam_id > 0 and _banned_steam.has(steam_id)
+func _is_banned(id: int, steam_id: int) -> bool:
+	if steam_id > 0 and _banned_steam.has(steam_id):
+		return true
+	var address := _peer_address(id)
+	return not address.is_empty() and _banned_addresses.has(address)
+
+
+## Adresse IP d'un pair ENet (partie locale) ; "" par Steam, qui ne la donne jamais.
+func _peer_address(id: int) -> String:
+	var enet := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if enet == null:
+		return ""
+	var packet_peer := enet.get_peer(id)
+	return packet_peer.get_remote_address() if packet_peer != null else ""
 
 
 func _load_bans() -> void:
@@ -368,12 +471,13 @@ func _save_bans() -> void:
 
 
 ## Le joueur local change de couleur, de chapeau ou d'emoji (dans le lobby).
-func request_look(color: int, hat: String, emoji: String) -> void:
-	_set_look.rpc_id(1, color, hat, emoji, Profile.level())
+## `color_index` : index dans PLAYER_COLORS, -1 pour garder sa couleur actuelle.
+func request_look(color_index: int, hat: String, emoji: String) -> void:
+	_set_look.rpc_id(1, color_index, hat, emoji, Profile.level())
 
 
 @rpc("any_peer", "call_local", "reliable")
-func _set_look(color: int, hat: String, emoji: String, level: int) -> void:
+func _set_look(color_index: int, hat: String, emoji: String, level: int) -> void:
 	if not multiplayer.is_server():
 		return
 	var id := multiplayer.get_remote_sender_id()
@@ -382,11 +486,32 @@ func _set_look(color: int, hat: String, emoji: String, level: int) -> void:
 	if not players.has(id):
 		return
 	var info: Dictionary = players[id]
-	if color >= 0 and color < PLAYER_COLORS.size() and not _color_taken(color, id):
-		info["color"] = color
+	# Une couleur deja portee par un autre est refusee : il garde la sienne. La liste part
+	# quand meme a tous, pour que sa pastille cochee d'avance (LookPanel) revienne en place.
+	if is_palette_index(color_index) and color_owner(color_index) in [0, id]:
+		_give_color(info, color_index)
 	info["hat"] = _allowed_hat(hat, level)
 	info["emoji"] = Emojis.valid(emoji)
 	_sync_players.rpc(players)
+
+
+## (hote) change la langue du salon, la garde pour les prochains salons, et la dit a tous.
+func set_lobby_lang(code: String) -> void:
+	if not is_host() or code not in Profile.LANGUAGES or code == lobby_lang:
+		return
+	if Game.phase != Game.Phase.LOBBY:
+		return  # les sujets de la partie en cours sont deja tires dans l'ancienne langue
+	Profile.set_host_lang(code)
+	SteamService.set_lobby_lang(code)
+	_sync_lobby_lang.rpc(code)
+
+
+@rpc("authority", "call_local", "reliable")
+func _sync_lobby_lang(code: String) -> void:
+	if code not in Profile.LANGUAGES:
+		return
+	lobby_lang = code
+	lobby_lang_changed.emit()
 
 
 func is_ready(id: int) -> bool:
@@ -408,10 +533,10 @@ func _set_ready(value: bool) -> void:
 		_sync_players.rpc(players)
 
 
-## (hote) retour au lobby : chacun doit se redire pret.
+## (hote) retour au lobby : chacun doit se redire pret, sauf les bots.
 func reset_ready() -> void:
 	for info: Dictionary in players.values():
-		info["ready"] = false
+		info["ready"] = bool(info.get("bot", false))
 	_sync_players.rpc(players)
 
 
@@ -435,18 +560,19 @@ func _sanitize(info: Dictionary, id: int) -> Dictionary:
 	var shown := clean_name(str(info.get("name", "")))
 	if shown.is_empty():
 		shown = "Player %d" % (players.size() + 1)
-	var color := int(info.get("color", -1))
-	if color < 0 or color >= PLAYER_COLORS.size() or _color_taken(color, id):
-		color = _first_free_color()
+	var wanted: Variant = info.get("color_index", -1)
+	var color_index := _allowed_color_index(int(wanted) if wanted is int else -1, id)
 	return {
 		"id": id,
 		"name": shown,
-		"color": color,
+		"color_index": color_index,
+		"color": PLAYER_COLORS[color_index],
 		"hat": _allowed_hat(str(info.get("hat", "")), int(info.get("level", 1))),
 		"emoji": Emojis.valid(str(info.get("emoji", ""))),
 		"steam_id": int(info.get("steam_id", 0)),
+		"bot": bool(info.get("bot", false)),
 		"twitch": _clean_twitch(str(info.get("twitch", ""))),
-		"ready": false,
+		"ready": bool(info.get("bot", false)),  # les bots sont prets d'office
 		"slot": _first_free_slot(),
 	}
 
@@ -477,18 +603,56 @@ func _allowed_hat(hat: String, level: int) -> String:
 	return hat if Cosmetics.hat_level(hat) <= level else ""
 
 
-func _color_taken(color: int, except_id: int) -> bool:
-	for id: int in players:
-		if id != except_id and int(players[id]["color"]) == color:
-			return true
-	return false
+func _give_color(info: Dictionary, color_index: int) -> void:
+	info["color_index"] = color_index
+	info["color"] = PLAYER_COLORS[color_index]
 
 
-func _first_free_color() -> int:
-	for color in PLAYER_COLORS.size():
-		if not _color_taken(color, 0):
-			return color
-	return 0
+## (hote) La couleur demandee par un arrivant si elle existe et que personne ne la porte,
+## sinon une couleur libre. `wanted` vient du client : jamais prise telle quelle.
+func _allowed_color_index(wanted: int, id: int) -> int:
+	if is_palette_index(wanted) and color_owner(wanted) in [0, id]:
+		return wanted
+	return _free_color_index(id)
+
+
+## (hote) Couleur pour qui n'en a pas choisi (bots compris) : parmi les vives libres, la plus
+## eloignee de celles deja portees, pour que les joueurs restent faciles a distinguer. Si les
+## vives sont toutes prises, meme regle sur toute la palette.
+func _free_color_index(id: int) -> int:
+	for count: int in [VIVID_COLORS, PLAYER_COLORS.size()]:
+		var best := -1
+		var best_gap := -1.0
+		for index in count:
+			var holder := color_owner(index)
+			if holder != 0 and holder != id:
+				continue
+			var gap := INF
+			for other: int in players:
+				if other != id:
+					gap = minf(gap, color_distance(PLAYER_COLORS[index], player_color(other)))
+			if gap > best_gap:
+				best = index
+				best_gap = gap
+		if best >= 0:
+			return best
+	return 0  # plus de joueurs que de couleurs : impossible tant que MAX_PLAYERS <= taille
+
+
+## Ecart percu entre deux couleurs : distance dans l'espace Oklab (0 = identiques).
+static func color_distance(a: Color, b: Color) -> float:
+	return _oklab(a).distance_to(_oklab(b))
+
+
+static func _oklab(color: Color) -> Vector3:
+	var lin := color.srgb_to_linear()
+	var l := pow(maxf(0.4122214708 * lin.r + 0.5363325363 * lin.g + 0.0514459929 * lin.b, 0.0), 1.0 / 3.0)
+	var m := pow(maxf(0.2119034982 * lin.r + 0.6806995451 * lin.g + 0.1073969566 * lin.b, 0.0), 1.0 / 3.0)
+	var s := pow(maxf(0.0883024619 * lin.r + 0.2817188376 * lin.g + 0.6299787005 * lin.b, 0.0), 1.0 / 3.0)
+	return Vector3(
+		0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+		1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+		0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s)
 
 
 func _first_free_slot() -> int:

@@ -23,18 +23,6 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[sub_resource type="StyleBoxFlat" id="pointer"]
-bg_color = Color(1, 0.1, 0.1, 0.9)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(1, 1, 1, 0.9)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-
 [node name="TalkScreen" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -57,7 +45,7 @@ grow_vertical = 2
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
-offset_right = 440.0
+offset_right = 640.0
 grow_vertical = 2
 theme_override_styles/panel = SubResource("side")
 
@@ -75,7 +63,7 @@ text_overrun_behavior = 3
 
 [node name="SubjectLabel" type="Label" parent="Side/VBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(380, 0)
+custom_minimum_size = Vector2(580, 0)
 layout_mode = 2
 theme_type_variation = &"BigWhite"
 theme_override_constants/line_spacing = -8
@@ -105,17 +93,23 @@ text = "No image"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="TimerLabel" type="Label" parent="Side/VBox"]
+[node name="Footer" type="HBoxContainer" parent="Side/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="TimerLabel" type="Label" parent="Side/VBox/Footer"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"BigWhite"
 theme_override_font_sizes/font_size = 96
 text = "1:30"
-horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="SlideLogo" type="TextureRect" parent="Side/VBox"]
-custom_minimum_size = Vector2(0, 84)
+[node name="SlideLogo" type="TextureRect" parent="Side/VBox/Footer"]
+custom_minimum_size = Vector2(220, 84)
 layout_mode = 2
+size_flags_vertical = 4
 texture = ExtResource("4_logo")
 expand_mode = 1
 stretch_mode = 5
@@ -130,14 +124,6 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_whiteboard")
-
-[node name="Pointer" type="Panel" parent="."]
-unique_name_in_owner = true
-layout_mode = 0
-offset_right = 28.0
-offset_bottom = 28.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("pointer")
 
 [node name="IdleScreen" type="ColorRect" parent="."]
 unique_name_in_owner = true

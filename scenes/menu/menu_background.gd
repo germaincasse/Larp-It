@@ -85,7 +85,7 @@ func _ready() -> void:
 
 
 func _dress_hero() -> void:
-	_hero.player_color = Net.PLAYER_COLORS[maxi(Profile.color_index, 0) % Net.PLAYER_COLORS.size()]
+	_hero.player_color = Profile.look_color()
 	_hero.emoji = Profile.emoji
 	_hero.set_hat(StringName(Profile.hat))
 

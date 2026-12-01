@@ -7,13 +7,12 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/eye.svg" id="5_eye"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/timer.svg" id="6_timer"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/message-square.svg" id="7_chat"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/smartphone.svg" id="12_phone"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/footprints.svg" id="13_walk"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse.svg" id="14_mouse"]
 [ext_resource type="Texture2D" path="res://assets/icons/throw/tomato.svg" id="16_tomato"]
 [ext_resource type="Texture2D" path="res://assets/icons/throw/rose.svg" id="17_rose"]
 [ext_resource type="Texture2D" path="res://assets/icons/throw/paper_ball.svg" id="18_paper"]
 [ext_resource type="Texture2D" path="res://assets/icons/throw/banana.svg" id="19_banana"]
+[ext_resource type="Script" path="res://scenes/talk/cooldown_ring.gd" id="20_cooldown"]
 
 [sub_resource type="Gradient" id="grad_shade"]
 colors = PackedColorArray(0, 0, 0, 0.55, 0, 0, 0, 0)
@@ -296,36 +295,6 @@ mouse_filter = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="Move" type="PanelContainer" parent="Actions"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"HudPill"
-
-[node name="HBox" type="HBoxContainer" parent="Actions/Move"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 10
-
-[node name="Key" type="PanelContainer" parent="Actions/Move/HBox"]
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-theme_type_variation = &"HudKey"
-
-[node name="Label" type="Label" parent="Actions/Move/HBox/Key"]
-layout_mode = 2
-theme_type_variation = &"HudKeyLabel"
-text = "WASD"
-
-[node name="Icon" type="TextureRect" parent="Actions/Move/HBox"]
-custom_minimum_size = Vector2(34, 34)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("13_walk")
-expand_mode = 1
-stretch_mode = 5
-
 [node name="Throw" type="PanelContainer" parent="Actions"]
 layout_mode = 2
 mouse_filter = 2
@@ -344,6 +313,11 @@ mouse_filter = 2
 texture = ExtResource("14_mouse")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="Action" type="Label" parent="Actions/Throw/HBox"]
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+text = "Throw"
 
 [node name="Items" type="HBoxContainer" parent="Actions/Throw/HBox"]
 unique_name_in_owner = true
@@ -376,6 +350,17 @@ texture = ExtResource("16_tomato")
 expand_mode = 1
 stretch_mode = 5
 
+[node name="Cooldown" type="Control" parent="Actions/Throw/HBox/Items/Item0/Icon"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("20_cooldown")
+
 [node name="Item1" type="HBoxContainer" parent="Actions/Throw/HBox/Items"]
 layout_mode = 2
 mouse_filter = 2
@@ -400,6 +385,17 @@ mouse_filter = 2
 texture = ExtResource("17_rose")
 expand_mode = 1
 stretch_mode = 5
+
+[node name="Cooldown" type="Control" parent="Actions/Throw/HBox/Items/Item1/Icon"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("20_cooldown")
 
 [node name="Item2" type="HBoxContainer" parent="Actions/Throw/HBox/Items"]
 layout_mode = 2
@@ -426,6 +422,17 @@ texture = ExtResource("18_paper")
 expand_mode = 1
 stretch_mode = 5
 
+[node name="Cooldown" type="Control" parent="Actions/Throw/HBox/Items/Item2/Icon"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("20_cooldown")
+
 [node name="Item3" type="HBoxContainer" parent="Actions/Throw/HBox/Items"]
 layout_mode = 2
 mouse_filter = 2
@@ -451,32 +458,13 @@ texture = ExtResource("19_banana")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Phone" type="PanelContainer" parent="Actions"]
-layout_mode = 2
+[node name="Cooldown" type="Control" parent="Actions/Throw/HBox/Items/Item3/Icon"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-theme_type_variation = &"HudPill"
-
-[node name="HBox" type="HBoxContainer" parent="Actions/Phone"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 10
-
-[node name="Key" type="PanelContainer" parent="Actions/Phone/HBox"]
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-theme_type_variation = &"HudKey"
-
-[node name="Label" type="Label" parent="Actions/Phone/HBox/Key"]
-layout_mode = 2
-theme_type_variation = &"HudKeyLabel"
-text = "F"
-
-[node name="Icon" type="TextureRect" parent="Actions/Phone/HBox"]
-custom_minimum_size = Vector2(34, 34)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("12_phone")
-expand_mode = 1
-stretch_mode = 5
+script = ExtResource("20_cooldown")

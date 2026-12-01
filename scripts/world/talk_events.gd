@@ -55,7 +55,6 @@ const FINE_PRINT := &"fine_print"
 const MONOCHROME := &"monochrome"
 ## L'orateur ne voit pas l'ecran geant (le public, si).
 const BLIND_ARTIST := &"blind_artist"
-const LASER_OFF := &"laser_off"
 const QUICK_WIPE := &"quick_wipe"
 # --- Notes ---
 const SCRAMBLED := &"scrambled_notes"
@@ -120,7 +119,6 @@ const DEFS: Array[Dictionary] = [
 	{"id": FINE_PRINT, "name": "Fine Print", "text": "Markers are very thin", "color": Color("#636e72")},
 	{"id": MONOCHROME, "name": "Monochrome", "text": "Only one marker color", "color": Color("#2d3436")},
 	{"id": BLIND_ARTIST, "name": "Blind Artist", "text": "The speaker can't see the screen", "color": Color("#00b894")},
-	{"id": LASER_OFF, "name": "Laser Off", "text": "No pointer on the screen", "color": Color("#d63031")},
 	{"id": QUICK_WIPE, "name": "Quick Wipe", "text": "The screen wipes itself every 4 seconds", "color": Color("#00cec9")},
 	{"id": SCRAMBLED, "name": "Scrambled Notes", "text": "The words of your notes are shuffled", "color": Color("#fdcb6e")},
 	{"id": MIRROR_NOTES, "name": "Mirror Notes", "text": "Your notes are written backwards", "color": Color("#74b9ff")},

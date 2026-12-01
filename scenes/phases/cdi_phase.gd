@@ -7,9 +7,11 @@ extends Node3D
 ## les postes dans la scene : on les affiche, on les colore, ou on les cache.
 ##
 ## On s'y promene a la premiere personne (noeud Walker, comme dans la salle de conference) :
-##   - au LOBBY, la camera reste fixe (noeud LobbyCamera) : on ne marche pas ;
+##   - au LOBBY, on ne marche pas : son avatar se tient debout dans l'allee, derriere son
+##     poste, et la camera le cadre (sa couleur, son chapeau, sa tete) ;
 ##   - en RESEARCH, chacun demarre assis devant son bureau (plein ecran). "Se lever" dans le
-##     menu Demarrer le fait marcher dans la salle ; C pres de son poste le rassoit.
+##     menu Demarrer, ou une touche de deplacement (fleches comprises), le fait marcher dans
+##     la salle ; C pres de son poste, ou un clic sur son fauteuil ou son laptop, le rassoit.
 ## Les ecrans des laptops ne montrent jamais le contenu d'un autre joueur : en RESEARCH,
 ## ceux des autres affichent un filtre de confidentialite sombre, et le sien une capture
 ## de son propre bureau prise sur sa machine (rien ne passe par le reseau).
@@ -17,6 +19,21 @@ extends Node3D
 
 ## Duree du travelling de la vue d'ensemble vers le poste du joueur, en secondes.
 @export var camera_move_time: float = 1.8
+@export_group("Lobby camera")
+## Salle d'attente : le joueur local se leve dans l'allee, tourne vers la camera, pour voir sa
+## personnalisation. Distance de la camera a l'avatar, en metres.
+@export var lobby_camera_distance: float = 3.0
+## Hauteur de la camera au-dessus des pieds de l'avatar, en metres.
+@export var lobby_camera_height: float = 1.45
+## Hauteur du point vise sur l'avatar, au-dessus de ses pieds, en metres.
+@export var lobby_look_height: float = 1.12
+## Decalage du point vise vers la droite de l'ecran, en metres : l'avatar se place a gauche,
+## le panneau de personnalisation a cote de lui, la fenetre du lobby a droite.
+@export var lobby_frame_shift: float = 1.3
+## Quart de tour de l'avatar par rapport a la camera (radians) : de trois quarts, le chapeau
+## se voit mieux que de face.
+@export var lobby_avatar_turn: float = 0.4
+@export_group("")
 ## Radians de rotation par pixel de souris (multiplie par le reglage du joueur).
 @export var mouse_sensitivity: float = 0.0025
 ## Angle maximal vers le haut et vers le bas, en degres.
@@ -43,6 +60,16 @@ extends Node3D
 const MOVE_SEND_INTERVAL := 0.08
 const THROW_ICON := preload("res://assets/icons/lucide/send.svg")
 const MUSIC_ICON := preload("res://assets/icons/lucide/volume-2.svg")
+const SIT_ICON := preload("res://assets/icons/lucide/armchair.svg")
+## Parties de son poste (noeuds du modele pc_station.glb) sur lesquelles un clic fait s'asseoir.
+const SEAT_PARTS: Array[StringName] = [&"Chair", &"Laptop", &"LaptopLid"]
+## Actions de deplacement : assis au PC, elles font se lever (fleches et touches choisies).
+const MOVE_ACTIONS: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right"]
+const ARROW_KEYS: Array[Key] = [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]
+## Apres une saisie dans un champ de texte, les lettres de deplacement ne font pas lever
+## pendant tant de ms : une recherche validee change la page (le champ perd le clavier) et
+## le joueur continue souvent de taper.
+const TYPING_GRACE_MS := 1500
 const OS_THEME := preload("res://assets/ui/os_theme.tres")
 
 ## Le joueur local marche (corps Walker actif) au lieu d'etre assis a son poste.
@@ -69,6 +96,15 @@ var _props: Array[MovableProp] = []
 ## rapport au regard (il tourne avec le joueur).
 var _held: MovableProp
 var _held_basis := Basis.IDENTITY
+## Objet dont le contour est allume (vise, a portee), null si aucun.
+var _lit_prop: MovableProp
+## Maillages de son poste qui font s'asseoir (SEAT_PARTS), et le poste auquel ils appartiennent.
+var _seat_meshes: Array[MeshInstance3D] = []
+var _seat_meshes_slot := -1
+## Vrai tant que le contour de son poste est allume (on le vise, un clic assoit).
+var _seat_lit := false
+## Derniere fois (ms) qu'un champ de texte etait en cours de saisie.
+var _typed_at := -100_000
 ## Petite fenetre de l'enceinte : choisir un MP3, ou la couper.
 var _link_dialog := PanelContainer.new()
 var _link_stop := Button.new()
@@ -84,15 +120,17 @@ var _mp3_picker := FileDialog.new()
 @onready var _walk_hud: Control = %WalkHud
 @onready var _sit_pill: Control = %SitPill
 @onready var _grab_pill: Control = %GrabPill
+@onready var _grab_text: Label = %GrabText
 @onready var _use_pill: Control = %UsePill
 @onready var _use_icon: TextureRect = %UseIcon
+@onready var _use_text: Label = %UseText
+@onready var _seat_hud: Control = %SeatHud
 @onready var _round_label: Label = %RoundLabel
 @onready var _role_label: Label = %RoleLabel
 @onready var _theme_label: Label = %ThemeLabel
 @onready var _subject_label: Label = %SubjectLabel
 ## Champ du sujet a ecrire (phase WRITE), ajoute sous les textes de la carte d'annonce.
 var _topic_input := LineEdit.new()
-var _pc_call := Label.new()
 
 
 func _ready() -> void:
@@ -109,14 +147,6 @@ func _ready() -> void:
 	_topic_input.visible = false
 	_topic_input.text_submitted.connect(_send_topic)
 	_subject_label.add_sibling(_topic_input)
-	# Larpeur debout quand son PC se libere : ses secondes ne partent qu'une fois assis.
-	_pc_call.text = "Your PC is free: sit down to research your subject!"
-	_pc_call.theme_type_variation = &"HudTitle"
-	_pc_call.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_pc_call.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_KEEP_SIZE, 120)
-	_pc_call.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_pc_call.visible = false
-	_walk_hud.add_sibling(_pc_call)
 	# Numero de chaque meuble mobile (rendus mobiles par la salle), le meme chez tous : ordre de l'arbre.
 	for prop: MovableProp in get_tree().get_nodes_in_group(&"movable_props"):
 		prop.index = _props.size()
@@ -127,7 +157,9 @@ func _ready() -> void:
 	Game.speaker_stopped.connect(_room.stop_music)
 	Game.speaker_mp3_received.connect(_room.set_music_mp3)
 	_build_link_dialog()
-	(%MoveKeysLabel as Label).text = TalkHud.move_keys_label()
+	_refresh_keys()
+	# Touches reattribuees dans les parametres (menu Echap) : les rappels suivent.
+	Profile.bindings_changed.connect(_refresh_keys)
 	for slot in Net.MAX_PLAYERS:
 		var avatar := _station_avatar(slot)
 		if avatar != null:
@@ -139,7 +171,7 @@ func _ready() -> void:
 	_privacy_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_privacy_material.albedo_color = privacy_color
 	# Le navigateur cache demarre des la salle d'attente : il sera pret pour la recherche.
-	if DisplayServer.get_name() != "headless":
+	if DisplayServer.get_name() != "headless" and not Args.has("bot"):
 		HiddenBrowser.start()
 	_place_camera(_overview_transform())
 	_apply_phase(Game.phase)
@@ -147,6 +179,26 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## Rappels de touches du HUD de marche, d'apres les touches du joueur (Profile), et le mot
+## qui dit ce que fait chacune (les pastilles ne se traduisent pas seules : leurs touches,
+## "E" ou "C", ne doivent pas passer par la traduction). Grab et Use changent selon l'action
+## possible, voir _update_pills. Pas de rappel pour marcher, sauter ou ouvrir le menu : ce
+## sont des commandes classiques (retour client), seules les actions propres au jeu en ont un.
+func _refresh_keys() -> void:
+	if not is_node_ready():
+		return
+	(%SitKeyLabel as Label).text = TalkHud.key_label(&"talk_sit")
+	(%StandKeyLabel as Label).text = TalkHud.move_keys_label()
+	(_grab_pill.get_node("HBox/Key/KeyLabel") as Label).text = TalkHud.key_label(&"interact")
+	(%SitText as Label).text = tr("Sit")
+	(%StandText as Label).text = tr("Stand up")
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		_refresh_keys()
 
 
 func _apply_phase(phase: Game.Phase) -> void:
@@ -162,7 +214,7 @@ func _apply_phase(phase: Game.Phase) -> void:
 	_refresh_screens()
 	match phase:
 		Game.Phase.LOBBY:
-			# Salle d'attente : vue fixe de la salle, la fenetre du lobby a droite.
+			# Salle d'attente : camera sur son avatar (_frame_lobby, apres _refresh_avatars).
 			_place_camera(_lobby_transform())
 		Game.Phase.WRITE:
 			_move_camera(_seat_camera_transform())
@@ -222,9 +274,12 @@ func _set_walking(walking: bool) -> void:
 	var researching := Game.phase == Game.Phase.RESEARCH
 	# Assis en recherche, le bureau couvre tout l'ecran : inutile de dessiner la salle.
 	_desktop.visible = researching and not walking
+	_seat_hud.visible = researching and not walking
 	_room.visible = walking or not researching
 	_walk_hud.visible = walking
 	if not walking:
+		_light_prop(null)
+		_light_seat(false)
 		_drop(Vector3.ZERO)
 		_link_dialog.hide()
 		_walker.set_active(false)
@@ -282,11 +337,19 @@ func _sit_down() -> void:
 
 
 func _grab_mode() -> Input.MouseMode:
+	if Args.has("bot") or Args.has("no-grab"):
+		return Input.MOUSE_MODE_VISIBLE
 	return Input.MOUSE_MODE_CAPTURED
 
 
-## Le regard a la souris passe avant tout le reste (_input et non _unhandled_input).
+## Le regard a la souris passe avant tout le reste (_input et non _unhandled_input). Assis au
+## PC, les touches qui font se lever aussi : un bouton ou un champ valide qui a le clavier
+## prendrait sinon les fleches pour deplacer le focus (voir _is_leave_key pour la saisie).
 func _input(event: InputEvent) -> void:
+	if not _walking and _is_leave_key(event):
+		get_viewport().set_input_as_handled()
+		_stand_up()
+		return
 	var motion := event as InputEventMouseMotion
 	if motion == null or not _walking:
 		return
@@ -327,11 +390,44 @@ func _unhandled_input(event: InputEvent) -> void:
 			Sfx.play("throw_whoosh", -6.0)
 		elif _speaker_usable() and _aimed_prop() == _room.speaker:
 			_open_link_dialog()
+		elif _aims_own_seat():
+			# Le clic ne lance rien ici (mains vides) : il rassoit, comme la touche C.
+			get_viewport().set_input_as_handled()
+			_sit_down()
+
+
+## Assis au PC en recherche : une touche de deplacement fait se lever. Les fleches sont liees
+## a ces actions en plus de la touche choisie dans les parametres (ZQSD/WASD par defaut).
+## Un champ de texte en cours de saisie garde toutes ses touches ; un champ qui a le clavier
+## sans saisie (recherche validee) laisse passer les fleches, pas les lettres.
+func _is_leave_key(event: InputEvent) -> bool:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return false
+	if Game.phase != Game.Phase.RESEARCH or not _desktop.visible:
+		return false
+	if not MOVE_ACTIONS.any(func(action: StringName) -> bool: return key.is_action_pressed(action)):
+		return false
+	var physical := key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
+	var arrow := physical in ARROW_KEYS
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus is LineEdit or focus is TextEdit:
+		var editing := not focus.has_method(&"is_editing") or bool(focus.call(&"is_editing"))
+		if editing or not arrow:
+			return false
+	if not arrow and Time.get_ticks_msec() - _typed_at < TYPING_GRACE_MS:
+		return false
+	# Une fenetre par-dessus le bureau (menu Echap, parametres) a la souris : ses touches a elle.
+	var hovered := get_viewport().gui_get_hovered_control()
+	return hovered == null or hovered == _desktop or _desktop.is_ancestor_of(hovered)
 
 
 func _process(delta: float) -> void:
 	_camera.fov = Profile.field_of_view - 10.0  # le CDI garde ses 10 deg de moins que la scene (60 contre 70)
-	_pc_call.visible = _walking and Game.is_larper and Game.larper_unlocked and Game.larper_pc_end < 0.0
+	var focus := get_viewport().gui_get_focus_owner()
+	if (focus is LineEdit or focus is TextEdit) and (not focus.has_method(&"is_editing") or bool(focus.call(&"is_editing"))):
+		_typed_at = Time.get_ticks_msec()
+	_update_own_head()
 	if not _walking:
 		return
 	# Un champ de texte a le clavier (lobby, reglages) : les lettres ne font pas marcher.
@@ -347,17 +443,37 @@ func _process(delta: float) -> void:
 	if _camera_tween == null or not _camera_tween.is_running():
 		_camera.global_transform = _walking_camera()
 	_carry()
-	_sit_pill.visible = _can_sit()
-	var aimed := _aimed_prop() if _held == null else null
-	_grab_pill.visible = _held != null or (aimed != null and aimed.pickable)
-	_use_pill.visible = _held != null or (aimed != null and aimed == _room.speaker and _speaker_usable())
-	_use_icon.texture = THROW_ICON if _held != null else MUSIC_ICON
+	_update_pills()
 	_play_steps(delta)
 	_update_remote_avatars(delta)
 	_move_timer -= delta
 	if _move_timer <= 0.0:
 		_move_timer = MOVE_SEND_INTERVAL
 		_send_move()
+
+
+## Pastilles d'aide et contours, d'apres ce que le joueur peut faire la ou il vise : prendre
+## ou lacher (E), lancer, regler l'enceinte ou se rasseoir (clic), se rasseoir (C).
+func _update_pills() -> void:
+	_sit_pill.visible = _can_sit()
+	var aimed := _aimed_prop() if _held == null else null
+	var grabbable := aimed if aimed != null and aimed.pickable else null
+	var speaker := aimed != null and aimed == _room.speaker and _speaker_usable()
+	var on_seat := grabbable == null and not speaker and _aims_own_seat()
+	_light_prop(grabbable)
+	_light_seat(on_seat)
+	_grab_pill.visible = _held != null or grabbable != null
+	_grab_text.text = tr("Drop") if _held != null else tr("Grab")
+	_use_pill.visible = _held != null or speaker or on_seat
+	if _held != null:
+		_use_icon.texture = THROW_ICON
+		_use_text.text = tr("Throw")
+	elif speaker:
+		_use_icon.texture = MUSIC_ICON
+		_use_text.text = tr("Music")
+	else:
+		_use_icon.texture = SIT_ICON
+		_use_text.text = tr("Sit")
 
 
 func _physics_process(delta: float) -> void:
@@ -396,14 +512,13 @@ func _refresh_avatars() -> void:
 	var by_slot := {}
 	for id in Net.player_ids():
 		by_slot[Net.player_slot(id)] = id
-	var first_person := Game.phase != Game.Phase.LOBBY or _walking
 	for slot in Net.MAX_PLAYERS:
 		var avatar := _station_avatar(slot)
 		if avatar == null:
 			continue
 		var id: int = by_slot.get(slot, 0)
 		avatar.player_id = id
-		# Le joueur local qui marche garde son avatar (sans tete en vue premiere personne).
+		# Le joueur local garde son avatar ; sa tete se cache quand la camera y entre (_update_own_head).
 		avatar.visible = id != 0
 		if id == 0:
 			continue
@@ -412,7 +527,26 @@ func _refresh_avatars() -> void:
 		avatar.set_hat(StringName(Net.player_hat(id)))
 		avatar.emoji = Net.player_emoji(id)
 		avatar.set_typing(Game.phase == Game.Phase.RESEARCH and not bool(_roaming.get(avatar, false)))
-		avatar.set_body_visible(not (first_person and id == Net.local_id()))
+		avatar.set_body_visible(id != Net.local_id() or not _camera_in_head(avatar))
+		# Au lobby, la camera cadre son propre avatar : son nom flotterait sous le logo.
+		avatar.name_shown = not (id == Net.local_id() and Game.phase == Game.Phase.LOBBY)
+	_frame_lobby()
+
+
+## Sa propre tete (boule emoji, chapeau, nom) reste visible tant que la camera n'y est pas
+## entree : pendant le travelling de la salle d'attente vers son poste, on la voit arriver
+## (retour client : elle disparaissait des le debut du mouvement). Chaque image, car la camera
+## glisse (tween) et la tete bouge avec l'animation.
+func _update_own_head() -> void:
+	var own := _avatar_of(Net.local_id())
+	if own != null:
+		own.set_body_visible(not _camera_in_head(own))
+
+
+## Vrai si la camera est dans la tete de `avatar`, ou assez pres pour que son plan de coupe
+## avant y entre deja.
+func _camera_in_head(avatar: Avatar) -> bool:
+	return avatar.head_contains(_camera.global_position, _camera.near)
 
 
 func _station(slot: int) -> Node3D:
@@ -499,6 +633,29 @@ func _overview_transform() -> Transform3D:
 	return overview.global_transform if overview != null else _camera.global_transform
 
 
+## Salle d'attente : l'avatar du joueur local debout dans l'allee derriere son poste, tourne
+## vers la camera, cadre a gauche de l'ecran. Sans poste connu (pas encore de liste des
+## joueurs), la vue fixe de la salle (LobbyCamera).
+func _frame_lobby() -> void:
+	if Game.phase != Game.Phase.LOBBY or _walking:
+		return
+	var own := _avatar_of(Net.local_id())
+	var station := _station(Net.player_slot(Net.local_id()))
+	if own == null or station == null:
+		_place_camera(_lobby_transform())
+		return
+	var aisle := station.global_basis.z  # du laptop vers le fauteuil, puis l'allee
+	aisle.y = 0.0
+	aisle = aisle.normalized()
+	var feet := station.global_position + aisle * stand_offset
+	# Un avatar regarde vers son -Z : le demi-tour depuis le poste le met face a l'allee.
+	_place(own, feet, station.global_rotation.y + PI + lobby_avatar_turn, 0.0, 0.0)
+	var eye := feet + aisle * lobby_camera_distance + Vector3.UP * lobby_camera_height
+	var screen_right := (-aisle).cross(Vector3.UP)
+	var target := feet + Vector3.UP * lobby_look_height + screen_right * lobby_frame_shift
+	_place_camera(Transform3D(Basis(), eye).looking_at(target, Vector3.UP))
+
+
 ## Vue fixe de la salle d'attente, la fenetre du lobby a droite (noeud LobbyCamera).
 func _lobby_transform() -> Transform3D:
 	var lobby := _room.get_node_or_null("LobbyCamera") as Node3D
@@ -514,10 +671,10 @@ func _seat_camera_transform() -> Transform3D:
 	return Transform3D(point.global_basis, _eye_position(point.global_position))
 
 
-## Camera aux yeux du corps qui marche, tournee selon le regard. Balancement reduit
-## (Parametres) : les yeux fixes du corps, sans suivre la tete animee.
+## Camera aux yeux de son avatar (qui suit le corps qui marche), tournee selon le regard. Les
+## yeux de l'avatar ne gardent qu'une petite part du balancement de la tete (Avatar.get_eye_position).
 func _walking_camera() -> Transform3D:
-	var eyes := _walker.get_eye_position() if Profile.reduced_bobbing else _eye_position(_walker.get_eye_position())
+	var eyes := _eye_position(_walker.get_eye_position())
 	return Transform3D(Basis(Vector3.UP, _walker.yaw) * Basis(Vector3.RIGHT, _pitch), eyes)
 
 
@@ -551,6 +708,86 @@ func _aimed_prop() -> MovableProp:
 	var query := PhysicsRayQueryParameters3D.create(from, from - _camera.global_basis.z * pick_reach,
 			1 | MovableProp.LAYER, skip)
 	return get_world_3d().direct_space_state.intersect_ray(query).get("collider") as MovableProp
+
+
+## Allume le contour de l'objet vise (null : aucun), eteint celui d'avant.
+func _light_prop(prop: MovableProp) -> void:
+	if prop == _lit_prop:
+		return
+	if is_instance_valid(_lit_prop):
+		GrabOutline.set_aimed(_lit_prop, false)
+	_lit_prop = prop
+	if prop != null:
+		GrabOutline.set_aimed(prop, true)
+
+
+## Contour de son fauteuil et de son laptop, seulement quand on les vise (set_aimed sans
+## apply) : les autres postes n'en ont jamais, et le sien ne brille pas en permanence.
+func _light_seat(lit: bool) -> void:
+	if lit == _seat_lit:
+		return
+	_seat_lit = lit
+	for mesh in _seat_parts():
+		GrabOutline.set_aimed(mesh, lit)
+	# L'ecran du laptop aussi : le contour se dessine hors de tout ce qu'on voit de l'objet
+	# vise, et l'ecran, devant le couvercle, se serait sinon rempli de jaune.
+	var screen := _station_screen(Net.player_slot(Net.local_id()))
+	if screen != null:
+		GrabOutline.set_aimed(screen, lit)
+
+
+## Maillages de son poste sur lesquels un clic fait s'asseoir (SEAT_PARTS).
+func _seat_parts() -> Array[MeshInstance3D]:
+	var slot := Net.player_slot(Net.local_id())
+	if slot != _seat_meshes_slot:
+		_seat_meshes_slot = slot
+		_seat_meshes.clear()
+		var model := _room.get_node_or_null("Stations/Station%d/Model" % slot)
+		if model != null:
+			for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+				if mesh.name in SEAT_PARTS:
+					_seat_meshes.append(mesh)
+	return _seat_meshes
+
+
+## Vrai si le joueur, debout et les mains vides, vise son fauteuil ou son laptop a portee de
+## main. Un objet mobile devant (on le prendrait) ou un mur cache le poste.
+func _aims_own_seat() -> bool:
+	if not _walking or _held != null or Game.phase != Game.Phase.RESEARCH:
+		return false
+	var from := _camera.global_position
+	var to := from - _camera.global_basis.z * pick_reach
+	var nearest := INF
+	var target := Vector3.ZERO
+	for mesh in _seat_parts():
+		# Segment ramene dans le repere du maillage : sa boite y est alignee sur les axes.
+		var local := mesh.global_transform.affine_inverse()
+		var hit: Variant = mesh.get_aabb().intersects_segment(local * from, local * to)
+		if hit != null and from.distance_to(mesh.global_transform * (hit as Vector3)) < nearest:
+			target = mesh.global_transform * (hit as Vector3)
+			nearest = from.distance_to(target)
+	if nearest == INF:
+		return false
+	var query := PhysicsRayQueryParameters3D.create(from, to, 1 | MovableProp.LAYER, [_walker.get_rid()])
+	var blocker := get_world_3d().direct_space_state.intersect_ray(query)
+	if blocker.is_empty() or from.distance_to(blocker["position"] as Vector3) >= nearest - 0.05:
+		return true
+	# La boite de collision des bureaux englobe le laptop et une partie du fauteuil : elle ne
+	# les cache pas. Un mur, un autre meuble ou un objet mobile devant, si.
+	return not blocker["collider"] is MovableProp and _shape_encloses(blocker, target)
+
+
+## Vrai si la boite de collision touchee par le rayon `hit` contient le point `point`.
+static func _shape_encloses(hit: Dictionary, point: Vector3) -> bool:
+	var body := hit["collider"] as CollisionObject3D
+	if body == null:
+		return false
+	var shape := body.shape_owner_get_owner(body.shape_find_owner(int(hit["shape"]))) as CollisionShape3D
+	if shape == null or not shape.shape is BoxShape3D:
+		return false
+	var size := (shape.shape as BoxShape3D).size
+	var local := shape.global_transform.affine_inverse() * point
+	return AABB(-size / 2.0, size).grow(0.05).has_point(local)
 
 
 func _grab(prop: MovableProp) -> void:

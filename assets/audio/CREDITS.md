@@ -86,3 +86,26 @@ Fichiers copiés tels quels, sans traitement. Provenance exacte du téléchargem
 | `menu_music.mp3` | George Street Shuffle (probablement Kevin MacLeod, à confirmer) | Kevin MacLeod ? | CC BY 4.0 ? | https://incompetech.com | "George Street Shuffle" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 License |
 | `talk_music.mp3` | Mining by Moonlight (probablement Kevin MacLeod, à confirmer) | Kevin MacLeod ? | CC BY 4.0 ? | https://incompetech.com | "Mining by Moonlight" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0 License |
 | `game_start.ogg` | jingles_PIZZI15 (Music Jingles) | Kenney (kenney.nl) | CC0 1.0 | https://kenney.nl/assets/music-jingles | miroir GitHub https://github.com/Boyquotes/kenney-music-jingles-for-godot (commit 1312c1a, fichier `jingles_pizzi_15.ogg`) | aucun : fichier d'origine tel quel (OGG Vorbis stéréo 44100 Hz, 0.81 s) |
+
+## Retouches de niveau (2026-12-01)
+
+Les originaux (avant retouche) sont conserves dans `assets/audio/originals/` (dossier ignore par Godot). Traitement ffmpeg uniquement :
+filtre passe-bas, fondu d'entree de 2 a 5 ms, gain pour ramener le niveau RMS moyen a la cible. Provenance et licences inchangees.
+
+| Fichier | Passe-bas | RMS moyen avant | RMS moyen apres |
+|---|---|---|---|
+| `breakout_bounce.wav` | 4000 Hz | -6.0 dB | -20 dB |
+| `breakout_break.wav` | 5000 Hz | -8.9 dB | -18 dB |
+| `captcha_fail.wav` | 5000 Hz | -5.0 dB | -16 dB |
+| `captcha_ok.wav` | 6000 Hz | -10.3 dB | -16 dB |
+| `hack_send.wav` | 5000 Hz | -11.0 dB | -17 dB |
+| `hack_recv.wav` | 5000 Hz | -12.6 dB | -17 dB |
+| `wizz.wav` | 8000 Hz | -9.1 dB | -16 dB |
+| `popup.wav` | 5500 Hz | -12.6 dB | -19 dB |
+| `score_tick.wav` | 3500 Hz | -15.2 dB | -20 dB |
+| `notify.wav` | 8000 Hz | -13.8 dB | -18 dB |
+| `buzzer.wav` | 6000 Hz | -10.7 dB | -16 dB |
+| `countdown_final.wav` | 5000 Hz | -14.8 dB | -16 dB |
+| `jumpscare.wav` | 9000 Hz | -14.2 dB | -16 dB |
+| `keygen_loop.ogg` | aucun | -13.4 LUFS | -20 LUFS (gain -6.6 dB, reencodage Vorbis q6) |
+| `game_start.ogg` | aucun | -12.5 LUFS | -18 LUFS (gain -5.5 dB, reencodage Vorbis q6) |

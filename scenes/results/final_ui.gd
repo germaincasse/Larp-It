@@ -1,7 +1,8 @@
 extends Control
 ## Classement final de la partie, XP gagnee et chapeaux debloques. Les etoiles bonus
 ## (BonusStars, Game.bonuses) sont revelees une par une avant le classement.
-## Le joueur local gagne Cosmetics.PLAY_XP plus son score (voir Profile.add_xp).
+## Le joueur local gagne Cosmetics.PLAY_XP plus son score : Game la donne a la reception
+## de FINAL (Game.last_reward), cet ecran ne fait que l'afficher.
 
 const STAR_ICON := preload("res://assets/icons/lucide/star.svg")
 ## Temps entre deux etoiles revelees, en secondes.
@@ -15,8 +16,6 @@ const BONUS_DELAY := 1.6
 @onready var _wait: Label = %FinalWait
 @onready var _lobby: Button = %LobbyButton
 
-# L'XP n'est donnee qu'une fois par passage en FINAL.
-var _rewarded := false
 ## Change a chaque passage en FINAL : une revelation en cours s'arrete si la phase change.
 var _reveal_token := 0
 var _bonus_box: VBoxContainer
@@ -34,7 +33,6 @@ func _ready() -> void:
 func _on_phase_changed(phase: Game.Phase) -> void:
 	_reveal_token += 1
 	if phase != Game.Phase.FINAL:
-		_rewarded = false
 		return
 	var order := Game.ranking()
 	if order.is_empty():
@@ -48,9 +46,7 @@ func _on_phase_changed(phase: Game.Phase) -> void:
 			row.visible = false
 	_lobby.visible = Net.is_host()
 	_wait.text = "" if Net.is_host() else "Waiting for the host"
-	if not _rewarded:
-		_rewarded = true
-		_give_xp(Game.score_of(Net.local_id()))
+	_show_reward(Game.last_reward)
 	_reveal_bonuses(order)
 
 
@@ -104,7 +100,7 @@ func _bonus_line(bonus: Dictionary) -> Control:
 	title.text = "%s  +%d" % [tr(def.get("name", "")), BonusStars.POINTS]
 	text.add_child(title)
 	var detail := Label.new()
-	detail.text = "%s — %s" % [tr(def.get("text", "")), ", ".join(names)]
+	detail.text = "%s  ·  %s" % [tr(def.get("text", "")), ", ".join(names)]
 	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.add_child(detail)
 	return line
@@ -122,10 +118,14 @@ func _ordinal(place: int) -> String:
 	return tr("%dth") % place
 
 
-func _give_xp(score: int) -> void:
-	var before := Profile.level()
-	var gained := Cosmetics.PLAY_XP + maxi(score, 0)
-	var unlocked := Profile.add_xp(gained)
+## XP gagnee (Game.last_reward), niveau et chapeaux debloques.
+func _show_reward(reward: Dictionary) -> void:
+	if reward.is_empty():
+		return
+	var gained := int(reward["gained"])
+	var before := int(reward["level_before"])
+	var unlocked: Array[String] = []
+	unlocked.assign(reward["unlocked"])
 	var level := Profile.level()
 	var progress := tr("Level %d") % level
 	var next := Cosmetics.next_level_xp(level)

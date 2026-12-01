@@ -22,6 +22,8 @@ const MAX_STATIC_HEIGHT := 64
 ## Un message attend au moins tant de ms avant d'etre affiche : le temps de charger ses
 ## emotes, et aux modos (ou a l'automod) de le supprimer ou de bannir son auteur.
 const MESSAGE_DELAY_MS := 2000
+## Filtre de gros mots, charge par son chemin (un autoload ne depend pas du cache des class_name).
+const _TEXT_FILTER := preload("res://scripts/text_filter.gd")
 
 ## Pseudo -> { "color": Color, "channel": String }, du moins recent au plus recent a avoir ecrit.
 var chatters: Dictionary = {}
@@ -214,13 +216,15 @@ func _flush_queue() -> void:
 			if not _textures.has(url):
 				return
 		_queue.pop_front()
-		var author: String = entry[0]
+		# Pseudo et message d'inconnus : filtre de gros mots du joueur local (TextFilter).
+		var author := _TEXT_FILTER.clean(str(entry[0]), _TEXT_FILTER.Context.NAME)
+		var text := _TEXT_FILTER.clean(str(entry[1]), _TEXT_FILTER.Context.CHAT)
 		chatters.erase(author)
 		chatters[author] = {"color": entry[2], "channel": entry[4]}
 		while chatters.size() > MAX_CHATTERS:
 			chatters.erase(chatters.keys()[0])
 		chatters_changed.emit()
-		message_received.emit(entry[0], entry[1], entry[2], entry[3], entry[4])
+		message_received.emit(author, text, entry[2], entry[3], entry[4])
 
 
 func _fetch(url: String) -> void:

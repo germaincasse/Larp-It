@@ -1,0 +1,80 @@
+[gd_resource type="ShaderMaterial" load_steps=15 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/grab_outline_mask.gdshader" id="1_mask"]
+[ext_resource type="Shader" path="res://assets/shaders/grab_outline.gdshader" id="2_ring"]
+
+[sub_resource type="ShaderMaterial" id="ring_11"]
+render_priority = 2
+shader = ExtResource("2_ring")
+shader_parameter/direction = Vector2(0.8660, -0.5000)
+
+[sub_resource type="ShaderMaterial" id="ring_10"]
+render_priority = 2
+next_pass = SubResource("ring_11")
+shader = ExtResource("2_ring")
+shader_parameter/direction = Vector2(0.5000, -0.8660)
+
+[sub_resource type="ShaderMaterial" id="ring_9"]
+render_priority = 2
+next_pass = SubResource("ring_10")
+shader = ExtResource("2_ring")
+shader_parameter/direction = Vector2(0.0000, -1.0000)
+
+[sub_resource type="ShaderMaterial" id="ring_8"]
+render_priority = 2
+next_pass = SubResource("ring_9")
+shader = ExtResource("2_ring")
+shader_parameter/direction = Vector2(-0.5000, -0.8660)
+
+[sub_resource type="ShaderMaterial" id="ring_7"]
+render_priority = 2
+next_pass = SubResource("ring_8")
+shader = ExtResource("2_ring")
+shader_parameter/direction = Vector2(-0.8660, -0.5000)
+
+[sub_resource type="ShaderMaterial" id="ring_6"]
+render_priority = 2
+next_pass = SubResource("ring_7")
+shader = ExtResource("2_ring")
+shader_parameter/direction = Vector2(-1.0000, 0.0000)
+
+[sub_resource type="ShaderMaterial" id="ring_5"]
+render_priority = 2
+next_pass = SubResource("ring_6")
+shader = ExtResource("2_ring")
+shader_parameter/direction = Vector2(-0.8660, 0.5000)
+
+[sub_resource type="ShaderMaterial" id="ring_4"]
+render_priority = 2
+next_pass = SubResource("ring_5")
+shader = ExtResource("2_ring")
+shader_parameter/direction = Vector2(-0.5000, 0.8660)
+
+[sub_resource type="ShaderMaterial" id="ring_3"]
+render_priority = 2
+next_pass = SubResource("ring_4")
+shader = ExtResource("2_ring")
+shader_parameter/direction = Vector2(0.0000, 1.0000)
+
+[sub_resource type="ShaderMaterial" id="ring_2"]
+render_priority = 2
+next_pass = SubResource("ring_3")
+shader = ExtResource("2_ring")
+shader_parameter/direction = Vector2(0.5000, 0.8660)
+
+[sub_resource type="ShaderMaterial" id="ring_1"]
+render_priority = 2
+next_pass = SubResource("ring_2")
+shader = ExtResource("2_ring")
+shader_parameter/direction = Vector2(0.8660, 0.5000)
+
+[sub_resource type="ShaderMaterial" id="ring_0"]
+render_priority = 2
+next_pass = SubResource("ring_1")
+shader = ExtResource("2_ring")
+shader_parameter/direction = Vector2(1.0000, 0.0000)
+
+[resource]
+render_priority = 1
+next_pass = SubResource("ring_0")
+shader = ExtResource("1_mask")

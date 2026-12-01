@@ -715,8 +715,6 @@ DuckOS: quack your way to productivity,DuckOS : cancane jusqu'à la productivit�
 "Only one marker color","Une seule couleur de feutre","只有一种记号笔颜色","Только один цвет маркера","Solo un color de rotulador","Só uma cor de canetinha","Nur eine Markerfarbe","マーカーは1色だけ","Tylko jeden kolor markera","마커 색이 하나뿐"
 "Blind Artist","Artiste aveugle","盲画家","Слепой художник","Artista a ciegas","Artista às cegas","Blinder Künstler","目隠し画家","Ślepy artysta","눈먼 화가"
 "The speaker can't see the screen","L'orateur ne voit pas l'écran","演讲者看不到屏幕","Докладчик не видит экран","El ponente no ve la pantalla","Quem apresenta não vê o telão","Der Vortragende sieht die Leinwand nicht","発表者には画面が見えない","Mówca nie widzi ekranu","발표자는 스크린을 볼 수 없음"
-"Laser Off","Laser éteint","激光笔没电","Лазер выключен","Láser apagado","Laser desligado","Laser aus","レーザーなし","Laser wyłączony","레이저 꺼짐"
-"No pointer on the screen","Pas de pointeur sur l'écran","屏幕上没有光点","На экране нет указки","No hay puntero en la pantalla","Sem ponteiro no telão","Kein Zeiger auf der Leinwand","画面にポインターが出ない","Brak wskaźnika na ekranie","스크린에 포인터가 없음"
 "Quick Wipe","Effacement express","快速擦除","Быстрая стирка","Borrado rápido","Apagão relâmpago","Schnellwischer","高速消去","Szybkie czyszczenie","빠른 지우기"
 "The screen wipes itself every 4 seconds","L'écran s'efface tout seul toutes les 4 secondes","屏幕每 4 秒自动清空一次","Экран стирается сам каждые 4 секунды","La pantalla se borra sola cada 4 segundos","A tela se apaga sozinha a cada 4 segundos","Die Leinwand löscht sich alle 4 Sekunden selbst","画面が4秒ごとに勝手に消える","Ekran sam się czyści co 4 sekundy","스크린이 4초마다 저절로 지워짐"
 "Scrambled Notes","Notes mélangées","打乱的笔记","Перемешанные заметки","Notas revueltas","Anotações embaralhadas","Durcheinandernotizen","バラバラメモ","Pomieszane notatki","뒤섞인 메모"
@@ -859,3 +857,42 @@ Choose an MP3 (%d MB max),Choisir un MP3 (%d Mo max),选择 MP3（最大 %d MB�
 Streaming on Twitch?,Tu streames sur Twitch ?,在 Twitch 上直播？,Стримишь на Twitch?,¿Haces stream en Twitch?,Fazendo live na Twitch?,Streamst du auf Twitch?,Twitchで配信中？,Streamujesz na Twitchu?,Twitch에서 방송 중인가요?
 "Turn on Twitch mode. Every player can add their own channel: all your chats fill the same audience in game, a multi-stream crowd.","Active le mode Twitch. Chaque joueur peut ajouter sa propre chaîne : tous vos chats remplissent le même public en jeu, un public multi-stream.","开启 Twitch 模式。每位玩家都可以添加自己的频道：你们所有的聊天室会一起坐满游戏里的同一批观众，组成多直播间观众。","Включи режим Twitch. Каждый игрок может добавить свой канал: все ваши чаты заполнят один и тот же зал в игре — мультистрим-публика.","Activa el modo Twitch. Cada jugador puede añadir su propio canal: todos vuestros chats llenan el mismo público en el juego, un público multistream.","Ative o modo Twitch. Cada jogador pode adicionar o próprio canal: todos os chats de vocês enchem a mesma plateia no jogo, uma plateia multistream.","Schalte den Twitch-Modus ein. Jeder Spieler kann seinen eigenen Kanal hinzufügen: Alle eure Chats füllen dasselbe Publikum im Spiel, ein Multistream-Publikum.","Twitchモードをオンにしよう。プレイヤー全員が自分のチャンネルを追加でき、みんなのチャットがゲーム内の同じ観客席を埋めるマルチ配信の観客になります。","Włącz tryb Twitch. Każdy gracz może dodać własny kanał: wszystkie wasze czaty wypełnią tę samą publiczność w grze, publiczność multistreamu.","Twitch 모드를 켜세요. 모든 플레이어가 자기 채널을 추가할 수 있고, 모두의 채팅이 게임 속 같은 관객석을 채우는 멀티 스트림 관객이 됩니다."
 Enable,Activer,启用,Включить,Activar,Ativar,Aktivieren,オンにする,Włącz,켜기
+General,Général,常规,Общие,General,Geral,Allgemein,一般,Ogólne,일반
+Display,Affichage,显示,Экран,Pantalla,Tela,Anzeige,画面,Ekran,화면
+Audio,Audio,音频,Звук,Audio,Áudio,Audio,サウンド,Dźwięk,오디오
+Controls,Commandes,操作,Управление,Controles,Controles,Steuerung,操作,Sterowanie,조작
+Twitch,Twitch,Twitch,Twitch,Twitch,Twitch,Twitch,Twitch,Twitch,Twitch
+Keyboard,Clavier,键盘,Клавиатура,Teclado,Teclado,Tastatur,キーボード,Klawiatura,키보드
+Move forward,Avancer,前进,Вперёд,Avanzar,Avançar,Vorwärts,前進,Do przodu,앞으로
+Move back,Reculer,后退,Назад,Retroceder,Recuar,Rückwärts,後退,Do tyłu,뒤로
+Move left,Gauche,向左,Влево,Izquierda,Esquerda,Links,左,W lewo,왼쪽
+Move right,Droite,向右,Вправо,Derecha,Direita,Rechts,右,W prawo,오른쪽
+Jump,Sauter,跳跃,Прыжок,Saltar,Pular,Springen,ジャンプ,Skok,점프
+Interact,Interagir,互动,Действие,Interactuar,Interagir,Interagieren,調べる,Interakcja,상호작용
+Sit down,S'asseoir,坐下,Сесть,Sentarse,Sentar,Hinsetzen,座る,Usiądź,앉기
+Item wheel,Roue des objets,物品轮盘,Колесо предметов,Rueda de objetos,Roda de itens,Gegenstandsrad,アイテムホイール,Koło przedmiotów,아이템 휠
+Phone,Téléphone,手机,Телефон,Teléfono,Celular,Handy,スマホ,Telefon,휴대폰
+Clear board,Effacer le tableau,清空白板,Стереть доску,Borrar la pizarra,Apagar o quadro,Tafel löschen,ボードを消す,Wyczyść tablicę,보드 지우기
+Press a key,Appuie sur une touche,请按键,Нажми клавишу,Pulsa una tecla,Aperte uma tecla,Taste drücken,キーを押して,Naciśnij klawisz,키를 누르세요
+Already used: %s,Déjà utilisée : %s,已被占用：%s,Уже занята: %s,Ya en uso: %s,Já em uso: %s,Bereits belegt: %s,使用中：%s,Już zajęty: %s,이미 사용 중: %s
+Players,Joueurs,玩家,Игроки,Jugadores,Jogadores,Spieler,プレイヤー,Gracze,플레이어
+All,Toutes,全部,Все,Todos,Todos,Alle,すべて,Wszystkie,전체
+Region,Région,地区,Регион,Región,Região,Region,地域,Region,지역
+Ping,Ping,延迟,Пинг,Ping,Ping,Ping,Ping,Ping,핑
+Quick match,Partie rapide,快速匹配,Быстрая игра,Partida rápida,Partida rápida,Schnelles Spiel,クイックマッチ,Szybka gra,빠른 매치
+No lobbies found,Aucun salon trouvé,未找到房间,Комнаты не найдены,No se encontraron salas,Nenhuma sala encontrada,Keine Lobbys gefunden,ロビーが見つかりません,Nie znaleziono lobby,방을 찾을 수 없음
+Look,Apparence,外观,Внешний вид,Aspecto,Visual,Aussehen,見た目,Wygląd,외형
+Hosted by,Hôte,房主,Хост,Anfitrión,Anfitrião,Host,ホスト,Gospodarz,호스트
+"Join the closest lobby, or open one if none is waiting","Rejoindre le salon le plus proche, ou en ouvrir un si personne n'attend",加入最近的房间，如果没有人在等待则创建一个,"Войти в ближайшую комнату или открыть свою, если никто не ждёт","Unirse a la sala más cercana, o abrir una si nadie espera","Entrar na sala mais próxima, ou abrir uma se ninguém estiver esperando","Der nächsten Lobby beitreten oder eine eröffnen, wenn niemand wartet",一番近いロビーに参加、誰も待っていなければ新しく開く,"Dołącz do najbliższego lobby lub otwórz nowe, jeśli nikt nie czeka","가장 가까운 방에 참가하거나, 기다리는 사람이 없으면 새로 엽니다"
+Topics and research are in this language,Les sujets et la recherche sont dans cette langue,主题和搜索使用此语言,Темы и поиск на этом языке,Los temas y la búsqueda están en este idioma,Os temas e a pesquisa ficam neste idioma,Themen und Recherche sind in dieser Sprache,お題とリサーチはこの言語になります,Tematy i wyszukiwanie są w tym języku,주제와 검색은 이 언어로 진행됩니다
+Walk,Marcher,行走,Идти,Caminar,Andar,Gehen,歩く,Chodź,걷기
+Menu,Menu,菜单,Меню,Menú,Menu,Menü,メニュー,Menu,메뉴
+Sit,S'asseoir,坐下,Сесть,Sentarse,Sentar,Hinsetzen,座る,Usiądź,앉기
+Grab,Prendre,拿起,Взять,Agarrar,Pegar,Greifen,つかむ,Chwyć,잡기
+Drop,Lâcher,放下,Бросить,Soltar,Soltar,Loslassen,離す,Upuść,놓기
+Throw,Lancer,投掷,Метнуть,Lanzar,Jogar,Werfen,投げる,Rzuć,던지기
+Notes,Notes,笔记,Заметки,Notas,Notas,Notizen,メモ,Notatki,메모
+Draw,Dessiner,绘画,Рисовать,Dibujar,Desenhar,Zeichnen,描く,Rysuj,그리기
+Clear,Effacer,清除,Стереть,Borrar,Apagar,Löschen,消す,Wyczyść,지우기
+End talk,Finir,结束演讲,Закончить,Terminar,Encerrar,Beenden,終了,Zakończ,발표 종료
+Buzz,Buzzer,抢答,Зуммер,Pulsar,Buzinar,Buzzern,ブザー,Buzz,버저

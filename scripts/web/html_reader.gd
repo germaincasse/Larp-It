@@ -9,11 +9,13 @@ extends RefCounted
 ##
 ## Format d'un bloc :
 ##   { "type": "h", "level": 1..6, "text": bbcode }
-##   { "type": "p" | "li", "text": bbcode }
+##   { "type": "p" | "li" | "quote", "text": bbcode }
 ##   { "type": "img", "src": url absolue, "alt": String }
+## Le navigateur cache (WebExtractors.READ_PAGE) ajoute des tableaux, des legendes et des
+## puces numerotees : voir sa documentation.
 
 const MAX_BLOCKS := 140
-const MAX_IMAGES := 6
+const MAX_IMAGES := 10
 ## Au-dela de cette taille, la fin de la page n'est pas analysee (caracteres de HTML).
 const MAX_HTML_LENGTH := 1_500_000
 ## Temps maximal passe a decouper une page en blocs, en millisecondes. Passe ce delai,
@@ -324,6 +326,9 @@ static func _handle_tag(state: _ParseState, blocks: Array[Dictionary], closing: 
 	elif tag == "li":
 		state.flush(blocks)
 		state.kind = "p" if closing else "li"
+	elif tag == "blockquote":
+		state.flush(blocks)
+		state.kind = "p" if closing else "quote"
 	elif tag in _BLOCK_TAGS:
 		state.flush(blocks)
 		if state.kind != "p":
@@ -350,10 +355,7 @@ static func _handle_tag(state: _ParseState, blocks: Array[Dictionary], closing: 
 		else:
 			state.open_inline("i", "[i]")
 	elif tag == "img" and not closing:
-		var src := _attribute(attributes, "src")
-		if src.is_empty() or src.begins_with("data:"):
-			src = _attribute(attributes, "data-src")
-		var url := resolve_url(src, state.base_url)
+		var url := resolve_url(_image_source(attributes), state.base_url)
 		if _is_content_image(url, attributes) and state.image_count < MAX_IMAGES:
 			state.flush(blocks)
 			state.image_count += 1
@@ -370,12 +372,34 @@ static func _attribute(attributes: String, attribute_name: String) -> String:
 	return ""
 
 
+## Vraie source d'une image : les images chargees en differe gardent la leur dans un
+## attribut a part (data-src...) et n'ont dans `src` qu'une image d'attente.
+static func _image_source(attributes: String) -> String:
+	for attribute_name: String in ["data-src", "data-lazy-src", "data-original", "src"]:
+		var value := _attribute(attributes, attribute_name)
+		if not value.is_empty() and not value.begins_with("data:"):
+			return value
+	# Sinon la plus grande variante de srcset ("a.jpg 400w, b.jpg 800w").
+	var best := ""
+	var best_width := -1
+	for candidate in _attribute(attributes, "srcset").split(","):
+		var parts := candidate.strip_edges().split(" ", false)
+		if parts.is_empty() or parts[0].begins_with("data:"):
+			continue
+		var width := parts[1].to_int() if parts.size() > 1 else 0
+		if width > best_width:
+			best_width = width
+			best = parts[0]
+	return best
+
+
 ## Ecarte les icones, logos, pixels de suivi et formats non pris en charge.
 static func _is_content_image(url: String, attributes: String) -> bool:
 	if url.is_empty():
 		return false
 	var lower := url.to_lower()
-	for marker: String in [".svg", ".gif", "sprite", "icon", "logo", "avatar", "pixel", "blank", "spacer", "badge", "emoji"]:
+	for marker: String in [".svg", ".gif", ".avif", "sprite", "icon", "logo", "avatar", "pixel", "blank", "spacer", "badge",
+			"emoji", "gravatar", "doubleclick", "/ads/", "adservice", "tracking"]:
 		if lower.find(marker) >= 0:
 			return false
 	var width := _attribute(attributes, "width")
@@ -470,6 +494,9 @@ class _ParseState:
 				# Les listes de liens sont presque toujours des menus.
 				if plain_length >= 12 and link_ratio < 0.7:
 					blocks.append({"type": "li", "text": text, "length": plain_length})
+			"quote":
+				if plain_length >= 20 and link_ratio < 0.6:
+					blocks.append({"type": "quote", "text": text, "length": plain_length})
 			_:
 				if plain_length >= 40 and (link_ratio < 0.6 or plain_length > 300):
 					blocks.append({"type": "p", "text": text, "length": plain_length})

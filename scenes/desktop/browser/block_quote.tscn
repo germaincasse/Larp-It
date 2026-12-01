@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/desktop/browser/page_block.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="quote"]
+content_margin_left = 22.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(1, 1, 1, 0.04)
+border_width_left = 4
+border_color = Color(1, 1, 1, 0.3)
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+
+[node name="BlockQuote" type="MarginContainer" node_paths=PackedStringArray("text_label")]
+offset_right = 1050.0
+offset_bottom = 80.0
+theme_override_constants/margin_left = 18
+script = ExtResource("1_script")
+text_label = NodePath("Panel/Text")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 2
+theme_override_styles/panel = SubResource("quote")
+
+[node name="Text" type="RichTextLabel" parent="Panel"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_override_colors/default_color = Color(0.86, 0.88, 0.92, 1)
+theme_override_colors/selection_color = Color(1, 1, 1, 0.25)
+bbcode_enabled = true
+text = "A quotation from the page."
+fit_content = true
+scroll_active = false
+selection_enabled = true
