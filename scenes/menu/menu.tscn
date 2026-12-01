@@ -290,6 +290,51 @@ icon = ExtResource("6_friends")
 alignment = 0
 expand_icon = true
 
+[node name="SoloButton" type="Button" parent="Center/Card/Right"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(640, 84)
+layout_mode = 2
+tooltip_text = "Local game with 3 automatic players"
+theme_type_variation = &"WelcomeTile"
+text = "Solo with bots"
+icon = ExtResource("10_bot")
+alignment = 0
+expand_icon = true
+
+[node name="HostLocalButton" type="Button" parent="Center/Card/Right"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(640, 84)
+layout_mode = 2
+theme_type_variation = &"WelcomeTile"
+text = "Local: host"
+icon = ExtResource("7_local")
+alignment = 0
+expand_icon = true
+
+[node name="JoinLocalRow" type="HBoxContainer" parent="Center/Card/Right"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="JoinLocalButton" type="Button" parent="Center/Card/Right/JoinLocalRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(390, 84)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"WelcomeTile"
+text = "Local: join"
+icon = ExtResource("14_join")
+alignment = 0
+expand_icon = true
+
+[node name="AddressEdit" type="LineEdit" parent="Center/Card/Right/JoinLocalRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(236, 58)
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"PillEdit"
+text = "127.0.0.1"
+placeholder_text = "IP address"
+
 [node name="StatusLabel" type="Label" parent="."]
 unique_name_in_owner = true
 layout_mode = 1
