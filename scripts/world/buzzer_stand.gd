@@ -7,12 +7,20 @@ extends StaticBody3D
 const SIZE := Vector3(0.6, 1.0, 0.4)
 const BUZZER_RADIUS := 0.12
 const BUZZER_HEIGHT := 0.08
-const IDLE_COLOR := Color("#8f1d17")
-const LIT_COLOR := Color("#ff3b30")
+## Degrade vertical de la direction artistique (gradient.gdshader), comme les sieges et la
+## scene : en aplat, les pupitres ressortaient comme des blocs sans relief. Un seul
+## materiau de corps pour tous, teinte par pupitre (parametre d'instance "tint").
+const BODY_MATERIAL := preload("res://assets/materials/buzzer_stand_body.tres")
+## Teinte du corps : la couleur du joueur assombrie (le haut du degrade vaut cette teinte).
+const BODY_DARKEN := 0.35
+## Buzzer et X partagent l'etat eteint/allume : on echange le materiau plutot que de
+## modifier une copie par pupitre.
+const BUZZER_IDLE := preload("res://assets/materials/buzzer_idle.tres")
+const BUZZER_LIT := preload("res://assets/materials/buzzer_lit.tres")
 
-var _body_material := StandardMaterial3D.new()
-var _buzzer_material := StandardMaterial3D.new()
+var _body: MeshInstance3D
 var _buzzer: MeshInstance3D
+var _bars: Array[MeshInstance3D] = []
 
 
 func _init() -> void:
@@ -24,16 +32,16 @@ func _init() -> void:
 	add_child(shape)
 	var body_mesh := BoxMesh.new()
 	body_mesh.size = SIZE
-	body_mesh.material = _body_material
-	var body := MeshInstance3D.new()
-	body.mesh = body_mesh
-	body.position.y = SIZE.y / 2.0
-	add_child(body)
+	_body = MeshInstance3D.new()
+	_body.mesh = body_mesh
+	_body.material_override = BODY_MATERIAL
+	_body.position.y = SIZE.y / 2.0
+	add_child(_body)
+	# Les plages du degrade de buzzer_idle/lit.tres (-0.04 a 0.04) suivent BUZZER_HEIGHT.
 	var buzzer_mesh := CylinderMesh.new()
 	buzzer_mesh.top_radius = BUZZER_RADIUS
 	buzzer_mesh.bottom_radius = BUZZER_RADIUS * 1.15
 	buzzer_mesh.height = BUZZER_HEIGHT
-	buzzer_mesh.material = _buzzer_material
 	_buzzer = MeshInstance3D.new()
 	_buzzer.mesh = buzzer_mesh
 	add_child(_buzzer)
@@ -41,13 +49,13 @@ func _init() -> void:
 	# materiau que le buzzer, il s'allume avec lui.
 	var bar_mesh := BoxMesh.new()
 	bar_mesh.size = Vector3(0.5, 0.08, 0.05)
-	bar_mesh.material = _buzzer_material
 	for angle in [45.0, -45.0]:
 		var bar := MeshInstance3D.new()
 		bar.mesh = bar_mesh
 		bar.position = Vector3(0.0, SIZE.y * 0.72, SIZE.z / 2.0 + 0.025)
 		bar.rotation_degrees.z = angle
 		add_child(bar)
+		_bars.append(bar)
 	set_buzzed(false)
 
 
@@ -55,13 +63,13 @@ func _init() -> void:
 func set_player(color: Color, used: bool) -> void:
 	visible = used
 	collision_layer = 1 if used else 0
-	_body_material.albedo_color = color.darkened(0.6)
+	_body.set_instance_shader_parameter(&"tint", color.darkened(BODY_DARKEN))
 
 
 func set_buzzed(on: bool) -> void:
-	_buzzer_material.albedo_color = LIT_COLOR if on else IDLE_COLOR
-	_buzzer_material.emission_enabled = on
-	_buzzer_material.emission = LIT_COLOR
-	_buzzer_material.emission_energy_multiplier = 3.0
+	var material: Material = BUZZER_LIT if on else BUZZER_IDLE
+	_buzzer.material_override = material
+	for bar in _bars:
+		bar.material_override = material
 	# Enfonce une fois buzze.
 	_buzzer.position.y = SIZE.y + BUZZER_HEIGHT * (0.15 if on else 0.5)

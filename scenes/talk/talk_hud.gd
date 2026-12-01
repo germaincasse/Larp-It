@@ -9,6 +9,11 @@ extends Control
 ##     actions du moment : buzzer, prendre le logo...) ;
 ##   - une tomate en pleine tete barbouille l'ecran (FaceSplat).
 
+## Icones des boutons de la souris dans les rappels de touches (show_binding).
+const MOUSE_LEFT_ICON := preload("res://assets/icons/lucide/mouse-left.svg")
+const MOUSE_RIGHT_ICON := preload("res://assets/icons/lucide/mouse-right.svg")
+const MOUSE_ICON := preload("res://assets/icons/lucide/mouse.svg")
+
 ## Secondes restantes a partir desquelles le chrono passe au rouge.
 @export var panic_seconds: int = 10
 ## Taille de la pastille du feutre choisi, et des autres, en pixels.
@@ -58,8 +63,10 @@ func _ready() -> void:
 
 
 func _refresh_keys() -> void:
+	# Clic gauche par defaut (grab) : prendre, lacher, buzzer ; clic droit (throw) : lancer.
 	for pill: Control in [_buzz_pill, _grab_pill, _drop_pill]:
-		(pill.get_node("HBox/Key/Label") as Label).text = key_label(&"interact")
+		show_binding(&"grab", pill.get_node("HBox/Key"), pill.get_node("HBox/Mouse"))
+	show_binding(&"throw", _logo_throw_pill.get_node("HBox/Key"), _logo_throw_pill.get_node("HBox/Mouse"))
 	# Pas de rappel pour marcher, sauter ou liberer la souris : commandes classiques, la
 	# barre ne garde que ce qui est propre a la conference (retour du 2026-12-01).
 	($SpeakerHud/Tools/Clear/HBox/Key/Label as Label).text = key_label(&"talk_clear")
@@ -119,13 +126,55 @@ func _refresh() -> void:
 	_update_hint()
 
 
-## Lettre de la touche d'une action sur le clavier du joueur ("E" pour interact en QWERTY).
+## Lettre de la touche d'une action sur le clavier du joueur ("C" pour talk_sit en QWERTY).
 static func key_label(action: StringName) -> String:
 	for event in InputMap.action_get_events(action):
 		var key := event as InputEventKey
 		if key != null and key.physical_keycode != KEY_NONE:
 			return key_name(key.physical_keycode)
 	return ""
+
+
+## Icone d'un bouton de souris pour un code de Profile.event_code (-1 gauche, -2 droit,
+## -3 milieu), null pour une touche du clavier ou un bouton lateral (ecrit "M4", "M5").
+static func mouse_icon(code: int) -> Texture2D:
+	match code:
+		-MOUSE_BUTTON_LEFT:
+			return MOUSE_LEFT_ICON
+		-MOUSE_BUTTON_RIGHT:
+			return MOUSE_RIGHT_ICON
+		-MOUSE_BUTTON_MIDDLE:
+			return MOUSE_ICON
+	return null
+
+
+## Nom court d'un code de Profile.event_code : la touche du clavier du joueur, ou "M4", "M5"
+## pour les boutons lateraux de la souris (sans icone, voir mouse_icon), comme dans la plupart
+## des jeux (Godot les numerote 8 et 9, apres la molette).
+static func code_name(code: int) -> String:
+	if code > 0:
+		return key_name(code as Key)
+	match -code:
+		MOUSE_BUTTON_XBUTTON1:
+			return "M4"
+		MOUSE_BUTTON_XBUTTON2:
+			return "M5"
+	return "M%d" % -code if code < 0 else ""
+
+
+## Rappel d'une action dans une pastille, d'apres sa touche principale (le premier evenement
+## de l'action, celui que le joueur choisit) : la touche dans `key` (un panneau dont le
+## premier enfant est le Label), ou l'icone `mouse` pour le clic gauche, droit ou du milieu.
+static func show_binding(action: StringName, key: Control, mouse: TextureRect) -> void:
+	var events := InputMap.action_get_events(action)
+	var code := Profile.event_code(events[0]) if not events.is_empty() else 0
+	var icon := mouse_icon(code)
+	mouse.visible = icon != null
+	key.visible = icon == null
+	if icon != null:
+		mouse.texture = icon
+	else:
+		(key.get_child(0) as Label).text = code_name(code)
 
 
 ## Montre (ou cache) le rappel de la touche pour buzzer.
@@ -156,7 +205,7 @@ func _update_hint() -> void:
 	_drop_pill.visible = _logo_held
 	_logo_throw_pill.visible = _logo_held
 	_overlay.set_throw_available(not _logo_held)
-	# Meme touche que le logo (interact) : le logo passe avant, comme dans stage_phase.
+	# Meme bouton que le logo (grab) : le logo passe avant, comme dans stage_phase.
 	_buzz_pill.visible = _can_buzz and not _logo_aimed and not _logo_held
 
 

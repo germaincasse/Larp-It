@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/eye.svg" id="5_eye"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/timer.svg" id="6_timer"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/message-square.svg" id="7_chat"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse.svg" id="14_mouse"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse-right.svg" id="14_mouse_right"]
 [ext_resource type="Texture2D" path="res://assets/icons/throw/tomato.svg" id="16_tomato"]
 [ext_resource type="Texture2D" path="res://assets/icons/throw/rose.svg" id="17_rose"]
 [ext_resource type="Texture2D" path="res://assets/icons/throw/paper_ball.svg" id="18_paper"]
@@ -305,12 +305,24 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Icon" type="TextureRect" parent="Actions/Throw/HBox"]
+[node name="Key" type="PanelContainer" parent="Actions/Throw/HBox"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKey"
+
+[node name="Label" type="Label" parent="Actions/Throw/HBox/Key"]
+layout_mode = 2
+theme_type_variation = &"HudKeyLabel"
+text = "M4"
+
+[node name="Mouse" type="TextureRect" parent="Actions/Throw/HBox"]
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-texture = ExtResource("14_mouse")
+texture = ExtResource("14_mouse_right")
 expand_mode = 1
 stretch_mode = 5
 

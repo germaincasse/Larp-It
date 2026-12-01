@@ -9,9 +9,11 @@ extends Node3D
 ##   - l'orateur demarre sur scene, micro en main. En visant l'ecran geant et en
 ##     maintenant le clic, il dessine dessus (les traits partent par Game.send_stroke).
 ##   - le public demarre assis et voit la scene habillee comme un direct. Il peut lancer
-##     des objets sur l'orateur (clic, touches 1 a 4 pour choisir : voir ThrowableDef).
+##     des objets sur l'orateur (clic droit, touches 1 a 4 pour choisir : voir ThrowableDef)
+##     et buzzer a son pupitre (clic gauche).
 ##   - tout le monde peut se lever et marcher dans la salle ou sur la scene (noeud
-##     Walker), et sortir son telephone (Tab ou clic droit) pour relire ses notes.
+##     Walker), prendre le logo LARP IT (clic gauche, clic droit pour le lancer), et sortir
+##     son telephone (F, ou clic droit pour l'orateur) pour relire ses notes.
 ## La position de chacun part par Game.send_move ; les avatars des autres suivent.
 
 enum View { OVERVIEW, PLAY }
@@ -80,6 +82,14 @@ enum View { OVERVIEW, PLAY }
 @export var logo_follow: float = 3.0
 ## Vitesse d'un lancer, en m/s (lourd : il ne va pas loin).
 @export var logo_throw_speed: float = 3.0
+## Porte, son centre est a tant de metres des yeux, dans la direction du regard.
+@export var logo_hold_distance: float = 2.2
+## Hauteur de sa base sous les yeux quand on regarde droit devant, en metres (presque au sol).
+@export var logo_hold_low: float = 1.5
+## Rayon du corps autour des yeux : en regardant a ses pieds, le logo reste devant. Plus large
+## que le corps : le logo est presque aussi haut que le joueur, colle a lui il remplirait
+## l'ecran.
+@export var logo_body_radius: float = 0.6
 
 const MOVE_SEND_INTERVAL := 0.08
 const STROKE_SEND_INTERVAL := 0.06
@@ -742,7 +752,6 @@ func _build_stands() -> void:
 ## dans la matiere de la scene. Le disque entier est coupe au bord avant de la scene, pour ne
 ## pas doubler son plancher (scintillement).
 func _build_apron() -> void:
-	var floor_mesh := _stage.get_node_or_null("Stage/Stage") as MeshInstance3D
 	# Bord avant du sol solide de la scene (sa collision) : devant, le modele n'a que la
 	# facade lumineuse, sans collision ; l'avancee la recouvre d'un plancher.
 	var front := _stand_center.z - apron_radius  # sans la scene : un disque entier
@@ -756,11 +765,10 @@ func _build_apron() -> void:
 	apron.sides = 64
 	apron.use_collision = true
 	apron.position = Vector3(_stand_center.x, _stand_center.y / 2.0, _stand_center.z)
-	# Les couleurs de la scene sont celles des sommets du modele : la forme CSG n'en a pas,
-	# on reprend la couleur du plancher, et le liseré rouge du bord de scene.
+	# Degrade du plancher (stage_apron.tres, prevu pour 1 m de haut), et le liseré rouge du
+	# bord de scene repris du modele.
 	var edge_mesh := _stage.get_node_or_null("Stage/Stage/EdgeLights") as MeshInstance3D
-	if floor_mesh != null:
-		apron.material = _flat_copy(floor_mesh, 0)
+	apron.material = preload("res://assets/materials/stage_apron.tres")
 	if edge_mesh != null:
 		var edge := CSGTorus3D.new()
 		edge.inner_radius = apron_radius - 0.02
@@ -904,11 +912,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		_stop_drawing()
 		return
 	# Molette exclue : en bout de liste (parametres) elle remonte ici et refermait le menu.
-	if event is InputEventMouseButton and event.pressed and not captured and event.button_index < MOUSE_BUTTON_WHEEL_UP:
+	# Sans capture de souris possible (--no-grab, bots), les clics servent directement, comme
+	# dans la salle des PC : sinon prendre et lancer a la souris n'y marcheraient jamais.
+	var in_control := captured or _grab_mode() != Input.MOUSE_MODE_CAPTURED
+	if event is InputEventMouseButton and event.pressed and not in_control and event.button_index < MOUSE_BUTTON_WHEEL_UP:
 		Input.mouse_mode = _grab_mode()
 		return
-	# Le clic droit sert a viser (action "aim") quand on tient de quoi viser ; Tab reste.
-	if event.is_action_pressed(&"talk_phone") and not (event.is_action(&"aim") and ItemEffects.can_aim(_hand())):
+	# Le clic droit lance (throw) quand on a de quoi lancer ; sinon (l'orateur) il sort le
+	# telephone, comme F.
+	if event.is_action_pressed(&"talk_phone") and not (event.is_action(&"throw") and _can_throw()):
 		_toggle_phone()
 		return
 	# Telephone sorti : la molette fait defiler les notes.
@@ -919,13 +931,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_phone.scroll_notes(-1)
 			return
-	if event.is_action_pressed(&"interact") and (_holding_logo or _aiming_logo()):
+	# Clic gauche (grab) : le logo passe avant tout (le prendre en le visant, le lacher en le
+	# portant), puis le buzzer. Le meme clic dessine pour l'orateur : il ne dessine pas en
+	# visant ou en portant le logo.
+	if event.is_action_pressed(&"grab") and (_holding_logo or _aiming_logo()):
 		if _holding_logo:
 			_drop_logo(_walker.velocity)
 		else:
 			_grab_logo()
 		return
-	if _holding_logo and event.is_action_pressed(&"talk_throw"):
+	# Clic droit (throw) : le logo porte part, sinon l'objet choisi du public (plus bas).
+	if _holding_logo and event.is_action_pressed(&"throw"):
 		_drop_logo(_walker.velocity - _camera.global_basis.z * logo_throw_speed + Vector3.UP * 1.5)
 		Sfx.play("throw_whoosh", -6.0)
 		return
@@ -946,9 +962,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif slot >= 0 and slot < Whiteboard.MARKER_COLORS.size() and not TalkEvents.active(TalkEvents.MONOCHROME):
 			_marker_color = slot
 			_hud.set_marker_color(slot)
-	elif event.is_action_pressed(&"talk_throw") and not _fx.radial.is_open():
+	elif event.is_action_pressed(&"throw") and not _fx.radial.is_open():
 		_throw()
-	elif event.is_action_pressed(&"interact"):
+	elif event.is_action_pressed(&"grab"):
+		# Buzzer : a son pupitre, un clic ou qu'on regarde. On y garde les yeux sur l'orateur,
+		# le bouton est sous le regard : le viser obligerait a baisser la tete pour buzzer.
 		if _can_buzz():
 			Game.buzz()
 	elif slot >= 0:
@@ -995,8 +1013,9 @@ func _process(delta: float) -> void:
 	# Point vise sur l'ecran geant (orateur seulement : lui seul dessine).
 	var aim_uv := _aimed_uv() if Game.is_local_speaker() else Vector2.INF
 	if Game.is_local_speaker():
-		# Tenir le logo prend le clic (lancer) : pas de dessin tant qu'on le porte.
-		_hud.set_draw_aim(aim_uv != Vector2.INF and not _holding_logo)
+		# Le logo prend le clic gauche (le prendre, le lacher) : pas de dessin tant qu'on le
+		# vise ou qu'on le porte.
+		_hud.set_draw_aim(aim_uv != Vector2.INF and not _holding_logo and not _aiming_logo())
 	_update_marker_sound(aim_uv)
 	_move_timer -= delta
 	if _move_timer <= 0.0:
@@ -1031,9 +1050,9 @@ func _process(delta: float) -> void:
 			_stop_drawing()
 			Game.whiteboard_cleared.emit()
 			Game.clear_whiteboard()
-	# Food Fight : clic maintenu, ca part en rafale.
-	elif TalkEvents.active(TalkEvents.FOOD_FIGHT) and in_control and Input.is_action_pressed(&"talk_throw") \
-			and not _fx.radial.is_open():
+	# Food Fight : clic droit maintenu, ca part en rafale.
+	elif TalkEvents.active(TalkEvents.FOOD_FIGHT) and in_control and Input.is_action_pressed(&"throw") \
+			and not _fx.radial.is_open() and not _holding_logo:
 		_throw()
 
 
@@ -1090,6 +1109,29 @@ func _throw() -> void:
 ## Ce que le joueur local a en main (voir ItemEffects.update) : un objet du catalogue.
 func _hand() -> StringName:
 	return ItemEffects.THROWABLE if _chosen_item() != null else &""
+
+
+## Le clic droit (throw) a quelque chose a lancer : le logo porte, ou l'objet du public.
+func _can_throw() -> bool:
+	return _holding_logo or ItemEffects.can_aim(_hand())
+
+
+## (bots) Lance un objet au hasard sur l'orateur, depuis la place du joueur local.
+func throw_at_speaker() -> void:
+	if Game.phase != Game.Phase.TALK or Game.is_local_speaker() or _speaker_avatar == null or not _speaker_avatar.visible:
+		return
+	if Time.get_ticks_msec() < _throw_ready_at:
+		return
+	_throw_ready_at = Time.get_ticks_msec() + int(throw_cooldown * 1000.0)
+	var items := _items()
+	if items.is_empty():
+		return
+	var definition := items[randi() % items.size()]
+	if not TalkEvents.item_allowed(definition.id):
+		definition = Game.throwables.find(TalkEvents.forced_item())
+	var origin := _camera.global_transform * throw_offset
+	var target := _speaker_avatar.get_eye_position() + Vector3(randf_range(-0.6, 0.6), randf_range(-0.9, 0.3), randf_range(-0.6, 0.6))
+	_launch_own(definition, origin, ItemEffects.lob(origin, target, definition))
 
 
 ## Objets que le public peut lancer (catalogue de Game).
@@ -1257,7 +1299,11 @@ func _on_stroke_heard(_points: PackedVector2Array, _color: int, _width: float, _
 		_heard_stroke_until = Time.get_ticks_msec() + STROKE_HEARD_MSEC
 
 
+## Un bot ne capture jamais la souris : sa fenetre est cachee hors de l'ecran et
+## piegerait le curseur du joueur. Pareil pour une fenetre de test lancee avec --no-grab.
 func _grab_mode() -> Input.MouseMode:
+	if Args.has("bot") or Args.has("no-grab"):
+		return Input.MOUSE_MODE_VISIBLE
 	return Input.MOUSE_MODE_CAPTURED
 
 
@@ -1539,13 +1585,18 @@ func _grab_logo() -> void:
 	Sfx.play("ui_click", -8.0)
 
 
-## Le logo suit le regard, porte bas devant soi, presque au sol : il est lourd (son origine
-## est a sa base ; ses lettres ajourees laissent voir devant).
+## Le logo suit le regard : porte bas devant soi, presque au sol, quand on regarde droit
+## devant (il est lourd ; ses lettres ajourees laissent voir devant), il monte quand on leve
+## la tete et reste au sol, devant les pieds, quand on la baisse.
 func _carry_logo() -> void:
 	if not _holding_logo:
 		return
-	var spot := _camera.global_position - Basis(Vector3.UP, _walker.yaw).z * 2.2 + Vector3.DOWN * 1.5
-	_logo.hold(Transform3D(Basis(Vector3.UP, _walker.yaw) * _logo_basis, spot))
+	var upright := Basis(Vector3.UP, _walker.yaw) * _logo_basis
+	# Base du logo a logo_hold_low sous les yeux en regardant droit devant : son centre est
+	# plus haut de sa demi-hauteur.
+	var drop := logo_hold_low - _logo.extent_along(Vector3.UP, upright)
+	_logo.hold_in_view(_camera.global_position, _walker.yaw, _pitch, logo_hold_distance, drop,
+			upright, _walker.global_position.y, logo_body_radius)
 
 
 ## Lache le logo a la vitesse `velocity` (un petit lancer s'il va vite).

@@ -24,11 +24,14 @@ func _process(delta: float) -> void:
 		var avatar := node as Avatar
 		if avatar == null or not avatar.is_visible_in_tree():
 			continue
-		avatar.set_speaking(avatar.player_id != 0 and Voice.is_speaking(avatar.player_id))
 		var label := avatar.name_tag()
 		var anchor := avatar.name_tag_anchor()
 		var distance := camera.global_position.distance_to(anchor)
-		if not label.visible or label.text.is_empty() or distance < MIN_DISTANCE or camera.is_position_behind(anchor):
+		# Pastille de voix : a cote du nom s'il est affiche, seule au-dessus de la tete sinon.
+		var name_drawn := label.visible and not label.text.is_empty() and distance >= MIN_DISTANCE
+		var speaking := avatar.player_id != 0 and Voice.is_speaking(avatar.player_id)
+		avatar.update_speaking(speaking, Voice.speaking_level(avatar.player_id) if speaking else 0.0, name_drawn, delta)
+		if not name_drawn or camera.is_position_behind(anchor):
 			_ease(avatar, 0.0, delta)
 			continue
 		# Pixels par metre a cette distance (camera en perspective).

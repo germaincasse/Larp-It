@@ -65,6 +65,19 @@ const TYPING_AIMS: Dictionary = {
 ## Micro : cote vers lequel part le coude du bras qui le tient, dans l'espace du squelette
 ## (vers le bas, la droite du bonhomme et un peu l'arriere).
 const MIC_ELBOW_SIDE: Vector3 = Vector3(-0.6, -1.0, -0.2)
+## Point du manche ou la main se referme, dans le repere du micro (origine au milieu du
+## manche, +Y vers la boule) : un peu sous le milieu, la bague rouge du bas depasse du poing.
+const MIC_GRIP: Vector3 = Vector3(0.0, -0.005, 0.0)
+## Centre de la main (une moufle sans doigts de 10 x 16 x 12 cm) dans le repere de l'os
+## RightHand, mesure sur le maillage du bonhomme. Le manche passe par ce point, en travers de
+## la main : elle se lit comme un poing ferme autour, et non plus comme une palette posee a
+## cote du micro, tenu au poignet (retour client).
+const HAND_GRIP: Vector3 = Vector3(0.0, 0.075, 0.0)
+## Part de l'inclinaison verticale de la tete que suit le micro (il suit tout le lacet). En
+## entier, le regard vers le bas rabattait le micro sous le menton, dans la poitrine ; ainsi
+## il reste devant le bas du visage, et en vue premiere personne il remonte dans le champ
+## quand on baisse les yeux.
+const MIC_PITCH_FOLLOW: float = 0.4
 ## Volume du bonhomme pour les objets qu'on lui lance : une boule pour la tete, et trois
 ## boules empilees pour le corps (hauteurs au-dessus des pieds, en metres).
 const HEAD_RADIUS: float = 0.27
@@ -99,8 +112,15 @@ const EYE_BOB_KEPT: float = 0.2
 ## Vitesse (1/s) a laquelle la position moyenne des yeux rejoint la tete animee : assez lente
 ## pour lisser le pas, assez vive pour suivre le passage de l'arret a la course.
 const EYE_STEADY_RATE: float = 3.0
-## Icone a droite du nom tant que le joueur parle (set_speaking).
-const SPEAKING_ICON := preload("res://assets/icons/lucide/volume-2.svg")
+## Pastille de voix (SpeakingIcon, update_speaking) : vitesse d'apparition (1/s), part de
+## grossissement au niveau de voix maximal, ecart avec le nom quand elle est a cote (m).
+const SPEAKING_FADE: float = 8.0
+const SPEAKING_PULSE: float = 0.3
+const SPEAKING_GAP: float = 0.05
+## Teinte de la pastille (le disque sombre le reste, le haut-parleur blanc la prend), au
+## repos puis a pleine voix : le vert de l'indicateur de la liste des joueurs.
+const SPEAKING_QUIET := Color(0.45, 1.0, 0.55)
+const SPEAKING_LOUD := Color(0.85, 1.0, 0.88)
 
 @export var player_color: Color = Color(1.0, 0.55, 0.15):
 	set(value):
@@ -173,6 +193,7 @@ static var _sole_weights: PackedFloat32Array
 @onready var _name_label: Label3D = $NameLabel
 @onready var _camera_point: Marker3D = $CameraPoint
 @onready var _phone_glow: OmniLight3D = $PhoneGlow
+@onready var _speaking_icon: Sprite3D = $SpeakingIcon
 
 var _pose: StringName = &"stand"
 var _hat: StringName = &""
@@ -220,11 +241,17 @@ var _name_lift := 0.0
 var _name_offset := 0.0
 ## Joueur represente (0 : personne), pour l'indicateur de voix (NameTags).
 var player_id := 0
-var _speaking_icon: Sprite3D
+# Pastille de voix : apparition (0..1), niveau de voix lisse (0..1), et place (0 = centree
+# au-dessus de la tete, 1 = a droite du nom). Taille de reference lue dans la scene.
+var _speak_shown := 0.0
+var _speak_level := 0.0
+var _speak_beside := 0.0
+var _speaking_pixel := 0.0
 
 
 func _ready() -> void:
 	_name_base = _name_label.position
+	_speaking_pixel = _speaking_icon.pixel_size
 	add_to_group(&"avatars")
 	_eye_local = (_body.transform * _head.transform).affine_inverse() * _camera_point.position
 	_phone_base = _phone.position
@@ -393,6 +420,10 @@ func _apply_body_visibility() -> void:
 	_phone_glow.visible = _phone.visible
 	if _mic != null:
 		_mic.visible = mic_shown
+	# Sa propre pastille disparait d'un coup quand la camera entre dans sa tete.
+	if not _body_visible:
+		_speak_shown = 0.0
+		_speaking_icon.visible = false
 
 
 func _start_typing_tween() -> void:
@@ -474,14 +505,20 @@ func _after_animation() -> void:
 	# Pantin : le micro suit la main (_follow_ragdoll), pas l'inverse.
 	if mic_shown and not _ragdoll_on:
 		aims.merge(_mic_arm_aims(), true)
+	# Une direction (Vector3) oriente l'axe de l'os au plus court ; une orientation complete
+	# (Basis, espace du squelette) le tourne aussi sur lui-meme (main qui tient le micro).
 	for bone_name: StringName in aims:
 		var bone := _skeleton.find_bone(bone_name)
 		if bone < 0:
 			continue
 		var parent_basis := _skeleton.get_bone_global_pose(_skeleton.get_bone_parent(bone)).basis.orthonormalized()
-		var current := _skeleton.get_bone_global_pose(bone).basis.orthonormalized()
-		var turn := Basis(Quaternion(current.y, (aims[bone_name] as Vector3).normalized()))
-		_skeleton.set_bone_pose_rotation(bone, (parent_basis.inverse() * turn * current).get_rotation_quaternion())
+		var target: Basis
+		if aims[bone_name] is Basis:
+			target = aims[bone_name]
+		else:
+			var current := _skeleton.get_bone_global_pose(bone).basis.orthonormalized()
+			target = Basis(Quaternion(current.y, (aims[bone_name] as Vector3).normalized())) * current
+		_skeleton.set_bone_pose_rotation(bone, (parent_basis.inverse() * target).get_rotation_quaternion())
 
 
 ## Place les yeux (CameraPoint) : la position de la tete est lissee dans le repere de Body,
@@ -701,9 +738,10 @@ func _load_soles() -> void:
 			_sole_weights.append(weight if usable else 0.0)
 
 
-## Directions du bras droit pour que la main arrive sur le manche du micro (noeud Mic) :
-## l'epaule, le coude et le poignet forment un triangle dont on connait les trois cotes.
-## Renvoie {} si le micro ou les os du bras manquent.
+## Bras droit et main pour que le poing se ferme sur le manche du micro (noeud Mic) : la
+## main est d'abord orientee en travers du manche, son centre (HAND_GRIP) sur MIC_GRIP, ce
+## qui donne la place du poignet ; l'epaule, le coude et le poignet forment ensuite un
+## triangle dont on connait les trois cotes. Renvoie {} si le micro ou les os du bras manquent.
 func _mic_arm_aims() -> Dictionary:
 	if _mic == null or not is_inside_tree():
 		return {}
@@ -715,7 +753,18 @@ func _mic_arm_aims() -> Dictionary:
 	var shoulder := _skeleton.get_bone_global_pose(arm).origin
 	var upper := _skeleton.get_bone_global_rest(arm).origin.distance_to(_skeleton.get_bone_global_rest(fore).origin)
 	var lower := _skeleton.get_bone_global_rest(fore).origin.distance_to(_skeleton.get_bone_global_rest(hand).origin)
-	var to_grip := _skeleton.global_transform.affine_inverse() * _mic.global_position - shoulder
+	var to_skeleton := _skeleton.global_transform.affine_inverse()
+	var grip := to_skeleton * (_mic.global_transform * MIC_GRIP)
+	var handle := (to_skeleton.basis * _mic.global_basis.y).normalized()
+	# La main prolonge le bras vers le manche, perpendiculaire a lui ; sa largeur (X) suit le
+	# manche, qui la traverse de part en part.
+	var reach_dir := grip - shoulder
+	var hand_y := reach_dir - handle * reach_dir.dot(handle)
+	if hand_y.length() < 0.0001:
+		return {}
+	hand_y = hand_y.normalized()
+	var hand_basis := Basis(handle, hand_y, handle.cross(hand_y))
+	var to_grip := grip - hand_basis * HAND_GRIP - shoulder
 	if to_grip.length() < 0.0001:
 		return {}
 	# Le micro est toujours a portee de bras : sinon on tend le bras au maximum vers lui.
@@ -725,7 +774,8 @@ func _mic_arm_aims() -> Dictionary:
 	var out := sqrt(maxf(upper * upper - along * along, 0.0))
 	var side := MIC_ELBOW_SIDE - direction * MIC_ELBOW_SIDE.dot(direction)
 	var elbow := shoulder + direction * along + side.normalized() * out
-	return {&"RightUpperArm": elbow - shoulder, &"RightLowerArm": shoulder + direction * reach - elbow}
+	return {&"RightUpperArm": elbow - shoulder, &"RightLowerArm": shoulder + direction * reach - elbow,
+		&"RightHand": hand_basis}
 
 
 func _apply_hat() -> void:
@@ -779,6 +829,9 @@ func _apply_rig() -> void:
 	# Transformations completes (pas seulement la rotation) : la chute les a deplaces.
 	if not _ragdoll_on:
 		_head.rotation = Vector3(head_pitch, yaw, 0.0)
+		# Pas dans l'editeur (@tool) : le micro y reste deplacable a la main.
+		if _mic != null and not Engine.is_editor_hint():
+			_mic.transform = Transform3D(Basis(Vector3.RIGHT, -head_pitch * (1.0 - MIC_PITCH_FOLLOW))) * _mic_base
 		# Le telephone reste droit devant le regard pendant que le bonhomme se voute dessus :
 		# son pivot annule l'inclinaison du corps.
 		_phone_pivot.transform = Transform3D(body_basis.inverse() * Basis(Vector3.UP, yaw), _phone_pivot_base)
@@ -809,18 +862,30 @@ func get_name_offset() -> float:
 	return _name_offset
 
 
-## Haut-parleur a droite du nom pendant que ce joueur parle (appele par NameTags).
-func set_speaking(on: bool) -> void:
-	if _speaking_icon == null:
-		if not on:
-			return
-		_speaking_icon = Sprite3D.new()
-		_speaking_icon.texture = SPEAKING_ICON
-		_speaking_icon.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		_speaking_icon.pixel_size = 0.0016
-		_speaking_icon.modulate = Color(0.45, 1.0, 0.55)
-		_speaking_icon.visibility_range_begin = _name_label.visibility_range_begin
-		_name_label.add_child(_speaking_icon)
-	# Le decalage d'un Sprite3D (pixels de texture) tourne avec le billboard : toujours a droite.
-	_speaking_icon.offset.x = (_name_label.get_aabb().size.x / 2.0 + 0.05) / _speaking_icon.pixel_size + SPEAKING_ICON.get_width() / 2.0
-	_speaking_icon.visible = on
+## Pastille haut-parleur pendant que ce joueur parle (NameTags, a chaque image). `level` :
+## volume de sa voix (0..1), la pastille grossit et s'eclaircit avec lui. `beside_name` : le
+## nom est affiche, la pastille se met a sa droite ; sinon (nom cache par le VPN, trop pres,
+## lobby) elle reste seule au-dessus de la tete. Jamais sur son propre avatar en vue premiere
+## personne (corps cache, set_body_visible).
+func update_speaking(on: bool, level: float, beside_name: bool, delta: float) -> void:
+	on = on and _body_visible
+	_speak_shown = move_toward(_speak_shown, 1.0 if on else 0.0, SPEAKING_FADE * delta)
+	_speaking_icon.visible = _speak_shown > 0.0
+	if not _speaking_icon.visible:
+		_speak_level = 0.0
+		_speak_beside = 1.0 if beside_name else 0.0
+		return
+	# Comme un vumetre : monte vite, retombe plus doucement.
+	var rate := 30.0 if level > _speak_level else 8.0
+	_speak_level = lerpf(_speak_level, clampf(level, 0.0, 1.0), 1.0 - exp(-rate * delta))
+	_speak_beside = lerpf(_speak_beside, 1.0 if beside_name else 0.0, 1.0 - exp(-12.0 * delta))
+	# Apparition : elle grossit depuis la moitie de sa taille en meme temps qu'elle se montre.
+	var size := (0.5 + 0.5 * _speak_shown) * (1.0 + SPEAKING_PULSE * _speak_level)
+	_speaking_icon.pixel_size = _speaking_pixel * size
+	_speaking_icon.modulate = Color(SPEAKING_QUIET.lerp(SPEAKING_LOUD, _speak_level), _speak_shown)
+	# Suit le nom (hauteur de la pose, decalage anti-chevauchement de NameTags). Le decalage
+	# d'un Sprite3D (en pixels de sa texture) tourne avec le billboard : toujours a droite.
+	_speaking_icon.position = _name_label.position
+	var radius := _speaking_icon.texture.get_width() * _speaking_icon.pixel_size / 2.0
+	var beside := (_name_label.get_aabb().size.x / 2.0 + SPEAKING_GAP + radius) * _speak_beside
+	_speaking_icon.offset.x = beside / _speaking_icon.pixel_size

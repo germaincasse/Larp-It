@@ -1,7 +1,8 @@
 class_name MovableProp
 extends RigidBody3D
 ## Meuble leger (carton, poubelle, plante) qu'on pousse en marchant dedans (Walker.push), ou
-## petit objet (`pickable`) qu'on prend en main (E) et qu'on lance (clic) : voir cdi_phase.gd.
+## petit objet (`pickable`) qu'on prend en main (clic gauche, action grab) et qu'on lance (clic
+## droit, action throw) : voir cdi_phase.gd.
 ##
 ## Chacun le simule chez lui. Celui qui l'a pousse, pris ou lance en dernier en est le
 ## meneur : tant qu'il bouge, il envoie sa position aux autres (Game.send_prop), qui le
@@ -90,6 +91,56 @@ func push(impulse: Vector3, at: Vector3) -> void:
 	freeze = false
 	_take_lead()
 	apply_impulse(impulse, at - global_position)
+
+
+## Le joueur local le tient devant lui, dans la direction de son regard (lacet `yaw`, tangage
+## `pitch`, en radians) : il monte et descend avec la vue (retour du 2026-12-01, il restait a
+## hauteur fixe). Son centre se place a `distance` des yeux `eye`, `drop` metres sous le
+## centre de la vue (vers le bas de l'ecran, pas vers le sol : il reste au meme endroit de
+## l'ecran quand on leve la tete), et il garde l'orientation `upright` (il ne bascule pas avec
+## la tete). En regardant a ses pieds, il reste au-dessus du sol (`floor_y`) et devant le corps
+## (`body_radius` autour des yeux) : le corps du joueur ne le bloque pas (exception de
+## collision), il passerait sinon dedans.
+func hold_in_view(eye: Vector3, yaw: float, pitch: float, distance: float, drop: float,
+		upright: Basis, floor_y: float, body_radius: float) -> void:
+	var ahead := Basis(Vector3.UP, yaw) * Vector3.FORWARD
+	var view := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)
+	var center := eye + view * Vector3(0.0, -drop, -distance)
+	var min_ahead := body_radius + extent_along(ahead, upright) + 0.05
+	var along := (center - eye).dot(ahead)
+	# Seulement a hauteur du corps : au-dessus de la tete (en regardant en haut), rien a
+	# eviter, et l'ecarter le ferait glisser vers le bas de l'ecran.
+	var below_eyes := center.y - extent_along(Vector3.UP, upright) < eye.y
+	if along < min_ahead and below_eyes:
+		center += ahead * (min_ahead - along)
+	center.y = maxf(center.y, floor_y + extent_along(Vector3.UP, upright) + 0.02)
+	hold(Transform3D(upright, center - upright * box_center()))
+
+
+## Centre de sa boite de collision, dans son repere (l'origine du meuble est au sol).
+func box_center() -> Vector3:
+	var shape := _box_shape()
+	return shape.position if shape != null else Vector3.ZERO
+
+
+## Demi-epaisseur de sa boite de collision, orientee par `orientation`, le long de `direction`
+## (unitaire) : de son centre a sa face la plus avancee dans cette direction.
+func extent_along(direction: Vector3, orientation: Basis) -> float:
+	var shape := _box_shape()
+	if shape == null:
+		return 0.2
+	var half := (shape.shape as BoxShape3D).size / 2.0
+	var axes := orientation.orthonormalized()
+	return absf(axes.x.dot(direction)) * half.x + absf(axes.y.dot(direction)) * half.y \
+			+ absf(axes.z.dot(direction)) * half.z
+
+
+func _box_shape() -> CollisionShape3D:
+	for child in get_children():
+		var shape := child as CollisionShape3D
+		if shape != null and shape.shape is BoxShape3D:
+			return shape
+	return null
 
 
 ## Le joueur local le tient en main : il rejoint `place` (devant sa camera) a chaque image.

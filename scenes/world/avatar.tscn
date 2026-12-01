@@ -7,6 +7,7 @@
 [ext_resource type="Shader" path="res://assets/shaders/emoji_head.gdshader" id="4_1jp1v"]
 [ext_resource type="Texture2D" path="res://assets/emojis/1F600.png" id="5_egvv4"]
 [ext_resource type="PackedScene" path="res://assets/models/microphone.glb" id="6_mic"]
+[ext_resource type="Texture2D" path="res://assets/icons/speaking_badge.svg" id="7_speaking"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_nnj6h"]
 resource_local_to_scene = true
@@ -46,7 +47,7 @@ material_override = SubResource("ShaderMaterial_nnj6h")
 mesh = SubResource("SphereMesh_6iw41")
 
 [node name="Mic" parent="Model/Avatar/Body/Head" unique_id=1629384751 instance=ExtResource("6_mic")]
-transform = Transform3D(1.31403, -0.275216, 0.141675, 0.309541, 1.16832, -0.601426, 0, 0.617887, 1.2003, 0.0475216, -0.236832, -0.371789)
+transform = Transform3D(0.9927, -0.12, 0, 0.0991, 0.82, -0.564, 0.0677, 0.56, 0.826, 0.034, -0.204, -0.364)
 visible = false
 
 [node name="LaserPivot" parent="Model/Avatar/Body" index="2" unique_id=29050810]
@@ -67,6 +68,17 @@ text = "Player"
 font = SubResource("font_label")
 font_size = 84
 outline_size = 18
+
+[node name="SpeakingIcon" type="Sprite3D" parent="." unique_id=1730584221]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+visible = false
+visibility_range_begin = 1.0
+visibility_range_begin_margin = 0.3
+visibility_range_fade_mode = 1
+modulate = Color(0.45, 1, 0.55, 1)
+pixel_size = 0.0016
+billboard = 1
+texture = ExtResource("7_speaking")
 
 [node name="CameraPoint" type="Marker3D" parent="." unique_id=2145558297]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.74, -0.05)

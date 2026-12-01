@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/gradient.gdshader" id="1_grad"]
+
+; Avancee de scene (CSG construite par stage_phase.gd, 1 m de haut, centree sur son
+; origine) : memes couleurs que le plancher de stage.glb (BOARD_LO et BOARD_HI de
+; tools/blender/build_ted_stage.py), pour que la facade de l'avancee prolonge celle de la scene.
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_grad")
+shader_parameter/color_bottom = Color(0.04, 0.04, 0.05, 1)
+shader_parameter/color_top = Color(0.19, 0.18, 0.19, 1)
+shader_parameter/gradient_min_y = -0.5
+shader_parameter/gradient_max_y = 0.5
+shader_parameter/gradient_power = 1.0
+shader_parameter/use_vertex_color = false
+shader_parameter/roughness = 0.55
+shader_parameter/metallic = 0.0
+shader_parameter/specular = 0.5
+shader_parameter/rim = 0.0
+shader_parameter/rim_tint = 0.4
+shader_parameter/emission_strength = 0.0

@@ -56,6 +56,16 @@ ACCENT_HI = (0.34, 0.34, 0.66)
 FABRIC_LO = (0.3, 0.33, 0.55)
 FABRIC_HI = (0.4, 0.43, 0.68)
 
+LEG_HI = (0.25, 0.25, 0.3)  # haut des pieds sombres (pietement de la table de ping-pong)
+
+
+def shade(color, k=0.72):
+    """Bas du degrade d'une petite piece : sa couleur assombrie. Le haut garde la couleur
+    d'origine, pour que l'objet reste reconnaissable vu de dessus (direction artistique :
+    toute piece a son degrade vertical, comme les classeurs)."""
+    return tuple(c * k for c in color)
+
+
 BINDER_COLORS = [
     (0.15, 0.3, 0.75), (0.12, 0.12, 0.15), (0.85, 0.15, 0.15), (0.55, 0.57, 0.6), (0.15, 0.6, 0.3),
     (0.95, 0.75, 0.1),
@@ -184,7 +194,9 @@ def build_shell():
     for pid, pos, rot_y, size, paper in POSTERS:
         b = L.MeshBuilder()
         w, h = size
-        b.box((w, h, 0.006), (0, 0, -0.003), paper, None, "Matte", bevel=0.0)
+        # Papier legerement plus sombre en bas, comme le tableau blanc : en aplat, les
+        # affiches ressortaient comme des decoupes sur les murs degrades.
+        b.box((w, h, 0.006), (0, 0, -0.003), shade(paper, 0.8), paper, "Matte", bevel=0.0)
         for px in (-1, 1):
             for py in (-1, 1):
                 b.cylinder(0.012, 0.012, 0.01, (px * (w / 2 - 0.035), py * (h / 2 - 0.035), -0.008),
@@ -374,7 +386,9 @@ def build_kitchenette():
             ((0.95, 0.95, 0.95), 0.0, -0.06), ((0.95, 0.95, 0.95), 0.25, -0.25)]
     for col, x, z in mugs:
         b = L.MeshBuilder()
-        b.cylinder(0.04, 0.036, 0.09, (0, 0.045, 0), col, None, "Glossy", segments=12)
+        # Tasse blanche : bas gris clair (WHITE_LO), pas un gris sale
+        b.cylinder(0.04, 0.036, 0.09, (0, 0.045, 0), WHITE_LO if min(col) > 0.9 else shade(col), col, "Glossy",
+                   segments=12)
         b.to_object("Grab_Mug", kitchen, (x, counter, z))
     b = L.MeshBuilder()
     b.cylinder(0.08, 0.09, 0.22, (0, 0.11, 0), (0.75, 0.77, 0.8), ALU_HI, "Metal", segments=16)
@@ -389,7 +403,7 @@ def build_water_cooler():
     b.box((0.2, 0.012, 0.1), (0, 0.6, -0.2), (0.3, 0.31, 0.34), None, "Satin", bevel=0.004)
     for side, col in ((-1, (0.15, 0.35, 0.95)), (1, (0.9, 0.15, 0.15))):
         b.box((0.035, 0.05, 0.04), (0.06 * side, 0.76, -0.175), col, None, "Glossy", bevel=0.006)
-    b.cylinder(0.05, 0.05, 0.18, (0.21, 0.72, 0.0), (0.92, 0.93, 0.95), None, "Satin", segments=12)
+    b.cylinder(0.05, 0.05, 0.18, (0.21, 0.72, 0.0), WHITE_LO, (0.97, 0.98, 0.99), "Satin", segments=12)
     b.cylinder(0.06, 0.03, 0.08, (0, 0.99, 0), (0.55, 0.75, 0.95), None, "Glossy", segments=16)
     b.cylinder(0.14, 0.14, 0.34, (0, 1.2, 0), (0.35, 0.6, 0.95), (0.6, 0.8, 1.0), "Glossy", segments=24, bevel=0.03)
     b.sphere((0.14, 0.05, 0.14), (0, 1.37, 0), (0.6, 0.8, 1.0), None, "Glossy", segments=24, rings=6,
@@ -410,7 +424,7 @@ def build_lounge():
     for side in (-1, 1):
         b.box((0.18, 0.55, 0.85), (0.93 * side, 0.32, sz), fab_lo, fab_hi, "Velvet", bevel=0.05)
         for depth in (-1, 1):
-            b.cylinder(0.02, 0.015, 0.06, (0.85 * side, 0.03, sz + 0.33 * depth), DARK, None, "Satin", segments=8)
+            b.cylinder(0.02, 0.015, 0.06, (0.85 * side, 0.03, sz + 0.33 * depth), DARK, LEG_HI, "Satin", segments=8)
     b.box((0.36, 0.34, 0.12), (-0.62, 0.62, sz + 0.12), (0.95, 0.72, 0.15), (1.0, 0.85, 0.35), "Velvet",
           rot=(-12, 15, 4), bevel=0.05)
     # Table basse, mug et magazine
@@ -418,8 +432,9 @@ def build_lounge():
     b.box((1.0, 0.04, 0.55), (0, 0.42, tz), WOOD_LIGHT_LO, WOOD_LIGHT_HI, "Satin", bevel=0.01)
     for sx in (-1, 1):
         for sz2 in (-1, 1):
-            b.cylinder(0.018, 0.018, 0.4, (0.44 * sx, 0.2, tz + 0.22 * sz2), DARK, None, "Satin", segments=8)
-    b.cylinder(0.04, 0.036, 0.09, (0.25, 0.485, tz - 0.05), (0.95, 0.3, 0.25), None, "Glossy", segments=12)
+            b.cylinder(0.018, 0.018, 0.4, (0.44 * sx, 0.2, tz + 0.22 * sz2), DARK, LEG_HI, "Satin", segments=8)
+    b.cylinder(0.04, 0.036, 0.09, (0.25, 0.485, tz - 0.05), shade((0.95, 0.3, 0.25)), (0.95, 0.3, 0.25), "Glossy",
+               segments=12)
     b.box((0.3, 0.008, 0.22), (-0.2, 0.444, tz + 0.03), (0.2, 0.5, 0.95), (0.95, 0.95, 0.95), "Glossy",
           rot=(0, 12, 0), bevel=0.0)
     return b.to_object("Lounge")
@@ -440,22 +455,23 @@ def build_ping_pong_table():
     b.box((0.004, 0.14, 1.6), (0, top + 0.07, 0), (0.12, 0.12, 0.15), None, "Matte", bevel=0.0)
     b.box((0.008, 0.02, 1.6), (0, top + 0.145, 0), line, None, "Matte", bevel=0.0)
     for sz in (-1, 1):
-        b.cylinder(0.012, 0.012, 0.17, (0, top + 0.07, sz * 0.8), DARK, None, "Metal", segments=8)
+        b.cylinder(0.012, 0.012, 0.17, (0, top + 0.07, sz * 0.8), DARK, LEG_HI, "Metal", segments=8)
     # Pietement
     for sx in (-1, 1):
         for sz in (-1, 1):
             b.box((0.05, top - 0.03, 0.05), (sx * 1.1, (top - 0.03) / 2, sz * 0.6), DARK, (0.25, 0.25, 0.3),
                   "Satin", bevel=0.006)
-        b.box((0.05, 0.05, 1.25), (sx * 1.1, 0.12, 0), DARK, None, "Satin", bevel=0.006)
+        b.box((0.05, 0.05, 1.25), (sx * 1.1, 0.12, 0), DARK, LEG_HI, "Satin", bevel=0.006)
     table = b.to_object("PingPongTable")
     # Raquettes et balle : objets a part "Grab_..." qu'on prend et qu'on lance (cdi_room.gd)
     for (x, z, ry, col) in ((-0.8, 0.3, 30, (0.85, 0.1, 0.12)), (0.7, -0.35, -140, (0.1, 0.1, 0.12))):
         b = L.MeshBuilder()
-        b.cylinder(0.075, 0.075, 0.012, (0, 0.006, 0), col, None, "Satin", segments=20, bevel=0.002)
+        b.cylinder(0.075, 0.075, 0.012, (0, 0.006, 0), shade(col, 0.6), col, "Satin", segments=20, bevel=0.002)
         b.box((0.1, 0.02, 0.03), (0.11, 0.01, 0), WOOD_LO, WOOD_HI, "Satin", bevel=0.006)
         b.to_object("Grab_Paddle", table, (x, top, z), (0, ry, 0))
     b = L.MeshBuilder()
-    b.sphere((0.02, 0.02, 0.02), (0, 0, 0), (1.0, 0.55, 0.1), None, "Glossy", segments=12, rings=6)
+    b.sphere((0.02, 0.02, 0.02), (0, 0, 0), (0.85, 0.38, 0.05), (1.0, 0.64, 0.2), "Glossy", segments=12,
+             rings=6)
     b.to_object("Grab_Ball", table, (0.2, top + 0.02, 0.4))
     return table
 
@@ -477,7 +493,7 @@ def build_plant():
     b = L.MeshBuilder()
     b.cylinder(0.2, 0.15, 0.35, (0, 0.175, 0), (0.72, 0.32, 0.18), (0.92, 0.52, 0.32), "Satin", segments=20,
                bevel=0.01)
-    b.ring(0.215, 0.18, 0.05, (0, 0.34, 0), (0.8, 0.4, 0.22), None, "Satin", segments=20)
+    b.ring(0.215, 0.18, 0.05, (0, 0.34, 0), (0.82, 0.42, 0.24), (0.96, 0.58, 0.36), "Satin", segments=20)
     b.cylinder(0.18, 0.18, 0.02, (0, 0.33, 0), (0.25, 0.15, 0.1), None, "Matte", segments=20, bevel=0.0)
     for (x, y, z, r) in ((0, 0.62, 0, 0.24), (0.12, 0.85, 0.05, 0.18), (-0.13, 0.82, -0.04, 0.17),
                          (0.02, 1.02, -0.02, 0.15), (0.15, 0.6, -0.12, 0.13), (-0.12, 0.6, 0.13, 0.13)):
@@ -510,7 +526,7 @@ def build_trash_bin():
     b = L.MeshBuilder()
     b.ring(0.17, 0.16, 0.4, (0, 0.2, 0), (0.1, 0.4, 0.25), (0.2, 0.6, 0.35), "Satin", segments=20)
     b.cylinder(0.165, 0.165, 0.012, (0, 0.006, 0), (0.1, 0.35, 0.2), None, "Satin", segments=20, bevel=0.0)
-    b.torus(0.168, 0.012, (0, 0.4, 0), (0.15, 0.5, 0.3), None, "Satin", segments=20, sides=6)
+    b.torus(0.168, 0.012, (0, 0.4, 0), (0.15, 0.5, 0.3), (0.24, 0.66, 0.4), "Satin", segments=20, sides=6)
     b.sphere((0.06, 0.05, 0.06), (0.03, 0.06, 0.02), (0.9, 0.9, 0.85), None, "Matte", segments=10, rings=5)
     return b.to_object("TrashBin")
 

@@ -23,6 +23,9 @@ extends Node
 ##   --bot-topic=TEXTE avec --bot : le sujet que le bot ecrit (test du filtre de gros mots)
 ##   --fake-chat=TEXTE pendant les exposes, un faux spectateur Twitch ecrit TEXTE (test du filtre)
 ##   --fake-chat-author=PSEUDO  son pseudo (Viewer par defaut)
+##   --fake-voice      sur cette instance, chaque joueur (soi compris) semble parler a tour
+##                     de role : teste l'indicateur de voix (liste, pastille au-dessus des
+##                     tetes) sans micro ni son
 
 var _args: Dictionary = {}
 
