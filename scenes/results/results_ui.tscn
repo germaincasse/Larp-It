@@ -3,6 +3,14 @@
 [ext_resource type="Script" path="res://scenes/results/results_ui.gd" id="1_script"]
 [ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://scenes/lobby/player_row.tscn" id="3_row"]
+[ext_resource type="PackedScene" path="res://scenes/results/avatar_dot.tscn" id="5_dot"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/circle-question-mark.svg" id="6_mystery"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/laugh.svg" id="7_laugh"]
+[ext_resource type="PackedScene" path="res://scenes/results/accusation_board.tscn" id="8_accusations"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/circle-check.svg" id="9_right"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/circle-x.svg" id="10_wrong"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/ghost.svg" id="11_escaped"]
+[ext_resource type="PackedScene" path="res://scenes/results/score_board.tscn" id="12_board"]
 
 [sub_resource type="StyleBoxFlat" id="card"]
 content_margin_left = 44.0
@@ -102,13 +110,70 @@ layout_mode = 2
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 8
+
+[node name="Badge" type="CenterContainer" parent="Center/Card/VBox/Reveal"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BadgeFrame" type="Control" parent="Center/Card/VBox/Reveal/Badge"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(156, 156)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Portrait" parent="Center/Card/VBox/Reveal/Badge/BadgeFrame" instance=ExtResource("5_dot")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+disc_color = Color(0.7, 0.4, 1, 1)
+
+[node name="Mystery" type="TextureRect" parent="Center/Card/VBox/Reveal/Badge/BadgeFrame"]
+unique_name_in_owner = true
+visible = false
+modulate = Color(1, 1, 1, 0.85)
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.22
+anchor_top = 0.22
+anchor_right = 0.78
+anchor_bottom = 0.78
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("6_mystery")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Laugh" type="TextureRect" parent="Center/Card/VBox/Reveal/Badge/BadgeFrame"]
+unique_name_in_owner = true
+visible = false
+modulate = Color(1, 0.84, 0.26, 1)
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.82
+anchor_top = -0.08
+anchor_right = 0.82
+anchor_bottom = -0.08
+offset_right = 64.0
+offset_bottom = 64.0
+mouse_filter = 2
+texture = ExtResource("7_laugh")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="LarperName" type="Label" parent="Center/Card/VBox/Reveal"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 theme_type_variation = &"GameTitle"
+theme_override_font_sizes/font_size = 84
 text = "???"
 horizontal_alignment = 1
 autowrap_mode = 3
@@ -122,43 +187,64 @@ text = "Topic"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="FindersLabel" type="Label" parent="Center/Card/VBox/Reveal"]
+[node name="Accusations" parent="Center/Card/VBox/Reveal" instance=ExtResource("8_accusations")]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+
+[node name="Tally" type="HBoxContainer" parent="Center/Card/VBox/Reveal"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 10
+
+[node name="RightIcon" type="TextureRect" parent="Center/Card/VBox/Reveal/Tally"]
+modulate = Color(0.4, 0.86, 0.55, 1)
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("9_right")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RightCount" type="Label" parent="Center/Card/VBox/Reveal/Tally"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Heading2"
-text = "Caught by"
-horizontal_alignment = 1
-autowrap_mode = 3
+text = "2"
 
-[node name="ScoreRows" type="VBoxContainer" parent="Center/Card/VBox"]
+[node name="Gap" type="Control" parent="Center/Card/VBox/Reveal/Tally"]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="WrongIcon" type="TextureRect" parent="Center/Card/VBox/Reveal/Tally"]
+modulate = Color(1, 0.45, 0.47, 1)
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("10_wrong")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WrongCount" type="Label" parent="Center/Card/VBox/Reveal/Tally"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading2"
+text = "1"
+
+[node name="Escaped" type="TextureRect" parent="Center/Card/VBox/Reveal/Tally"]
+unique_name_in_owner = true
+modulate = Color(0.76, 0.58, 1, 1)
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("11_escaped")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ScoreBoard" parent="Center/Card/VBox" instance=ExtResource("12_board")]
 unique_name_in_owner = true
 visible = false
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Score0" parent="Center/Card/VBox/ScoreRows" instance=ExtResource("3_row")]
-layout_mode = 2
-
-[node name="Score1" parent="Center/Card/VBox/ScoreRows" instance=ExtResource("3_row")]
-layout_mode = 2
-
-[node name="Score2" parent="Center/Card/VBox/ScoreRows" instance=ExtResource("3_row")]
-layout_mode = 2
-
-[node name="Score3" parent="Center/Card/VBox/ScoreRows" instance=ExtResource("3_row")]
-layout_mode = 2
-
-[node name="Score4" parent="Center/Card/VBox/ScoreRows" instance=ExtResource("3_row")]
-layout_mode = 2
-
-[node name="Score5" parent="Center/Card/VBox/ScoreRows" instance=ExtResource("3_row")]
-layout_mode = 2
-
-[node name="Score6" parent="Center/Card/VBox/ScoreRows" instance=ExtResource("3_row")]
-layout_mode = 2
-
-[node name="Score7" parent="Center/Card/VBox/ScoreRows" instance=ExtResource("3_row")]
 layout_mode = 2
 
 [node name="Footer" type="HBoxContainer" parent="Center/Card/VBox"]

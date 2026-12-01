@@ -1,109 +1,202 @@
 extends Control
-## Classement final de la partie, XP gagnee et chapeaux debloques. Les etoiles bonus
-## (BonusStars, Game.bonuses) sont revelees une par une avant le classement.
+## Fin de partie, en trois temps :
+##   0. le larpeur de chaque manche (LarperChip), et qui l'avait demasque ;
+##   1. les etoiles bonus (BonusStars, Game.bonuses), une par une ;
+##   2. les points de toute la partie par source (ScoreBoard, etoiles comprises), puis le
+##      classement et le gagnant.
+## Un clic ou une touche termine l'animation en cours, ou passe au temps suivant.
 ## Le joueur local gagne Cosmetics.PLAY_XP plus son score : Game la donne a la reception
 ## de FINAL (Game.last_reward), cet ecran ne fait que l'afficher.
 
-const STAR_ICON := preload("res://assets/icons/lucide/star.svg")
-## Temps entre deux etoiles revelees, en secondes.
+## Temps entre deux etoiles revelees, et pause apres la derniere, en secondes.
 const BONUS_DELAY := 1.6
+## Marge gardee autour de la carte quand elle doit retrecir pour tenir a l'ecran, en pixels.
+const FIT_MARGIN := 40.0
 
+enum Step { LARPERS, STARS, BOARD }
+
+var _step := -1
+var _step_tween: Tween
+var _auto: Tween
+var _bonus_lines: Array[BonusLine] = []
+
+@onready var _card: Control = $Center/Card
 @onready var _winner: Label = %WinnerLabel
-@onready var _rows: VBoxContainer = %FinalRows
+@onready var _larpers: HFlowContainer = %Larpers
+@onready var _bonus_box: VBoxContainer = %BonusBox
+@onready var _board: ScoreBoard = %FinalBoard
 @onready var _reward_caption: Label = %RewardCaption
 @onready var _reward_name: Label = %RewardName
 @onready var _reward_hint: Label = %RewardHint
 @onready var _wait: Label = %FinalWait
 @onready var _lobby: Button = %LobbyButton
 
-## Change a chaque passage en FINAL : une revelation en cours s'arrete si la phase change.
-var _reveal_token := 0
-var _bonus_box: VBoxContainer
-
 
 func _ready() -> void:
-	_bonus_box = VBoxContainer.new()
-	_bonus_box.add_theme_constant_override("separation", 18)
-	_rows.add_sibling(_bonus_box)
 	Game.phase_changed.connect(_on_phase_changed)
 	_lobby.pressed.connect(Game.host_continue)
+	_board.finished.connect(_crown_winner)
 	_on_phase_changed(Game.phase)
 
 
+func _process(_delta: float) -> void:
+	if not is_visible_in_tree():
+		return
+	# 8 joueurs, plusieurs manches et la recompense : plus haut que l'ecran, on reduit la carte.
+	var fit := minf(1.0, (size.y - FIT_MARGIN) / maxf(_card.size.y, 1.0))
+	_card.pivot_offset = _card.size / 2.0
+	_card.scale = Vector2(fit, fit)
+
+
+func _input(event: InputEvent) -> void:
+	if Game.phase != Game.Phase.FINAL or _step < 0 or not is_visible_in_tree():
+		return
+	if ScoreBoard.is_skip_input(event, [_lobby]):
+		_skip()
+
+
 func _on_phase_changed(phase: Game.Phase) -> void:
-	_reveal_token += 1
+	for tween: Tween in [_step_tween, _auto]:
+		if tween != null:
+			tween.kill()
+	_board.stop()
+	_step = -1
 	if phase != Game.Phase.FINAL:
 		return
 	var order := Game.ranking()
 	if order.is_empty():
 		return
-	var rows := _rows.get_children()
-	for i in rows.size():
-		var row := rows[i] as PlayerRow
-		if i < order.size():
-			row.set_player(order[i], _ordinal(i + 1), str(Game.score_of(order[i])))
-		else:
-			row.visible = false
 	_lobby.visible = Net.is_host()
 	_wait.text = "" if Net.is_host() else "Waiting for the host"
 	_show_reward(Game.last_reward)
-	_reveal_bonuses(order)
+	_fill_larpers()
+	_fill_bonuses()
+	_fill_board()
+	_go(Step.LARPERS)
 
 
-## Etoiles bonus une par une a la place du classement, puis le classement (qui les compte).
-func _reveal_bonuses(order: Array[int]) -> void:
-	var token := _reveal_token
-	for child in _bonus_box.get_children():
-		child.queue_free()
-	_bonus_box.visible = not Game.bonuses.is_empty()
-	_rows.visible = Game.bonuses.is_empty()
-	if not Game.bonuses.is_empty():
-		_winner.text = tr("Bonus stars")
-		_winner.remove_theme_color_override("font_color")
-		for bonus: Dictionary in Game.bonuses:
-			await get_tree().create_timer(BONUS_DELAY).timeout
-			if token != _reveal_token:
-				return
-			_bonus_box.add_child(_bonus_line(bonus))
-			Sfx.play("notify")
-		await get_tree().create_timer(BONUS_DELAY * 2.0).timeout
-		if token != _reveal_token:
-			return
-		_bonus_box.hide()
-		_rows.show()
+func _go(step: Step) -> void:
+	_step = -1
+	_finish_step()
+	if _auto != null:
+		_auto.kill()
+	if step == Step.STARS and _bonus_lines.is_empty():
+		step = Step.BOARD
+	_step = step
+	_bonus_box.visible = step == Step.STARS
+	_board.visible = step == Step.BOARD
+	_winner.remove_theme_color_override("font_color")
+	match step:
+		Step.LARPERS:
+			_winner.text = tr("Larpers")
+			_play_larpers()
+		Step.STARS:
+			_winner.text = tr("Bonus stars")
+			_play_bonuses()
+		Step.BOARD:
+			_winner.text = tr("Scores")
+			_board.play()
+
+
+func _skip() -> void:
+	if _is_animating():
+		_finish_step()
+	elif _step < Step.BOARD:
+		_go((_step + 1) as Step)
+
+
+func _is_animating() -> bool:
+	if _step == Step.BOARD:
+		return _board.is_playing()
+	return _step_tween != null and _step_tween.is_running()
+
+
+## Etat final du temps en cours, sans attendre. Les etoiles restantes s'affichent d'un coup.
+func _finish_step() -> void:
+	if _step_tween != null and _step_tween.is_running():
+		_step_tween.kill()
+	for chip: Node in _larpers.get_children():
+		if (chip as Control).visible:
+			(chip as LarperChip).show_now()
+	for line in _bonus_lines:
+		line.visible = true
+	_board.skip()
+
+
+## Les cartes des larpeurs arrivent en cascade, puis on passe aux etoiles.
+func _play_larpers() -> void:
+	_step_tween = create_tween()
+	var delay := 0.0
+	for chip: Node in _larpers.get_children():
+		if (chip as Control).visible:
+			(chip as LarperChip).play_in(_step_tween, delay)
+			delay += 0.35
+	if delay > 0.0:
+		Sfx.play("reveal_sting", -6.0)
+	else:
+		_step_tween.tween_interval(0.01)
+	_auto = create_tween()
+	_auto.tween_interval(delay + 2.2)
+	_auto.tween_callback(_go.bind(Step.STARS))
+
+
+## Une etoile toutes les BONUS_DELAY secondes, puis le tableau.
+func _play_bonuses() -> void:
+	for line in _bonus_lines:
+		line.visible = false
+	_step_tween = create_tween()
+	for line in _bonus_lines:
+		_step_tween.tween_interval(BONUS_DELAY)
+		_step_tween.tween_callback(func() -> void:
+			line.visible = true
+			ScoreRow.pop(line, 1.08)
+			Sfx.play("notify"))
+	_auto = create_tween()
+	_auto.tween_interval(BONUS_DELAY * (_bonus_lines.size() + 2))
+	_auto.tween_callback(_go.bind(Step.BOARD))
+
+
+## Le tableau est fini (ou passe) : le gagnant.
+func _crown_winner() -> void:
+	var order := Game.ranking()
+	if _step != Step.BOARD or order.is_empty():
+		return
 	_winner.text = tr("%s wins!") % Net.player_name(order[0])
 	_winner.add_theme_color_override("font_color", Net.player_color(order[0]))
+	ScoreRow.pop(_winner, 1.2)
 	Sfx.play("win_fanfare")
 
 
-## Une etoile : icone, nom et points, puis ce qui l'a value et ses gagnants.
-func _bonus_line(bonus: Dictionary) -> Control:
-	var def := BonusStars.find(str(bonus["id"]))
-	var names: PackedStringArray = []
-	for id: int in bonus["winners"]:
-		names.append(Net.player_name(id))
-	var line := HBoxContainer.new()
-	line.add_theme_constant_override("separation", 18)
-	var icon := TextureRect.new()
-	icon.texture = STAR_ICON
-	icon.modulate = Color(0.9, 0.62, 0.05)
-	icon.custom_minimum_size = Vector2(56, 56)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	line.add_child(icon)
-	var text := VBoxContainer.new()
-	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	line.add_child(text)
-	var title := Label.new()
-	title.theme_type_variation = &"Heading2"
-	title.text = "%s  +%d" % [tr(def.get("name", "")), BonusStars.POINTS]
-	text.add_child(title)
-	var detail := Label.new()
-	detail.text = "%s  ·  %s" % [tr(def.get("text", "")), ", ".join(names)]
-	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.add_child(detail)
-	return line
+func _fill_larpers() -> void:
+	var history := Game.larper_history
+	var chips := _larpers.get_children()
+	for i in chips.size():
+		var chip := chips[i] as LarperChip
+		if i < history.size() and history[i] is Dictionary:
+			chip.setup(i + 1, history.size(), history[i])
+		else:
+			chip.visible = false
+	_larpers.visible = not history.is_empty()
+
+
+func _fill_bonuses() -> void:
+	_bonus_lines.clear()
+	var lines := _bonus_box.get_children()
+	for i in lines.size():
+		var line := lines[i] as BonusLine
+		if i < Game.bonuses.size():
+			line.setup(Game.bonuses[i])
+			_bonus_lines.append(line)
+		else:
+			line.visible = false
+
+
+## Toute la partie : lignes dans l'ordre des joueurs, reclassees a la fin du devoilement.
+func _fill_board() -> void:
+	var entries: Array = []
+	for id in Net.player_ids():
+		entries.append({"id": id, "start": 0, "parts": Game.game_parts.get(id, {})})
+	_board.setup(entries, 1, _ordinal)
 
 
 ## "1st", "2nd", "3rd", "4th"... (en francais par la traduction : "1er", "2e"...).

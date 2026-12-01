@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/results/bonus_line.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/star.svg" id="2_star"]
+
+[node name="BonusLine" type="HBoxContainer"]
+offset_right = 1000.0
+offset_bottom = 70.0
+theme_override_constants/separation = 18
+script = ExtResource("1_script")
+
+[node name="Icon" type="TextureRect" parent="."]
+modulate = Color(0.9, 0.62, 0.05, 1)
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_star")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="VBoxContainer" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading2"
+text = "Crowd Favorite  +50"
+
+[node name="Detail" type="Label" parent="Text"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Most 1st-place votes  ·  Player"
+autowrap_mode = 3

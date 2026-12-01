@@ -99,6 +99,10 @@ const MAX_TOPIC_LENGTH := 60
 const SEAT_TIME := 3.0
 ## Compte a rebours affiche a tous quand l'hote lance la partie, en secondes.
 const START_COUNTDOWN := 5.0
+## Sources de points, dans l'ordre ou les ecrans de resultats les devoilent (results["parts"],
+## game_parts) : classement des votants, secondes d'expose sans buzz, defis de la roue,
+## larpeur demasque, joueurs dupes et bonus du larpeur, etoiles bonus de fin de partie.
+const SCORE_PARTS: Array[String] = ["votes", "airtime", "wheel", "caught", "fooled", "escaped", "stars"]
 
 ## Reglages de la partie (copie locale, l'hote envoie les valeurs utiles aux clients).
 var rules: GameRules
@@ -140,6 +144,12 @@ var content_lang := "en"
 var results: Dictionary = {}
 ## Etoiles bonus de fin de partie (BonusStars), recues avec FINAL : [{ "id", "winners" }].
 var bonuses: Array = []
+## Recu avec FINAL : points de toute la partie par source, id -> { SCORE_PARTS -> points }.
+## Les etoiles bonus y sont deja ("stars").
+var game_parts: Dictionary = {}
+## Recu avec FINAL : une entree par manche, { "larper", "subject", "suspect_votes" }
+## (suspect_votes : id du votant -> id du joueur qu'il a designe, 0 s'il n'a designe personne).
+var larper_history: Array = []
 ## XP du joueur local pour la partie qui vient de finir, donnee a la reception de FINAL
 ## (voir _reward_local_player) : { "gained", "level_before", "unlocked" }, vide avant.
 var last_reward: Dictionary = {}
@@ -220,6 +230,9 @@ var _host_profanity_filter := true  ## (client) rules.profanity_filter de l'hote
 var _host_lobby_public := false  ## (client) salon ouvert au matchmaking, recu par _rpc_config
 ## (hote) identifiant de la partie en cours, tire au lancement et envoye avec FINAL.
 var _game_id := 0
+## (hote) cumul de la partie, envoye avec FINAL (voir game_parts et larper_history).
+var _game_parts: Dictionary = {}
+var _larper_history: Array = []
 ## Derniere partie dont le joueur local a recu l'XP : une seule fois par partie.
 var _rewarded_game_id := 0
 var _mp3_upload := 0  ## numero de l'envoi de MP3 en cours (send_speaker_mp3) : un nouveau son l'interrompt
@@ -383,6 +396,8 @@ func start_game() -> void:
 	_stats = {}
 	_talk_stats = {}
 	_achievements_sent = {}
+	_game_parts = {}
+	_larper_history = []
 	_game_id = randi_range(1, 0x7FFFFFFF)
 	SteamService.set_lobby_joinable(false)
 	_begin_round(0)
@@ -1064,6 +1079,8 @@ func _finish_vote() -> void:
 	if survived:
 		larper_points += rules.larper_survive_bonus
 		_grant_achievement(_larper_id, AchievementsScript.MASTER_LARPER)
+	# Detail par source pour les ecrans de resultats (SCORE_PARTS), avant d'ajouter le reste.
+	var vote_points := talk_points.duplicate()
 	# Buzzers : ce que chaque orateur a tenu sans se faire buzzer, en plus du vote.
 	for id: int in _buzz_points:
 		if talk_points.has(id):
@@ -1078,6 +1095,7 @@ func _finish_vote() -> void:
 		talk_points[id] = int(talk_points[id]) * multiplier
 	larper_points *= multiplier
 	var found_points := rules.found_larper_points * multiplier
+	var parts := {}
 	for id: int in gains:
 		gains[id] = int(talk_points[id])
 		if id in finders:
@@ -1085,9 +1103,25 @@ func _finish_vote() -> void:
 		if id == _larper_id:
 			gains[id] += larper_points
 		scores[id] = score_of(id) + int(gains[id])
+		# Meme calcul que gains, source par source : la somme des parts vaut gains[id].
+		var part := {
+			"votes": int(vote_points[id]) * multiplier,
+			"airtime": roundi(float(_buzz_points.get(id, 0.0))) * multiplier,
+			"wheel": int(_challenge_points.get(id, 0)) * multiplier,
+			"caught": found_points if id in finders else 0,
+			"fooled": fooled * rules.larper_fooled_points * multiplier if id == _larper_id else 0,
+			"escaped": rules.larper_survive_bonus * multiplier if id == _larper_id and survived else 0,
+		}
+		parts[id] = part
+		var total: Dictionary = _game_parts.get(id, {})
+		for key: String in part:
+			total[key] = int(total.get(key, 0)) + int(part[key])
+		_game_parts[id] = total
 	var subjects := {}
 	for id: int in _assignments:
 		subjects[id] = str(_assignments[id]["name"])
+	_larper_history.append({"larper": _larper_id, "subject": str(subjects.get(_larper_id, "")),
+		"suspect_votes": suspect_votes.duplicate()})
 	_set_phase(Phase.RESULTS, rules.results_time, {
 		"results": {
 			"larper": _larper_id,
@@ -1101,6 +1135,8 @@ func _finish_vote() -> void:
 			"larper_points": larper_points,
 			"found_points": found_points,
 			"gains": gains,
+			"parts": parts,
+			"multiplier": multiplier,
 		},
 		"scores": scores,
 	})
@@ -1115,8 +1151,12 @@ func _after_results() -> void:
 		for bonus: Dictionary in awarded:
 			for id: int in bonus["winners"]:
 				scores[id] = score_of(id) + BonusStars.POINTS
+				var total: Dictionary = _game_parts.get(id, {})
+				total["stars"] = int(total.get("stars", 0)) + BonusStars.POINTS
+				_game_parts[id] = total
 		_grant_final_achievements()
-		_set_phase(Phase.FINAL, 0.0, {"scores": scores, "bonuses": awarded, "game": _game_id})
+		_set_phase(Phase.FINAL, 0.0, {"scores": scores, "bonuses": awarded, "game": _game_id,
+			"parts": _game_parts, "larpers": _larper_history})
 
 
 func _return_to_lobby() -> void:
@@ -1262,6 +1302,11 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 		Phase.FINAL:
 			scores = data["scores"]
 			bonuses = data.get("bonuses", [])
+			game_parts = data.get("parts", {})
+			larper_history = data.get("larpers", [])
+			for entry: Variant in larper_history:
+				if entry is Dictionary:
+					entry["subject"] = clean_text(str(entry.get("subject", "")))
 			_reward_local_player(int(data.get("game", 0)))
 		Phase.LOBBY:
 			_reset_round_state()

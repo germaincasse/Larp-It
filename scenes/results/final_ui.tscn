@@ -2,7 +2,9 @@
 
 [ext_resource type="Script" path="res://scenes/results/final_ui.gd" id="1_script"]
 [ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="2_theme"]
-[ext_resource type="PackedScene" path="res://scenes/lobby/player_row.tscn" id="3_row"]
+[ext_resource type="PackedScene" path="res://scenes/results/score_board.tscn" id="3_board"]
+[ext_resource type="PackedScene" path="res://scenes/results/larper_chip.tscn" id="4_chip"]
+[ext_resource type="PackedScene" path="res://scenes/results/bonus_line.tscn" id="5_bonus"]
 
 [sub_resource type="StyleBoxFlat" id="card"]
 content_margin_left = 44.0
@@ -52,7 +54,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Card" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(1170, 0)
+custom_minimum_size = Vector2(1380, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("card")
 
@@ -78,33 +80,60 @@ text = "Congrats"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="FinalRows" type="VBoxContainer" parent="Center/Card/VBox"]
+[node name="Larpers" type="HFlowContainer" parent="Center/Card/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 10
+alignment = 1
 
-[node name="Final0" parent="Center/Card/VBox/FinalRows" instance=ExtResource("3_row")]
+[node name="Larper0" parent="Center/Card/VBox/Larpers" instance=ExtResource("4_chip")]
 layout_mode = 2
 
-[node name="Final1" parent="Center/Card/VBox/FinalRows" instance=ExtResource("3_row")]
+[node name="Larper1" parent="Center/Card/VBox/Larpers" instance=ExtResource("4_chip")]
 layout_mode = 2
 
-[node name="Final2" parent="Center/Card/VBox/FinalRows" instance=ExtResource("3_row")]
+[node name="Larper2" parent="Center/Card/VBox/Larpers" instance=ExtResource("4_chip")]
 layout_mode = 2
 
-[node name="Final3" parent="Center/Card/VBox/FinalRows" instance=ExtResource("3_row")]
+[node name="Larper3" parent="Center/Card/VBox/Larpers" instance=ExtResource("4_chip")]
 layout_mode = 2
 
-[node name="Final4" parent="Center/Card/VBox/FinalRows" instance=ExtResource("3_row")]
+[node name="Larper4" parent="Center/Card/VBox/Larpers" instance=ExtResource("4_chip")]
 layout_mode = 2
 
-[node name="Final5" parent="Center/Card/VBox/FinalRows" instance=ExtResource("3_row")]
+[node name="Larper5" parent="Center/Card/VBox/Larpers" instance=ExtResource("4_chip")]
 layout_mode = 2
 
-[node name="Final6" parent="Center/Card/VBox/FinalRows" instance=ExtResource("3_row")]
+[node name="Larper6" parent="Center/Card/VBox/Larpers" instance=ExtResource("4_chip")]
 layout_mode = 2
 
-[node name="Final7" parent="Center/Card/VBox/FinalRows" instance=ExtResource("3_row")]
+[node name="Larper7" parent="Center/Card/VBox/Larpers" instance=ExtResource("4_chip")]
+layout_mode = 2
+
+[node name="Larper8" parent="Center/Card/VBox/Larpers" instance=ExtResource("4_chip")]
+layout_mode = 2
+
+[node name="Larper9" parent="Center/Card/VBox/Larpers" instance=ExtResource("4_chip")]
+layout_mode = 2
+
+[node name="BonusBox" type="VBoxContainer" parent="Center/Card/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Bonus0" parent="Center/Card/VBox/BonusBox" instance=ExtResource("5_bonus")]
+layout_mode = 2
+
+[node name="Bonus1" parent="Center/Card/VBox/BonusBox" instance=ExtResource("5_bonus")]
+layout_mode = 2
+
+[node name="Bonus2" parent="Center/Card/VBox/BonusBox" instance=ExtResource("5_bonus")]
+layout_mode = 2
+
+[node name="FinalBoard" parent="Center/Card/VBox" instance=ExtResource("3_board")]
+unique_name_in_owner = true
 layout_mode = 2
 
 [node name="RewardPanel" type="PanelContainer" parent="Center/Card/VBox"]

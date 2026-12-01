@@ -1,26 +1,46 @@
 extends Control
-## Revelation de fin de manche, en trois temps :
-##   1. les exposes preferes du public, avec les points gagnes ;
-##   2. roulement de tambour, puis le nom du larpeur et qui l'a demasque ;
-##   3. le classement general.
-## L'hote peut passer a la suite avec "Continuer", sinon ca avance tout seul.
+## Revelation de fin de manche, en quatre temps :
+##   0. les exposes preferes du public, avec les points du vote ;
+##   1. roulement de tambour, portrait mystere ;
+##   2. le larpeur (portrait, nom, sujet), puis qui l'a accuse (AccusationBoard) : il rit
+##      des mauvaises accusations, tremble a chaque bonne ;
+##   3. les points de la manche, source par source (ScoreBoard), puis le classement.
+## Un clic ou une touche termine l'animation en cours, ou passe au temps suivant.
+## L'hote peut passer a la manche suivante avec "Continuer", sinon ca avance tout seul.
 
 ## Duree de chaque temps quand la phase dure au moins `full_pace_time` secondes.
-@export var talks_time: float = 7.0
-@export var drumroll_time: float = 3.0
-@export var reveal_time: float = 7.0
+@export var talks_time: float = 6.0
+@export var drumroll_time: float = 2.6
+@export var reveal_time: float = 9.0
 ## En dessous de cette duree de phase, la revelation est acceleree d'autant.
 @export var full_pace_time: float = 40.0
 
-var _sequence: Tween
+enum Step { TALKS, DRUMROLL, REVEAL, SCORES }
 
+var _step := -1
+## 1 a duree normale, moins quand la phase est courte (--fast, reglage results_time).
+var _pace := 1.0
+var _auto: Tween  ## passage automatique au temps suivant
+var _step_tween: Tween  ## animation propre au temps en cours (hors tableaux)
+var _wobble: Tween  ## portrait mystere qui tremble pendant le roulement de tambour
+var _laughed := false
+
+@onready var _card: Control = $Center/Card
 @onready var _title: Label = %ResultsTitle
 @onready var _talk_rows: VBoxContainer = %TalkRows
 @onready var _reveal: VBoxContainer = %Reveal
+@onready var _badge: Control = %BadgeFrame
+@onready var _portrait: AvatarDot = %Portrait
+@onready var _mystery: TextureRect = %Mystery
+@onready var _laugh: TextureRect = %Laugh
 @onready var _larper_name: Label = %LarperName
 @onready var _larper_subject: Label = %LarperSubject
-@onready var _finders: Label = %FindersLabel
-@onready var _score_rows: VBoxContainer = %ScoreRows
+@onready var _accusations: AccusationBoard = %Accusations
+@onready var _tally: Control = %Tally
+@onready var _right_count: Label = %RightCount
+@onready var _wrong_count: Label = %WrongCount
+@onready var _escaped: Control = %Escaped
+@onready var _board: ScoreBoard = %ScoreBoard
 @onready var _countdown: Label = %ResultsCountdown
 @onready var _continue: Button = %ContinueButton
 
@@ -28,62 +48,219 @@ var _sequence: Tween
 func _ready() -> void:
 	Game.phase_changed.connect(_on_phase_changed)
 	_continue.pressed.connect(Game.host_continue)
+	_accusations.verdict_shown.connect(_on_verdict_shown)
+	_accusations.finished.connect(_show_tally.bind(true))
 	_on_phase_changed(Game.phase)
 
 
 func _process(_delta: float) -> void:
-	if Game.phase == Game.Phase.RESULTS:
-		_countdown.text = "%d s" % ceili(Game.time_left)
+	if Game.phase != Game.Phase.RESULTS:
+		return
+	_countdown.text = "%d s" % ceili(Game.time_left)
+	# Petit ecran ou huit accusations : la carte retrecit pour tenir, marge comprise.
+	var fit := minf(1.0, (size.y - 40.0) / maxf(_card.size.y, 1.0))
+	_card.pivot_offset = _card.size / 2.0
+	_card.scale = Vector2(fit, fit)
+
+
+## Clic ou touche : finit l'animation en cours, sinon passe au temps suivant.
+func _input(event: InputEvent) -> void:
+	if Game.phase != Game.Phase.RESULTS or _step < 0 or not is_visible_in_tree():
+		return
+	if ScoreBoard.is_skip_input(event, [_continue]):
+		_skip()
 
 
 func _on_phase_changed(phase: Game.Phase) -> void:
-	if _sequence != null:
-		_sequence.kill()
+	_stop_all()
+	_step = -1
 	if phase != Game.Phase.RESULTS or Game.results.is_empty():
 		return
 	_continue.visible = Net.is_host()
+	_laughed = false
 	_fill_talks()
 	_fill_reveal()
 	_fill_scores()
-	_show_step(0)
-	var pace := clampf(Game.time_left / full_pace_time, 0.2, 1.0)
-	_sequence = create_tween()
-	_sequence.tween_interval(talks_time * pace)
-	_sequence.tween_callback(_show_step.bind(1))
-	_sequence.tween_interval(drumroll_time * pace)
-	_sequence.tween_callback(_show_step.bind(2))
-	_sequence.tween_interval(reveal_time * pace)
-	_sequence.tween_callback(_show_step.bind(3))
+	_pace = clampf(Game.time_left / full_pace_time, 0.2, 1.0)
+	_go(Step.TALKS)
 
 
-## 0 : exposes, 1 : suspense, 2 : larpeur revele, 3 : classement.
-func _show_step(step: int) -> void:
-	_talk_rows.visible = step == 0
-	_reveal.visible = step == 1 or step == 2
-	_score_rows.visible = step == 3
-	_larper_name.visible = step == 2
-	_larper_subject.visible = step == 2
-	_finders.visible = step == 2
+## Vitesse des animations : une fin de manche raccourcie les accelere, sans exces.
+func _speed() -> float:
+	return 1.0 / maxf(_pace, 0.4)
+
+
+func _go(step: Step) -> void:
+	_step = -1  # les tableaux finis de force ne relancent rien de l'ancien temps (_show_tally)
+	_finish_step()
+	if _auto != null:
+		_auto.kill()
+	_step = step
+	_show_step(step)
+	var durations := [talks_time, drumroll_time, reveal_time]
+	if step < Step.SCORES:
+		_auto = create_tween()
+		_auto.tween_interval(float(durations[step]) * _pace)
+		_auto.tween_callback(_go.bind(step + 1))
+
+
+func _skip() -> void:
+	if _is_animating():
+		_finish_step()
+	elif _step < Step.SCORES:
+		_go((_step + 1) as Step)
+
+
+func _is_animating() -> bool:
+	match _step:
+		Step.REVEAL:
+			return (_step_tween != null and _step_tween.is_running()) or _accusations.is_playing()
+		Step.SCORES:
+			return _board.is_playing()
+	return _step_tween != null and _step_tween.is_running()
+
+
+## Etat final du temps en cours, sans son ni animation.
+func _finish_step() -> void:
+	if _step_tween != null and _step_tween.is_running():
+		_step_tween.custom_step(60.0)  # rattrape la fin : etats finaux et lancement des tableaux
+		_step_tween.kill()
+	_accusations.skip()
+	_board.skip()
+	_badge.scale = Vector2.ONE
+	_portrait.rotation = 0.0
+
+
+func _stop_all() -> void:
+	for tween: Tween in [_auto, _step_tween, _wobble]:
+		if tween != null:
+			tween.kill()
+	_accusations.stop()
+	_board.stop()
+
+
+## 0 : exposes, 1 : suspense, 2 : larpeur revele, 3 : points.
+func _show_step(step: Step) -> void:
+	_talk_rows.visible = step == Step.TALKS
+	_reveal.visible = step == Step.DRUMROLL or step == Step.REVEAL
+	_board.visible = step == Step.SCORES
+	var revealed := step == Step.REVEAL
+	_larper_name.visible = revealed
+	_larper_subject.visible = revealed
+	_accusations.visible = revealed
+	_tally.visible = false
+	_laugh.visible = false
+	_mystery.visible = step == Step.DRUMROLL
+	if _wobble != null:
+		_wobble.kill()
+	_badge.pivot_offset = _badge.custom_minimum_size / 2.0
+	_badge.rotation = 0.0
 	match step:
-		0:
+		Step.TALKS:
 			_title.text = "Best talks"
-		1:
+			_cascade(_talk_rows.get_children())
+		Step.DRUMROLL:
 			_title.text = "The larper was..."
 			Sfx.play("drumroll")
-		2:
-			Sfx.play("reveal_sting")
-		3:
+			_portrait.set_unknown()
+			# Le portrait mystere tremble de plus en plus vite pendant le roulement.
+			_wobble = _badge.create_tween().set_loops(0)
+			_wobble.tween_property(_badge, "rotation", 0.07, 0.07)
+			_wobble.tween_property(_badge, "rotation", -0.07, 0.14)
+			_wobble.tween_property(_badge, "rotation", 0.0, 0.07)
+		Step.REVEAL:
+			_title.text = "The larper was..."
+			_reveal_larper()
+		Step.SCORES:
 			_title.text = "Scores"
-			Sfx.play("score_tick")
+			_board.play(_speed())
+
+
+## Lignes qui apparaissent l'une apres l'autre.
+func _cascade(nodes: Array) -> void:
+	_step_tween = create_tween().set_parallel(true)
+	_step_tween.set_speed_scale(_speed())
+	var shown := 0
+	for node: Node in nodes:
+		var control := node as Control
+		if control == null or not control.visible:
+			continue
+		control.modulate.a = 0.0
+		_step_tween.tween_property(control, "modulate:a", 1.0, 0.25).set_delay(shown * 0.08)
+		shown += 1
+	if shown == 0:
+		_step_tween.kill()
+
+
+## Portrait qui jaillit, nom et sujet, puis la cascade des accusations.
+func _reveal_larper() -> void:
+	Sfx.play("reveal_sting")
+	var larper := int(Game.results.get("larper", 0))
+	_portrait.set_player(larper)
+	_accusations.conceal()
+	_badge.scale = Vector2.ONE * 0.2
+	_step_tween = create_tween()
+	_step_tween.set_speed_scale(_speed())
+	_step_tween.tween_property(_badge, "scale", Vector2.ONE, 0.7) \
+		.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	for label: Label in [_larper_name, _larper_subject]:
+		label.modulate.a = 0.0
+		_step_tween.parallel().tween_property(label, "modulate:a", 1.0, 0.35).set_delay(0.15)
+	_step_tween.tween_interval(0.3)
+	_step_tween.tween_callback(_accusations.play.bind(_speed()))
+
+
+## Le larpeur reagit a chaque verdict : il rit d'une mauvaise accusation, tremble a une bonne.
+func _on_verdict_shown(verdict: AvatarDot.Mark) -> void:
+	if verdict == AvatarDot.Mark.UNKNOWN:
+		return
+	_portrait.pivot_offset = _portrait.size / 2.0
+	var tween := _portrait.create_tween().set_trans(Tween.TRANS_SINE)
+	match verdict:
+		AvatarDot.Mark.WRONG:
+			# Rire : un seul eclat sonore par manche (le son dure plus de deux secondes).
+			Sfx.play("laugh" if not _laughed else "captcha_fail", -6.0 if not _laughed else -12.0)
+			_laughed = true
+			_laugh.visible = true
+			_laugh.pivot_offset = _laugh.size / 2.0
+			var bubble := _laugh.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			bubble.tween_property(_laugh, "scale", Vector2.ONE, 0.3).from(Vector2.ONE * 0.3)
+			tween.tween_property(_portrait, "rotation", 0.22, 0.08)
+			tween.tween_property(_portrait, "rotation", -0.16, 0.12)
+			tween.tween_property(_portrait, "rotation", 0.08, 0.1)
+			tween.tween_property(_portrait, "rotation", 0.0, 0.1)
+		AvatarDot.Mark.RIGHT:
+			Sfx.play("captcha_ok", -10.0)
+			for offset: float in [-0.06, 0.06, -0.04, 0.0]:
+				tween.tween_property(_portrait, "rotation", offset, 0.05)
+
+
+func _show_tally(animate: bool) -> void:
+	if _step != Step.REVEAL:
+		return
+	_right_count.text = str(_accusations.count(AvatarDot.Mark.RIGHT))
+	_wrong_count.text = str(_accusations.count(AvatarDot.Mark.WRONG))
+	_escaped.visible = bool(Game.results.get("survived", false))
+	_tally.visible = true
+	if animate:
+		ScoreRow.pop(_tally, 1.3)
+		Sfx.play("popup", -10.0)
 
 
 func _fill_talks() -> void:
-	var points: Dictionary = Game.results.get("talk_points", {})
+	var parts: Dictionary = Game.results.get("parts", {})
 	var subjects: Dictionary = Game.results.get("subjects", {})
-	var ids := Net.player_ids().filter(func(id: int) -> bool: return points.has(id))
-	ids.sort_custom(func(a: int, b: int) -> bool: return int(points[a]) > int(points[b]))
-	_fill_rows(_talk_rows, ids, func(id: int) -> Array:
-		return [str(subjects.get(id, "")), "+%d" % int(points[id])])
+	var ids := Net.player_ids().filter(func(id: int) -> bool: return parts.has(id))
+	# Le classement du public : les points du vote seuls (le reste vient au tableau des scores).
+	var votes := func(id: int) -> int: return int((parts[id] as Dictionary).get("votes", 0))
+	ids.sort_custom(func(a: int, b: int) -> bool: return votes.call(a) > votes.call(b))
+	var rows := _talk_rows.get_children()
+	for i in rows.size():
+		var row := rows[i] as PlayerRow
+		if i < ids.size():
+			row.set_player(ids[i], str(subjects.get(ids[i], "")), "+%d" % int(votes.call(ids[i])))
+		else:
+			row.visible = false
 
 
 func _fill_reveal() -> void:
@@ -92,28 +269,17 @@ func _fill_reveal() -> void:
 	_larper_name.text = Net.player_name(larper)
 	_larper_name.add_theme_color_override("font_color", Net.player_color(larper))
 	_larper_subject.text = str(subjects.get(larper, ""))
-	var names: PackedStringArray = []
-	for finder: int in Game.results.get("finders", []):
-		names.append(Net.player_name(finder))
-	if names.is_empty():
-		_finders.text = "Nobody caught the larper"
-	else:
-		_finders.text = tr("Caught by %s") % ", ".join(names)
+	_accusations.setup(larper, Game.results.get("suspect_votes", {}))
 
 
+## Lignes dans l'ordre du classement d'avant la manche : le reclassement final se voit.
 func _fill_scores() -> void:
+	var parts: Dictionary = Game.results.get("parts", {})
 	var gains: Dictionary = Game.results.get("gains", {})
-	_fill_rows(_score_rows, Game.ranking(), func(id: int) -> Array:
-		return ["+%d" % int(gains.get(id, 0)), str(Game.score_of(id))])
-
-
-## Remplit des PlayerRow deja presentes dans la scene. `describe` renvoie [mention, valeur].
-func _fill_rows(container: VBoxContainer, ids: Array[int], describe: Callable) -> void:
-	var rows := container.get_children()
-	for i in rows.size():
-		var row := rows[i] as PlayerRow
-		if i < ids.size():
-			var texts: Array = describe.call(ids[i])
-			row.set_player(ids[i], str(texts[0]), str(texts[1]))
-		else:
-			row.visible = false
+	var ids := Net.player_ids()
+	var before := func(id: int) -> int: return Game.score_of(id) - int(gains.get(id, 0))
+	ids.sort_custom(func(a: int, b: int) -> bool: return before.call(a) > before.call(b))
+	var entries: Array = []
+	for id in ids:
+		entries.append({"id": id, "start": before.call(id), "parts": parts.get(id, {})})
+	_board.setup(entries, int(Game.results.get("multiplier", 1)))
