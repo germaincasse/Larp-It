@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scenes/desktop/os_window.gd" id="1_script"]
 [ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="2_theme"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/minus.svg" id="3_minimize"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/square.svg" id="4_maximize"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/x.svg" id="5_close"]
 
 [node name="OsWindow" type="PanelContainer"]
@@ -53,17 +52,6 @@ tooltip_text = "Minimize"
 focus_mode = 0
 theme_type_variation = &"OsTitleButton"
 icon = ExtResource("3_minimize")
-icon_alignment = 1
-expand_icon = true
-
-[node name="MaximizeButton" type="Button" parent="VBox/TitleBar/HBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(42, 34)
-layout_mode = 2
-tooltip_text = "Maximize"
-focus_mode = 0
-theme_type_variation = &"OsTitleButton"
-icon = ExtResource("4_maximize")
 icon_alignment = 1
 expand_icon = true
 

@@ -3,6 +3,8 @@ extends CanvasLayer
 ## Place avant Screen dans main.tscn : il recoit Echap apres les ecrans (console de hack,
 ## liberation de la souris), qui passent donc en premier.
 
+const QUIT_ICON := preload("res://assets/icons/lucide/power.svg")
+
 @onready var _settings_window: SettingsWindow = %SettingsWindow
 
 
@@ -12,12 +14,15 @@ func _ready() -> void:
 	%SettingsButton.pressed.connect(func() -> void:
 		Sfx.play("ui_click")
 		_settings_window.open())
+	# Quitter la partie ou le jeu se confirme (ConfirmDialog) : un clic de trop coupe la partie.
 	%LeaveButton.pressed.connect(func() -> void:
-		_close()
-		Net.leave())
+		ConfirmDialog.ask(self, tr("Leave the game?"), tr("Leave"), func() -> void:
+			_close()
+			Net.leave()))
 	%QuitButton.pressed.connect(func() -> void:
-		Net.leave()
-		get_tree().quit())
+		ConfirmDialog.ask(self, tr("Quit the game?"), tr("Quit"), func() -> void:
+			Net.leave()
+			get_tree().quit(), QUIT_ICON))
 	Net.session_ended.connect(func(_reason: String) -> void: _close())
 
 

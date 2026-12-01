@@ -58,10 +58,6 @@ var _page_url := ""
 @onready var _start_menu_name: Label = %StartMenuName
 @onready var _start_leave: Button = %StartLeaveButton
 @onready var _start_close: Button = %StartCloseButton
-@onready var _start_stand: Button = %StartStandButton
-
-## Bouton "Se lever" du menu Demarrer : la scene du CDI fait quitter le poste au joueur.
-signal stand_up_requested
 
 
 func _ready() -> void:
@@ -81,11 +77,9 @@ func _ready() -> void:
 		Sfx.play("ui_click")
 		_start_menu.visible = not _start_menu.visible)
 	_start_close.pressed.connect(_start_menu.hide)
-	_start_leave.pressed.connect(Net.leave)
-	_start_stand.pressed.connect(func() -> void:
-		Sfx.play("ui_click")
+	_start_leave.pressed.connect(func() -> void:
 		_start_menu.hide()
-		stand_up_requested.emit())
+		ConfirmDialog.ask(self, tr("Leave the game?"), tr("Leave"), Net.leave))
 
 
 func _process(delta: float) -> void:

@@ -289,25 +289,13 @@ alignment = 2
 [node name="StandPill" type="PanelContainer" parent="UI/SeatHud"]
 unique_name_in_owner = true
 layout_mode = 2
-mouse_filter = 2
+mouse_default_cursor_shape = 2
 theme_type_variation = &"HudPill"
 
 [node name="HBox" type="HBoxContainer" parent="UI/SeatHud/StandPill"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
-
-[node name="Key" type="PanelContainer" parent="UI/SeatHud/StandPill/HBox"]
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-theme_type_variation = &"HudKey"
-
-[node name="StandKeyLabel" type="Label" parent="UI/SeatHud/StandPill/HBox/Key"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"HudKeyLabel"
-text = "ZQSD"
 
 [node name="Icon" type="TextureRect" parent="UI/SeatHud/StandPill/HBox"]
 custom_minimum_size = Vector2(34, 34)

@@ -72,13 +72,8 @@ const SIT_ICON := preload("res://assets/icons/lucide/armchair.svg")
 const THROW_ICON := preload("res://assets/icons/lucide/send.svg")
 ## Parties de son poste (noeuds du modele pc_station.glb) sur lesquelles un clic fait s'asseoir.
 const SEAT_PARTS: Array[StringName] = [&"Chair", &"Laptop", &"LaptopLid"]
-## Actions de deplacement : assis au PC, elles font se lever (fleches et touches choisies).
-const MOVE_ACTIONS: Array[StringName] = [&"move_forward", &"move_back", &"move_left", &"move_right"]
+## Assis au PC, les fleches font se lever (pas les lettres de deplacement : on tape au clavier).
 const ARROW_KEYS: Array[Key] = [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]
-## Apres une saisie dans un champ de texte, les lettres de deplacement ne font pas lever
-## pendant tant de ms : une recherche validee change la page (le champ perd le clavier) et
-## le joueur continue souvent de taper.
-const TYPING_GRACE_MS := 1500
 const OS_THEME := preload("res://assets/ui/os_theme.tres")
 
 ## Le joueur local marche (corps Walker actif) au lieu d'etre assis a son poste.
@@ -112,8 +107,6 @@ var _seat_meshes: Array[MeshInstance3D] = []
 var _seat_meshes_slot := -1
 ## Vrai tant que le contour de son poste est allume (on le vise, un clic assoit).
 var _seat_lit := false
-## Derniere fois (ms) qu'un champ de texte etait en cours de saisie.
-var _typed_at := -100_000
 ## Petite fenetre de l'enceinte : choisir un MP3, ou la couper.
 var _link_dialog := PanelContainer.new()
 var _link_stop := Button.new()
@@ -151,7 +144,16 @@ func _ready() -> void:
 	Game.phase_changed.connect(_apply_phase)
 	Game.brief_changed.connect(_fill_intro)
 	Game.player_moved.connect(_on_player_moved)
-	_desktop.stand_up_requested.connect(_stand_up)
+	# Pastille "Stand up" en bas a droite : un clic fait se lever (les fleches aussi).
+	var stand_pill := %StandPill as Control
+	stand_pill.gui_input.connect(func(event: InputEvent) -> void:
+		var click := event as InputEventMouseButton
+		if click != null and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+			stand_pill.accept_event()
+			Sfx.play("ui_click")
+			_stand_up())
+	stand_pill.mouse_entered.connect(func() -> void: stand_pill.modulate = Color(1.15, 1.15, 1.15))
+	stand_pill.mouse_exited.connect(func() -> void: stand_pill.modulate = Color.WHITE)
 	_topic_input.max_length = Game.MAX_TOPIC_LENGTH
 	_topic_input.placeholder_text = "Press Enter to send"
 	_topic_input.custom_minimum_size = Vector2(600, 56)
@@ -204,15 +206,15 @@ func _exit_tree() -> void:
 
 ## Rappels de touches du HUD de marche, d'apres les touches du joueur (Profile), et le mot
 ## qui dit ce que fait chacune (les pastilles ne se traduisent pas seules : leurs touches,
-## "C" ou "ZQSD", ne doivent pas passer par la traduction). Les boutons de la souris sont des
+## "C" par exemple, ne doivent pas passer par la traduction). Les boutons de la souris sont des
 ## icones (TalkHud.show_binding). Le mot et l'icone de Grab changent selon ce qu'on vise, voir
 ## _update_pills. Pas de rappel pour marcher, sauter ou ouvrir le menu : ce sont des
-## commandes classiques (retour client), seules les actions propres au jeu en ont un.
+## commandes classiques (retour client), seules les actions propres au jeu en ont un. La
+## pastille "Stand up" n'a pas de touche : c'est un bouton (clic), les fleches en plus.
 func _refresh_keys() -> void:
 	if not is_node_ready():
 		return
 	(%SitKeyLabel as Label).text = TalkHud.key_label(&"talk_sit")
-	(%StandKeyLabel as Label).text = TalkHud.move_keys_label()
 	TalkHud.show_binding(&"grab", _grab_pill.get_node("HBox/Key"), _grab_pill.get_node("HBox/Mouse"))
 	TalkHud.show_binding(&"throw", _throw_pill.get_node("HBox/Key"), _throw_pill.get_node("HBox/Mouse"))
 	(%SitText as Label).text = tr("Sit")
@@ -321,13 +323,13 @@ func _set_walking(walking: bool) -> void:
 	_place_camera(_walking_camera())
 
 
-## "Se lever" du menu Demarrer : l'ecran de son laptop garde une image de son bureau.
+## Se lever (pastille "Stand up" ou fleches) : l'ecran de son laptop garde une image de son bureau.
 func _stand_up() -> void:
 	if _walking or Game.phase != Game.Phase.RESEARCH:
 		return
 	# Sans rendu (bots headless), frame_post_draw ne vient jamais (et il n'y a rien a capturer).
 	if DisplayServer.get_name() != "headless":
-		await RenderingServer.frame_post_draw  # le menu Demarrer vient de se fermer
+		await RenderingServer.frame_post_draw  # image du bureau tel qu'il est a l'ecran
 	if _walking:
 		return  # deja leve entre-temps
 	var shot := _desktop.capture_screen()
@@ -428,26 +430,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		_open_link_dialog()
 
 
-## Assis au PC en recherche : une touche de deplacement fait se lever. Les fleches sont liees
-## a ces actions en plus de la touche choisie dans les parametres (ZQSD/WASD par defaut).
-## Un champ de texte en cours de saisie garde toutes ses touches ; un champ qui a le clavier
-## sans saisie (recherche validee) laisse passer les fleches, pas les lettres.
+## Assis au PC en recherche : une fleche fait se lever (les lettres ZQSD/WASD non, retour de
+## Germain : on tape au clavier). Un champ de texte en cours de saisie garde ses fleches ;
+## un champ qui a le clavier sans saisie (recherche validee) les laisse passer.
 func _is_leave_key(event: InputEvent) -> bool:
 	var key := event as InputEventKey
 	if key == null or not key.pressed or key.echo:
 		return false
 	if Game.phase != Game.Phase.RESEARCH or not _desktop.visible:
 		return false
-	if not MOVE_ACTIONS.any(func(action: StringName) -> bool: return key.is_action_pressed(action)):
-		return false
 	var physical := key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
-	var arrow := physical in ARROW_KEYS
+	if not physical in ARROW_KEYS:
+		return false
 	var focus := get_viewport().gui_get_focus_owner()
-	if focus is LineEdit or focus is TextEdit:
-		var editing := not focus.has_method(&"is_editing") or bool(focus.call(&"is_editing"))
-		if editing or not arrow:
-			return false
-	if not arrow and Time.get_ticks_msec() - _typed_at < TYPING_GRACE_MS:
+	if (focus is LineEdit or focus is TextEdit) and (not focus.has_method(&"is_editing") or bool(focus.call(&"is_editing"))):
 		return false
 	# Une fenetre par-dessus le bureau (menu Echap, parametres) a la souris : ses touches a elle.
 	var hovered := get_viewport().gui_get_hovered_control()
@@ -456,9 +452,6 @@ func _is_leave_key(event: InputEvent) -> bool:
 
 func _process(delta: float) -> void:
 	_camera.fov = Profile.field_of_view - 10.0  # le CDI garde ses 10 deg de moins que la scene (60 contre 70)
-	var focus := get_viewport().gui_get_focus_owner()
-	if (focus is LineEdit or focus is TextEdit) and (not focus.has_method(&"is_editing") or bool(focus.call(&"is_editing"))):
-		_typed_at = Time.get_ticks_msec()
 	_update_own_head()
 	_pc_call.visible = _walking and Game.is_larper and Game.larper_unlocked and Game.larper_pc_end < 0.0
 	if not _walking:

@@ -69,6 +69,8 @@ func _ready() -> void:
 	_join_local.pressed.connect(_on_join_local)
 	_solo.pressed.connect(_on_solo)
 	_address_edit.text_submitted.connect(func(_text: String) -> void: _on_join_local())
+	# Partie locale et bots : visibles en debug ; en release, Ctrl+P (raccourci cache) les montre.
+	_show_local_play(OS.is_debug_build())
 	_quit.pressed.connect(get_tree().quit)
 	_settings.pressed.connect(func() -> void:
 		Sfx.play("ui_click")
@@ -109,6 +111,21 @@ func _process(_delta: float) -> void:
 
 func _set_status(text: String) -> void:
 	_status.text = text
+
+
+## Ctrl+P (cache, aussi en release) : montre ou cache la partie locale et les bots, pour
+## tester une version Steam sans deuxieme compte.
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.keycode == KEY_P and key.is_command_or_control_pressed():
+		_show_local_play(not _solo.visible)
+		Sfx.play("ui_click")
+		get_viewport().set_input_as_handled()
+
+
+func _show_local_play(shown: bool) -> void:
+	for node: Control in [_solo, _host_local, _join_local.get_parent() as Control]:
+		node.visible = shown
 
 
 ## Ilot du bas : le compte Steam connecte, ou le pseudo local sans Steam.

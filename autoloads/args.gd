@@ -26,6 +26,12 @@ extends Node
 ##   --fake-voice      sur cette instance, chaque joueur (soi compris) semble parler a tour
 ##                     de role : teste l'indicateur de voix (liste, pastille au-dessus des
 ##                     tetes) sans micro ni son
+##
+## Version exportee (release, Steam) : seules les options des bots sont lues (RELEASE_KEYS),
+## pour que "Solo with bots" (menu, Ctrl+P) marche encore. Les autres sont ignorees.
+
+## Options gardees hors build de debug : ce que BotLauncher passe a ses bots.
+const RELEASE_KEYS: PackedStringArray = ["join", "port", "bot", "no-steam", "name"]
 
 var _args: Dictionary = {}
 
@@ -34,10 +40,10 @@ func _init() -> void:
 	for raw: String in OS.get_cmdline_user_args():
 		var arg := raw.trim_prefix("--")
 		var eq := arg.find("=")
-		if eq >= 0:
-			_args[arg.substr(0, eq)] = arg.substr(eq + 1)
-		else:
-			_args[arg] = ""
+		var key := arg.substr(0, eq) if eq >= 0 else arg
+		if not OS.is_debug_build() and not key in RELEASE_KEYS:
+			continue
+		_args[key] = arg.substr(eq + 1) if eq >= 0 else ""
 
 
 func has(key: String) -> bool:

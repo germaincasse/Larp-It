@@ -232,7 +232,7 @@ func _ready() -> void:
 		Sfx.play("buzzer", -4.0)
 		_refresh_stands())
 	Net.players_changed.connect(_refresh_stands)
-	_leave_button.pressed.connect(Net.leave)
+	_leave_button.pressed.connect(func() -> void: ConfirmDialog.ask(self, tr("Leave the game?"), tr("Leave"), Net.leave))
 	_build_item_fx()
 	_build_wheel()
 	_build_stands()

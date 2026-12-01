@@ -19,7 +19,6 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/x.svg" id="18_icon_close"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/lock-open.svg" id="19_icon_unlock"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/circle-user.svg" id="20_icon_user"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/footprints.svg" id="21_icon_stand"]
 [ext_resource type="Texture2D" path="res://assets/icons/apps/hack.svg" id="22_icon_hack"]
 
 [sub_resource type="ShaderMaterial" id="mat_wallpaper"]
@@ -348,16 +347,6 @@ focus_mode = 0
 theme_type_variation = &"OsStartButton"
 icon = ExtResource("18_icon_close")
 icon_alignment = 1
-expand_icon = true
-
-[node name="StartStandButton" type="Button" parent="Screen/StartMenu/VBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 60)
-layout_mode = 2
-focus_mode = 0
-theme_type_variation = &"HudButton"
-text = "Stand up"
-icon = ExtResource("21_icon_stand")
 expand_icon = true
 
 [node name="StartLeaveButton" type="Button" parent="Screen/StartMenu/VBox"]

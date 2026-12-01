@@ -1,8 +1,9 @@
 class_name OsWindow
 extends PanelContainer
 ## Fenetre du systeme du laptop : barre de titre, deplacement a la souris, reduire,
-## agrandir, fermer, et redimensionnement en tirant un bord ou un coin (noeud
+## fermer, et redimensionnement en tirant un bord ou un coin (noeud
 ## `ResizeHandles`). Le contenu se place sous le noeud `Content`.
+## Pas de bouton agrandir (retour de Germain) : aucune fenetre ne se met en grand.
 ## Pour creer une nouvelle fenetre : "Nouvelle scene heritee" depuis os_window.tscn.
 
 signal opened
@@ -29,7 +30,7 @@ const _HANDLE_EDGES := {
 			_icon_rect.visible = value != null
 ## Affiche le bouton de fermeture.
 @export var closable: bool = true
-## Affiche les boutons reduire et agrandir, et permet de tirer les bords pour redimensionner.
+## Affiche le bouton reduire, et permet de tirer les bords pour redimensionner.
 @export var resizable: bool = true
 ## Plus petite taille qu'on peut donner a la fenetre en tirant ses bords, en pixels.
 @export var min_window_size: Vector2 = Vector2(340, 240)
@@ -44,8 +45,6 @@ const _HANDLE_EDGES := {
 @export var center_on_open: bool = true
 
 var _dragging := false
-var _maximized := false
-var _restore_rect := Rect2()
 var _resize_from := Rect2()
 var _resize_mouse := Vector2.ZERO
 var _closing := false
@@ -55,7 +54,6 @@ var _close_tween: Tween
 @onready var _icon_rect: TextureRect = %Icon
 @onready var _title_bar: Control = %TitleBar
 @onready var _minimize_button: Button = %MinimizeButton
-@onready var _maximize_button: Button = %MaximizeButton
 @onready var _close_button: Button = %CloseButton
 @onready var _handles: Control = %ResizeHandles
 
@@ -66,14 +64,12 @@ func _ready() -> void:
 	_icon_rect.visible = icon != null
 	_close_button.visible = closable
 	_minimize_button.visible = resizable
-	_maximize_button.visible = resizable
 	_handles.visible = resizable
 	for handle: Control in _handles.get_children():
 		handle.gui_input.connect(_on_handle_input.bind(_HANDLE_EDGES.get(String(handle.name), Vector2i.ZERO)))
 	_title_bar.gui_input.connect(_on_title_bar_input)
 	_close_button.pressed.connect(close)
 	_minimize_button.pressed.connect(minimize)
-	_maximize_button.pressed.connect(toggle_maximized)
 	_update_title_cursor()
 	visible = open_at_start
 
@@ -108,7 +104,7 @@ func open() -> void:
 	_closing = false
 	visible = true
 	move_to_front()
-	if center_on_open and not _maximized:
+	if center_on_open:
 		position = ((get_parent_area_size() - size) / 2.0).max(Vector2.ZERO).round()
 	pivot_offset = size / 2.0
 	scale = Vector2(0.85, 0.85)
@@ -149,26 +145,10 @@ func _shrink_then(done: Callable) -> void:
 		done.call())
 
 
-func toggle_maximized() -> void:
-	var parent_control := get_parent() as Control
-	if parent_control == null:
-		return
-	if _maximized:
-		position = _restore_rect.position
-		size = _restore_rect.size
-	else:
-		_restore_rect = Rect2(position, size)
-		position = Vector2.ZERO
-		size = parent_control.size
-	_maximized = not _maximized
-	_handles.visible = resizable and not _maximized
-	_update_title_cursor()
-
-
 ## La croix de deplacement de la barre de titre promet qu'on peut la tirer : retour de
-## Germain, elle trompait sur les fenetres fixes (et une fenetre agrandie ne bouge pas).
+## Germain, elle trompait sur les fenetres fixes.
 func _update_title_cursor() -> void:
-	_title_bar.mouse_default_cursor_shape = CURSOR_MOVE if draggable and not _maximized else CURSOR_ARROW
+	_title_bar.mouse_default_cursor_shape = CURSOR_MOVE if draggable else CURSOR_ARROW
 
 
 ## Place la fenetre a une position au hasard qui tient dans le bureau.
@@ -188,7 +168,7 @@ func _raise() -> void:
 
 
 func _on_title_bar_input(event: InputEvent) -> void:
-	if not draggable or _maximized:
+	if not draggable:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		_dragging = event.pressed
