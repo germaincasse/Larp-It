@@ -36,6 +36,10 @@ const MAX_FETCHES_PER_PAGE := 3
 
 ## Sites a retirer des resultats (rien a lire) et sites interdits. Voir data/web_filter.tres.
 @export var filter: WebFilter
+## Mode miroir (console du larpeur, ScreenMirror) : le navigateur ne fait que reafficher
+## l'ecran d'un autre joueur (show_remote_page). Pas d'historique, pas de cache, aucune
+## requete reseau, pas de hack de page, aucune entree.
+@export var remote_view: bool = false
 
 ## Sites que les joueurs ont trouves illisibles pendant cette session de jeu : ils ne sont
 ## plus proposes dans les resultats suivants (partage entre les manches).
@@ -84,6 +88,12 @@ var _page_hacks: Dictionary = {}  ## adresse -> [{ "def": HackDef, "seed": int }
 
 
 func _ready() -> void:
+	if remote_view:
+		# Les boutons lateraux de la souris ne doivent pas faire naviguer un miroir.
+		set_process_input(false)
+		_apply_branding()
+		_show_only(_page_home)
+		return
 	_back.pressed.connect(go_back)
 	_forward.pressed.connect(go_forward)
 	_reload.pressed.connect(reload)
@@ -519,8 +529,7 @@ func _display_cached(url: String) -> void:
 
 
 func _display(page: Control, url: String, title: String) -> void:
-	for candidate: Control in [_page_home, _page_results, _page_article, _page_message]:
-		candidate.visible = candidate == page
+	_show_only(page)
 	scroll.set_deferred("scroll_vertical", 0)
 	current_url = url
 	current_title = title
@@ -540,8 +549,56 @@ func _set_loading(loading: bool, status: String = "") -> void:
 	if loading:
 		_status.text = status
 		_page_message.show_message(PageMessage.Kind.LOADING, "Loading...", "")
-		for candidate: Control in [_page_home, _page_results, _page_article, _page_message]:
-			candidate.visible = candidate == _page_message
+		_show_only(_page_message)
+
+
+func _show_only(page: Control) -> void:
+	for candidate: Control in [_page_home, _page_results, _page_article, _page_message]:
+		candidate.visible = candidate == page
+
+
+# =============================================================================
+# Ecran reconstruit chez le larpeur (voir ScreenState et ScreenMirror)
+# =============================================================================
+
+## Ce que montre le navigateur, pour ScreenState.make_page : "kind", "address", "query"
+## et les champs de la page affichee (ceux du cache, non copies : ne pas les modifier).
+func get_screen_view() -> Dictionary:
+	var view: Dictionary = {}
+	var page := get_active_page()
+	if is_loading():
+		view["kind"] = "loading"
+	elif page == _page_home:
+		view["kind"] = "home"
+		view["query"] = _page_home.get_query()
+	else:
+		view = (_cache.get(current_url, {}) as Dictionary).duplicate()
+		if view.is_empty():
+			view["kind"] = "home"
+	view["address"] = _address.text
+	return view
+
+
+## (mode miroir) affiche une page recue, deja nettoyee par ScreenState.clean_page.
+func show_remote_page(page: Dictionary) -> void:
+	_address.text = str(page.get("address", ""))
+	_progress.visible = false
+	_status.text = "Done"
+	match int(page.get("kind", ScreenState.PageKind.HOME)):
+		ScreenState.PageKind.RESULTS:
+			_page_results.show_results(str(page.get("query", "")), ScreenState.results_of(page))
+			_show_only(_page_results)
+		ScreenState.PageKind.ARTICLE:
+			_page_article.show_article(str(page.get("title", "")), str(page.get("host", "")), ScreenState.blocks_of(page), "")
+			_show_only(_page_article)
+		ScreenState.PageKind.MESSAGE:
+			_page_message.show_message(int(page.get("icon", 0)) as PageMessage.Kind, str(page.get("title", "")), str(page.get("body", "")))
+			_show_only(_page_message)
+		ScreenState.PageKind.LOADING:
+			_set_loading(true, tr("Loading..."))
+		_:
+			_page_home.set_query(str(page.get("query", "")))
+			_show_only(_page_home)
 
 
 func _apply_branding() -> void:

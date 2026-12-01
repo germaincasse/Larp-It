@@ -54,7 +54,9 @@ Host,Héberger,创建,Создать,Crear,Criar,Hosten,ホストする,Hostuj,�
 host,hôte,房主,хост,anfitrión,anfitrião,Host,ホスト,host,호스트
 I'm Feeling Lucky,J'ai de la chance,手气不错,Мне повезёт!,Voy a tener suerte,Estou com sorte,Auf gut Glück!,I'm Feeling Lucky,Szczęśliwy traf,I'm Feeling Lucky
 Image caption,Légende de l'image,图片说明,Подпись к изображению,Pie de foto,Legenda da imagem,Bildunterschrift,画像の説明,Podpis obrazu,이미지 설명
+Invalid address.,Adresse invalide.,地址无效。,Неверный адрес.,Dirección no válida.,Endereço inválido.,Ungültige Adresse.,無効なアドレスです。,Nieprawidłowy adres.,잘못된 주소.
 Invite,Inviter,邀请,Пригласить,Invitar,Convidar,Einladen,招待,Zaproś,초대
+IP address,Adresse IP,IP 地址,IP-адрес,Dirección IP,Endereço IP,IP-Adresse,IP アドレス,Adres IP,IP 주소
 Join,Rejoindre,加入,Войти,Unirse,Entrar,Beitreten,参加,Dołącz,참가
 Join a friend,Rejoindre un ami,加入好友,К другу,Unirse a un amigo,Entrar com um amigo,Freund beitreten,フレンドに参加,Dołącz do znajomego,친구에게 참가
 Larper,Larpeur,冒牌货,Ларпер,Larper,Larper,Larper,ニセモノ,Larper,가짜
@@ -64,7 +66,10 @@ legendary,légendaire,传说,легендарный,legendario,lendário,legend�
 LIVE,DIRECT,直播,ЭФИР,EN DIRECTO,AO VIVO,LIVE,生放送,NA ŻYWO,생방송
 Loading,Chargement,加载中,Загрузка,Cargando,Carregando,Lädt,読み込み中,Ładowanie,로딩 중
 Loading...,Chargement...,加载中...,Загрузка...,Cargando...,Carregando...,Lädt...,読み込み中...,Ładowanie...,로딩 중...
+Local game with 3 automatic players,Partie locale avec 3 joueurs automatiques,与 3 名自动玩家的本地游戏,Локальная игра с 3 ботами,Partida local con 3 jugadores automáticos,Partida local com 3 jogadores automáticos,Lokales Spiel mit 3 automatischen Spielern,自動プレイヤー3人とのローカルゲーム,Gra lokalna z 3 automatycznymi graczami,자동 플레이어 3명과 로컬 게임
 "Local game with 3 automatic players, you are the larper","Partie locale avec 3 joueurs automatiques, tu es le larpeur",与 3 名自动玩家的本地游戏，你是冒牌货,"Локальная игра с 3 ботами, ты — ларпер","Partida local con 3 jugadores automáticos, tú eres el larper","Partida local com 3 jogadores automáticos, você é o larper","Lokales Spiel mit 3 automatischen Spielern, du bist der Larper",自動プレイヤー3人とのローカルゲーム、あなたがニセモノ,"Gra lokalna z 3 automatycznymi graczami, ty jesteś larperem","자동 플레이어 3명과 로컬 게임, 네가 가짜"
+Local: host,Local : héberger,本地：创建,Локально: создать,Local: crear,Local: criar,Lokal: hosten,ローカル：ホスト,Lokalnie: hostuj,로컬: 방 만들기
+Local: join,Local : rejoindre,本地：加入,Локально: войти,Local: unirse,Local: entrar,Lokal: beitreten,ローカル：参加,Lokalnie: dołącz,로컬: 참가
 Look somewhere else.,Cherche ailleurs.,换个地方找找。,Поищи в другом месте.,Busca en otra parte.,Procure em outro lugar.,Such woanders.,他を探して。,Poszukaj gdzie indziej.,다른 곳을 찾아봐.
 Maximize,Agrandir,最大化,Развернуть,Maximizar,Maximizar,Maximieren,最大化,Maksymalizuj,최대화
 Minimize,Réduire,最小化,Свернуть,Minimizar,Minimizar,Minimieren,最小化,Minimalizuj,최소화
@@ -86,6 +91,7 @@ PC in 2:30,PC dans 2:30,电脑恢复：2:30,ПК через 2:30,PC en 2:30,PC e
 Player,Joueur,玩家,Игрок,Jugador,Jogador,Spieler,プレイヤー,Gracz,플레이어
 Players %d / %d,Joueurs %d / %d,玩家 %d / %d,Игроки %d / %d,Jugadores %d / %d,Jogadores %d / %d,Spieler %d / %d,プレイヤー %d / %d,Gracze %d / %d,플레이어 %d / %d
 Players 1 / 8,Joueurs 1 / 8,玩家 1 / 8,Игроки 1 / 8,Jugadores 1 / 8,Jogadores 1 / 8,Spieler 1 / 8,プレイヤー 1 / 8,Gracze 1 / 8,플레이어 1 / 8
+Port %d already in use,Port %d déjà pris,端口 %d 已被占用,Порт %d уже занят,El puerto %d ya está en uso,A porta %d já está em uso,Port %d wird bereits verwendet,ポート %d は使用中です,Port %d jest już zajęty,포트 %d 사용 중
 Previous page,Page précédente,上一页,Предыдущая страница,Página anterior,Página anterior,Vorherige Seite,前のページ,Poprzednia strona,이전 페이지
 Propeller cap,Casquette à hélice,螺旋桨帽,Кепка с пропеллером,Gorra con hélice,Boné de hélice,Propellermütze,プロペラ帽,Czapka ze śmigłem,프로펠러 모자
 Quit,Quitter,退出,Выход,Salir,Sair,Beenden,終了,Wyjdź,종료
@@ -108,6 +114,7 @@ Section title,Titre de section,章节标题,Заголовок раздела,T�
 Sent,Envoyé,已发送,Отправлено,Enviado,Enviado,Gesendet,送信済み,Wysłano,전송됨
 SILENCE!,SILENCE !,安静！,ТИШИНА!,¡SILENCIO!,SILÊNCIO!,RUHE!,静かに！,CISZA!,조용히!
 Snippet of the page.,"Extrait du site qui donne envie de cliquer, ou pas.",一段让人想点（或者不想点）的网站摘要。,"Отрывок с сайта, который манит кликнуть. Или нет.",Un fragmento de la web que te tienta a hacer clic. O no.,Um trecho do site que dá vontade de clicar. Ou não.,"Ein Auszug der Seite, der zum Klicken einlädt. Oder auch nicht.",クリックしたくなる（かもしれない）サイトの抜粋。,"Fragment strony, który zachęca do kliknięcia. Albo nie.",클릭하고 싶어지는(혹은 아닌) 사이트 발췌문.
+Solo with bots,Solo avec bots,与机器人单人游戏,Соло с ботами,Solo con bots,Solo com bots,Solo mit Bots,ボットとソロ,Solo z botami,봇과 솔로
 Source: Wikipedia (CC BY-SA 4.0),Source : Wikipédia (CC BY-SA 4.0),来源：维基百科（CC BY-SA 4.0）,Источник: Википедия (CC BY-SA 4.0),Fuente: Wikipedia (CC BY-SA 4.0),Fonte: Wikipédia (CC BY-SA 4.0),Quelle: Wikipedia (CC BY-SA 4.0),出典：ウィキペディア（CC BY-SA 4.0）,Źródło: Wikipedia (CC BY-SA 4.0),출처: 위키백과 (CC BY-SA 4.0)
 Start,Lancer,开始,Начать,Empezar,Começar,Starten,開始,Start,시작
 Steam overlay,Overlay Steam,Steam 界面,Оверлей Steam,Overlay de Steam,Overlay da Steam,Steam-Overlay,Steam オーバーレイ,Nakładka Steam,Steam 오버레이
@@ -142,6 +149,7 @@ Window,Fenêtre,窗口,Окно,Ventana,Janela,Fenster,ウィンドウ,Okno,창
 you,toi,你,ты,tú,você,du,あなた,ty,나
 YOU ARE THE LARPER,TU ES LE LARPEUR,你是冒牌货,ТЫ — ЛАРПЕР,ERES EL LARPER,VOCÊ É O LARPER,DU BIST DER LARPER,あなたがニセモノ,TY JESTEŚ LARPEREM,네가 가짜다
 Your notes,Tes notes,你的笔记,Твои заметки,Tus notas,Suas notas,Deine Notizen,あなたのメモ,Twoje notatki,내 메모
+Your role when playing with bots,Ton rôle quand tu joues avec des bots,与机器人游戏时你的角色,Твоя роль в игре с ботами,Tu rol al jugar con bots,Seu papel ao jogar com bots,Deine Rolle beim Spiel mit Bots,ボットと遊ぶときの役割,Twoja rola w grze z botami,봇과 플레이할 때 내 역할
 Your topic,Ton sujet,你的题目,Твой предмет,Tu tema,Seu assunto,Dein Stichwort,あなたの題材,Twoje hasło,내 주제
 YOUR TOPIC,TON SUJET,你的题目,ТВОЙ ПРЕДМЕТ,TU TEMA,SEU ASSUNTO,DEIN STICHWORT,あなたの題材,TWOJE HASŁO,내 주제
 Your turn,À toi,轮到你了,Твой ход,Tu turno,Sua vez,Du bist dran,あなたの番,Twoja kolej,네 차례
@@ -543,9 +551,6 @@ Credits,Crédits,制作人员,Титры,Créditos,Créditos,Credits,クレジ�
 Game settings,Réglages de la partie,游戏设置,Настройки игры,Ajustes de la partida,Configurações da partida,Spieleinstellungen,ゲーム設定,Ustawienia gry,게임 설정
 Timers,Durées,时长,Время,Tiempos,Tempos,Zeiten,時間,Czasy,시간
 Hacks,Hacks,黑客攻击,Хаки,Hacks,Hacks,Hacks,ハック,Hacki,해킹
-Desktop,Bureau,桌面,Рабочий стол,Escritorio,Área de trabalho,Desktop,デスクトップ,Pulpit,바탕화면
-Research your subject!,Recherche ton sujet !,快去查你的题目！,Изучи свой предмет!,¡Investiga tu tema!,Pesquise seu assunto!,Recherchiere dein Stichwort!,自分の題材を調べよう！,Poszukaj o swoim haśle!,주제를 조사하세요!
-Your PC is free: sit down to research your subject!,Ton PC est libre : assieds-toi pour rechercher ton sujet !,电脑空出来了：坐下查你的题目！,Твой ПК свободен: садись изучать свой предмет!,Tu PC está libre: ¡siéntate a investigar tu tema!,Seu PC está livre: sente para pesquisar seu assunto!,Dein PC ist frei: setz dich und recherchiere dein Stichwort!,PCが空いた：座って自分の題材を調べよう！,Twój PC jest wolny: usiądź i poszukaj o swoim haśle!,PC가 비었습니다: 앉아서 주제를 조사하세요!
 Topics,Thèmes,主题,Темы,Temáticas,Temas,Themen,テーマ,Tematy,테마
 Theme announcement,Annonce du thème,公布主题,Объявление темы,Anuncio de la temática,Anúncio do tema,Themenansage,テーマ発表,Ogłoszenie tematu,테마 발표
 Research,Recherche,搜集资料,Поиск информации,Investigación,Pesquisa,Recherche,リサーチ,Szukanie informacji,조사
@@ -870,6 +875,9 @@ Move right,Droite,向右,Вправо,Derecha,Direita,Rechts,右,W prawo,오른�
 Jump,Sauter,跳跃,Прыжок,Saltar,Pular,Springen,ジャンプ,Skok,점프
 Interact,Interagir,互动,Действие,Interactuar,Interagir,Interagieren,調べる,Interakcja,상호작용
 Sit down,S'asseoir,坐下,Сесть,Sentarse,Sentar,Hinsetzen,座る,Usiądź,앉기
+Desktop,Bureau,桌面,Рабочий стол,Escritorio,Área de trabalho,Desktop,デスクトップ,Pulpit,바탕화면
+Research your subject!,Recherche ton sujet !,快去查你的题目！,Изучи свой предмет!,¡Investiga tu tema!,Pesquise seu assunto!,Recherchiere dein Stichwort!,自分の題材を調べよう！,Poszukaj o swoim haśle!,주제를 조사하세요!
+Your PC is free: sit down to research your subject!,Ton PC est libre : assieds-toi pour rechercher ton sujet !,电脑空出来了：坐下查你的题目！,Твой ПК свободен: садись изучать свой предмет!,Tu PC está libre: ¡siéntate a investigar tu tema!,Seu PC está livre: sente para pesquisar seu assunto!,Dein PC ist frei: setz dich und recherchiere dein Stichwort!,PCが空いた：座って自分の題材を調べよう！,Twój PC jest wolny: usiądź i poszukaj o swoim haśle!,PC가 비었습니다: 앉아서 주제를 조사하세요!
 Item wheel,Roue des objets,物品轮盘,Колесо предметов,Rueda de objetos,Roda de itens,Gegenstandsrad,アイテムホイール,Koło przedmiotów,아이템 휠
 Phone,Téléphone,手机,Телефон,Teléfono,Celular,Handy,スマホ,Telefon,휴대폰
 Clear board,Effacer le tableau,清空白板,Стереть доску,Borrar la pizarra,Apagar o quadro,Tafel löschen,ボードを消す,Wyczyść tablicę,보드 지우기
@@ -897,3 +905,12 @@ Clear,Effacer,清除,Стереть,Borrar,Apagar,Löschen,消す,Wyczyść,지�
 End talk,Finir,结束演讲,Закончить,Terminar,Encerrar,Beenden,終了,Zakończ,발표 종료
 Buzz,Buzzer,抢答,Зуммер,Pulsar,Buzinar,Buzzern,ブザー,Buzz,버저
 Aim,Viser,瞄准,Прицел,Apuntar,Mirar,Zielen,エイム,Celuj,조준
+Votes,Votes,投票,Голоса,Votos,Votos,Stimmen,投票,Głosy,투표
+Airtime,Temps de parole,发言时间,Эфир,Tiempo,Tempo de fala,Redezeit,発言時間,Czas,발언 시간
+Wheel,Roue,转盘,Колесо,Ruleta,Roleta,Rad,ルーレット,Koło,룰렛
+Caught,Démasqué,识破,Раскрыт,Pillado,Pegou,Ertappt,見破り,Zdemaskowany,간파
+Fooled,Dupés,骗过,Обмануты,Engañados,Enganados,Getäuscht,だました,Oszukani,속임
+Escaped,Évadé,脱身,Ускользнул,Escapó,Escapou,Entkommen,逃げ切り,Uciekł,탈출
+Stars,Étoiles,星星,Звёзды,Estrellas,Estrelas,Sterne,スター,Gwiazdki,별
+Total,Total,总计,Итого,Total,Total,Gesamt,合計,Suma,합계
+Larpers,Larpeurs,冒牌货,Ларперы,Larpers,Larpers,Larper,ニセモノ,Larperzy,가짜들

@@ -1,0 +1,212 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/desktop/hack_console/screen_mirror.gd" id="1_script"]
+[ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="2_theme"]
+[ext_resource type="Shader" path="res://assets/shaders/wallpaper_waves.gdshader" id="3_wallpaper"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/browser_window.tscn" id="4_browser"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/notepad_window.tscn" id="5_notepad"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/brief_window.tscn" id="6_brief"]
+[ext_resource type="Texture2D" path="res://assets/icons/apps/browser.svg" id="7_icon_browser"]
+[ext_resource type="Texture2D" path="res://assets/icons/apps/notes.svg" id="8_icon_notepad"]
+[ext_resource type="Texture2D" path="res://assets/icons/apps/brief.svg" id="9_icon_brief"]
+[ext_resource type="Texture2D" path="res://assets/icons/apps/trash.svg" id="10_icon_trash"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/app-window.svg" id="11_hack_icon"]
+
+[sub_resource type="ShaderMaterial" id="mat_wallpaper"]
+shader = ExtResource("3_wallpaper")
+
+[sub_resource type="StyleBoxFlat" id="hack_panel"]
+content_margin_left = 70.0
+content_margin_top = 50.0
+content_margin_right = 70.0
+content_margin_bottom = 50.0
+bg_color = Color(0.02, 0.08, 0.04, 0.94)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(0.3, 1, 0.55, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+
+[node name="ScreenMirror" type="Control"]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1868.0
+offset_bottom = 950.0
+mouse_filter = 2
+mouse_behavior_recursive = 1
+focus_behavior_recursive = 1
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="Wallpaper" type="ColorRect" parent="."]
+material = SubResource("mat_wallpaper")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Icons" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 18.0
+offset_right = 146.0
+offset_bottom = 560.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="IconBrowser" type="Button" parent="Icons"]
+custom_minimum_size = Vector2(128, 122)
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_type_variation = &"OsDesktopIcon"
+text = "Edgelord"
+icon = ExtResource("7_icon_browser")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="IconNotepad" type="Button" parent="Icons"]
+custom_minimum_size = Vector2(128, 122)
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_type_variation = &"OsDesktopIcon"
+text = "Notes"
+icon = ExtResource("8_icon_notepad")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="IconBrief" type="Button" parent="Icons"]
+custom_minimum_size = Vector2(128, 122)
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_type_variation = &"OsDesktopIcon"
+text = "Brief"
+icon = ExtResource("9_icon_brief")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="IconTrash" type="Button" parent="Icons"]
+custom_minimum_size = Vector2(128, 122)
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+theme_type_variation = &"OsDesktopIcon"
+text = "Trash"
+icon = ExtResource("10_icon_trash")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="Windows" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -98.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BriefWindow" parent="Windows" instance=ExtResource("6_brief")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1306.0
+offset_top = 14.0
+offset_right = 1852.0
+offset_bottom = 300.0
+open_at_start = true
+center_on_open = false
+remote_view = true
+
+[node name="NotepadWindow" parent="Windows" instance=ExtResource("5_notepad")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 1306.0
+offset_top = 314.0
+offset_right = 1852.0
+offset_bottom = 842.0
+open_at_start = true
+center_on_open = false
+
+[node name="Notes" parent="Windows/NotepadWindow/VBox/Content" index="0"]
+remote_view = true
+
+[node name="BrowserWindow" parent="Windows" instance=ExtResource("4_browser")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 164.0
+offset_top = 14.0
+offset_right = 1292.0
+offset_bottom = 842.0
+open_at_start = true
+center_on_open = false
+
+[node name="Browser" parent="Windows/BrowserWindow/VBox/Content" index="0"]
+remote_view = true
+
+[node name="HackOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.5)
+
+[node name="Center" type="CenterContainer" parent="HackOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="HackOverlay/Center"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("hack_panel")
+
+[node name="VBox" type="VBoxContainer" parent="HackOverlay/Center/Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="HackIcon" type="TextureRect" parent="HackOverlay/Center/Panel/VBox"]
+unique_name_in_owner = true
+self_modulate = Color(0.3, 1, 0.55, 1)
+custom_minimum_size = Vector2(240, 240)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("11_hack_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HackName" type="Label" parent="HackOverlay/Center/Panel/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TermTitle"
+theme_override_font_sizes/font_size = 110
+text = "Hack name"
+horizontal_alignment = 1
+
+[editable path="Windows/NotepadWindow"]
+[editable path="Windows/BrowserWindow"]

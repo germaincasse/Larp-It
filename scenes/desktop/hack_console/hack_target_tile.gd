@@ -1,20 +1,24 @@
 class_name HackTargetTile
 extends Button
-## L'ecran d'un joueur, vu en direct par le larpeur.
+## L'ecran d'un joueur, vu en direct par le larpeur : un ScreenMirror reduit a la taille
+## de la tuile, reconstruit a partir de ce qui arrive du reseau (ou invente pour un bot).
 ## Cliquer sur l'ecran choisit ce joueur comme cible du prochain hack.
 ## Double-cliquer l'ouvre en grand.
 
 signal chosen(player_id: int)
 signal opened(player_id: int)
 
-## Image affichee tant qu'aucune image de l'ecran n'est arrivee.
-@export var idle_texture: Texture2D
+## Ecran reconstruit. Instancie seulement chez le larpeur, quand la console s'affiche
+## (ensure_mirror) : les autres joueurs n'en chargent aucun.
+@export var mirror_scene: PackedScene
 
 var player_id := 0
+## L'ecran de ce joueur, ou null tant que la console n'a pas ete affichee.
+var mirror: ScreenMirror
 
-var _texture: ImageTexture
+var _bot_sim: BotScreenSim
 
-@onready var _screen: TextureRect = %Screen
+@onready var _holder: Control = %MirrorHolder
 @onready var _name: Label = %Name
 
 
@@ -30,25 +34,44 @@ func _gui_input(event: InputEvent) -> void:
 		opened.emit(player_id)
 
 
-func get_screen_texture() -> Texture2D:
-	return _screen.texture
-
-
 func set_player(id: int) -> void:
 	if id != player_id:
-		_texture = null
-		_screen.texture = idle_texture
+		_drop_mirror()  # l'ecran d'un autre joueur ne doit rien garder du precedent
 	player_id = id
 	_name.text = Net.player_name(id)
 	_name.add_theme_color_override("font_color", Net.player_color(id))
 	visible = true
 
 
-## Affiche la derniere image recue de l'ecran du joueur.
-func show_frame(frame: Image) -> void:
-	# Une image de taille differente (ecran regarde en grand ou non) : nouvelle texture.
-	if _texture == null or Vector2i(_texture.get_size()) != frame.get_size():
-		_texture = ImageTexture.create_from_image(frame)
-		_screen.texture = _texture
-	else:
-		_texture.update(frame)
+## Cree l'ecran reconstruit s'il n'existe pas encore. Renvoie vrai s'il vient d'etre cree
+## (la console lui donne alors ce qu'elle sait deja du joueur).
+func ensure_mirror() -> bool:
+	if mirror != null or mirror_scene == null or player_id == 0:
+		return false
+	mirror = mirror_scene.instantiate() as ScreenMirror
+	_holder.add_child(mirror)
+	if is_bot():
+		_bot_sim = BotScreenSim.new()
+		_bot_sim.mirror = mirror
+		add_child(_bot_sim)
+	return true
+
+
+## Un bot n'envoie pas son ecran : le larpeur l'invente (BotScreenSim).
+func is_bot() -> bool:
+	return bool((Net.players.get(player_id, {}) as Dictionary).get("bot", false))
+
+
+## Rapatrie l'ecran dans la tuile apres la vue en grand.
+func take_back_mirror() -> void:
+	if mirror != null and mirror.get_parent() != _holder:
+		mirror.reparent(_holder, false)
+
+
+func _drop_mirror() -> void:
+	if _bot_sim != null:
+		_bot_sim.queue_free()
+		_bot_sim = null
+	if mirror != null:
+		mirror.queue_free()
+		mirror = null

@@ -14,23 +14,28 @@ extends Control
 @export var panic_seconds: int = 10
 
 @export_group("Ecran vu par le larpeur")
-## Secondes entre deux images de l'ecran envoyees au larpeur.
-@export var spy_interval: float = 1.0
-## Largeur de l'image envoyee, en pixels. Plus c'est grand, plus ca pese sur le reseau.
-@export var spy_width: int = 440
-## Qualite de compression de l'image, de 0.1 (moche et leger) a 1.
-@export_range(0.1, 1.0) var spy_quality: float = 0.55
-## Quand le larpeur regarde cet ecran en grand : secondes entre deux images.
-@export var watched_interval: float = 0.08
-## Quand le larpeur regarde cet ecran en grand : largeur de l'image, en pixels.
-@export var watched_width: int = 880
+## Secondes au moins entre deux envois de la place des fenetres (seulement si elle a change).
+@export var layout_interval: float = 0.5
+## Pareil quand le larpeur regarde cet ecran en grand.
+@export var watched_layout_interval: float = 0.15
+## La place des fenetres voyage sans garantie d'arrivee : elle repart apres ce delai en
+## secondes, meme sans changement, pour qu'un paquet perdu ne fige pas l'ecran du larpeur.
+@export var layout_refresh: float = 3.0
+## Secondes entre deux verifications du contenu (page, notes, consigne). Envoye seulement
+## s'il a change, donc au plus deux fois par seconde avec 0.5.
+@export var page_interval: float = 0.5
 
 var browser: Browser
 
 var _last_beep_second := -1
-var _spy_timer := 0.0
-var _encoding := false
-var _encode_task := -1
+var _layout_timer := 0.0
+var _layout_age := 0.0
+var _page_timer := 0.0
+var _sent_layout := PackedInt32Array()
+var _sent_page_key: Array = []
+## Numero de la page affichee : change a chaque navigation (voir ScreenState).
+var _page_id := 0
+var _page_url := ""
 
 @onready var hack_layer: Control = %HackLayer
 @onready var windows: Control = %Windows
@@ -84,12 +89,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if Game.phase == Game.Phase.RESEARCH and not Game.is_larper and is_visible_in_tree():
-		_spy_timer -= delta
-		# Regarde en grand : on n'attend pas la fin de la seconde en cours pour accelerer.
-		if _spy_timer <= 0.0 or (Game.watched and _spy_timer > watched_interval):
-			_spy_timer = watched_interval if Game.watched else spy_interval
-			_send_screen_frame()
+	if _shares_screen():
+		_share_screen(delta)
 	var larper_pc := Game.is_larper and Game.larper_unlocked
 	_icon_hacks.visible = larper_pc
 	_console_desktop.visible = larper_pc
@@ -106,27 +107,61 @@ func _process(delta: float) -> void:
 		Sfx.play("countdown_final", -8.0)
 
 
-## Photographie la zone d'ecran du moniteur et l'envoie a l'hote, qui la transmet au
-## larpeur. Une instance sans fenetre n affiche rien : elle n envoie rien.
-func _send_screen_frame() -> void:
-	if DisplayServer.get_name() == "headless" or _encoding:
+## L'ecran se reconstruit chez le larpeur (ScreenMirror) a partir de petits messages : seuls
+## les experts humains en envoient, pendant la recherche, tant que le bureau est sous leurs
+## yeux (le larpeur peut revenir a la console meme pendant sa fenetre). Le larpeur invente lui-meme
+## l'ecran des bots (BotScreenSim) : rien ne part d'un bot.
+func _shares_screen() -> bool:
+	return Game.phase == Game.Phase.RESEARCH and not Game.is_larper and not Args.has("bot") \
+		and is_visible_in_tree()
+
+
+func _share_screen(delta: float) -> void:
+	_layout_timer -= delta
+	_layout_age += delta
+	_page_timer -= delta
+	# Regarde en grand : on n'attend pas la fin de l'intervalle en cours pour accelerer.
+	if _layout_timer <= 0.0 or (Game.watched and _layout_timer > watched_layout_interval):
+		_layout_timer = watched_layout_interval if Game.watched else layout_interval
+		_send_layout_if_changed()
+	if _page_timer <= 0.0:
+		_page_timer = page_interval
+		_send_page_if_changed()
+
+
+func _send_layout_if_changed() -> void:
+	var bar := browser.scroll.get_v_scroll_bar()
+	var scrollable := bar.max_value - bar.page
+	var ratio := browser.scroll.scroll_vertical / scrollable if scrollable > 0.0 else 0.0
+	var screen_windows: Array[Control] = [_browser_window, _notepad_window, _brief_window]
+	var layout := ScreenState.make_layout(windows.size, screen_windows, ratio, _page_id)
+	if layout == _sent_layout and _layout_age < layout_refresh:
 		return
-	var shot := capture_screen()
-	if shot == null:
+	_sent_layout = layout
+	_layout_age = 0.0
+	Game.send_screen_layout(layout)
+
+
+## Le contenu ne repart que s'il a change. La cle compare peu de choses (adresse, type de
+## page, notes...) : construire le message complet a chaque verification couterait plus cher.
+func _send_page_if_changed() -> void:
+	var view := browser.get_screen_view()
+	var url_key := "%s|%s" % [view["kind"], browser.current_url]
+	if url_key != _page_url:
+		_page_url = url_key
+		_page_id = posmod(_page_id + 1, ScreenState.PAGE_ID_MODULO)
+	var results: Array = view.get("results", [])
+	var key: Array = [_page_id, view["address"], view.get("query", ""), results.size(),
+		Game.notes.hash(), Game.theme, Game.subject]
+	if key == _sent_page_key:
 		return
-	var shot_size := shot.get_size()
-	var width := watched_width if Game.watched else spy_width
-	var quality := spy_quality
-	# Reduction et compression dans un autre fil : le jeu ne saccade pas quand on est regarde.
-	_encoding = true
-	_encode_task = WorkerThreadPool.add_task(func() -> void:
-		shot.resize(width, maxi(width * shot_size.y / shot_size.x, 1), Image.INTERPOLATE_BILINEAR)
-		shot.convert(Image.FORMAT_RGB8)
-		_on_frame_encoded.call_deferred(shot.save_jpg_to_buffer(quality)))
+	_sent_page_key = key
+	Game.send_screen_page(ScreenState.make_page(_page_id, view, Game.notes, Game.theme, Game.subject))
 
 
 ## Image de la zone d'ecran du moniteur telle qu'affichee a la derniere image, ou null
 ## (bureau cache, sans fenetre). Ne part nulle part : c'est l'appelant qui decide.
+## Sert seulement a l'image fixe laissee sur le laptop quand le joueur se leve (CdiPhase).
 func capture_screen() -> Image:
 	if DisplayServer.get_name() == "headless" or not is_visible_in_tree():
 		return null
@@ -140,29 +175,16 @@ func capture_screen() -> Image:
 	return frame.get_region(area)
 
 
-func _on_frame_encoded(jpg: PackedByteArray) -> void:
-	_finish_encode_task()
-	Game.send_screen(jpg)
-
-
-## Rend la tache d'encodage au gestionnaire de threads. Une tache lancee doit toujours
-## etre recuperee : laissee en plan, elle fait planter le jeu a la fermeture.
-func _finish_encode_task() -> void:
-	if _encode_task >= 0:
-		WorkerThreadPool.wait_for_task_completion(_encode_task)
-		_encode_task = -1
-	_encoding = false
-
-
-func _exit_tree() -> void:
-	_finish_encode_task()
-
-
 ## Met le bureau dans l'etat de depart selon le role du joueur local.
 ## A appeler quand la phase de recherche commence (c'est la scene du CDI qui le fait).
 func start_session() -> void:
+	# Nouvelle manche : le larpeur a tout oublie, on lui renvoie tout des le debut.
+	_sent_layout = PackedInt32Array()
+	_sent_page_key = []
+	_layout_timer = 0.0
+	_page_timer = 0.0
 	# Le navigateur cache met une seconde ou deux a demarrer : on le lance des maintenant.
-	if DisplayServer.get_name() != "headless":
+	if DisplayServer.get_name() != "headless" and not Args.has("bot"):
 		HiddenBrowser.start()
 	var waiting_larper := Game.is_larper and not Game.larper_unlocked
 	_console.visible = waiting_larper

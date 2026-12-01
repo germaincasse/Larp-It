@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/results/accusation_board.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/results/accusation_pill.tscn" id="2_pill"]
+
+[node name="AccusationBoard" type="GridContainer"]
+offset_right = 1056.0
+offset_bottom = 260.0
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 10
+columns = 2
+script = ExtResource("1_script")
+
+[node name="Pill0" parent="." instance=ExtResource("2_pill")]
+layout_mode = 2
+
+[node name="Pill1" parent="." instance=ExtResource("2_pill")]
+layout_mode = 2
+
+[node name="Pill2" parent="." instance=ExtResource("2_pill")]
+layout_mode = 2
+
+[node name="Pill3" parent="." instance=ExtResource("2_pill")]
+layout_mode = 2
+
+[node name="Pill4" parent="." instance=ExtResource("2_pill")]
+layout_mode = 2
+
+[node name="Pill5" parent="." instance=ExtResource("2_pill")]
+layout_mode = 2
+
+[node name="Pill6" parent="." instance=ExtResource("2_pill")]
+layout_mode = 2
+
+[node name="Pill7" parent="." instance=ExtResource("2_pill")]
+layout_mode = 2

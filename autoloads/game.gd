@@ -99,6 +99,10 @@ const MAX_TOPIC_LENGTH := 60
 const SEAT_TIME := 3.0
 ## Compte a rebours affiche a tous quand l'hote lance la partie, en secondes.
 const START_COUNTDOWN := 5.0
+## Sources de points, dans l'ordre ou les ecrans de resultats les devoilent (results["parts"],
+## game_parts) : classement des votants, secondes d'expose sans buzz, defis de la roue,
+## larpeur demasque, joueurs dupes et bonus du larpeur, etoiles bonus de fin de partie.
+const SCORE_PARTS: Array[String] = ["votes", "airtime", "wheel", "caught", "fooled", "escaped", "stars"]
 
 ## Reglages de la partie (copie locale, l'hote envoie les valeurs utiles aux clients).
 var rules: GameRules
@@ -140,6 +144,12 @@ var content_lang := "en"
 var results: Dictionary = {}
 ## Etoiles bonus de fin de partie (BonusStars), recues avec FINAL : [{ "id", "winners" }].
 var bonuses: Array = []
+## Recu avec FINAL : points de toute la partie par source, id -> { SCORE_PARTS -> points }.
+## Les etoiles bonus y sont deja ("stars").
+var game_parts: Dictionary = {}
+## Recu avec FINAL : une entree par manche, { "larper", "subject", "suspect_votes" }
+## (suspect_votes : id du votant -> id du joueur qu'il a designe, 0 s'il n'a designe personne).
+var larper_history: Array = []
 ## XP du joueur local pour la partie qui vient de finir, donnee a la reception de FINAL
 ## (voir _reward_local_player) : { "gained", "level_before", "unlocked" }, vide avant.
 var last_reward: Dictionary = {}
@@ -154,8 +164,13 @@ var theme := ""
 var subject := ""
 ## Titre de l'article Wikipedia du sujet (pour la cle USB), dans la langue de la partie.
 var subject_wiki := ""
-## (larpeur) vrai quand il a recupere son PC et connait son sujet.
+## (larpeur) vrai pendant la fenetre ou il a son PC (rules.larper_window secondes).
 var larper_unlocked := false
+## time_left auquel le larpeur recupere son PC, tire au hasard a chaque manche par l'hote.
+var larper_pc_at := 0.0
+## time_left auquel le larpeur rend son PC ; -1 tant qu'il ne s'est pas assis devant.
+var larper_pc_end := -1.0
+var _pc_start_asked := false
 ## Notes prises dans le bloc-notes, relues pendant l'expose.
 var notes := ""
 var has_voted := false
@@ -215,6 +230,9 @@ var _host_profanity_filter := true  ## (client) rules.profanity_filter de l'hote
 var _host_lobby_public := false  ## (client) salon ouvert au matchmaking, recu par _rpc_config
 ## (hote) identifiant de la partie en cours, tire au lancement et envoye avec FINAL.
 var _game_id := 0
+## (hote) cumul de la partie, envoye avec FINAL (voir game_parts et larper_history).
+var _game_parts: Dictionary = {}
+var _larper_history: Array = []
 ## Derniere partie dont le joueur local a recu l'XP : une seule fois par partie.
 var _rewarded_game_id := 0
 var _mp3_upload := 0  ## numero de l'envoi de MP3 en cours (send_speaker_mp3) : un nouveau son l'interrompt
@@ -270,8 +288,12 @@ func _process(delta: float) -> void:
 	if phase == Phase.TALK:
 		_buzz_points[speaker_id] = float(_buzz_points.get(speaker_id, 0.0)) \
 			+ delta * rules.buzz_points_per_second * unbuzzed().size()
-	if phase == Phase.RESEARCH and not _larper_unlock_sent and time_left <= rules.larper_window:
-		_unlock_larper()
+	if phase == Phase.RESEARCH:
+		# PC rendu a l'instant tire au hasard, repris larper_window s apres que le larpeur s'est assis.
+		if not _larper_unlock_sent and larper_pc_end < 0.0 and time_left <= larper_pc_at:
+			_set_larper_pc(true)
+		elif _larper_unlock_sent and larper_pc_end >= 0.0 and time_left <= larper_pc_end:
+			_set_larper_pc(false)
 	if time_left <= 0.0:
 		_on_phase_timeout()
 
@@ -301,9 +323,21 @@ func is_local_speaker() -> bool:
 	return speaker_id != 0 and speaker_id == Net.local_id()
 
 
-## Vrai quand le joueur local a un PC utilisable (les experts toujours, le larpeur a la fin).
+## Vrai quand le joueur local a un PC utilisable (les experts toujours, le larpeur pendant sa fenetre).
 func has_computer() -> bool:
 	return not is_larper or larper_unlocked
+
+
+## Vrai pendant les rules.larper_window secondes ou le larpeur est sur son PC (lancees quand il s'assoit).
+func larper_has_pc() -> bool:
+	return phase == Phase.RESEARCH and larper_pc_end >= 0.0 and time_left > larper_pc_end
+
+
+## (larpeur) Assis devant son PC rendu : demande a l'hote de lancer ses larper_window secondes.
+func larper_sat_down() -> void:
+	if is_larper and larper_unlocked and larper_pc_end < 0.0 and not _pc_start_asked:
+		_pc_start_asked = true
+		_req_larper_seated.rpc_id(1)
 
 
 func can_start() -> bool:
@@ -362,6 +396,8 @@ func start_game() -> void:
 	_stats = {}
 	_talk_stats = {}
 	_achievements_sent = {}
+	_game_parts = {}
+	_larper_history = []
 	_game_id = randi_range(1, 0x7FFFFFFF)
 	SteamService.set_lobby_joinable(false)
 	_begin_round(0)
@@ -861,9 +897,11 @@ func _start_round(index: int) -> void:
 	var wheel := range(TalkEvents.DEFS.size())
 	wheel.shuffle()
 	wheel = wheel.slice(0, TalkEvents.WHEEL_SLOTS)
+	# La fenetre du PC du larpeur tombe n'importe ou dans la recherche.
+	var pc_at := randf_range(rules.larper_window, maxf(rules.research_time, rules.larper_window))
 	_set_phase(Phase.INTRO, rules.intro_time, {
 		"round": index, "rounds": rules.rounds, "scores": scores,
-		"larper_window": rules.larper_window, "lang": content_lang, "event": wheel.pick_random(), "wheel": wheel,
+		"larper_window": rules.larper_window, "larper_at": pc_at, "lang": content_lang, "event": wheel.pick_random(), "wheel": wheel,
 	})
 	_fetch_images()
 
@@ -878,12 +916,16 @@ func _fetch_images() -> void:
 		_images[id] = bytes
 
 
-func _unlock_larper() -> void:
-	_larper_unlock_sent = true
+## Rend (on) ou reprend (off) son PC au larpeur ; hors fenetre il repasse sur la console de hack.
+func _set_larper_pc(on: bool) -> void:
+	_larper_unlock_sent = on
 	if not Net.players.has(_larper_id):
 		return
-	_rpc_larper_unlock.rpc_id(_larper_id, _round_theme, str(_assignments[_larper_id]["name"]),
-		str(_assignments[_larper_id]["wiki"]))
+	if on:
+		_rpc_larper_unlock.rpc_id(_larper_id, _round_theme, str(_assignments[_larper_id]["name"]),
+			str(_assignments[_larper_id]["wiki"]))
+	else:
+		_rpc_larper_lock.rpc_id(_larper_id)
 
 
 func _on_phase_timeout() -> void:
@@ -1037,6 +1079,8 @@ func _finish_vote() -> void:
 	if survived:
 		larper_points += rules.larper_survive_bonus
 		_grant_achievement(_larper_id, AchievementsScript.MASTER_LARPER)
+	# Detail par source pour les ecrans de resultats (SCORE_PARTS), avant d'ajouter le reste.
+	var vote_points := talk_points.duplicate()
 	# Buzzers : ce que chaque orateur a tenu sans se faire buzzer, en plus du vote.
 	for id: int in _buzz_points:
 		if talk_points.has(id):
@@ -1051,6 +1095,7 @@ func _finish_vote() -> void:
 		talk_points[id] = int(talk_points[id]) * multiplier
 	larper_points *= multiplier
 	var found_points := rules.found_larper_points * multiplier
+	var parts := {}
 	for id: int in gains:
 		gains[id] = int(talk_points[id])
 		if id in finders:
@@ -1058,9 +1103,25 @@ func _finish_vote() -> void:
 		if id == _larper_id:
 			gains[id] += larper_points
 		scores[id] = score_of(id) + int(gains[id])
+		# Meme calcul que gains, source par source : la somme des parts vaut gains[id].
+		var part := {
+			"votes": int(vote_points[id]) * multiplier,
+			"airtime": roundi(float(_buzz_points.get(id, 0.0))) * multiplier,
+			"wheel": int(_challenge_points.get(id, 0)) * multiplier,
+			"caught": found_points if id in finders else 0,
+			"fooled": fooled * rules.larper_fooled_points * multiplier if id == _larper_id else 0,
+			"escaped": rules.larper_survive_bonus * multiplier if id == _larper_id and survived else 0,
+		}
+		parts[id] = part
+		var total: Dictionary = _game_parts.get(id, {})
+		for key: String in part:
+			total[key] = int(total.get(key, 0)) + int(part[key])
+		_game_parts[id] = total
 	var subjects := {}
 	for id: int in _assignments:
 		subjects[id] = str(_assignments[id]["name"])
+	_larper_history.append({"larper": _larper_id, "subject": str(subjects.get(_larper_id, "")),
+		"suspect_votes": suspect_votes.duplicate()})
 	_set_phase(Phase.RESULTS, rules.results_time, {
 		"results": {
 			"larper": _larper_id,
@@ -1074,6 +1135,8 @@ func _finish_vote() -> void:
 			"larper_points": larper_points,
 			"found_points": found_points,
 			"gains": gains,
+			"parts": parts,
+			"multiplier": multiplier,
 		},
 		"scores": scores,
 	})
@@ -1088,8 +1151,12 @@ func _after_results() -> void:
 		for bonus: Dictionary in awarded:
 			for id: int in bonus["winners"]:
 				scores[id] = score_of(id) + BonusStars.POINTS
+				var total: Dictionary = _game_parts.get(id, {})
+				total["stars"] = int(total.get("stars", 0)) + BonusStars.POINTS
+				_game_parts[id] = total
 		_grant_final_achievements()
-		_set_phase(Phase.FINAL, 0.0, {"scores": scores, "bonuses": awarded, "game": _game_id})
+		_set_phase(Phase.FINAL, 0.0, {"scores": scores, "bonuses": awarded, "game": _game_id,
+			"parts": _game_parts, "larpers": _larper_history})
 
 
 func _return_to_lobby() -> void:
@@ -1157,6 +1224,7 @@ func _rpc_brief(larper: bool, theme_name: String, subject_name: String, wiki_tit
 	subject = clean_text(subject_name)  # peut avoir ete ecrit par un autre joueur
 	subject_wiki = clean_text(wiki_title)
 	larper_unlocked = false
+	_pc_start_asked = false
 	watched = false
 	notes = ""
 	has_voted = false
@@ -1179,6 +1247,17 @@ func _rpc_larper_unlock(theme_name: String, subject_name: String, wiki_title: St
 
 
 @rpc("authority", "call_local", "reliable")
+func _rpc_larper_lock() -> void:
+	larper_unlocked = false
+	brief_changed.emit()
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_larper_pc_end(end: float) -> void:
+	larper_pc_end = end
+
+
+@rpc("authority", "call_local", "reliable")
 func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 	match new_phase:
 		Phase.WRITE:
@@ -1190,6 +1269,8 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 			rounds_total = int(data["rounds"])
 			scores = data["scores"]
 			rules.larper_window = float(data["larper_window"])
+			larper_pc_at = float(data.get("larper_at", rules.larper_window))
+			larper_pc_end = -1.0
 			content_lang = str(data.get("lang", "en"))
 			round_event = int(data.get("event", 0))
 			wheel_events.assign(data.get("wheel", range(TalkEvents.DEFS.size())))
@@ -1221,6 +1302,11 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 		Phase.FINAL:
 			scores = data["scores"]
 			bonuses = data.get("bonuses", [])
+			game_parts = data.get("parts", {})
+			larper_history = data.get("larpers", [])
+			for entry: Variant in larper_history:
+				if entry is Dictionary:
+					entry["subject"] = clean_text(str(entry.get("subject", "")))
 			_reward_local_player(int(data.get("game", 0)))
 		Phase.LOBBY:
 			_reset_round_state()
@@ -1322,8 +1408,8 @@ func _req_hack(target_id: int, hack_id: String) -> void:
 	if not multiplayer.is_server():
 		return
 	var sender := _sender()
-	if phase != Phase.RESEARCH or sender != _larper_id or _larper_unlock_sent:
-		return
+	if phase != Phase.RESEARCH or sender != _larper_id:
+		return  # pendant sa fenetre aussi : l'icone Hacks le ramene a la console
 	if target_id == sender or not Net.players.has(target_id) or _srv_hacked.has(target_id):
 		return
 	var def := catalog.find(StringName(hack_id))
@@ -1396,9 +1482,9 @@ func _req_screen_page(page: Dictionary) -> void:
 
 
 ## (hote) Joueur qui envoie un message d'ecran, s'il en a le droit (sinon 0) : recherche
-## en cours, larpeur connu et pas encore debloque, envoyeur connu qui n'est pas le larpeur.
+## en cours, larpeur connu, envoyeur connu qui n'est pas le larpeur.
 func _screen_sender() -> int:
-	if not multiplayer.is_server() or phase != Phase.RESEARCH or _larper_unlock_sent:
+	if not multiplayer.is_server() or phase != Phase.RESEARCH:
 		return 0
 	var sender := _sender()
 	if sender == _larper_id or not Net.players.has(sender) or not Net.players.has(_larper_id):
@@ -1485,6 +1571,14 @@ func _req_clear_whiteboard() -> void:
 	var sender := _sender()
 	if phase == Phase.TALK and sender == speaker_id:
 		_relay(sender, &"_rpc_clear_whiteboard", [])
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _req_larper_seated() -> void:
+	if not multiplayer.is_server() or _sender() != _larper_id or phase != Phase.RESEARCH:
+		return
+	if _larper_unlock_sent and larper_pc_end < 0.0:
+		_rpc_larper_pc_end.rpc(maxf(time_left - rules.larper_window, 0.0))
 
 
 @rpc("any_peer", "call_local", "unreliable_ordered", 1)
@@ -1724,6 +1818,7 @@ func _reset_round_state() -> void:
 	theme = ""
 	subject = ""
 	larper_unlocked = false
+	_pc_start_asked = false
 	watched = false
 	screen_layouts = {}
 	screen_pages = {}

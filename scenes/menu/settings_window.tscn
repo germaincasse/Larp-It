@@ -411,34 +411,6 @@ layout_mode = 2
 focus_mode = 0
 clip_text = true
 
-[node name="ShowChatRow" type="PanelContainer" parent="VBox/Content/Body/Pages/GeneralPage/Rows"]
-layout_mode = 2
-theme_type_variation = &"SettingsRow"
-
-[node name="HBox" type="HBoxContainer" parent="VBox/Content/Body/Pages/GeneralPage/Rows/ShowChatRow"]
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="Icon" type="TextureRect" parent="VBox/Content/Body/Pages/GeneralPage/Rows/ShowChatRow/HBox"]
-modulate = Color(0.94, 0.95, 0.97, 1)
-custom_minimum_size = Vector2(30, 30)
-layout_mode = 2
-size_flags_vertical = 4
-texture = ExtResource("14_chat")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Label" type="Label" parent="VBox/Content/Body/Pages/GeneralPage/Rows/ShowChatRow/HBox"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "In-game chat"
-
-[node name="ShowChatCheck" type="CheckButton" parent="VBox/Content/Body/Pages/GeneralPage/Rows/ShowChatRow/HBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 52)
-layout_mode = 2
-focus_mode = 0
-
 [node name="DisplayPage" type="ScrollContainer" parent="VBox/Content/Body/Pages"]
 unique_name_in_owner = true
 visible = false
@@ -1408,6 +1380,34 @@ size_flags_horizontal = 3
 text = "Viewer shouts"
 
 [node name="ShoutsCheck" type="CheckButton" parent="VBox/Content/Body/Pages/TwitchPage/Rows/ShoutsRow/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+focus_mode = 0
+
+[node name="ShowChatRow" type="PanelContainer" parent="VBox/Content/Body/Pages/TwitchPage/Rows"]
+layout_mode = 2
+theme_type_variation = &"SettingsRow"
+
+[node name="HBox" type="HBoxContainer" parent="VBox/Content/Body/Pages/TwitchPage/Rows/ShowChatRow"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Body/Pages/TwitchPage/Rows/ShowChatRow/HBox"]
+modulate = Color(0.94, 0.95, 0.97, 1)
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("14_chat")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="VBox/Content/Body/Pages/TwitchPage/Rows/ShowChatRow/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "In-game chat"
+
+[node name="ShowChatCheck" type="CheckButton" parent="VBox/Content/Body/Pages/TwitchPage/Rows/ShowChatRow/HBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2

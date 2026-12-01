@@ -61,7 +61,7 @@ func _preload() -> void:
 	add_child(crowd)
 	await crowd.setup([])  # ne remplit que le cache partage (static) de ChatterCrowd
 	crowd.queue_free()
-	var hold := loading_time
+	var hold := 0.0 if Args.has("bot") else loading_time
 	var left := hold - (Time.get_ticks_msec() - start) / 1000.0
 	if left > 0.0:
 		await get_tree().create_timer(left).timeout

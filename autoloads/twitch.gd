@@ -76,6 +76,8 @@ func is_connected_to_chat() -> bool:
 ## Chaines a lire : celles des joueurs de la partie, sinon celle du profil (menu).
 func _wanted_channels() -> PackedStringArray:
 	var wanted := PackedStringArray()
+	if Args.has("bot"):
+		return wanted
 	var all: Array[String] = []
 	if Net.is_active():
 		for id in Net.player_ids():

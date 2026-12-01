@@ -1,19 +1,28 @@
 class_name HackConsole
 extends PanelContainer
 ## Ecran du larpeur pendant la recherche : il n'a pas encore son PC, mais il voit en
-## direct les ecrans des autres (une image par seconde environ) et peut les saboter.
-## Il clique sur un ecran pour le choisir, puis sur un hack. Un double-clic ouvre
-## l'ecran en grand, a cote des hacks (cet ecran est alors envoye plus vite).
+## direct les ecrans des autres et peut les saboter. Il clique sur un ecran pour le
+## choisir, puis sur un hack. Un double-clic ouvre l'ecran en grand, a cote des hacks
+## (la place de ses fenetres arrive alors plus souvent).
 ##
-## Les ecrans sont deja dans la scene (noeud Screens, 7 tuiles) : on les remplit et on
-## cache ceux en trop. Les boutons de hacks sont crees a partir du catalogue
-## (res://data/hack_catalog.tres).
+## Aucune image d'ecran ne voyage : chaque ecran est reconstruit ici (ScreenMirror) a partir
+## de petits messages (Game.screen_layouts, Game.screen_pages). L'ecran d'un bot est invente
+## sur place (BotScreenSim). Un joueur qui subit un hack montre l'icone et le nom du hack.
+##
+## Les tuiles sont deja dans la scene (noeud Screens, 7 tuiles) : on les remplit et on
+## cache celles en trop. Leurs ecrans ne sont crees que lorsque la console s'affiche.
+## Les boutons de hacks sont crees a partir du catalogue (res://data/hack_catalog.tres).
 
 @export var hack_button_scene: PackedScene
+## Secondes au moins pendant lesquelles un ecran montre le hack qu'on vient d'envoyer, meme
+## si la victime s'en debarrasse aussitot (ou si l'hote n'a pas encore confirme).
+@export var hack_overlay_min_time: float = 3.0
 
 var _target_id := 0
 var _tiles: Dictionary = {}  ## id du joueur -> HackTargetTile
 var _focus_id := 0  ## joueur regarde en grand (0 : la grille de tous les ecrans)
+## id du joueur -> { "def": HackDef, "until": instant (ms) } du dernier hack envoye.
+var _sent_hacks: Dictionary = {}
 
 @onready var _countdown: Label = %Countdown
 @onready var _screens: GridContainer = %Screens
@@ -21,13 +30,15 @@ var _focus_id := 0  ## joueur regarde en grand (0 : la grille de tous les ecrans
 @onready var _empty_notice: Label = %EmptyNotice
 @onready var _focus: Control = %Focus
 @onready var _focus_back: Control = %FocusBack
-@onready var _focus_screen: TextureRect = %FocusScreen
+@onready var _focus_holder: Control = %FocusHolder
 @onready var _focus_name: Label = %FocusName
 
 
 func _ready() -> void:
-	Game.screen_received.connect(_on_screen_received)
+	Game.screen_layout_received.connect(_on_layout_received)
+	Game.screen_page_received.connect(_on_page_received)
 	Net.players_changed.connect(_fill_targets)
+	visibility_changed.connect(_build_mirrors)
 	for tile: HackTargetTile in _screens.get_children():
 		tile.chosen.connect(_on_target_chosen)
 		tile.opened.connect(_open_focus)
@@ -43,6 +54,7 @@ func _process(_delta: float) -> void:
 	var busy := _target_id in Game.hacked_players
 	for button in _hacks.get_children():
 		(button as HackButton).target_busy = busy
+	_refresh_hack_overlays()
 
 
 func _fill_targets() -> void:
@@ -61,6 +73,23 @@ func _fill_targets() -> void:
 	_highlight_target()
 	if _focus_id != 0 and not _tiles.has(_focus_id):
 		_close_focus()
+	_build_mirrors()
+	# Le joueur regarde en grand a pu changer de tuile (un autre est parti) : son ecran tout
+	# neuf rejoint la vue en grand.
+	var focused := _tiles.get(_focus_id) as HackTargetTile
+	if focused != null and focused.mirror != null and focused.mirror.get_parent() != _focus_holder:
+		focused.mirror.reparent(_focus_holder, false)
+
+
+## Cree les ecrans reconstruits des joueurs, seulement quand la console est a l'ecran
+## (donc chez le larpeur) : un expert n'en charge jamais aucun.
+func _build_mirrors() -> void:
+	if not is_visible_in_tree():
+		return
+	for id: int in _tiles:
+		if (_tiles[id] as HackTargetTile).ensure_mirror():
+			_on_layout_received(id)
+			_on_page_received(id)
 
 
 func _fill_hacks() -> void:
@@ -91,28 +120,58 @@ func _on_hack_pressed(hack: HackDef) -> void:
 	if _target_id == 0 or Game.hack_cooldown_left(hack.id) > 0.0 or _target_id in Game.hacked_players:
 		return
 	Game.request_hack(_target_id, hack.id)
+	_sent_hacks[_target_id] = {"def": hack, "until": Time.get_ticks_msec() + int(hack_overlay_min_time * 1000.0)}
 	Sfx.play("hack_send")
 
 
-func _on_screen_received(player_id: int, frame: Image) -> void:
-	if _tiles.has(player_id):
-		var tile := _tiles[player_id] as HackTargetTile
-		tile.show_frame(frame)
-		if player_id == _focus_id:
-			_focus_screen.texture = tile.get_screen_texture()
+## L'ecran d'un joueur montre le hack qu'on lui a envoye tant que l'hote le dit hacke.
+func _refresh_hack_overlays() -> void:
+	var now := Time.get_ticks_msec()
+	for id: int in _tiles:
+		var mirror := (_tiles[id] as HackTargetTile).mirror
+		if mirror == null:
+			continue
+		var sent: Dictionary = _sent_hacks.get(id, {})
+		if not sent.is_empty() and (id in Game.hacked_players or now < int(sent["until"])):
+			mirror.show_hack(sent["def"])
+		else:
+			mirror.clear_hack()
+
+
+## Un bot n'envoie rien : s'il arrivait quelque chose a son nom, on garde l'ecran invente.
+func _real_mirror(player_id: int) -> ScreenMirror:
+	var tile := _tiles.get(player_id) as HackTargetTile
+	return tile.mirror if tile != null and not tile.is_bot() else null
+
+
+func _on_layout_received(player_id: int) -> void:
+	var mirror := _real_mirror(player_id)
+	if mirror != null and Game.screen_layouts.has(player_id):
+		mirror.apply_layout(Game.screen_layouts[player_id])
+
+
+func _on_page_received(player_id: int) -> void:
+	var mirror := _real_mirror(player_id)
+	if mirror != null and Game.screen_pages.has(player_id):
+		mirror.apply_page(Game.screen_pages[player_id])
 
 
 # --- Ecran en grand ------------------------------------------------------------
 
+## L'ecran du joueur quitte sa tuile (cachee avec la grille) pour la vue en grand.
 func _open_focus(player_id: int) -> void:
 	if not _tiles.has(player_id):
 		return
+	if _focus_id != 0:
+		_close_focus()
+	var tile := _tiles[player_id] as HackTargetTile
 	_focus_id = player_id
 	_target_id = player_id
 	_highlight_target.call_deferred()  # apres le double basculement du bouton
 	_screens.visible = false
 	_focus.visible = true
-	_focus_screen.texture = (_tiles[player_id] as HackTargetTile).get_screen_texture()
+	if tile.mirror != null:
+		tile.mirror.reparent(_focus_holder, false)
 	_focus_name.text = Net.player_name(player_id)
 	_focus_name.add_theme_color_override("font_color", Net.player_color(player_id))
 	Game.watch_screen(player_id)
@@ -122,6 +181,8 @@ func _open_focus(player_id: int) -> void:
 func _close_focus() -> void:
 	if _focus_id == 0:
 		return
+	if _tiles.has(_focus_id):
+		(_tiles[_focus_id] as HackTargetTile).take_back_mirror()
 	_focus_id = 0
 	_focus.visible = false
 	_screens.visible = true

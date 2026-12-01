@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/results/accusation_pill.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/results/avatar_dot.tscn" id="2_dot"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/arrow-right.svg" id="3_arrow"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/circle-check.svg" id="4_check"]
+
+[sub_resource type="StyleBoxFlat" id="pill"]
+resource_local_to_scene = true
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(1, 1, 1, 0.05)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.14)
+corner_radius_top_left = 30
+corner_radius_top_right = 30
+corner_radius_bottom_right = 30
+corner_radius_bottom_left = 30
+corner_detail = 8
+
+[node name="AccusationPill" type="PanelContainer"]
+offset_right = 520.0
+offset_bottom = 56.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("pill")
+script = ExtResource("1_script")
+
+[node name="HBox" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Accuser" parent="HBox" instance=ExtResource("2_dot")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="AccuserName" type="Label" parent="HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Player"
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Arrow" type="TextureRect" parent="HBox"]
+modulate = Color(1, 1, 1, 0.45)
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("3_arrow")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Target" parent="HBox" instance=ExtResource("2_dot")]
+unique_name_in_owner = true
+layout_mode = 2
+disc_color = Color(0.3, 0.55, 1, 1)
+
+[node name="TargetName" type="Label" parent="HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Suspect"
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Verdict" type="TextureRect" parent="HBox"]
+unique_name_in_owner = true
+modulate = Color(0.4, 0.86, 0.55, 1)
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_check")
+expand_mode = 1
+stretch_mode = 5

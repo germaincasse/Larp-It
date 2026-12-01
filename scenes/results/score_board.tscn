@@ -1,0 +1,239 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/results/score_board.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/results/score_row.tscn" id="2_row"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/trophy.svg" id="3_votes"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/timer.svg" id="4_airtime"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/dices.svg" id="5_wheel"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/scan-eye.svg" id="6_caught"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/venetian-mask.svg" id="7_fooled"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/ghost.svg" id="8_escaped"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/star.svg" id="9_stars"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/zap.svg" id="10_zap"]
+
+[node name="ScoreBoard" type="VBoxContainer"]
+offset_right = 1140.0
+offset_bottom = 480.0
+theme_override_constants/separation = 8
+script = ExtResource("1_script")
+
+[node name="Header" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="RankSpace" type="Control" parent="Header"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(62, 0)
+layout_mode = 2
+
+[node name="Lead" type="HBoxContainer" parent="Header"]
+custom_minimum_size = Vector2(296, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Multiplier" type="HBoxContainer" parent="Header/Lead"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 4
+
+[node name="Zap" type="TextureRect" parent="Header/Lead/Multiplier"]
+modulate = Color(1, 0.82, 0.25, 1)
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("10_zap")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="Header/Lead/Multiplier"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading2"
+theme_override_colors/font_color = Color(1, 0.82, 0.25, 1)
+text = "x2"
+
+[node name="Cells" type="HBoxContainer" parent="Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Votes" type="VBoxContainer" parent="Header/Cells"]
+custom_minimum_size = Vector2(104, 0)
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/separation = 0
+
+[node name="Icon" type="TextureRect" parent="Header/Cells/Votes"]
+modulate = Color(1, 0.66, 0.36, 1)
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+texture = ExtResource("3_votes")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Header/Cells/Votes"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "Votes"
+horizontal_alignment = 1
+
+[node name="Airtime" type="VBoxContainer" parent="Header/Cells"]
+custom_minimum_size = Vector2(104, 0)
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/separation = 0
+
+[node name="Icon" type="TextureRect" parent="Header/Cells/Airtime"]
+modulate = Color(0.46, 0.84, 1, 1)
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+texture = ExtResource("4_airtime")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Header/Cells/Airtime"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "Airtime"
+horizontal_alignment = 1
+
+[node name="Wheel" type="VBoxContainer" parent="Header/Cells"]
+custom_minimum_size = Vector2(104, 0)
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/separation = 0
+
+[node name="Icon" type="TextureRect" parent="Header/Cells/Wheel"]
+modulate = Color(1, 0.52, 0.8, 1)
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+texture = ExtResource("5_wheel")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Header/Cells/Wheel"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "Wheel"
+horizontal_alignment = 1
+
+[node name="Caught" type="VBoxContainer" parent="Header/Cells"]
+custom_minimum_size = Vector2(104, 0)
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/separation = 0
+
+[node name="Icon" type="TextureRect" parent="Header/Cells/Caught"]
+modulate = Color(0.48, 0.92, 0.58, 1)
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+texture = ExtResource("6_caught")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Header/Cells/Caught"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "Caught"
+horizontal_alignment = 1
+
+[node name="Fooled" type="VBoxContainer" parent="Header/Cells"]
+custom_minimum_size = Vector2(104, 0)
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/separation = 0
+
+[node name="Icon" type="TextureRect" parent="Header/Cells/Fooled"]
+modulate = Color(0.76, 0.58, 1, 1)
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+texture = ExtResource("7_fooled")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Header/Cells/Fooled"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "Fooled"
+horizontal_alignment = 1
+
+[node name="Escaped" type="VBoxContainer" parent="Header/Cells"]
+custom_minimum_size = Vector2(104, 0)
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/separation = 0
+
+[node name="Icon" type="TextureRect" parent="Header/Cells/Escaped"]
+modulate = Color(0.86, 0.86, 0.96, 1)
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+texture = ExtResource("8_escaped")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Header/Cells/Escaped"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "Escaped"
+horizontal_alignment = 1
+
+[node name="Stars" type="VBoxContainer" parent="Header/Cells"]
+custom_minimum_size = Vector2(104, 0)
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/separation = 0
+
+[node name="Icon" type="TextureRect" parent="Header/Cells/Stars"]
+modulate = Color(0.96, 0.72, 0.16, 1)
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+texture = ExtResource("9_stars")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Header/Cells/Stars"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "Stars"
+horizontal_alignment = 1
+
+[node name="TotalHead" type="Label" parent="Header"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+size_flags_vertical = 8
+theme_type_variation = &"SmallLabel"
+text = "Total"
+horizontal_alignment = 2
+
+[node name="Rows" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Row0" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row1" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row2" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row3" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row4" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row5" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row6" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Row7" parent="Rows" instance=ExtResource("2_row")]
+layout_mode = 2

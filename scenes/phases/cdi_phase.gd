@@ -69,6 +69,7 @@ const MOVE_SEND_INTERVAL := 0.08
 const GRAB_ICON := preload("res://assets/icons/lucide/hand.svg")
 const MUSIC_ICON := preload("res://assets/icons/lucide/volume-2.svg")
 const SIT_ICON := preload("res://assets/icons/lucide/armchair.svg")
+const THROW_ICON := preload("res://assets/icons/lucide/send.svg")
 ## Parties de son poste (noeuds du modele pc_station.glb) sur lesquelles un clic fait s'asseoir.
 const SEAT_PARTS: Array[StringName] = [&"Chair", &"Laptop", &"LaptopLid"]
 ## Actions de deplacement : assis au PC, elles font se lever (fleches et touches choisies).
@@ -133,6 +134,8 @@ var _mp3_picker := FileDialog.new()
 @onready var _grab_text: Label = %GrabText
 ## Pastille du clic droit (action throw) : Throw, quand on tient un objet.
 @onready var _throw_pill: Control = %ThrowPill
+@onready var _throw_icon: TextureRect = _throw_pill.get_node("HBox/Icon")
+@onready var _throw_text: Label = %ThrowText
 @onready var _seat_hud: Control = %SeatHud
 @onready var _round_label: Label = %RoundLabel
 @onready var _role_label: Label = %RoleLabel
@@ -140,6 +143,7 @@ var _mp3_picker := FileDialog.new()
 @onready var _subject_label: Label = %SubjectLabel
 ## Champ du sujet a ecrire (phase WRITE), ajoute sous les textes de la carte d'annonce.
 var _topic_input := LineEdit.new()
+var _pc_call := Label.new()
 
 
 func _ready() -> void:
@@ -156,6 +160,14 @@ func _ready() -> void:
 	_topic_input.visible = false
 	_topic_input.text_submitted.connect(_send_topic)
 	_subject_label.add_sibling(_topic_input)
+	# Larpeur debout quand son PC se libere : ses secondes ne partent qu'une fois assis.
+	_pc_call.text = "Your PC is free: sit down to research your subject!"
+	_pc_call.theme_type_variation = &"HudTitle"
+	_pc_call.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pc_call.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_KEEP_SIZE, 120)
+	_pc_call.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_pc_call.visible = false
+	_walk_hud.add_sibling(_pc_call)
 	# Numero de chaque meuble mobile (rendus mobiles par la salle), le meme chez tous : ordre de l'arbre.
 	for prop: MovableProp in get_tree().get_nodes_in_group(&"movable_props"):
 		prop.index = _props.size()
@@ -394,8 +406,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"grab"):
 		# Clic gauche : lacher ce qu'on tient (le geste qui l'a pris le repose, comme l'ancienne
 		# touche E ; sans lui, rien ne permettrait de poser un objet sans le lancer). Mains
-		# vides, dans l'ordre des pastilles (_update_pills) : prendre l'objet vise, regler
-		# l'enceinte, ou se rasseoir en visant son fauteuil ou son laptop.
+		# vides, dans l'ordre des pastilles (_update_pills) : prendre l'objet vise, ou se
+		# rasseoir en visant son fauteuil ou son laptop.
 		get_viewport().set_input_as_handled()
 		if _held != null:
 			_drop(_walker.velocity)
@@ -403,8 +415,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		var aimed := _aimed_prop()
 		if aimed != null and aimed.pickable:
 			_grab(aimed)
-		elif aimed != null and aimed == _room.speaker and _speaker_usable():
-			_open_link_dialog()
 		elif _aims_own_seat():
 			_sit_down()
 	elif event.is_action_pressed(&"throw") and _held != null:
@@ -412,6 +422,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_drop(_walker.velocity - _camera.global_basis.z * throw_speed)
 		Sfx.play("throw_whoosh", -6.0)
+	elif event.is_action_pressed(&"throw") and _aims_usable_speaker():
+		# Clic droit mains vides sur l'enceinte : la regler (clic gauche la prend, comme le reste).
+		get_viewport().set_input_as_handled()
+		_open_link_dialog()
 
 
 ## Assis au PC en recherche : une touche de deplacement fait se lever. Les fleches sont liees
@@ -446,6 +460,7 @@ func _process(delta: float) -> void:
 	if (focus is LineEdit or focus is TextEdit) and (not focus.has_method(&"is_editing") or bool(focus.call(&"is_editing"))):
 		_typed_at = Time.get_ticks_msec()
 	_update_own_head()
+	_pc_call.visible = _walking and Game.is_larper and Game.larper_unlocked and Game.larper_pc_end < 0.0
 	if not _walking:
 		return
 	# Un champ de texte a le clavier (lobby, reglages) : les lettres ne font pas marcher.
@@ -471,27 +486,26 @@ func _process(delta: float) -> void:
 
 
 ## Pastilles d'aide et contours, d'apres ce que le joueur peut faire la ou il vise. Clic
-## gauche : prendre, lacher, regler l'enceinte ou se rasseoir ; clic droit : lancer ; C : se
-## rasseoir pres de son poste.
+## gauche : prendre, lacher ou se rasseoir ; clic droit : lancer, ou regler l'enceinte mains
+## vides ; C : se rasseoir pres de son poste.
 func _update_pills() -> void:
 	_sit_pill.visible = _can_sit()
 	var aimed := _aimed_prop() if _held == null else null
 	var grabbable := aimed if aimed != null and aimed.pickable else null
-	var speaker := grabbable == null and aimed != null and aimed == _room.speaker and _speaker_usable()
-	var on_seat := grabbable == null and not speaker and _aims_own_seat()
+	var speaker := aimed != null and aimed == _room.speaker and _speaker_usable()
+	var on_seat := grabbable == null and _aims_own_seat()
 	_light_prop(grabbable)
 	_light_seat(on_seat)
-	_grab_pill.visible = _held != null or grabbable != null or speaker or on_seat
-	_throw_pill.visible = _held != null
+	_grab_pill.visible = _held != null or grabbable != null or on_seat
+	_throw_pill.visible = _held != null or speaker
+	_throw_icon.texture = MUSIC_ICON if speaker else THROW_ICON
+	_throw_text.text = tr("Music") if speaker else tr("Throw")
 	if _held != null:
 		_grab_icon.texture = GRAB_ICON
 		_grab_text.text = tr("Drop")
 	elif grabbable != null:
 		_grab_icon.texture = GRAB_ICON
 		_grab_text.text = tr("Grab")
-	elif speaker:
-		_grab_icon.texture = MUSIC_ICON
-		_grab_text.text = tr("Music")
 	else:
 		_grab_icon.texture = SIT_ICON
 		_grab_text.text = tr("Sit")
@@ -898,6 +912,10 @@ func _close_link_dialog() -> void:
 ## L'enceinte sert seulement dans un salon prive (entre amis) : pas de son d'inconnus.
 func _speaker_usable() -> bool:
 	return _room.speaker != null and not Game.is_lobby_public()
+
+
+func _aims_usable_speaker() -> bool:
+	return _held == null and _speaker_usable() and _aimed_prop() == _room.speaker
 
 
 ## Fichier choisi (salon prive) : il joue ici tout de suite, chez les autres une fois recu.

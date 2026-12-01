@@ -55,23 +55,30 @@ static func encode(frames: Array[Image], delay_cs: int) -> PackedByteArray:
 	return out
 
 
-## 256 couleurs : les plus frequentes (a 5 bits par canal) sur quelques images.
+## 256 couleurs : les cases (5 bits par canal) les plus frequentes sur quelques images, chacune
+## a la moyenne des vraies couleurs qui y tombent (un aplat ressort donc a sa couleur exacte).
 static func _palette(frames: Array[Image]) -> PackedInt32Array:
-	var counts := {}
+	var buckets := {}  # case -> [nombre, somme R, somme G, somme B]
 	var step := maxi(1, frames.size() / 6)
 	for fi in range(0, frames.size(), step):
 		var data := frames[fi].get_data()
 		var bpp := 4 if frames[fi].get_format() == Image.FORMAT_RGBA8 else 3
 		for p in range(0, data.size(), bpp * 2):  # un pixel sur deux suffit
 			var q := ((data[p] >> 3) << 10) | ((data[p + 1] >> 3) << 5) | (data[p + 2] >> 3)
-			counts[q] = int(counts.get(q, 0)) + 1
-	var keys := counts.keys()
-	keys.sort_custom(func(a: int, b: int) -> bool: return counts[a] > counts[b])
+			var s: PackedInt64Array = buckets.get(q, PackedInt64Array([0, 0, 0, 0]))
+			s[0] += 1
+			s[1] += data[p]
+			s[2] += data[p + 1]
+			s[3] += data[p + 2]
+			buckets[q] = s
+	var keys := buckets.keys()
+	keys.sort_custom(func(a: int, b: int) -> bool: return buckets[a][0] > buckets[b][0])
 	var pal := PackedInt32Array()
 	for q: int in keys.slice(0, 256):
-		var r := ((q >> 10) & 31) * 255 / 31
-		var g := ((q >> 5) & 31) * 255 / 31
-		var b := (q & 31) * 255 / 31
+		var s: PackedInt64Array = buckets[q]
+		var r := roundi(float(s[1]) / s[0])
+		var g := roundi(float(s[2]) / s[0])
+		var b := roundi(float(s[3]) / s[0])
 		pal.append((r << 16) | (g << 8) | b)
 	while pal.size() < 256:
 		pal.append(0)

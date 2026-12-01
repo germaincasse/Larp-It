@@ -11,9 +11,6 @@ extends Node
 ##   liste  : request_lobby_list(langues) -> signal lobby_list_received (fenetre LobbyBrowser)
 ##   partie rapide : find_public_lobby(langues) -> signal lobby_search_done -> Net rejoint ce
 ##            salon, ou en cree un public dans la langue d'hote du profil s'il n'y en a aucun
-##
-## --fake-steam (version de dev seulement) : amis, avatars et salons inventes (FakeSteam),
-## pour voir les listes sans Steam (captures, tests).
 
 signal lobby_created(lobby_id: int)
 signal lobby_joined(lobby_id: int, owner_steam_id: int)
@@ -30,7 +27,7 @@ signal lobby_list_received(lobbies: Array[Dictionary])
 
 ## 480 = Spacewar, l'appli de test de Valve. A remplacer par l'App ID du jeu
 ## quand la page Steam existe (et dans steam_appid.txt pour les builds).
-const APP_ID := 480
+const APP_ID := 5779910
 const GAME_TAG := "larp_it"
 const MAX_MEMBERS := 8
 ## Version du protocole reseau : le matchmaking ne melange pas deux versions du jeu.
@@ -51,7 +48,6 @@ const _LOBBY_DISTANCE_WORLDWIDE := 3
 const _CHAT_ROOM_ENTER_SUCCESS := 1
 const _FRIEND_FLAG_IMMEDIATE := 0x04
 const _AVATAR_LARGE := 3
-const _FAKE := preload("res://scripts/dev/fake_steam.gd")
 const _TEXT_FILTER := preload("res://scripts/text_filter.gd")
 
 var available := false
@@ -79,12 +75,9 @@ var _quick_search := false
 var _search_langs: PackedStringArray = []
 ## Avatars deja recus : compte Steam -> Texture2D (les listes d'amis se rouvrent souvent).
 var _avatars: Dictionary = {}
-## Donnees inventees (--fake-steam, version de dev) a la place de Steam.
-var _fake := false
 
 
 func _ready() -> void:
-	_fake = OS.is_debug_build() and Args.has("fake-steam")
 	_watch_level.call_deferred()  # Profile est un autoload charge apres celui-ci
 	if Args.has("no-steam") or DisplayServer.get_name() == "headless":
 		return
@@ -192,9 +185,9 @@ func set_lobby_lang(code: String) -> void:
 		_steam.setLobbyData(lobby_id, "lang", code)
 
 
-## Vrai si les listes (amis, salons) peuvent se remplir : Steam, ou les donnees de dev.
+## Vrai si les listes (amis, salons) peuvent se remplir : il faut Steam.
 func has_lists() -> bool:
-	return available or _fake
+	return available
 
 
 ## Partie rapide : cherche un salon public du jeu dans une des langues `langs` (vide = toutes).
@@ -211,9 +204,6 @@ func find_public_lobby(langs: PackedStringArray) -> void:
 ## Reponse : lobby_list_received.
 func request_lobby_list(langs: PackedStringArray) -> void:
 	_search_langs = langs
-	if _fake:
-		lobby_list_received.emit.call_deferred(_filter_langs(_FAKE.lobbies()))
-		return
 	if not available:
 		var none: Array[Dictionary] = []
 		lobby_list_received.emit.call_deferred(none)
@@ -433,9 +423,6 @@ func get_persona_state() -> int:
 func request_avatar(user_id: int) -> void:
 	if _avatars.has(user_id):
 		avatar_loaded.emit.call_deferred(user_id, _avatars[user_id])
-	elif _fake and user_id != steam_id:
-		_avatars[user_id] = _FAKE.avatar(user_id)
-		avatar_loaded.emit.call_deferred(user_id, _avatars[user_id])
 	elif available:
 		_steam.getPlayerAvatar(_AVATAR_LARGE, user_id)
 
@@ -502,11 +489,6 @@ func invite_friend(friend_steam_id: int) -> bool:
 ## Amis qui sont en ce moment dans un salon du jeu : [{ "id", "name", "lobby" }].
 func get_friends_in_game() -> Array[Dictionary]:
 	var friends: Array[Dictionary] = []
-	if _fake:
-		for friend: Dictionary in _FAKE.friends():
-			if int(friend["lobby"]) != 0:
-				friends.append(friend)
-		return friends
 	if not available:
 		return friends
 	var count: int = _steam.getFriendCount(_FRIEND_FLAG_IMMEDIATE)
@@ -526,10 +508,7 @@ func get_friends_in_game() -> Array[Dictionary]:
 ## Amis actuellement en ligne : [{ "id": int, "name": String }], tries par nom.
 func get_online_friends() -> Array[Dictionary]:
 	var friends: Array[Dictionary] = []
-	if _fake:
-		for friend: Dictionary in _FAKE.friends():
-			friends.append({"id": friend["id"], "name": friend["name"]})
-	elif not available:
+	if not available:
 		return friends
 	else:
 		var count: int = _steam.getFriendCount(_FRIEND_FLAG_IMMEDIATE)

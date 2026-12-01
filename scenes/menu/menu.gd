@@ -1,18 +1,10 @@
 extends Control
 ## Menu principal : le titre a gauche, une carte avec les facons de jouer a droite.
-## Trouver une partie publique, heberger par Steam, rejoindre un ami, ou lancer une partie
-## locale pour tester.
-
-## Nombre de bots lances par le bouton "Essayer en solo".
-@export_range(1, 7) var solo_bot_count: int = 3
+## Trouver une partie publique, heberger par Steam, ou rejoindre un ami.
 
 @onready var _matchmaking: Button = %MatchmakingButton
 @onready var _host_steam: Button = %HostSteamButton
 @onready var _join_friend: Button = %JoinFriendButton
-@onready var _host_local: Button = %HostLocalButton
-@onready var _join_local: Button = %JoinLocalButton
-@onready var _solo: Button = %SoloButton
-@onready var _address_edit: LineEdit = %AddressEdit
 @onready var _quit: Button = %QuitButton
 @onready var _settings: Button = %SettingsButton
 @onready var _settings_window: SettingsWindow = %SettingsWindow
@@ -65,10 +57,6 @@ func _ready() -> void:
 	_settings_window.closed.connect(func() -> void: _twitch_card.visible = not Profile.twitch_mode)
 	_host_steam.pressed.connect(_on_host_steam)
 	_join_friend.pressed.connect(_open_friends)
-	_host_local.pressed.connect(_on_host_local)
-	_join_local.pressed.connect(_on_join_local)
-	_solo.pressed.connect(_on_solo)
-	_address_edit.text_submitted.connect(func(_text: String) -> void: _on_join_local())
 	_quit.pressed.connect(get_tree().quit)
 	_settings.pressed.connect(func() -> void:
 		Sfx.play("ui_click")
@@ -87,9 +75,6 @@ func _ready() -> void:
 		Sfx.play("ui_click")
 		_hats_window.open())
 	Profile.changed.connect(_refresh_island)
-	var dev_button: Button = %DevScenesButton
-	dev_button.visible = OS.is_debug_build()
-	dev_button.pressed.connect(DevScenes.toggle)
 	_matchmaking.disabled = not SteamService.has_lists()
 	_host_steam.disabled = not SteamService.available
 	_join_friend.disabled = not SteamService.has_lists()
@@ -159,31 +144,6 @@ func _on_host_steam() -> void:
 	Net.host_steam()
 
 
-func _on_host_local() -> void:
-	Sfx.play("ui_click")
-	var err := Net.host_enet()
-	if err != OK:
-		_set_status(tr("Port %d already in use") % Net.DEFAULT_PORT)
-
-
-func _on_solo() -> void:
-	Sfx.play("ui_click")
-	if Net.host_enet() != OK:
-		_set_status(tr("Port %d already in use") % Net.DEFAULT_PORT)
-		return
-	BotLauncher.spawn(solo_bot_count)
-
-
-func _on_join_local() -> void:
-	Sfx.play("ui_click")
-	var address := _address_edit.text.strip_edges()
-	if address.is_empty():
-		address = "127.0.0.1"
-	_set_status(tr("Connecting to %s...") % address)
-	if Net.join_enet(address) != OK:
-		_set_status(tr("Invalid address."))
-
-
 func _open_friends() -> void:
 	Sfx.play("ui_click")
 	_fill_friends()
@@ -220,7 +180,7 @@ Use the browser on your PC to learn about your subject. Wikipedia is blocked, so
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. The larper[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-The larper watches everyone's screens and fires hacks at them: pop-ups, captchas, gravity... Hang in there. In the last %d seconds the larper gets their PC back, learns their subject and gets Wikipedia. Then they have to wing it.
+The larper watches everyone's screens and fires hacks at them: pop-ups, captchas, gravity... Hang in there. At a random moment the larper gets their PC back for %d seconds (counted once they sit down), learns their subject and gets Wikipedia, then goes back to hacking. On stage, they have to wing it.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. The wheel[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]

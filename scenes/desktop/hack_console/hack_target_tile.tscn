@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/desktop/hack_console/hack_target_tile.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/monitor.svg" id="2_idle"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/hack_console/screen_mirror.tscn" id="2_mirror"]
 
 [sub_resource type="StyleBoxFlat" id="normal"]
 bg_color = Color(0.09, 0.11, 0.13, 1)
@@ -54,7 +54,7 @@ theme_override_styles/hover_pressed = SubResource("pressed")
 theme_override_styles/focus = SubResource("none")
 toggle_mode = true
 script = ExtResource("1_script")
-idle_texture = ExtResource("2_idle")
+mirror_scene = ExtResource("2_mirror")
 
 [node name="Margin" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -80,8 +80,9 @@ size_flags_vertical = 3
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-[node name="Screen" type="TextureRect" parent="Margin/VBox/ScreenBack"]
+[node name="MirrorHolder" type="Control" parent="Margin/VBox/ScreenBack"]
 unique_name_in_owner = true
+clip_contents = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -89,9 +90,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-texture = ExtResource("2_idle")
-expand_mode = 1
-stretch_mode = 5
 
 [node name="NameBack" type="ColorRect" parent="Margin/VBox"]
 custom_minimum_size = Vector2(0, 40)
