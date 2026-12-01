@@ -20,6 +20,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/lock-open.svg" id="19_icon_unlock"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/circle-user.svg" id="20_icon_user"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/footprints.svg" id="21_icon_stand"]
+[ext_resource type="Texture2D" path="res://assets/icons/apps/hack.svg" id="22_icon_hack"]
 
 [sub_resource type="ShaderMaterial" id="mat_wallpaper"]
 shader = ExtResource("3_wallpaper")
@@ -166,6 +167,19 @@ icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
 
+[node name="IconHacks" type="Button" parent="Screen/Icons"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(128, 122)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"OsDesktopIcon"
+text = "Hacks"
+icon = ExtResource("22_icon_hack")
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
 [node name="IconTrash" type="Button" parent="Screen/Icons"]
 custom_minimum_size = Vector2(128, 122)
 layout_mode = 2
@@ -215,6 +229,11 @@ offset_left = 164.0
 offset_top = 14.0
 offset_right = 1292.0
 offset_bottom = 842.0
+
+[node name="HackConsole" parent="Screen" instance=ExtResource("8_console")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
 
 [node name="Taskbar" type="PanelContainer" parent="Screen"]
 layout_mode = 1
@@ -351,11 +370,6 @@ text = "Leave"
 icon = ExtResource("14_icon_leave")
 expand_icon = true
 
-[node name="HackConsole" parent="Screen" instance=ExtResource("8_console")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-
 [node name="HackLayer" type="Control" parent="Screen"]
 unique_name_in_owner = true
 layout_mode = 1
@@ -399,7 +413,7 @@ stretch_mode = 5
 [node name="Label" type="Label" parent="Screen/UnlockBanner/Panel/HBox"]
 layout_mode = 2
 theme_type_variation = &"HudTitle"
-text = "Wikipedia unlocked"
+text = "Research your subject!"
 
 [node name="Bezel" type="ColorRect" parent="." node_paths=PackedStringArray("screen")]
 material = SubResource("mat_bezel")

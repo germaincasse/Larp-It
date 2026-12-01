@@ -3,8 +3,9 @@ extends Control
 ## Le bureau du laptop du joueur pendant la phase de recherche.
 ##
 ## Experts : un bureau avec le navigateur, le bloc-notes et la consigne.
-## Larpeur : la console de hack en plein ecran, puis, quand l'hote lui rend son PC
-## (Game.larper_unlocked), le meme bureau que les autres avec Wikipedia debloque.
+## Larpeur : la console de hack en plein ecran, sauf pendant la fenetre (a un moment au
+## hasard) ou l'hote lui rend son PC (Game.larper_unlocked) : le meme bureau que les
+## autres avec Wikipedia debloque, puis retour a la console.
 ##
 ## Les hacks recus arrivent ici (Game.hack_received) : les effets "OVERLAY" sont
 ## ajoutes dans `hack_layer`, les effets "PAGE" sont confies au navigateur.
@@ -48,6 +49,9 @@ var _page_url := ""
 @onready var _icon_browser: Button = %IconBrowser
 @onready var _icon_notepad: Button = %IconNotepad
 @onready var _icon_brief: Button = %IconBrief
+## Larpeur pendant sa fenetre : va et vient entre son bureau et la console de hack.
+@onready var _icon_hacks: Button = %IconHacks
+@onready var _console_desktop: Button = _console.get_node(^"%DesktopButton")
 @onready var _screen: Control = %Screen
 @onready var _start_button: Button = %StartButton
 @onready var _start_menu: Control = %StartMenu
@@ -67,6 +71,8 @@ func _ready() -> void:
 	_icon_browser.pressed.connect(_browser_window.open)
 	_icon_notepad.pressed.connect(_notepad_window.open)
 	_icon_brief.pressed.connect(_brief_window.open)
+	_icon_hacks.pressed.connect(_show_console.bind(true))
+	_console_desktop.pressed.connect(_show_console.bind(false))
 	Game.hack_received.connect(_on_hack_received)
 	Game.brief_changed.connect(_on_brief_changed)
 	_unlock_banner.visible = false
@@ -80,16 +86,19 @@ func _ready() -> void:
 		Sfx.play("ui_click")
 		_start_menu.hide()
 		stand_up_requested.emit())
-	# La console du larpeur couvre la barre des taches : elle a son propre "Se lever".
-	(_console.get_node(^"%StandButton") as Button).pressed.connect(func() -> void:
-		Sfx.play("ui_click")
-		stand_up_requested.emit())
 
 
 func _process(delta: float) -> void:
 	if _shares_screen():
 		_share_screen(delta)
-	var seconds := ceili(Game.time_left)
+	var larper_pc := Game.is_larper and Game.larper_unlocked
+	_icon_hacks.visible = larper_pc
+	_console_desktop.visible = larper_pc
+	if larper_pc and is_visible_in_tree():
+		Game.larper_sat_down()
+	# Larpeur sur son PC : l'horloge montre le temps qu'il lui reste avant de le rendre.
+	var left := Game.time_left - Game.larper_pc_end if Game.is_larper and Game.larper_has_pc() else Game.time_left
+	var seconds := ceili(left)
 	_clock.text = "%d:%02d" % [seconds / 60, seconds % 60]
 	var panic := Game.phase == Game.Phase.RESEARCH and seconds <= panic_seconds
 	_clock.modulate = Color(1.0, 0.35, 0.3) if panic else Color.WHITE
@@ -99,12 +108,12 @@ func _process(delta: float) -> void:
 
 
 ## L'ecran se reconstruit chez le larpeur (ScreenMirror) a partir de petits messages : seuls
-## les experts humains en envoient, pendant la recherche, tant que le larpeur n'a pas
-## recupere son PC et que le bureau est sous leurs yeux. Le larpeur invente lui-meme
+## les experts humains en envoient, pendant la recherche, tant que le bureau est sous leurs
+## yeux (le larpeur peut revenir a la console meme pendant sa fenetre). Le larpeur invente lui-meme
 ## l'ecran des bots (BotScreenSim) : rien ne part d'un bot.
 func _shares_screen() -> bool:
 	return Game.phase == Game.Phase.RESEARCH and not Game.is_larper and not Args.has("bot") \
-		and Game.time_left > Game.rules.larper_window and is_visible_in_tree()
+		and is_visible_in_tree()
 
 
 func _share_screen(delta: float) -> void:
@@ -190,6 +199,16 @@ func start_session() -> void:
 func _on_brief_changed() -> void:
 	if Game.is_larper and Game.larper_unlocked and _console.visible:
 		_unlock_larper()
+	elif Game.is_larper and not Game.larper_unlocked and not _console.visible \
+			and Game.phase == Game.Phase.RESEARCH:
+		# Fenetre finie : retour a la console de hack jusqu'a la fin de la recherche.
+		_console.visible = true
+		Sfx.play("hack_recv", -4.0)
+
+
+func _show_console(on: bool) -> void:
+	Sfx.play("ui_click")
+	_console.visible = on
 
 
 ## Le larpeur recupere son PC : il decouvre son sujet et Wikipedia s'ouvre.

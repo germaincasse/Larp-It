@@ -188,7 +188,7 @@ Use the browser on your PC to learn about your subject. Wikipedia is blocked, so
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. The larper[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-The larper watches everyone's screens and fires hacks at them: pop-ups, captchas, gravity... Hang in there. In the last %d seconds the larper gets their PC back, learns their subject and gets Wikipedia. Then they have to wing it.
+The larper watches everyone's screens and fires hacks at them: pop-ups, captchas, gravity... Hang in there. At a random moment the larper gets their PC back for %d seconds (counted once they sit down), learns their subject and gets Wikipedia, then goes back to hacking. On stage, they have to wing it.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. The wheel[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
@@ -224,7 +224,7 @@ Utilise le navigateur de ton PC pour te renseigner sur ton sujet. Wikipédia est
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. Le larpeur[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-Le larpeur voit les écrans de tout le monde et leur envoie des hacks : pop-ups, captchas, gravité... Accroche-toi. Dans les %d dernières secondes, le larpeur récupère son PC, découvre son sujet et a droit à Wikipédia. Ensuite, il doit improviser.
+Le larpeur voit les écrans de tout le monde et leur envoie des hacks : pop-ups, captchas, gravité... Accroche-toi. À un moment au hasard, le larpeur récupère son PC pendant %d secondes (comptées une fois assis), découvre son sujet et a droit à Wikipédia, puis retourne hacker. Sur scène, il doit improviser.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. La roue[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
@@ -260,7 +260,7 @@ Larp It 是一款[b]即兴社交推理游戏[/b]。每个人拿到一个题目�
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. 冒牌货[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-冒牌货能看到所有人的屏幕，并向他们发动黑客攻击：弹窗、验证码、重力……坚持住。最后 %d 秒，冒牌货拿回电脑，得知自己的题目，还能用维基百科。然后就只能硬着头皮即兴发挥了。
+冒牌货能看到所有人的屏幕，并向他们发动黑客攻击：弹窗、验证码、重力……坚持住。在随机的某个时刻，冒牌货会拿回电脑 %d 秒（坐下后才开始计时），得知自己的题目，还能用维基百科，之后继续当黑客。上台后就只能硬着头皮即兴发挥了。
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. 转盘[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
@@ -296,7 +296,7 @@ Larp It — это [b]импровизационная игра на социа�
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. Ларпер[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-Ларпер видит экраны всех игроков и запускает в них хаки: всплывающие окна, капчи, гравитация... Держись. В последние %d секунд ларпер получает свой ПК, узнаёт предмет и доступ к Википедии. А дальше — импровизация.
+Ларпер видит экраны всех игроков и запускает в них хаки: всплывающие окна, капчи, гравитация... Держись. В случайный момент ларпер получает свой ПК на %d секунд (отсчёт идёт, когда он сядет), узнаёт предмет и доступ к Википедии, а потом снова хакает. А на сцене — импровизация.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. Колесо[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
@@ -332,7 +332,7 @@ Usa el navegador de tu PC para informarte sobre tu tema. Wikipedia está bloquea
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. El larper[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-El larper ve las pantallas de todos y les lanza hacks: ventanas emergentes, captchas, gravedad... Aguanta. En los últimos %d segundos, el larper recupera su PC, descubre su tema y tiene Wikipedia. Luego le toca improvisar.
+El larper ve las pantallas de todos y les lanza hacks: ventanas emergentes, captchas, gravedad... Aguanta. En un momento al azar, el larper recupera su PC durante %d segundos (cuentan cuando se sienta), descubre su tema y tiene Wikipedia, y luego vuelve a hackear. En el escenario le toca improvisar.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. La ruleta[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
@@ -368,7 +368,7 @@ Use o navegador do seu PC para aprender sobre o seu assunto. A Wikipédia está 
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. O larper[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-O larper vê a tela de todo mundo e dispara hacks: pop-ups, captchas, gravidade... Aguente firme. Nos últimos %d segundos, o larper recupera o PC, descobre o assunto dele e ganha a Wikipédia. Aí é improvisar.
+O larper vê a tela de todo mundo e dispara hacks: pop-ups, captchas, gravidade... Aguente firme. Num momento aleatório, o larper recupera o PC por %d segundos (contados quando ele senta), descobre o assunto dele e ganha a Wikipédia, depois volta a hackear. No palco, é improvisar.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. A roleta[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
@@ -404,7 +404,7 @@ Nutze den Browser auf deinem PC, um mehr über dein Stichwort zu erfahren. Wikip
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. Der Larper[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-Der Larper sieht alle Bildschirme und schießt Hacks auf sie ab: Pop-ups, Captchas, Schwerkraft... Halt durch. In den letzten %d Sekunden bekommt der Larper seinen PC zurück, erfährt sein Stichwort und darf Wikipedia nutzen. Danach muss er improvisieren.
+Der Larper sieht alle Bildschirme und schießt Hacks auf sie ab: Pop-ups, Captchas, Schwerkraft... Halt durch. Zu einem zufälligen Zeitpunkt bekommt der Larper seinen PC für %d Sekunden zurück (die Zeit läuft, sobald er sitzt), erfährt sein Stichwort und darf Wikipedia nutzen, dann hackt er weiter. Auf der Bühne muss er improvisieren.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. Das Glücksrad[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
@@ -440,7 +440,7 @@ PCのブラウザで自分の題材を調べよう。ウィキペディアはブ
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. ニセモノ[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-ニセモノは全員の画面を覗き、ハックを仕掛けます：ポップアップ、キャプチャ、重力……耐えよう。最後の %d 秒でニセモノはPCを取り戻し、自分の題材を知り、ウィキペディアも使えます。あとはアドリブ勝負。
+ニセモノは全員の画面を覗き、ハックを仕掛けます：ポップアップ、キャプチャ、重力……耐えよう。ランダムなタイミングでニセモノは %d 秒間PCを取り戻し（座った時点から計測）、自分の題材を知り、ウィキペディアも使えます。その後はまたハックに戻ります。発表はアドリブ勝負。
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. ルーレット[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
@@ -476,7 +476,7 @@ Użyj przeglądarki na swoim PC, żeby dowiedzieć się czegoś o haśle. Wikipe
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. Larper[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-Larper widzi ekrany wszystkich i odpala w nich hacki: wyskakujące okienka, captche, grawitację... Trzymaj się. W ostatnich %d sekundach larper odzyskuje PC, poznaje swoje hasło i dostaje Wikipedię. Potem musi improwizować.
+Larper widzi ekrany wszystkich i odpala w nich hacki: wyskakujące okienka, captche, grawitację... Trzymaj się. W losowym momencie larper odzyskuje PC na %d sekund (liczonych od chwili, gdy usiądzie), poznaje swoje hasło i dostaje Wikipedię, a potem wraca do hakowania. Na scenie musi improwizować.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. Koło[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
@@ -512,7 +512,7 @@ PC의 브라우저로 주제를 알아보세요. 위키백과는 차단되어 �
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. 가짜[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-가짜는 모두의 화면을 보며 해킹을 날립니다: 팝업, 캡차, 중력... 버티세요. 마지막 %d초가 되면 가짜는 PC를 되찾고, 자기 주제를 알게 되며, 위키백과도 쓸 수 있습니다. 그다음은 즉흥 연기!
+가짜는 모두의 화면을 보며 해킹을 날립니다: 팝업, 캡차, 중력... 버티세요. 무작위 시점에 가짜는 %d초 동안 PC를 되찾고(앉은 순간부터 계산), 자기 주제를 알게 되며, 위키백과도 쓸 수 있고, 그 뒤엔 다시 해킹합니다. 발표는 즉흥 연기!
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. 룰렛[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
@@ -875,6 +875,9 @@ Move right,Droite,向右,Вправо,Derecha,Direita,Rechts,右,W prawo,오른�
 Jump,Sauter,跳跃,Прыжок,Saltar,Pular,Springen,ジャンプ,Skok,점프
 Interact,Interagir,互动,Действие,Interactuar,Interagir,Interagieren,調べる,Interakcja,상호작용
 Sit down,S'asseoir,坐下,Сесть,Sentarse,Sentar,Hinsetzen,座る,Usiądź,앉기
+Desktop,Bureau,桌面,Рабочий стол,Escritorio,Área de trabalho,Desktop,デスクトップ,Pulpit,바탕화면
+Research your subject!,Recherche ton sujet !,快去查你的题目！,Изучи свой предмет!,¡Investiga tu tema!,Pesquise seu assunto!,Recherchiere dein Stichwort!,自分の題材を調べよう！,Poszukaj o swoim haśle!,주제를 조사하세요!
+Your PC is free: sit down to research your subject!,Ton PC est libre : assieds-toi pour rechercher ton sujet !,电脑空出来了：坐下查你的题目！,Твой ПК свободен: садись изучать свой предмет!,Tu PC está libre: ¡siéntate a investigar tu tema!,Seu PC está livre: sente para pesquisar seu assunto!,Dein PC ist frei: setz dich und recherchiere dein Stichwort!,PCが空いた：座って自分の題材を調べよう！,Twój PC jest wolny: usiądź i poszukaj o swoim haśle!,PC가 비었습니다: 앉아서 주제를 조사하세요!
 Item wheel,Roue des objets,物品轮盘,Колесо предметов,Rueda de objetos,Roda de itens,Gegenstandsrad,アイテムホイール,Koło przedmiotów,아이템 휠
 Phone,Téléphone,手机,Телефон,Teléfono,Celular,Handy,スマホ,Telefon,휴대폰
 Clear board,Effacer le tableau,清空白板,Стереть доску,Borrar la pizarra,Apagar o quadro,Tafel löschen,ボードを消す,Wyczyść tablicę,보드 지우기
