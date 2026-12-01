@@ -279,13 +279,13 @@ expand_icon = true
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = -1
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = 700.0
-offset_top = -280.0
-offset_right = 1160.0
-offset_bottom = 70.0
-grow_vertical = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 660.0
+offset_top = -386.0
+offset_right = 1120.0
+offset_bottom = -36.0
+grow_vertical = 0
 
 [node name="InviteWindow" parent="." instance=ExtResource("3_window")]
 unique_name_in_owner = true

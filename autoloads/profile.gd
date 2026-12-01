@@ -5,8 +5,8 @@ extends Node
 ## ne sauvegardent rien (plusieurs instances partagent le meme dossier user://).
 
 signal changed
-## Une touche vient d'etre reattribuee (ou remise par defaut) : les rappels de touches a
-## l'ecran (TalkHud.key_label) sont a refaire.
+## Une touche vient d'etre reattribuee (ou remise par defaut), ou le joueur a change de
+## disposition de clavier : les rappels de touches a l'ecran (TalkHud.key_label) sont a refaire.
 signal bindings_changed
 
 const SAVE_PATH := "user://profile.cfg"
@@ -103,11 +103,14 @@ var crowd_shouts: bool = true
 var key_bindings: Dictionary = {}
 
 var _read_only := false
+## Disposition de clavier vue au dernier controle (voir _watch_keyboard_layout).
+var _keyboard_layout := -1
 
 
 func _ready() -> void:
 	_load()
 	_apply_bindings()
+	_watch_keyboard_layout()
 	_apply_audio()
 	_apply_window()
 	_apply_display()
@@ -390,6 +393,25 @@ func _apply_bindings() -> void:
 				event = event_for_code(key_bindings[action])
 			InputMap.action_add_event(action, event)
 	bindings_changed.emit()
+
+
+## Les touches sont liees a leur position : leur lettre a l'ecran depend de la disposition du
+## clavier (Z en AZERTY, W en QWERTY). Godot ne signale pas un changement de disposition en
+## cours de partie (Alt+Maj, autre clavier branche), on la relit chaque seconde.
+func _watch_keyboard_layout() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	_keyboard_layout = DisplayServer.keyboard_get_current_layout()
+	var timer := Timer.new()
+	timer.wait_time = 1.0
+	timer.autostart = true
+	timer.process_mode = Node.PROCESS_MODE_ALWAYS
+	timer.timeout.connect(func() -> void:
+		var layout := DisplayServer.keyboard_get_current_layout()
+		if layout != _keyboard_layout:
+			_keyboard_layout = layout
+			bindings_changed.emit())
+	add_child(timer)
 
 
 func _project_events(action: StringName) -> Array:

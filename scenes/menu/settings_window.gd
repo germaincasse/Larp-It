@@ -1,11 +1,11 @@
 class_name SettingsWindow
 extends OsWindow
 ## Fenetre des parametres du joueur, rangee en pages (onglets a gauche) :
-##   - General : langue, balancement de la tete reduit, chat en jeu ;
+##   - General : langue, balancement de la tete reduit ;
 ##   - Display : plein ecran, synchro verticale, limite d'images, champ de vision, compteur de FPS ;
 ##   - Audio : volumes, chat vocal (micro, gain, volume des voix) ;
 ##   - Controls : vitesse de la souris, touches du clavier et boutons de la souris reattribuables ;
-##   - Twitch : mode Twitch, sa chaine, messages du public.
+##   - Twitch : mode Twitch, sa chaine, messages du public, chat en jeu.
 ## Chaque reglage est applique et enregistre tout de suite (voir Profile) : pas de bouton
 ## de validation. La scene peut etre posee dans n'importe quel ecran.
 
