@@ -8,9 +8,10 @@
 [ext_resource type="Script" path="res://scenes/talk/walker.gd" id="6_walker"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/armchair.svg" id="9_sit"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/hand.svg" id="10_hand"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse-pointer-click.svg" id="11_click"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse-left.svg" id="11_mouse_left"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/send.svg" id="12_throw"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/log-out.svg" id="14_stand"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse-right.svg" id="15_mouse_right"]
 
 [sub_resource type="CapsuleShape3D" id="walker_capsule"]
 radius = 0.25
@@ -176,6 +177,7 @@ mouse_filter = 2
 theme_override_constants/separation = 10
 
 [node name="Key" type="PanelContainer" parent="UI/WalkHud/GrabPill/HBox"]
+visible = false
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -184,9 +186,19 @@ theme_type_variation = &"HudKey"
 [node name="KeyLabel" type="Label" parent="UI/WalkHud/GrabPill/HBox/Key"]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
-text = "E"
+text = "M4"
 
-[node name="Icon" type="TextureRect" parent="UI/WalkHud/GrabPill/HBox"]
+[node name="Mouse" type="TextureRect" parent="UI/WalkHud/GrabPill/HBox"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("11_mouse_left")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GrabIcon" type="TextureRect" parent="UI/WalkHud/GrabPill/HBox"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -202,29 +214,40 @@ theme_type_variation = &"HudLabel"
 theme_override_font_sizes/font_size = 20
 text = "Grab"
 
-[node name="UsePill" type="PanelContainer" parent="UI/WalkHud"]
+[node name="ThrowPill" type="PanelContainer" parent="UI/WalkHud"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudPill"
 
-[node name="HBox" type="HBoxContainer" parent="UI/WalkHud/UsePill"]
+[node name="HBox" type="HBoxContainer" parent="UI/WalkHud/ThrowPill"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Click" type="TextureRect" parent="UI/WalkHud/UsePill/HBox"]
+[node name="Key" type="PanelContainer" parent="UI/WalkHud/ThrowPill/HBox"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKey"
+
+[node name="KeyLabel" type="Label" parent="UI/WalkHud/ThrowPill/HBox/Key"]
+layout_mode = 2
+theme_type_variation = &"HudKeyLabel"
+text = "M5"
+
+[node name="Mouse" type="TextureRect" parent="UI/WalkHud/ThrowPill/HBox"]
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-texture = ExtResource("11_click")
+texture = ExtResource("15_mouse_right")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="UseIcon" type="TextureRect" parent="UI/WalkHud/UsePill/HBox"]
-unique_name_in_owner = true
+[node name="Icon" type="TextureRect" parent="UI/WalkHud/ThrowPill/HBox"]
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -233,7 +256,7 @@ texture = ExtResource("12_throw")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="UseText" type="Label" parent="UI/WalkHud/UsePill/HBox"]
+[node name="ThrowText" type="Label" parent="UI/WalkHud/ThrowPill/HBox"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HudLabel"

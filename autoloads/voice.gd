@@ -27,6 +27,12 @@ const VOICE_CHANNEL := 4
 ## Tremolo des voix filtrees : battements par seconde, et part du volume qui ondule.
 const TREMOLO_RATE := 9.0
 const TREMOLO_DEPTH := 0.7
+## Volume (RMS) d'une voix forte : niveau 1 de speaking_level.
+const LOUD_RMS := 0.15
+## Duree (ms) pendant laquelle on garde le volume des paquets recus.
+const LEVEL_HISTORY_MS := 1000
+## --fake-voice : duree (s) d'un tour de parole simule, silence compris.
+const FAKE_CYCLE := 4.0
 
 var _capture: AudioEffectCapture
 var _mic: AudioStreamPlayer
@@ -39,9 +45,14 @@ var _hang := 0.0
 ## id du joueur distant -> { "player": AudioStreamPlayer, "playback", "bus": StringName }
 var _remote: Dictionary = {}
 var _enabled := false
+## Volume du dernier paquet capture chez soi (0..1, voir _normalized_level).
+var _level := 0.0
+## Option de dev --fake-voice : tout le monde semble parler a tour de role (sans micro).
+var _fake := false
 
 
 func _ready() -> void:
+	_fake = Args.has("fake-voice")
 	if Args.has("bot") or DisplayServer.get_name() == "headless":
 		set_process(false)
 		return
@@ -113,10 +124,9 @@ func _process(_delta: float) -> void:
 	while _pending.size() >= FRAME:
 		var chunk := _pending.slice(0, FRAME)
 		_pending = _pending.slice(FRAME)
-		var energy := 0.0
-		for s in chunk:
-			energy += s * s
-		if sqrt(energy / FRAME) >= VAD_THRESHOLD:
+		var rms := _rms(chunk)
+		_level = _normalized_level(rms)
+		if rms >= VAD_THRESHOLD:
 			_hang = VAD_HANG
 		elif _hang > 0.0:
 			_hang -= float(FRAME) / RATE
@@ -128,9 +138,49 @@ func _process(_delta: float) -> void:
 func is_speaking(player_id: int) -> bool:
 	if not Net.is_active():
 		return false
+	if _fake:
+		return _fake_level(player_id) >= 0.0
 	if player_id == Net.local_id():
 		return _enabled and _hang > 0.0
 	return Time.get_ticks_msec() - int(_remote.get(player_id, {}).get("last", -100_000)) < 300
+
+
+## Volume de la voix de ce joueur (0 = seuil de parole, 1 = fort), pour animer l'indicateur
+## au-dessus de sa tete. Celui d'un joueur distant est pris PLAYBACK_BUFFER plus tot, pour
+## tomber avec le son qu'on entend (la lecture garde ce retard sur la reception).
+func speaking_level(player_id: int) -> float:
+	if not Net.is_active():
+		return 0.0
+	if _fake:
+		return maxf(_fake_level(player_id), 0.0)
+	if player_id == Net.local_id():
+		return _level if _enabled and _hang > 0.0 else 0.0
+	var entry: Dictionary = _remote.get(player_id, {})
+	if entry.is_empty() or not entry.has("level_times"):
+		return 0.0
+	var heard := Time.get_ticks_msec() - int(PLAYBACK_BUFFER * 1000.0)
+	var times: PackedInt64Array = entry["level_times"]
+	var values: PackedFloat32Array = entry["level_values"]
+	var level := 0.0
+	for i in times.size():
+		if times[i] > heard:
+			break
+		level = values[i]
+	return level
+
+
+## Volume (RMS) ramene de 0 au seuil de parole a 1 au volume d'une voix forte.
+static func _normalized_level(rms: float) -> float:
+	return clampf(inverse_lerp(VAD_THRESHOLD, LOUD_RMS, rms), 0.0, 1.0)
+
+
+## --fake-voice : chaque joueur parle a tour de role (cycles decales selon son id), volume
+## qui ondule. Renvoie -1 quand il se tait.
+func _fake_level(player_id: int) -> float:
+	var t := Time.get_ticks_msec() / 1000.0 + float(absi(player_id) % 97) * 1.37
+	if fmod(t, FAKE_CYCLE) > FAKE_CYCLE * 0.65:
+		return -1.0
+	return clampf(0.55 + 0.45 * sin(t * 11.0) * sin(t * 3.3 + 1.0), 0.0, 1.0)
 
 
 func _voice_db() -> float:
@@ -178,8 +228,9 @@ func _play(player_id: int, data: PackedByteArray) -> void:
 		return
 	var playback := entry["playback"] as AudioStreamGeneratorPlayback
 	var samples := decode(data)
-	# Apres un silence, on laisse un petit matelas avant de jouer : le reseau a des a-coups.
 	var now := Time.get_ticks_msec()
+	_remember_level(entry, now, samples)
+	# Apres un silence, on laisse un petit matelas avant de jouer : le reseau a des a-coups.
 	if now - int(entry.get("last", 0)) > 250:
 		var silence := PackedVector2Array()
 		silence.resize(int(RATE * PLAYBACK_BUFFER))
@@ -199,6 +250,31 @@ func _play(player_id: int, data: PackedByteArray) -> void:
 		playback.push_buffer(frames)
 	entry["last"] = now
 	speaking.emit(player_id)
+
+
+## Garde le volume de chaque paquet recu pendant LEVEL_HISTORY_MS (speaking_level le relit
+## avec le retard de la lecture).
+func _remember_level(entry: Dictionary, now: int, samples: PackedFloat32Array) -> void:
+	var times: PackedInt64Array = entry.get("level_times", PackedInt64Array())
+	var values: PackedFloat32Array = entry.get("level_values", PackedFloat32Array())
+	var old := 0
+	while old < times.size() and now - times[old] > LEVEL_HISTORY_MS:
+		old += 1
+	times = times.slice(old)
+	values = values.slice(old)
+	times.append(now)
+	values.append(_normalized_level(_rms(samples)))
+	entry["level_times"] = times
+	entry["level_values"] = values
+
+
+static func _rms(samples: PackedFloat32Array) -> float:
+	if samples.is_empty():
+		return 0.0
+	var energy := 0.0
+	for s in samples:
+		energy += s * s
+	return sqrt(energy / samples.size())
 
 
 # --- Reseau ----------------------------------------------------------------------

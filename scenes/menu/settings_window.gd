@@ -4,7 +4,7 @@ extends OsWindow
 ##   - General : langue, balancement de la tete reduit, chat en jeu ;
 ##   - Display : plein ecran, synchro verticale, limite d'images, champ de vision, compteur de FPS ;
 ##   - Audio : volumes, chat vocal (micro, gain, volume des voix) ;
-##   - Controls : vitesse de la souris et touches du clavier reattribuables ;
+##   - Controls : vitesse de la souris, touches du clavier et boutons de la souris reattribuables ;
 ##   - Twitch : mode Twitch, sa chaine, messages du public.
 ## Chaque reglage est applique et enregistre tout de suite (voir Profile) : pas de bouton
 ## de validation. La scene peut etre posee dans n'importe quel ecran.
@@ -109,6 +109,8 @@ func _ready() -> void:
 	for row in _key_grid.get_children():
 		var button := row.get_node("HBox/Key") as Button
 		button.pressed.connect(_start_listening.bind(StringName(row.name)))
+		# Un bouton de souris lie s'affiche en icone, centree comme le serait la lettre.
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_reset_keys.pressed.connect(func() -> void:
 		Sfx.play("ui_click")
 		_stop_listening()
@@ -157,7 +159,8 @@ func _bind_toggle(toggle: CheckButton, pressed: bool, setter: Callable) -> void:
 	toggle.toggled.connect(setter)
 
 
-## Le bouton de la touche attend la prochaine touche du clavier (Echap annule).
+## Le bouton de la touche attend la prochaine touche du clavier ou le prochain bouton de la
+## souris (Echap annule).
 func _start_listening(action: StringName) -> void:
 	Sfx.play("ui_click")
 	_listening = action
@@ -177,22 +180,25 @@ func _input(event: InputEvent) -> void:
 	super(event)
 	if _listening == &"" or not is_visible_in_tree():
 		return
-	# Un clic ailleurs annule l'attente (le clic continue son chemin).
-	if event is InputEventMouseButton and event.pressed:
-		_stop_listening()
-		return
+	# Un bouton de souris se lie aussi (prendre au clic gauche, lancer au clic droit) : seul
+	# Echap annule l'attente. La molette defile la page, elle ne se lie pas.
 	var key := event as InputEventKey
-	if key == null or not key.pressed or key.echo:
+	var button := event as InputEventMouseButton
+	if button != null and (not button.pressed or not Profile.is_bindable_code(Profile.event_code(button))):
 		return
-	# L'evenement ne doit pas faire marcher le joueur ni fermer le menu Echap.
+	if key != null and (not key.pressed or key.echo):
+		return
+	if key == null and button == null:
+		return
+	# L'evenement ne doit pas faire marcher le joueur, cliquer dans la fenetre ni fermer le menu Echap.
 	get_viewport().set_input_as_handled()
-	var physical := key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
-	if physical == KEY_ESCAPE:
+	var code := Profile.event_code(event)
+	if code == KEY_ESCAPE:
 		_stop_listening()
 		return
 	# Touche deja prise : refusee (pas d'echange, il pourrait creer un autre doublon), on
 	# attend une autre touche.
-	var taken := Profile.set_key_binding(_listening, physical)
+	var taken := Profile.set_key_binding(_listening, code)
 	if taken != &"":
 		Sfx.play("ui_error")
 		_show_conflict(tr("Already used: %s") % _action_name(taken))
@@ -201,7 +207,8 @@ func _input(event: InputEvent) -> void:
 	_stop_listening()
 
 
-## Ecrit la touche de chaque action sur son bouton ("..." pendant l'attente).
+## Ecrit la touche de chaque action sur son bouton ("..." pendant l'attente), ou l'icone du
+## bouton de souris (clic gauche, droit, du milieu).
 func _refresh_keys() -> void:
 	if not is_node_ready():
 		return
@@ -209,8 +216,14 @@ func _refresh_keys() -> void:
 		var action := StringName(row.name)
 		var button := row.get_node("HBox/Key") as Button
 		var waiting := action == _listening
+		var code := Profile.bound_key(action)
+		var icon: Texture2D = null if waiting else TalkHud.mouse_icon(code)
 		button.set_pressed_no_signal(waiting)
-		button.text = "..." if waiting else TalkHud.key_name(Profile.bound_key(action))
+		button.icon = icon
+		if waiting:
+			button.text = "..."
+		else:
+			button.text = "" if icon != null else TalkHud.code_name(code)
 	_reset_keys.disabled = Profile.key_bindings.is_empty()
 	_update_key_message()
 

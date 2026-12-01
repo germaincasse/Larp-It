@@ -11,17 +11,30 @@ signal bindings_changed
 
 const SAVE_PATH := "user://profile.cfg"
 
-## Actions du clavier que le joueur peut reattribuer, dans l'ordre de la page "Controls".
-## Les autres (Echap, chiffres des feutres, souris) gardent les touches du projet.
+## Actions que le joueur peut reattribuer (touche du clavier ou bouton de la souris), dans
+## l'ordre de la page "Controls". Les autres (Echap, chiffres des feutres, dessin) gardent
+## celles du projet.
+## "grab" (clic gauche : prendre, lacher, buzzer, s'asseoir) et "throw" (clic droit) ont
+## remplace "interact" (E) et "talk_throw" (clic gauche) le 2026-12-01 : une ancienne touche
+## gardee pour elles dans un profil est ignoree (read_bindings), le nouveau defaut s'applique.
 const REBINDABLE_ACTIONS: Array[StringName] = [
-	&"move_forward", &"move_back", &"move_left", &"move_right", &"jump", &"interact",
-	&"talk_sit", &"radial_menu", &"talk_phone", &"talk_clear", &"leaderboard",
+	&"move_forward", &"move_back", &"move_left", &"move_right", &"jump", &"grab", &"throw",
+	&"aim", &"talk_sit", &"radial_menu", &"talk_phone", &"talk_clear", &"leaderboard",
 ]
 ## Actions qui ne servent jamais en meme temps : elles peuvent partager une touche (C pour
 ## s'asseoir dans la salle, C pour effacer le tableau sur scene). Absente = sert partout.
 const _ACTION_CONTEXTS: Dictionary = {
 	&"talk_sit": &"walk", &"talk_clear": &"speaker", &"talk_end": &"speaker",
 }
+## Actions qui partagent volontairement un bouton (code de event_code), la scene tranche selon
+## ce qu'on fait : l'orateur dessine au clic gauche sauf quand il vise ou tient le logo (grab),
+## et le clic droit sort le telephone de l'orateur, qui n'a rien a lancer (throw). Seulement ce
+## bouton-la : lancer sur F (le telephone) reste refuse.
+const _SHARED_BINDINGS: Array = [[&"grab", &"talk_draw", -1], [&"throw", &"talk_phone", -2]]
+## Boutons de la souris qu'on peut lier a une action (pas la molette : elle defile les listes).
+const _BINDABLE_MOUSE_BUTTONS: Array[MouseButton] = [
+	MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2,
+]
 
 ## Langues proposees. La premiere est la langue par defaut.
 const LANGUAGES: PackedStringArray = ["en", "fr", "zh_CN", "ru", "es", "pt_BR", "de", "ja", "pl", "ko"]
@@ -84,8 +97,9 @@ var twitch_mode: bool = false
 var show_chat: bool = true
 ## Messages des spectateurs Twitch qui sortent d'eux dans la salle (ChatterCrowd).
 var crowd_shouts: bool = true
-## Touches reattribuees : action -> physical_keycode. Seules celles qui different du projet
-## y sont ; la touche principale (premier InputEventKey) est remplacee, les fleches restent.
+## Touches reattribuees : action -> code (voir event_code : physical_keycode d'une touche, ou
+## moins le numero d'un bouton de souris). Seules celles qui different du projet y sont ; la
+## touche principale (premier evenement de l'action) est remplacee, les fleches restent.
 var key_bindings: Dictionary = {}
 
 var _read_only := false
@@ -276,17 +290,49 @@ func set_crowd_shouts(enabled: bool) -> void:
 	save()
 
 
-## Touche du projet (project.godot) pour une action, KEY_NONE si elle n'en a pas.
-func default_key(action: StringName) -> Key:
-	for event in _project_events(action):
-		var key := event as InputEventKey
-		if key != null:
-			return key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
-	return KEY_NONE
+## Code d'un evenement dans les reglages : le physical_keycode d'une touche du clavier (positif),
+## ou moins le numero d'un bouton de souris (-1 gauche, -2 droit, -3 milieu). 0 : ni l'un ni
+## l'autre. Un seul entier par touche : le profil les range tels quels dans [bindings].
+static func event_code(event: InputEvent) -> int:
+	var key := event as InputEventKey
+	if key != null:
+		return key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
+	var button := event as InputEventMouseButton
+	if button != null and button.button_index in _BINDABLE_MOUSE_BUTTONS:
+		return -int(button.button_index)
+	return 0
+
+
+## Vrai si `code` designe une touche ou un bouton de souris qu'on peut lier a une action.
+static func is_bindable_code(code: int) -> bool:
+	return code > 0 or (code < 0 and -code in _BINDABLE_MOUSE_BUTTONS)
+
+
+## Evenement d'action pour un code (event_code). Device -1 (tous) : depuis Godot 4.7, clavier
+## et souris ont leur propre numero de device, un evenement neuf (device 0) ne matcherait pas.
+static func event_for_code(code: int) -> InputEvent:
+	var event: InputEvent
+	if code < 0:
+		var button := InputEventMouseButton.new()
+		button.button_index = -code as MouseButton
+		event = button
+	else:
+		var key := InputEventKey.new()
+		key.physical_keycode = code as Key
+		event = key
+	event.device = -1
+	return event
+
+
+## Touche du projet (project.godot) pour une action : le code (event_code) de son premier
+## evenement, 0 si elle n'en a pas.
+func default_key(action: StringName) -> int:
+	var events := _project_events(action)
+	return event_code(events[0]) if not events.is_empty() else 0
 
 
 ## Touche actuelle d'une action : celle choisie par le joueur, sinon celle du projet.
-func bound_key(action: StringName) -> Key:
+func bound_key(action: StringName) -> int:
 	if key_bindings.has(action):
 		return key_bindings[action]
 	return default_key(action)
@@ -294,29 +340,30 @@ func bound_key(action: StringName) -> Key:
 
 ## Action qui utilise deja cette touche au meme moment que `action`, &"" si aucune.
 ## Les fleches et touches secondaires comptent : elles restent liees a leur action.
-func key_conflict(action: StringName, keycode: Key) -> StringName:
+func key_conflict(action: StringName, code: int) -> StringName:
 	for other: StringName in InputMap.get_actions():
 		if other == action or String(other).begins_with("ui_") or not _contexts_overlap(action, other):
 			continue
+		if _shared(action, other, code):
+			continue
 		for event in InputMap.action_get_events(other):
-			var key := event as InputEventKey
-			if key != null and (key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode) == keycode:
+			if event_code(event) == code:
 				return other
 	return &""
 
 
-## Lie la touche a l'action. Une touche deja prise est refusee : renvoie l'action qui la
-## tient (rien n'est change), ou &"" si c'est fait.
-func set_key_binding(action: StringName, keycode: Key) -> StringName:
-	if action not in REBINDABLE_ACTIONS or keycode == KEY_NONE:
+## Lie la touche (ou le bouton de souris) a l'action. Une touche deja prise est refusee :
+## renvoie l'action qui la tient (rien n'est change), ou &"" si c'est fait.
+func set_key_binding(action: StringName, code: int) -> StringName:
+	if action not in REBINDABLE_ACTIONS or not is_bindable_code(code):
 		return &""
-	var other := key_conflict(action, keycode)
+	var other := key_conflict(action, code)
 	if other != &"":
 		return other
-	if keycode == default_key(action):
+	if code == default_key(action):
 		key_bindings.erase(action)
 	else:
-		key_bindings[action] = keycode
+		key_bindings[action] = code
 	_apply_bindings()
 	save()
 	return &""
@@ -328,22 +375,19 @@ func reset_key_bindings() -> void:
 	save()
 
 
-## Remet les evenements du projet sur chaque action reattribuable, en remplacant la touche
-## principale par celle du joueur. Les evenements du projet ne sont jamais modifies.
+## Remet les evenements du projet sur chaque action reattribuable, en remplacant le premier
+## (la touche principale, celle des rappels a l'ecran) par celle du joueur. Les evenements du
+## projet ne sont jamais modifies.
 func _apply_bindings() -> void:
 	for action in REBINDABLE_ACTIONS:
 		if not InputMap.has_action(action):
 			continue
 		InputMap.action_erase_events(action)
-		var replaced := not key_bindings.has(action)
-		for event in _project_events(action):
-			if not replaced and event is InputEventKey:
-				var key := event.duplicate() as InputEventKey
-				key.physical_keycode = key_bindings[action]
-				key.keycode = KEY_NONE
-				key.key_label = KEY_NONE
-				event = key
-				replaced = true
+		var events := _project_events(action)
+		for i in events.size():
+			var event: InputEvent = events[i]
+			if i == 0 and key_bindings.has(action):
+				event = event_for_code(key_bindings[action])
 			InputMap.action_add_event(action, event)
 	bindings_changed.emit()
 
@@ -359,22 +403,38 @@ func _contexts_overlap(a: StringName, b: StringName) -> bool:
 	return context_a == &"" or context_b == &"" or context_a == context_b
 
 
+func _shared(a: StringName, b: StringName, code: int) -> bool:
+	return _SHARED_BINDINGS.any(func(shared: Array) -> bool:
+		return a in shared and b in shared and code == shared[2])
+
+
 ## Ecrit les touches reattribuees dans le profil (section a part, une ligne par action).
 func write_bindings(cfg: ConfigFile) -> void:
 	for action: StringName in key_bindings:
 		cfg.set_value("bindings", String(action), int(key_bindings[action]))
 
 
-## Relit les touches du profil ; une action inconnue ou une touche vide est ignoree.
+## Relit les touches du profil ; une action inconnue ou une touche vide est ignoree. Les
+## anciennes actions (interact, talk_throw) tombent ici : leur touche ne passe pas aux
+## nouvelles, qui gardent leur defaut (clic gauche, clic droit), et la prochaine sauvegarde
+## (write_bindings, fichier reecrit en entier) les retire du profil.
+## Une touche gardee qui tient deja le premier evenement d'une autre action (son defaut a pu
+## changer depuis) est ignoree aussi : deux actions ne partagent jamais une touche par accident.
 func read_bindings(cfg: ConfigFile) -> void:
 	key_bindings.clear()
 	if not cfg.has_section("bindings"):
 		return
 	for entry in cfg.get_section_keys("bindings"):
 		var action := StringName(entry)
-		var keycode := int(cfg.get_value("bindings", entry, 0))
-		if action in REBINDABLE_ACTIONS and keycode > 0:
-			key_bindings[action] = keycode
+		var code := int(cfg.get_value("bindings", entry, 0))
+		if action in REBINDABLE_ACTIONS and is_bindable_code(code):
+			key_bindings[action] = code
+	for action: StringName in key_bindings.keys():
+		for other in REBINDABLE_ACTIONS:
+			if other != action and not key_bindings.has(other) and default_key(other) == key_bindings[action] \
+					and _contexts_overlap(action, other) and not _shared(action, other, key_bindings[action]):
+				key_bindings.erase(action)
+				break
 
 
 ## Regle le volume des bus "Music" et "Sfx" (default_bus_layout.tres).

@@ -11,7 +11,8 @@ extends Node3D
 ##     poste, et la camera le cadre (sa couleur, son chapeau, sa tete) ;
 ##   - en RESEARCH, chacun demarre assis devant son bureau (plein ecran). "Se lever" dans le
 ##     menu Demarrer, ou une touche de deplacement (fleches comprises), le fait marcher dans
-##     la salle ; C pres de son poste, ou un clic sur son fauteuil ou son laptop, le rassoit.
+##     la salle ; C pres de son poste, ou un clic gauche sur son fauteuil ou son laptop, le
+##     rassoit. Clic gauche : prendre l'objet vise (puis le lacher), clic droit : le lancer.
 ## Les ecrans des laptops ne montrent jamais le contenu d'un autre joueur : en RESEARCH,
 ## ceux des autres affichent un filtre de confidentialite sombre, et le sien une capture
 ## de son propre bureau prise sur sa machine (rien ne passe par le reseau).
@@ -50,15 +51,22 @@ extends Node3D
 @export var step_volume_db: float = -16.0
 ## Couleur des ecrans des autres joueurs pendant la recherche (filtre de confidentialite).
 @export var privacy_color: Color = Color(0.03, 0.03, 0.05)
-## Distance (depuis les yeux) a laquelle on attrape un objet (E) ou clique sur l'enceinte, en metres.
+## Distance (depuis les yeux) a laquelle on attrape un objet ou clique sur l'enceinte (clic
+## gauche), en metres.
 @export var pick_reach: float = 2.4
 ## Distance de l'objet tenu en main devant les yeux, en metres (plus sa demi-taille).
 @export var hold_distance: float = 0.55
-## Vitesse d'un objet lance (clic), en metres par seconde.
+## L'objet tenu se place un peu sous la ligne du regard, de tant de metres : il ne cache pas
+## le viseur.
+@export var hold_drop: float = 0.15
+## Rayon du corps autour des yeux, en metres : l'objet tenu reste devant, meme en regardant
+## a ses pieds (il traverse le corps du joueur, voir MovableProp.hold_in_view).
+@export var hold_body_radius: float = 0.3
+## Vitesse d'un objet lance (clic droit), en metres par seconde.
 @export var throw_speed: float = 9.0
 
 const MOVE_SEND_INTERVAL := 0.08
-const THROW_ICON := preload("res://assets/icons/lucide/send.svg")
+const GRAB_ICON := preload("res://assets/icons/lucide/hand.svg")
 const MUSIC_ICON := preload("res://assets/icons/lucide/volume-2.svg")
 const SIT_ICON := preload("res://assets/icons/lucide/armchair.svg")
 ## Parties de son poste (noeuds du modele pc_station.glb) sur lesquelles un clic fait s'asseoir.
@@ -119,11 +127,12 @@ var _mp3_picker := FileDialog.new()
 @onready var _desktop: Desktop = %Desktop
 @onready var _walk_hud: Control = %WalkHud
 @onready var _sit_pill: Control = %SitPill
+## Pastille du clic gauche (action grab) : Grab, Drop, Music ou Sit selon ce qu'on vise.
 @onready var _grab_pill: Control = %GrabPill
+@onready var _grab_icon: TextureRect = %GrabIcon
 @onready var _grab_text: Label = %GrabText
-@onready var _use_pill: Control = %UsePill
-@onready var _use_icon: TextureRect = %UseIcon
-@onready var _use_text: Label = %UseText
+## Pastille du clic droit (action throw) : Throw, quand on tient un objet.
+@onready var _throw_pill: Control = %ThrowPill
 @onready var _seat_hud: Control = %SeatHud
 @onready var _round_label: Label = %RoundLabel
 @onready var _role_label: Label = %RoleLabel
@@ -183,17 +192,20 @@ func _exit_tree() -> void:
 
 ## Rappels de touches du HUD de marche, d'apres les touches du joueur (Profile), et le mot
 ## qui dit ce que fait chacune (les pastilles ne se traduisent pas seules : leurs touches,
-## "E" ou "C", ne doivent pas passer par la traduction). Grab et Use changent selon l'action
-## possible, voir _update_pills. Pas de rappel pour marcher, sauter ou ouvrir le menu : ce
-## sont des commandes classiques (retour client), seules les actions propres au jeu en ont un.
+## "C" ou "ZQSD", ne doivent pas passer par la traduction). Les boutons de la souris sont des
+## icones (TalkHud.show_binding). Le mot et l'icone de Grab changent selon ce qu'on vise, voir
+## _update_pills. Pas de rappel pour marcher, sauter ou ouvrir le menu : ce sont des
+## commandes classiques (retour client), seules les actions propres au jeu en ont un.
 func _refresh_keys() -> void:
 	if not is_node_ready():
 		return
 	(%SitKeyLabel as Label).text = TalkHud.key_label(&"talk_sit")
 	(%StandKeyLabel as Label).text = TalkHud.move_keys_label()
-	(_grab_pill.get_node("HBox/Key/KeyLabel") as Label).text = TalkHud.key_label(&"interact")
+	TalkHud.show_binding(&"grab", _grab_pill.get_node("HBox/Key"), _grab_pill.get_node("HBox/Mouse"))
+	TalkHud.show_binding(&"throw", _throw_pill.get_node("HBox/Key"), _throw_pill.get_node("HBox/Mouse"))
 	(%SitText as Label).text = tr("Sit")
 	(%StandText as Label).text = tr("Stand up")
+	(%ThrowText as Label).text = tr("Throw")
 
 
 func _notification(what: int) -> void:
@@ -379,21 +391,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = _grab_mode()
 	elif event.is_action_pressed(&"talk_sit") and _can_sit():
 		_sit_down()
-	elif event.is_action_pressed(&"interact"):
+	elif event.is_action_pressed(&"grab"):
+		# Clic gauche : lacher ce qu'on tient (le geste qui l'a pris le repose, comme l'ancienne
+		# touche E ; sans lui, rien ne permettrait de poser un objet sans le lancer). Mains
+		# vides, dans l'ordre des pastilles (_update_pills) : prendre l'objet vise, regler
+		# l'enceinte, ou se rasseoir en visant son fauteuil ou son laptop.
+		get_viewport().set_input_as_handled()
 		if _held != null:
 			_drop(_walker.velocity)
-		else:
-			_grab(_aimed_prop())
-	elif event.is_action_pressed(&"talk_throw") and in_control:
-		if _held != null:
-			_drop(_walker.velocity - _camera.global_basis.z * throw_speed)
-			Sfx.play("throw_whoosh", -6.0)
-		elif _speaker_usable() and _aimed_prop() == _room.speaker:
+			return
+		var aimed := _aimed_prop()
+		if aimed != null and aimed.pickable:
+			_grab(aimed)
+		elif aimed != null and aimed == _room.speaker and _speaker_usable():
 			_open_link_dialog()
 		elif _aims_own_seat():
-			# Le clic ne lance rien ici (mains vides) : il rassoit, comme la touche C.
-			get_viewport().set_input_as_handled()
 			_sit_down()
+	elif event.is_action_pressed(&"throw") and _held != null:
+		# Clic droit : lancer ce qu'on tient, la ou on regarde.
+		get_viewport().set_input_as_handled()
+		_drop(_walker.velocity - _camera.global_basis.z * throw_speed)
+		Sfx.play("throw_whoosh", -6.0)
 
 
 ## Assis au PC en recherche : une touche de deplacement fait se lever. Les fleches sont liees
@@ -452,28 +470,31 @@ func _process(delta: float) -> void:
 		_send_move()
 
 
-## Pastilles d'aide et contours, d'apres ce que le joueur peut faire la ou il vise : prendre
-## ou lacher (E), lancer, regler l'enceinte ou se rasseoir (clic), se rasseoir (C).
+## Pastilles d'aide et contours, d'apres ce que le joueur peut faire la ou il vise. Clic
+## gauche : prendre, lacher, regler l'enceinte ou se rasseoir ; clic droit : lancer ; C : se
+## rasseoir pres de son poste.
 func _update_pills() -> void:
 	_sit_pill.visible = _can_sit()
 	var aimed := _aimed_prop() if _held == null else null
 	var grabbable := aimed if aimed != null and aimed.pickable else null
-	var speaker := aimed != null and aimed == _room.speaker and _speaker_usable()
+	var speaker := grabbable == null and aimed != null and aimed == _room.speaker and _speaker_usable()
 	var on_seat := grabbable == null and not speaker and _aims_own_seat()
 	_light_prop(grabbable)
 	_light_seat(on_seat)
-	_grab_pill.visible = _held != null or grabbable != null
-	_grab_text.text = tr("Drop") if _held != null else tr("Grab")
-	_use_pill.visible = _held != null or speaker or on_seat
+	_grab_pill.visible = _held != null or grabbable != null or speaker or on_seat
+	_throw_pill.visible = _held != null
 	if _held != null:
-		_use_icon.texture = THROW_ICON
-		_use_text.text = tr("Throw")
+		_grab_icon.texture = GRAB_ICON
+		_grab_text.text = tr("Drop")
+	elif grabbable != null:
+		_grab_icon.texture = GRAB_ICON
+		_grab_text.text = tr("Grab")
 	elif speaker:
-		_use_icon.texture = MUSIC_ICON
-		_use_text.text = tr("Music")
+		_grab_icon.texture = MUSIC_ICON
+		_grab_text.text = tr("Music")
 	else:
-		_use_icon.texture = SIT_ICON
-		_use_text.text = tr("Sit")
+		_grab_icon.texture = SIT_ICON
+		_grab_text.text = tr("Sit")
 
 
 func _physics_process(delta: float) -> void:
@@ -800,7 +821,8 @@ func _grab(prop: MovableProp) -> void:
 	Sfx.play("ui_click", -8.0)
 
 
-## L'objet tenu suit le regard, a bout de bras (plus loin s'il est gros).
+## L'objet tenu suit le regard, a bout de bras (plus loin s'il est gros), en hauteur comme
+## de cote : il monte quand on leve la tete et descend quand on la baisse.
 func _carry() -> void:
 	if _held == null:
 		return
@@ -808,8 +830,8 @@ func _carry() -> void:
 		_held = null
 		return
 	var reach := hold_distance + _held_radius(_held)
-	var spot := _camera.global_position - _camera.global_basis.z * reach + Vector3.DOWN * 0.15
-	_held.hold(Transform3D(Basis(Vector3.UP, _walker.yaw) * _held_basis, spot))
+	_held.hold_in_view(_camera.global_position, _walker.yaw, _pitch, reach, hold_drop,
+			Basis(Vector3.UP, _walker.yaw) * _held_basis, _walker.global_position.y, hold_body_radius)
 
 
 ## Lache l'objet tenu a la vitesse `velocity` (un lancer s'il va vite).

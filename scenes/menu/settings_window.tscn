@@ -22,6 +22,8 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/keyboard.svg" id="21_keyboard"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/rotate-cw.svg" id="22_reset"]
 [ext_resource type="FontFile" path="res://assets/fonts/Inter-Variable.ttf" id="23_font"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse-left.svg" id="25_mouse_left"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse-right.svg" id="26_mouse_right"]
 
 [sub_resource type="FontVariation" id="font_heading"]
 base_font = ExtResource("23_font")
@@ -213,6 +215,7 @@ KeyButton/colors/font_focus_color = Color(1, 1, 1, 1)
 KeyButton/colors/font_hover_color = Color(1, 1, 1, 1)
 KeyButton/colors/font_hover_pressed_color = Color(0.06, 0.06, 0.08, 1)
 KeyButton/colors/font_pressed_color = Color(0.06, 0.06, 0.08, 1)
+KeyButton/constants/icon_max_width = 30
 KeyButton/font_sizes/font_size = 22
 KeyButton/fonts/font = SubResource("font_bold")
 KeyButton/styles/focus = SubResource("empty")
@@ -1103,30 +1106,83 @@ toggle_mode = true
 text = "Space"
 clip_text = true
 
-[node name="interact" type="PanelContainer" parent="VBox/Content/Body/Pages/ControlsPage/Rows/KeyGrid"]
+[node name="grab" type="PanelContainer" parent="VBox/Content/Body/Pages/ControlsPage/Rows/KeyGrid"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"SettingsRow"
 
-[node name="HBox" type="HBoxContainer" parent="VBox/Content/Body/Pages/ControlsPage/Rows/KeyGrid/interact"]
+[node name="HBox" type="HBoxContainer" parent="VBox/Content/Body/Pages/ControlsPage/Rows/KeyGrid/grab"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Label" type="Label" parent="VBox/Content/Body/Pages/ControlsPage/Rows/KeyGrid/interact/HBox"]
+[node name="Label" type="Label" parent="VBox/Content/Body/Pages/ControlsPage/Rows/KeyGrid/grab/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Interact"
 text_overrun_behavior = 3
 
-[node name="Key" type="Button" parent="VBox/Content/Body/Pages/ControlsPage/Rows/KeyGrid/interact/HBox"]
+[node name="Key" type="Button" parent="VBox/Content/Body/Pages/ControlsPage/Rows/KeyGrid/grab/HBox"]
 auto_translate_mode = 2
 custom_minimum_size = Vector2(150, 50)
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"KeyButton"
 toggle_mode = true
-text = "E"
+icon = ExtResource("25_mouse_left")
 clip_text = true
+icon_alignment = 1
+
+[node name="throw" type="PanelContainer" parent="VBox/Content/Body/Pages/ControlsPage/Rows/KeyGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SettingsRow"
+
+[node name="HBox" type="HBoxContainer" parent="VBox/Content/Body/Pages/ControlsPage/Rows/KeyGrid/throw"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="VBox/Content/Body/Pages/ControlsPage/Rows/KeyGrid/throw/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Throw"
+text_overrun_behavior = 3
+
+[node name="Key" type="Button" parent="VBox/Content/Body/Pages/ControlsPage/Rows/KeyGrid/throw/HBox"]
+auto_translate_mode = 2
+custom_minimum_size = Vector2(150, 50)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"KeyButton"
+toggle_mode = true
+icon = ExtResource("26_mouse_right")
+clip_text = true
+icon_alignment = 1
+
+[node name="aim" type="PanelContainer" parent="VBox/Content/Body/Pages/ControlsPage/Rows/KeyGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SettingsRow"
+
+[node name="HBox" type="HBoxContainer" parent="VBox/Content/Body/Pages/ControlsPage/Rows/KeyGrid/aim"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="VBox/Content/Body/Pages/ControlsPage/Rows/KeyGrid/aim/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Aim"
+text_overrun_behavior = 3
+
+[node name="Key" type="Button" parent="VBox/Content/Body/Pages/ControlsPage/Rows/KeyGrid/aim/HBox"]
+auto_translate_mode = 2
+custom_minimum_size = Vector2(150, 50)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"KeyButton"
+toggle_mode = true
+icon = ExtResource("7_mouse")
+clip_text = true
+icon_alignment = 1
 
 [node name="talk_sit" type="PanelContainer" parent="VBox/Content/Body/Pages/ControlsPage/Rows/KeyGrid"]
 layout_mode = 2

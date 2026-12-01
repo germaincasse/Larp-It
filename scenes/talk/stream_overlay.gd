@@ -98,7 +98,7 @@ func set_item(index: int) -> void:
 		(slots[i].get_node("Key/Label") as Label).text = _radial_key
 
 
-## Le clic lance-t-il l'objet choisi ? Non quand on porte le logo (le clic lance le logo) :
+## Le clic droit lance-t-il l'objet choisi ? Non quand on porte le logo (il lance le logo) :
 ## la pastille Throw de la barre palit, pour ne pas afficher deux "Throw" actifs.
 func set_throw_available(available: bool) -> void:
 	($Actions/Throw as CanvasItem).modulate.a = 1.0 if available else 0.45
@@ -115,6 +115,8 @@ func _refresh_keys() -> void:
 	_radial_key = TalkHud.key_label(&"radial_menu")
 	for slot in _items.get_children():
 		(slot.get_node("Key/Label") as Label).text = _radial_key
+	# Lancer : clic droit par defaut (action throw), ou la touche choisie dans les parametres.
+	TalkHud.show_binding(&"throw", $Actions/Throw/HBox/Key, $Actions/Throw/HBox/Mouse)
 	# Pas de pastille Move : marcher, sauter, Echap sont des commandes classiques (retour du
 	# 2026-12-01). Le rappel du telephone est pose sur le telephone lui-meme (Phone, noeud Hint).
 

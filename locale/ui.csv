@@ -196,7 +196,7 @@ Before the talks, a wheel picks the round's twist out of 50: alien voices, a dea
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Talks (%d s each)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-One by one, everyone takes the stage to present their subject. The speaker can draw on the big screen with markers (keys 1 to 8) and check their notes on their phone (F). The audience stands at their podiums and heckles: hold Q to pick a tomato, a rose, a paper ball or a banana, then left click to throw it. Had enough? Press E at your podium to buzz. When the whole audience has buzzed, the talk is over. The speaker earns %d per second for each listener who hasn't buzzed yet.
+One by one, everyone takes the stage to present their subject. The speaker can draw on the big screen with markers (keys 1 to 8) and check their notes on their phone (F). The audience stands at their podiums and heckles: hold Q to pick a tomato, a rose, a paper ball or a banana, then right click to throw it. Had enough? Left click at your podium to buzz. When the whole audience has buzzed, the talk is over. The speaker earns %d per second for each listener who hasn't buzzed yet.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Vote[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -232,7 +232,7 @@ Avant les exposés, une roue tire le rebondissement de la manche parmi 50 : voix
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Exposés (%d s chacun)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Chacun son tour, tout le monde monte sur scène pour présenter son sujet. L'orateur peut dessiner sur l'écran géant avec des feutres (touches 1 à 8) et relire ses notes sur son téléphone (F). Le public, debout à ses pupitres, chahute : maintiens A pour choisir une tomate, une rose, une boule de papier ou une banane, puis clic gauche pour la lancer. Tu en as assez ? Appuie sur E à ton pupitre pour buzzer. Quand tout le public a buzzé, l'exposé s'arrête. L'orateur gagne %d par seconde pour chaque spectateur qui n'a pas encore buzzé.
+Chacun son tour, tout le monde monte sur scène pour présenter son sujet. L'orateur peut dessiner sur l'écran géant avec des feutres (touches 1 à 8) et relire ses notes sur son téléphone (F). Le public, debout à ses pupitres, chahute : maintiens A pour choisir une tomate, une rose, une boule de papier ou une banane, puis clic droit pour la lancer. Tu en as assez ? Clic gauche à ton pupitre pour buzzer. Quand tout le public a buzzé, l'exposé s'arrête. L'orateur gagne %d par seconde pour chaque spectateur qui n'a pas encore buzzé.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Vote[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -268,7 +268,7 @@ Larp It 是一款[b]即兴社交推理游戏[/b]。每个人拿到一个题目�
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. 演讲（每人 %d 秒）[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-所有人轮流登台介绍自己的题目。演讲者可以用记号笔在大屏幕上画画（按键 1 到 8），也可以在手机上看笔记（F）。观众站在自己的讲台后起哄：按住 Q 选择番茄、玫瑰、纸团或香蕉，再按左键扔出去。听够了？在讲台前按 E 按下蜂鸣器。全体观众都按下后，演讲立即结束。每有一名观众还没按蜂鸣器，演讲者每秒就得 %d 分。
+所有人轮流登台介绍自己的题目。演讲者可以用记号笔在大屏幕上画画（按键 1 到 8），也可以在手机上看笔记（F）。观众站在自己的讲台后起哄：按住 Q 选择番茄、玫瑰、纸团或香蕉，再按右键扔出去。听够了？在讲台前按左键按下蜂鸣器。全体观众都按下后，演讲立即结束。每有一名观众还没按蜂鸣器，演讲者每秒就得 %d 分。
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. 投票[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -304,7 +304,7 @@ Larp It — это [b]импровизационная игра на социа�
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Доклады (по %d с)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-По очереди все выходят на сцену и рассказывают о своём предмете. Докладчик может рисовать маркерами на большом экране (клавиши 1–8) и подглядывать в заметки на телефоне (F). Зрители стоят у своих трибун и мешают: зажми Q, чтобы выбрать помидор, розу, бумажный шарик или банан, и брось его левой кнопкой мыши. Надоело? Нажми E у своей трибуны, чтобы нажать на кнопку. Когда все зрители нажали, доклад заканчивается. Докладчик получает %d в секунду за каждого слушателя, который ещё не нажал.
+По очереди все выходят на сцену и рассказывают о своём предмете. Докладчик может рисовать маркерами на большом экране (клавиши 1–8) и подглядывать в заметки на телефоне (F). Зрители стоят у своих трибун и мешают: зажми Q, чтобы выбрать помидор, розу, бумажный шарик или банан, и брось его правой кнопкой мыши. Надоело? Щёлкни левой кнопкой у своей трибуны, чтобы нажать на кнопку. Когда все зрители нажали, доклад заканчивается. Докладчик получает %d в секунду за каждого слушателя, который ещё не нажал.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Голосование[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -340,7 +340,7 @@ Antes de las charlas, una ruleta elige el giro de la ronda entre 50: voces de al
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Charlas (%d s cada una)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Uno a uno, todos suben al escenario a presentar su tema. El ponente puede dibujar en la pantalla gigante con rotuladores (teclas 1 a 8) y mirar sus notas en el móvil (F). El público, de pie en sus atriles, abuchea: mantén Q para elegir un tomate, una rosa, una bola de papel o un plátano, y haz clic izquierdo para lanzarlo. ¿Ya basta? Pulsa E en tu atril para darle al pulsador. Cuando todo el público ha pulsado, la charla se acaba. El ponente gana %d por segundo por cada oyente que aún no ha pulsado.
+Uno a uno, todos suben al escenario a presentar su tema. El ponente puede dibujar en la pantalla gigante con rotuladores (teclas 1 a 8) y mirar sus notas en el móvil (F). El público, de pie en sus atriles, abuchea: mantén Q para elegir un tomate, una rosa, una bola de papel o un plátano, y haz clic derecho para lanzarlo. ¿Ya basta? Haz clic izquierdo en tu atril para darle al pulsador. Cuando todo el público ha pulsado, la charla se acaba. El ponente gana %d por segundo por cada oyente que aún no ha pulsado.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Votación[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -376,7 +376,7 @@ Antes das apresentações, uma roleta sorteia a reviravolta da rodada entre 50: 
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Apresentações (%d s cada)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Um por um, todos sobem ao palco para apresentar o assunto. Quem apresenta pode desenhar no telão com canetinhas (teclas 1 a 8) e conferir as anotações no celular (F). A plateia fica de pé nos púlpitos e zoa: segure Q para escolher um tomate, uma rosa, uma bolinha de papel ou uma banana, e clique com o esquerdo para jogar. Cansou? Aperte E no seu púlpito para apertar o buzzer. Quando a plateia inteira apertou, a apresentação acaba. Quem apresenta ganha %d por segundo para cada espectador que ainda não apertou.
+Um por um, todos sobem ao palco para apresentar o assunto. Quem apresenta pode desenhar no telão com canetinhas (teclas 1 a 8) e conferir as anotações no celular (F). A plateia fica de pé nos púlpitos e zoa: segure Q para escolher um tomate, uma rosa, uma bolinha de papel ou uma banana, e clique com o direito para jogar. Cansou? Clique com o esquerdo no seu púlpito para apertar o buzzer. Quando a plateia inteira apertou, a apresentação acaba. Quem apresenta ganha %d por segundo para cada espectador que ainda não apertou.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Votação[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -412,7 +412,7 @@ Vor den Vorträgen bestimmt ein Glücksrad die Wendung der Runde, aus 50 Möglic
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Vorträge (je %d s)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Nacheinander gehen alle auf die Bühne und stellen ihr Stichwort vor. Der Vortragende kann mit Markern auf die Leinwand malen (Tasten 1 bis 8) und seine Notizen auf dem Handy nachlesen (F). Das Publikum steht an seinen Pulten und funkt dazwischen: Halte Q, um eine Tomate, eine Rose, eine Papierkugel oder eine Banane zu wählen, und wirf mit der linken Maustaste. Genug gehört? Drück E an deinem Pult, um zu buzzern. Wenn das ganze Publikum gebuzzert hat, ist der Vortrag vorbei. Der Vortragende bekommt %d pro Sekunde für jeden Zuhörer, der noch nicht gebuzzert hat.
+Nacheinander gehen alle auf die Bühne und stellen ihr Stichwort vor. Der Vortragende kann mit Markern auf die Leinwand malen (Tasten 1 bis 8) und seine Notizen auf dem Handy nachlesen (F). Das Publikum steht an seinen Pulten und funkt dazwischen: Halte Q, um eine Tomate, eine Rose, eine Papierkugel oder eine Banane zu wählen, und wirf mit der rechten Maustaste. Genug gehört? Klick mit der linken Maustaste an deinem Pult, um zu buzzern. Wenn das ganze Publikum gebuzzert hat, ist der Vortrag vorbei. Der Vortragende bekommt %d pro Sekunde für jeden Zuhörer, der noch nicht gebuzzert hat.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Abstimmung[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -448,7 +448,7 @@ PCのブラウザで自分の題材を調べよう。ウィキペディアはブ
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. 発表（各 %d 秒）[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-1人ずつステージに上がって題材を発表します。発表者はマーカーで大画面に絵を描けて（キー1〜8）、スマホでメモも見られます（F）。観客は自分の演台に立ってヤジを飛ばせます：Q 長押しでトマト、バラ、紙くず、バナナを選び、左クリックで投げよう。もう十分？演台で E を押してブザーを鳴らそう。観客全員がブザーを鳴らすと発表は終了。まだブザーを押していない観客1人につき、発表者は毎秒 %d 点を獲得します。
+1人ずつステージに上がって題材を発表します。発表者はマーカーで大画面に絵を描けて（キー1〜8）、スマホでメモも見られます（F）。観客は自分の演台に立ってヤジを飛ばせます：Q 長押しでトマト、バラ、紙くず、バナナを選び、右クリックで投げよう。もう十分？演台で左クリックしてブザーを鳴らそう。観客全員がブザーを鳴らすと発表は終了。まだブザーを押していない観客1人につき、発表者は毎秒 %d 点を獲得します。
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. 投票[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -484,7 +484,7 @@ Przed wystąpieniami koło losuje zwrot akcji rundy spośród 50: głosy kosmit�
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Wystąpienia (po %d s)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Po kolei każdy wchodzi na scenę i przedstawia swoje hasło. Mówca może rysować markerami po wielkim ekranie (klawisze 1–8) i zerkać na notatki w telefonie (F). Publiczność stoi przy swoich pulpitach i przeszkadza: przytrzymaj Q, żeby wybrać pomidora, różę, papierową kulkę albo banana, i rzuć lewym przyciskiem myszy. Masz dość? Wciśnij E przy swoim pulpicie, żeby nacisnąć buzzer. Gdy cała publiczność naciśnie buzzer, wystąpienie się kończy. Mówca dostaje %d na sekundę za każdego słuchacza, który jeszcze nie nacisnął.
+Po kolei każdy wchodzi na scenę i przedstawia swoje hasło. Mówca może rysować markerami po wielkim ekranie (klawisze 1–8) i zerkać na notatki w telefonie (F). Publiczność stoi przy swoich pulpitach i przeszkadza: przytrzymaj Q, żeby wybrać pomidora, różę, papierową kulkę albo banana, i rzuć prawym przyciskiem myszy. Masz dość? Kliknij lewym przyciskiem przy swoim pulpicie, żeby nacisnąć buzzer. Gdy cała publiczność naciśnie buzzer, wystąpienie się kończy. Mówca dostaje %d na sekundę za każdego słuchacza, który jeszcze nie nacisnął.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Głosowanie[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -520,7 +520,7 @@ PC의 브라우저로 주제를 알아보세요. 위키백과는 차단되어 �
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. 발표 (각 %d초)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-한 명씩 무대에 올라 주제를 발표합니다. 발표자는 마커로 대형 스크린에 그림을 그리고(키 1~8) 휴대폰으로 메모를 볼 수 있습니다(F). 관객은 자기 단상에 서서 야유할 수 있습니다: Q를 누른 채 토마토, 장미, 종이 뭉치, 바나나를 고르고 좌클릭으로 던지세요. 그만 듣고 싶다면? 단상에서 E를 눌러 버저를 누르세요. 관객 전원이 버저를 누르면 발표가 끝납니다. 발표자는 아직 버저를 누르지 않은 관객 한 명당 매초 %d점을 얻습니다.
+한 명씩 무대에 올라 주제를 발표합니다. 발표자는 마커로 대형 스크린에 그림을 그리고(키 1~8) 휴대폰으로 메모를 볼 수 있습니다(F). 관객은 자기 단상에 서서 야유할 수 있습니다: Q를 누른 채 토마토, 장미, 종이 뭉치, 바나나를 고르고 우클릭으로 던지세요. 그만 듣고 싶다면? 단상에서 좌클릭해 버저를 누르세요. 관객 전원이 버저를 누르면 발표가 끝납니다. 발표자는 아직 버저를 누르지 않은 관객 한 명당 매초 %d점을 얻습니다.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. 투표[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -901,3 +901,4 @@ Draw,Dessiner,绘画,Рисовать,Dibujar,Desenhar,Zeichnen,描く,Rysuj,그
 Clear,Effacer,清除,Стереть,Borrar,Apagar,Löschen,消す,Wyczyść,지우기
 End talk,Finir,结束演讲,Закончить,Terminar,Encerrar,Beenden,終了,Zakończ,발표 종료
 Buzz,Buzzer,抢答,Зуммер,Pulsar,Buzinar,Buzzern,ブザー,Buzz,버저
+Aim,Viser,瞄准,Прицел,Apuntar,Mirar,Zielen,エイム,Celuj,조준

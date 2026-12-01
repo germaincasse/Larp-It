@@ -18,8 +18,9 @@ var projectile_scene: PackedScene
 var throw_offset := Vector3(0.25, -0.2, -0.5)
 ## Ce que la scene passe a update() pour un objet du catalogue des exposes (tomate...).
 const THROWABLE := &"throwable"
-## En visant (action "aim", clic droit maintenu) : champ de vision resserre, et les lancers
-## partent du rayon de la camera (repere de la camera), sans loft.
+## En visant (action "aim", clic du milieu maintenu : le clic droit lance depuis le
+## 2026-12-01) : champ de vision resserre, et les lancers partent du rayon de la camera
+## (repere de la camera), sans loft.
 const AIM_FOV_SCALE := 0.8
 const AIM_THROW_OFFSET := Vector3(0.0, 0.0, -0.5)
 ## (id du joueur) -> Avatar : l'avatar qui represente ce joueur en ce moment, ou null.
@@ -88,7 +89,7 @@ func throw_direction(loft_degrees: float) -> Vector3:
 	return -aim.z if aiming else (-aim.z).rotated(aim.x, deg_to_rad(loft_degrees))
 
 
-## Ce qu'on tient (THROWABLE, ou &"") se vise : viseur, et clic droit pour viser.
+## Ce qu'on tient (THROWABLE, ou &"") se vise : viseur, et action "aim" pour viser.
 static func can_aim(hand: StringName) -> bool:
 	return hand == THROWABLE
 
