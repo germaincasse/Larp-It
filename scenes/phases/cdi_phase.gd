@@ -92,6 +92,7 @@ var _mp3_picker := FileDialog.new()
 @onready var _subject_label: Label = %SubjectLabel
 ## Champ du sujet a ecrire (phase WRITE), ajoute sous les textes de la carte d'annonce.
 var _topic_input := LineEdit.new()
+var _pc_call := Label.new()
 
 
 func _ready() -> void:
@@ -108,6 +109,14 @@ func _ready() -> void:
 	_topic_input.visible = false
 	_topic_input.text_submitted.connect(_send_topic)
 	_subject_label.add_sibling(_topic_input)
+	# Larpeur debout quand son PC se libere : ses secondes ne partent qu'une fois assis.
+	_pc_call.text = "Your PC is free: sit down to research your subject!"
+	_pc_call.theme_type_variation = &"HudTitle"
+	_pc_call.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_pc_call.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_KEEP_SIZE, 120)
+	_pc_call.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_pc_call.visible = false
+	_walk_hud.add_sibling(_pc_call)
 	# Numero de chaque meuble mobile (rendus mobiles par la salle), le meme chez tous : ordre de l'arbre.
 	for prop: MovableProp in get_tree().get_nodes_in_group(&"movable_props"):
 		prop.index = _props.size()
@@ -322,6 +331,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(delta: float) -> void:
 	_camera.fov = Profile.field_of_view - 10.0  # le CDI garde ses 10 deg de moins que la scene (60 contre 70)
+	_pc_call.visible = _walking and Game.is_larper and Game.larper_unlocked and Game.larper_pc_end < 0.0
 	if not _walking:
 		return
 	# Un champ de texte a le clavier (lobby, reglages) : les lettres ne font pas marcher.

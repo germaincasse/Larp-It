@@ -37,8 +37,9 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	var wait := ceili(maxf(Game.time_left - Game.rules.larper_window, 0.0))
+	var wait := ceili(maxf(Game.time_left - Game.larper_pc_at, 0.0))
 	_countdown.text = tr("PC in %d:%02d") % [wait / 60, wait % 60]
+	_countdown.visible = Game.larper_pc_end < 0.0  # PC deja rendu puis repris : plus rien a attendre
 	var busy := _target_id in Game.hacked_players
 	for button in _hacks.get_children():
 		(button as HackButton).target_busy = busy

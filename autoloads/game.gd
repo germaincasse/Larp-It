@@ -141,8 +141,13 @@ var theme := ""
 var subject := ""
 ## Titre de l'article Wikipedia du sujet (pour la cle USB), dans la langue de la partie.
 var subject_wiki := ""
-## (larpeur) vrai quand il a recupere son PC et connait son sujet.
+## (larpeur) vrai pendant la fenetre ou il a son PC (rules.larper_window secondes).
 var larper_unlocked := false
+## time_left auquel le larpeur recupere son PC, tire au hasard a chaque manche par l'hote.
+var larper_pc_at := 0.0
+## time_left auquel le larpeur rend son PC ; -1 tant qu'il ne s'est pas assis devant.
+var larper_pc_end := -1.0
+var _pc_start_asked := false
 ## Notes prises dans le bloc-notes, relues pendant l'expose.
 var notes := ""
 var has_voted := false
@@ -239,8 +244,12 @@ func _process(delta: float) -> void:
 	if phase == Phase.TALK:
 		_buzz_points[speaker_id] = float(_buzz_points.get(speaker_id, 0.0)) \
 			+ delta * rules.buzz_points_per_second * unbuzzed().size()
-	if phase == Phase.RESEARCH and not _larper_unlock_sent and time_left <= rules.larper_window:
-		_unlock_larper()
+	if phase == Phase.RESEARCH:
+		# PC rendu a l'instant tire au hasard, repris larper_window s apres que le larpeur s'est assis.
+		if not _larper_unlock_sent and larper_pc_end < 0.0 and time_left <= larper_pc_at:
+			_set_larper_pc(true)
+		elif _larper_unlock_sent and larper_pc_end >= 0.0 and time_left <= larper_pc_end:
+			_set_larper_pc(false)
 	if time_left <= 0.0:
 		_on_phase_timeout()
 
@@ -257,9 +266,21 @@ func is_local_speaker() -> bool:
 	return speaker_id != 0 and speaker_id == Net.local_id()
 
 
-## Vrai quand le joueur local a un PC utilisable (les experts toujours, le larpeur a la fin).
+## Vrai quand le joueur local a un PC utilisable (les experts toujours, le larpeur pendant sa fenetre).
 func has_computer() -> bool:
 	return not is_larper or larper_unlocked
+
+
+## Vrai pendant les rules.larper_window secondes ou le larpeur est sur son PC (lancees quand il s'assoit).
+func larper_has_pc() -> bool:
+	return phase == Phase.RESEARCH and larper_pc_end >= 0.0 and time_left > larper_pc_end
+
+
+## (larpeur) Assis devant son PC rendu : demande a l'hote de lancer ses larper_window secondes.
+func larper_sat_down() -> void:
+	if is_larper and larper_unlocked and larper_pc_end < 0.0 and not _pc_start_asked:
+		_pc_start_asked = true
+		_req_larper_seated.rpc_id(1)
 
 
 func can_start() -> bool:
@@ -778,9 +799,11 @@ func _start_round(index: int) -> void:
 	var wheel := range(TalkEvents.DEFS.size())
 	wheel.shuffle()
 	wheel = wheel.slice(0, TalkEvents.WHEEL_SLOTS)
+	# La fenetre du PC du larpeur tombe n'importe ou dans la recherche.
+	var pc_at := randf_range(rules.larper_window, maxf(rules.research_time, rules.larper_window))
 	_set_phase(Phase.INTRO, rules.intro_time, {
 		"round": index, "rounds": rules.rounds, "scores": scores,
-		"larper_window": rules.larper_window, "lang": content_lang, "event": wheel.pick_random(), "wheel": wheel,
+		"larper_window": rules.larper_window, "larper_at": pc_at, "lang": content_lang, "event": wheel.pick_random(), "wheel": wheel,
 	})
 	_fetch_images()
 
@@ -795,12 +818,16 @@ func _fetch_images() -> void:
 		_images[id] = bytes
 
 
-func _unlock_larper() -> void:
-	_larper_unlock_sent = true
+## Rend (on) ou reprend (off) son PC au larpeur ; hors fenetre il repasse sur la console de hack.
+func _set_larper_pc(on: bool) -> void:
+	_larper_unlock_sent = on
 	if not Net.players.has(_larper_id):
 		return
-	_rpc_larper_unlock.rpc_id(_larper_id, _round_theme, str(_assignments[_larper_id]["name"]),
-		str(_assignments[_larper_id]["wiki"]))
+	if on:
+		_rpc_larper_unlock.rpc_id(_larper_id, _round_theme, str(_assignments[_larper_id]["name"]),
+			str(_assignments[_larper_id]["wiki"]))
+	else:
+		_rpc_larper_lock.rpc_id(_larper_id)
 
 
 func _on_phase_timeout() -> void:
@@ -1070,6 +1097,7 @@ func _rpc_brief(larper: bool, theme_name: String, subject_name: String, wiki_tit
 	subject = subject_name
 	subject_wiki = wiki_title
 	larper_unlocked = false
+	_pc_start_asked = false
 	watched = false
 	notes = ""
 	has_voted = false
@@ -1090,6 +1118,17 @@ func _rpc_larper_unlock(theme_name: String, subject_name: String, wiki_title: St
 
 
 @rpc("authority", "call_local", "reliable")
+func _rpc_larper_lock() -> void:
+	larper_unlocked = false
+	brief_changed.emit()
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_larper_pc_end(end: float) -> void:
+	larper_pc_end = end
+
+
+@rpc("authority", "call_local", "reliable")
 func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 	match new_phase:
 		Phase.WRITE:
@@ -1101,6 +1140,8 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 			rounds_total = int(data["rounds"])
 			scores = data["scores"]
 			rules.larper_window = float(data["larper_window"])
+			larper_pc_at = float(data.get("larper_at", rules.larper_window))
+			larper_pc_end = -1.0
 			content_lang = str(data.get("lang", "en"))
 			round_event = int(data.get("event", 0))
 			wheel_events.assign(data.get("wheel", range(TalkEvents.DEFS.size())))
@@ -1212,8 +1253,8 @@ func _req_hack(target_id: int, hack_id: String) -> void:
 	if not multiplayer.is_server():
 		return
 	var sender := _sender()
-	if phase != Phase.RESEARCH or sender != _larper_id or _larper_unlock_sent:
-		return
+	if phase != Phase.RESEARCH or sender != _larper_id:
+		return  # pendant sa fenetre aussi : l'icone Hacks le ramene a la console
 	if target_id == sender or not Net.players.has(target_id) or _srv_hacked.has(target_id):
 		return
 	var def := catalog.find(StringName(hack_id))
@@ -1267,7 +1308,7 @@ func _req_screen(jpg: PackedByteArray) -> void:
 	if not multiplayer.is_server():
 		return
 	var sender := _sender()
-	if phase != Phase.RESEARCH or _larper_unlock_sent or sender == _larper_id:
+	if phase != Phase.RESEARCH or sender == _larper_id:  # pendant sa fenetre aussi (icone Hacks)
 		return
 	if jpg.size() <= MAX_SCREEN_BYTES and is_safe_jpg(jpg) and Net.players.has(sender) and Net.players.has(_larper_id):
 		_rpc_screen.rpc_id(_larper_id, sender, jpg)
@@ -1349,6 +1390,14 @@ func _req_clear_whiteboard() -> void:
 	var sender := _sender()
 	if phase == Phase.TALK and sender == speaker_id:
 		_relay(sender, &"_rpc_clear_whiteboard", [])
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _req_larper_seated() -> void:
+	if not multiplayer.is_server() or _sender() != _larper_id or phase != Phase.RESEARCH:
+		return
+	if _larper_unlock_sent and larper_pc_end < 0.0:
+		_rpc_larper_pc_end.rpc(maxf(time_left - rules.larper_window, 0.0))
 
 
 @rpc("any_peer", "call_local", "unreliable_ordered", 1)
@@ -1569,6 +1618,7 @@ func _reset_round_state() -> void:
 	theme = ""
 	subject = ""
 	larper_unlocked = false
+	_pc_start_asked = false
 	watched = false
 	notes = ""
 	has_voted = false

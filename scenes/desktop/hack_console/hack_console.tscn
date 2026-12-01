@@ -21,7 +21,7 @@ layout_mode = 2
 theme_override_constants/margin_left = 30
 theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 30
-theme_override_constants/margin_bottom = 14
+theme_override_constants/margin_bottom = 100
 
 [node name="VBox" type="VBoxContainer" parent="Margin"]
 layout_mode = 2
@@ -42,11 +42,12 @@ layout_mode = 2
 theme_type_variation = &"TermTitle"
 text = "PC in 2:30"
 
-[node name="StandButton" type="Button" parent="Margin/VBox/Header"]
+[node name="DesktopButton" type="Button" parent="Margin/VBox/Header"]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 focus_mode = 0
-text = "Stand up"
+text = "Desktop"
 
 [node name="Columns" type="HBoxContainer" parent="Margin/VBox"]
 layout_mode = 2
