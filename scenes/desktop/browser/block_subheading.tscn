@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/desktop/browser/page_block.gd" id="1_script"]
+
+[node name="BlockSubheading" type="MarginContainer" node_paths=PackedStringArray("heading_label")]
+offset_right = 1050.0
+offset_bottom = 48.0
+theme_override_constants/margin_top = 6
+script = ExtResource("1_script")
+heading_label = NodePath("Heading")
+
+[node name="Heading" type="Label" parent="."]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_type_variation = &"Heading2"
+theme_override_font_sizes/font_size = 25
+text = "Subsection title"
+autowrap_mode = 3

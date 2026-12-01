@@ -18,10 +18,9 @@ extends Control
 @onready var _settings_window: SettingsWindow = %SettingsWindow
 @onready var _status: Label = %StatusLabel
 @onready var _twitch_card: Control = %TwitchCard
-@onready var _match_window: OsWindow = %MatchWindow
-@onready var _match_languages: GridContainer = %MatchLanguages
+@onready var _match_window: LobbyBrowser = %MatchWindow
 @onready var _friends_window: OsWindow = %FriendsWindow
-@onready var _friends_list: ItemList = %FriendsList
+@onready var _friends_list: FriendList = %FriendsList
 @onready var _friends_join: Button = %FriendsJoinButton
 @onready var _friends_refresh: Button = %FriendsRefreshButton
 @onready var _island_initial: Label = %IslandInitial
@@ -40,8 +39,6 @@ extends Control
 @onready var _credits_text: RichTextLabel = %CreditsText
 
 const _GREY := Color(0.55, 0.55, 0.62)
-## Drapeau de chaque langue (Profile.LANGUAGES), pour le choix du salon au matchmaking.
-const FLAG_PATH := "res://assets/icons/flags/%s.svg"
 ## Etat Steam (SteamService.get_persona_state) -> texte et couleur de la pastille.
 const _PERSONA_STATES := {
 	1: ["Online", Color(0.3, 0.85, 0.45)],
@@ -59,7 +56,6 @@ func _ready() -> void:
 	SteamService.request_avatar(SteamService.steam_id)
 	_refresh_island()
 	_matchmaking.pressed.connect(_on_matchmaking)
-	_fill_match_languages()
 	# Carte "Twitch" : cachee une fois le mode Twitch allume (il se coupe dans les parametres).
 	_twitch_card.visible = not Profile.twitch_mode
 	%TwitchButton.pressed.connect(func() -> void:
@@ -81,6 +77,11 @@ func _ready() -> void:
 	_friends_join.pressed.connect(_on_friends_join)
 	_friends_refresh.pressed.connect(_fill_friends)
 	_help.pressed.connect(_open_tutorial)
+	# Parametres et "How to play" s'ouvrent au meme endroit : un seul a la fois. Superposes,
+	# un clic dans celui du dessus remontait aussi celui du dessous (OsWindow._input releve
+	# toute fenetre sous le clic) et les parametres disparaissaient derriere le tutoriel.
+	_settings_window.opened.connect(_tutorial_window.close)
+	_tutorial_window.opened.connect(_settings_window.close)
 	_credits.pressed.connect(_open_credits)
 	%IslandButton.pressed.connect(func() -> void:
 		Sfx.play("ui_click")
@@ -89,9 +90,9 @@ func _ready() -> void:
 	var dev_button: Button = %DevScenesButton
 	dev_button.visible = OS.is_debug_build()
 	dev_button.pressed.connect(DevScenes.toggle)
-	_matchmaking.disabled = not SteamService.available
+	_matchmaking.disabled = not SteamService.has_lists()
 	_host_steam.disabled = not SteamService.available
-	_join_friend.disabled = not SteamService.available
+	_join_friend.disabled = not SteamService.has_lists()
 	_set_status("")
 	# Jeu lance depuis une invitation Steam : on rejoint tout de suite.
 	if SteamService.pending_join_lobby != 0:
@@ -145,30 +146,11 @@ func _on_language_changed() -> void:
 	_refresh_island()
 
 
-## "Trouver une partie" : on choisit d'abord la langue du salon (un drapeau par langue).
+## "Trouver une partie" : la liste des salons publics (LobbyBrowser), avec la partie rapide.
+## Rejoindre ou chercher passe par Net : _process affiche "Connecting..." pendant ce temps.
 func _on_matchmaking() -> void:
 	Sfx.play("ui_click")
 	_match_window.open()
-	var own := _match_languages.get_child(maxi(Profile.LANGUAGES.find(Profile.language), 0)) as Button
-	own.grab_focus.call_deferred()
-
-
-func _fill_match_languages() -> void:
-	for code in Profile.LANGUAGES:
-		var button := Button.new()
-		button.text = str(SettingsWindow.LANGUAGE_NAMES.get(code, code))
-		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # chaque langue ecrite dans sa langue
-		button.icon = load(FLAG_PATH % code)
-		button.expand_icon = true
-		button.custom_minimum_size = Vector2(360, 64)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.add_theme_constant_override("icon_max_width", 60)
-		button.pressed.connect(func() -> void:
-			Sfx.play("ui_click")
-			_match_window.close()
-			Net.find_match(code))  # _process affiche "Connecting..." pendant la recherche
-		_match_languages.add_child(button)
 
 
 func _on_host_steam() -> void:
@@ -209,13 +191,7 @@ func _open_friends() -> void:
 
 
 func _fill_friends() -> void:
-	_friends_list.clear()
-	for friend in SteamService.get_friends_in_game():
-		var index := _friends_list.add_item(str(friend["name"]))
-		_friends_list.set_item_metadata(index, int(friend["lobby"]))
-	if _friends_list.item_count == 0:
-		_friends_list.add_item(tr("No friends in game"))
-		_friends_list.set_item_disabled(0, true)
+	_friends_list.fill(SteamService.get_friends_in_game(), "lobby", "No friends in game")
 
 
 func _on_friends_join() -> void:
@@ -316,6 +292,11 @@ VT323, Copyright 2011 The VT323 Project Authors
 [b]Web[/b]
 The in-game browser shows live pages from the web; their content belongs to their authors.
 Search by DuckDuckGo and Brave Search. Encyclopedias: Wikipedia and Vikidia (CC BY-SA). Images via Bing and Wikipedia.
+
+[b]Profanity filter[/b]
+Steam text filtering when available. Word lists: "List of Dirty, Naughty, Obscene, and Otherwise Bad Words" (github.com/LDNOOBW), (c) 2012-2020 Shutterstock, Inc.
+Licensed under Creative Commons: By Attribution 4.0 License, some entries left out
+https://creativecommons.org/licenses/by/4.0/
 
 [b]Software[/b]
 GodotSteam, MIT License, Copyright (c) 2015-Current GP Garcia, Chris Ridenour, and Contributors

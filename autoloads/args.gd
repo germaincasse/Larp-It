@@ -20,6 +20,9 @@ extends Node
 ##   --lang=fr         force la langue (en par defaut)
 ##   --quit-after=N    quitte apres N secondes (tests automatiques)
 ##   --no-music        l'enceinte ne lance pas de musique (tests automatiques)
+##   --bot-topic=TEXTE avec --bot : le sujet que le bot ecrit (test du filtre de gros mots)
+##   --fake-chat=TEXTE pendant les exposes, un faux spectateur Twitch ecrit TEXTE (test du filtre)
+##   --fake-chat-author=PSEUDO  son pseudo (Viewer par defaut)
 
 var _args: Dictionary = {}
 

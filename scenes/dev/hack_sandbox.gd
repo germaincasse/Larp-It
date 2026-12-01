@@ -5,7 +5,7 @@ extends Control
 ## tous les hacks du catalogue (res://data/hack_catalog.tres). Un clic sur un hack
 ## l'envoie sur ce PC, exactement comme si le larpeur venait de le lancer.
 ##
-## Les hacks "de page" (gravite, langue, modem, casse-briques) s'accrochent a la page
+## Les hacks "de page" (gravite, langue, casse-briques) s'accrochent a la page
 ## web affichee : ouvre d'abord une page avec un des boutons du haut.
 ##   "Page de test" : un faux article, sans internet (a privilegier).
 ##   "Recherche dahu" : une vraie recherche. Les moteurs bloquent vite les robots,

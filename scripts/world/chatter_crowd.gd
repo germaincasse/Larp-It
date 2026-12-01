@@ -7,6 +7,11 @@ extends Node3D
 ## dessin pour tous les corps, un pour toutes les tetes ; emojis dans un atlas). Chacun a son
 ## pseudo au-dessus de la tete, precede de l'image de sa chaine s'il y en a plusieurs.
 ## Quand un spectateur ecrit, il saute et son message sort de lui en montant puis s'efface.
+##
+## Sans Twitch, la salle ne restait pas vide (retour du 2026-12-01) : des figurants anonymes
+## (seat_extra : sans nom ni image, rien a dire ni a lancer) occupent une partie des sieges.
+## Un spectateur Twitch qui s'assoit a leur place les remplace ; quand il s'en va, le
+## figurant revient.
 
 ## Espace entre le haut de la tete et le pseudo, en metres.
 const NAME_GAP := 0.14
@@ -51,6 +56,8 @@ var _head: MultiMesh
 var _labels: Dictionary = {}
 ## Index de siege -> temps ecoule depuis le debut de son saut.
 var _jumps: Dictionary = {}
+## Index de siege -> [couleur, index dans Emojis.FACES] du figurant anonyme de ce siege.
+var _extras: Dictionary = {}
 var _bubbles := 0
 var _font := FontVariation.new()
 
@@ -89,12 +96,7 @@ func is_seated(index: int) -> bool:
 
 ## Assoit un spectateur sur le siege `index` : sa couleur, un emoji tire de son pseudo.
 func seat(index: int, author: String, color: Color, icon: Texture2D) -> void:
-	var emoji: String = Emojis.FACES.keys()[posmod(author.hash(), Emojis.FACES.size())]
-	var skin := Emojis.skin(emoji).srgb_to_linear()
-	# Les couleurs d'instance arrivent telles quelles au shader : en lineaire, comme source_color.
-	_body.set_instance_color(index, color.srgb_to_linear())
-	_head.set_instance_color(index, color.srgb_to_linear())
-	_head.set_instance_custom_data(index, Color(Emojis.FACES.keys().find(emoji), skin.r, skin.g, skin.b))
+	_dress(index, color, posmod(author.hash(), Emojis.FACES.size()))
 	clear_name(index)
 	var label := _label(author, NAME_FONT_SIZE, color.darkened(0.55))
 	# Comme les Avatar : cache tout pres de la camera.
@@ -112,12 +114,52 @@ func throw_origin(index: int) -> Vector3:
 	return _seats[index] * Vector3(0.0, _head_top + 0.1, 0.0)
 
 
-## Libere le siege `index`.
+## Figurant anonyme sur le siege `index` : ni nom, ni image de chaine. Un spectateur
+## Twitch deja assis la garde ; le figurant reviendra quand il partira (clear_seat).
+func seat_extra(index: int, color: Color, emoji_index: int) -> void:
+	_extras[index] = [color, posmod(emoji_index, Emojis.FACES.size())]
+	if not is_seated(index):
+		_dress(index, color, _extras[index][1])
+		_place(index, 0.0)
+
+
+func extra_count() -> int:
+	return _extras.size()
+
+
+## Libere le siege `index` d'un spectateur Twitch : son figurant reprend la place s'il y en a un.
 func clear_seat(index: int) -> void:
-	_body.set_instance_transform(index, HIDDEN)
-	_head.set_instance_transform(index, HIDDEN)
 	_jumps.erase(index)
 	clear_name(index)
+	if _extras.has(index):
+		_dress(index, _extras[index][0], _extras[index][1])
+		_place(index, 0.0)
+		return
+	_body.set_instance_transform(index, HIDDEN)
+	_head.set_instance_transform(index, HIDDEN)
+
+
+## Quelques figurants sautent de joie (l'orateur vient d'etre touche) : le meme petit saut
+## que pour un message, au plus `count` a la fois.
+func cheer(count: int) -> void:
+	if _extras.is_empty():
+		return
+	var seats := _extras.keys()
+	for i in mini(count, seats.size()):
+		var index: int = seats[randi() % seats.size()]
+		if not is_seated(index) and not _jumps.has(index):
+			_jumps[index] = -randf() * 0.25  # departs un peu decales : pas un seul bloc
+	set_process(not _jumps.is_empty())
+
+
+## Couleur du corps et de la tete, et emoji (index dans Emojis.FACES) du siege `index`.
+func _dress(index: int, color: Color, emoji_index: int) -> void:
+	var emoji: String = Emojis.FACES.keys()[emoji_index]
+	var skin := Emojis.skin(emoji).srgb_to_linear()
+	# Les couleurs d'instance arrivent telles quelles au shader : en lineaire, comme source_color.
+	_body.set_instance_color(index, color.srgb_to_linear())
+	_head.set_instance_color(index, color.srgb_to_linear())
+	_head.set_instance_custom_data(index, Color(emoji_index, skin.r, skin.g, skin.b))
 
 
 func clear_name(index: int) -> void:
@@ -181,7 +223,7 @@ func _process(delta: float) -> void:
 			_place(index, 0.0)
 		else:
 			_jumps[index] = t
-			_place(index, JUMP_HEIGHT * sin(PI * t / JUMP_TIME))
+			_place(index, JUMP_HEIGHT * sin(PI * maxf(t, 0.0) / JUMP_TIME))
 	if _jumps.is_empty():
 		set_process(false)
 
@@ -273,7 +315,13 @@ func _bake_template() -> void:
 	var inverse := avatar.global_transform.affine_inverse()
 	var body := avatar.get_node(^"Model/Avatar/Body/Stickman/GeneralSkeleton/SM_Simple_StickMan") as MeshInstance3D
 	var head := avatar.get_node(^"Model/Avatar/Body/Head/EmojiHead") as MeshInstance3D
-	_body_mesh = body.bake_mesh_from_current_skeleton_pose()
+	# Sans rendu (bots --headless), le squelette n'existe pas cote RenderingServer : la peau
+	# ne s'enregistre pas et le figeage echouait ("The source mesh must have its skin
+	# registered..." dans les journaux des bots). Rien ne s'y dessine : le maillage au repos suffit.
+	if DisplayServer.get_name() != "headless":
+		_body_mesh = body.bake_mesh_from_current_skeleton_pose()
+	if _body_mesh == null:
+		_body_mesh = body.mesh
 	_body_place = inverse * body.global_transform
 	_head_mesh = head.mesh
 	_head_place = inverse * head.global_transform

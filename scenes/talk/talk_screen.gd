@@ -1,7 +1,10 @@
 extends Control
 ## Contenu de l'ecran geant de la scene (affiche dans le SubViewport de ted_stage.tscn).
 ## Pendant un expose : a gauche une colonne avec l'orateur, son sujet, l'image du sujet et
-## le chrono ; tout le reste est blanc, pour ecrire. Le tableau blanc couvre tout l'ecran.
+## le chrono ; tout le reste est blanc, pour ecrire. Le tableau blanc couvre tout l'ecran,
+## par-dessus la colonne et le bandeau des buzzers : on dessine aussi sur l'image du sujet.
+## L'image prend toute la place libre de la colonne (elle etait trop petite, retour du
+## 2026-12-01) : colonne elargie, chrono et logo cote a cote en bas pour lui laisser la hauteur.
 ## Entre les exposes : un ecran d'attente.
 
 @onready var _speaker: Label = %SpeakerLabel
@@ -10,7 +13,6 @@ extends Control
 @onready var _image: TextureRect = %SubjectImage
 @onready var _no_image: Label = %NoImageLabel
 @onready var _whiteboard: Whiteboard = %Whiteboard
-@onready var _pointer: Control = %Pointer
 @onready var _idle: Control = %IdleScreen
 @onready var _idle_label: Label = %IdleLabel
 
@@ -28,10 +30,8 @@ var _buzz_row: GridContainer
 func _ready() -> void:
 	_build_buzz_row()
 	Game.phase_changed.connect(_on_phase_changed)
-	Game.pointer_updated.connect(_on_pointer_updated)
 	Game.buzzers_changed.connect(_refresh_buzzers)
 	Net.players_changed.connect(_refresh_buzzers)
-	_pointer.visible = false
 	_on_phase_changed(Game.phase)
 
 
@@ -43,7 +43,6 @@ func _process(_delta: float) -> void:
 
 
 func _on_phase_changed(phase: Game.Phase) -> void:
-	_pointer.visible = false
 	_refresh_buzzers()
 	match phase:
 		Game.Phase.TALK_INTRO:
@@ -72,7 +71,8 @@ func _show_speaker() -> void:
 
 
 ## Bandeau colle a la colonne, tout le long du bas de l'ecran, avec le fond de la colonne :
-## les deux forment un L. Il passe par-dessus le tableau blanc, sous le pointeur.
+## les deux forment un L. Il passe sous le tableau blanc, comme la colonne : l'orateur dessine
+## sur tout l'ecran et ses traits restent par-dessus (retour du 2026-12-01).
 func _build_buzz_row() -> void:
 	var side := $Side as PanelContainer
 	var bar := PanelContainer.new()
@@ -84,7 +84,7 @@ func _build_buzz_row() -> void:
 	bar.offset_left = side.offset_right
 	bar.offset_top = -BUZZ_BAR_HEIGHT
 	add_child(bar)
-	move_child(bar, _pointer.get_index())
+	move_child(bar, _whiteboard.get_index())
 	var center := CenterContainer.new()
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.add_child(center)
@@ -157,8 +157,3 @@ func _buzz_card(id: int, hidden: bool, color: Color) -> Control:
 func _show_idle(text: String) -> void:
 	_idle.visible = true
 	_idle_label.text = text
-
-
-func _on_pointer_updated(uv: Vector2, is_visible: bool) -> void:
-	_pointer.visible = is_visible and Game.phase == Game.Phase.TALK and not TalkEvents.active(TalkEvents.LASER_OFF)
-	_pointer.position = uv * size - _pointer.size * 0.5

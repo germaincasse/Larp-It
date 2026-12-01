@@ -21,6 +21,9 @@
 [ext_resource type="PackedScene" path="res://scenes/menu/hats_window.tscn" id="20_hats_window"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/globe.svg" id="21_match"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/video.svg" id="22_twitch"]
+[ext_resource type="PackedScene" path="res://scenes/menu/lobby_browser.tscn" id="24_lobby_browser"]
+[ext_resource type="Script" path="res://scenes/lobby/friend_list.gd" id="25_friend_list"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/user.svg" id="26_user"]
 
 [sub_resource type="StyleBoxFlat" id="card"]
 content_margin_left = 36.0
@@ -536,6 +539,10 @@ theme_override_constants/separation = 10
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_constants/icon_margin = 14
+fixed_icon_size = Vector2i(44, 44)
+script = ExtResource("25_friend_list")
+placeholder = ExtResource("26_user")
 
 [node name="Buttons" type="HBoxContainer" parent="FriendsWindow/VBox/Content/VBox"]
 layout_mode = 2
@@ -553,32 +560,14 @@ layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 text = "Join"
 
-[node name="MatchWindow" parent="." instance=ExtResource("3_window")]
+[node name="MatchWindow" parent="." instance=ExtResource("24_lobby_browser")]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 560.0
-offset_top = 260.0
-offset_right = 760.0
-offset_bottom = 360.0
-title = "Find a match"
-icon = ExtResource("21_match")
+offset_left = 390.0
+offset_top = 150.0
+offset_right = 1530.0
+offset_bottom = 930.0
 resizable = false
-
-[node name="VBox" type="VBoxContainer" parent="MatchWindow/VBox/Content" index="0"]
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="MatchHint" type="Label" parent="MatchWindow/VBox/Content/VBox"]
-layout_mode = 2
-text = "Pick the language of the game. Everyone in the lobby plays in it."
-horizontal_alignment = 1
-
-[node name="MatchLanguages" type="GridContainer" parent="MatchWindow/VBox/Content/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 10
-columns = 2
 
 [node name="HelpButton" type="Button" parent="."]
 unique_name_in_owner = true
@@ -674,10 +663,10 @@ text = "Scenes (F10)"
 [node name="SettingsWindow" parent="." instance=ExtResource("18_settings_window")]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 640.0
-offset_top = 285.0
-offset_right = 1280.0
-offset_bottom = 755.0
+offset_left = 360.0
+offset_top = 130.0
+offset_right = 1560.0
+offset_bottom = 950.0
 
 [node name="HatsWindow" parent="." instance=ExtResource("20_hats_window")]
 unique_name_in_owner = true

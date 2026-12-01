@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/desktop/browser/page_block.gd" id="1_script"]
+
+[node name="BlockTable" type="MarginContainer" node_paths=PackedStringArray("text_label")]
+offset_right = 1050.0
+offset_bottom = 120.0
+script = ExtResource("1_script")
+text_label = NodePath("Text")
+
+[node name="Text" type="RichTextLabel" parent="."]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_override_colors/selection_color = Color(1, 1, 1, 0.25)
+theme_override_constants/table_h_separation = 2
+theme_override_constants/table_v_separation = 2
+theme_override_font_sizes/normal_font_size = 21
+theme_override_font_sizes/bold_font_size = 21
+bbcode_enabled = true
+text = "[table=2][cell bg=#ffffff14 padding=10,5,10,5][b]Label[/b][/cell][cell bg=#ffffff14 padding=10,5,10,5]Value[/cell][cell bg=#ffffff08 padding=10,5,10,5][b]Label[/b][/cell][cell bg=#ffffff08 padding=10,5,10,5]Value[/cell][/table]"
+fit_content = true
+scroll_active = false
+selection_enabled = true

@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/desktop/os_window.tscn" id="1_window"]
+[ext_resource type="Script" path="res://scenes/lobby/look_panel.gd" id="2_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/sparkles.svg" id="3_icon"]
+[ext_resource type="PackedScene" path="res://scenes/lobby/color_grid.tscn" id="4_grid"]
+
+[node name="LookPanel" instance=ExtResource("1_window")]
+offset_right = 460.0
+offset_bottom = 350.0
+script = ExtResource("2_script")
+title = "Look"
+icon = ExtResource("3_icon")
+closable = false
+resizable = false
+keep_inside = true
+open_at_start = true
+center_on_open = false
+
+[node name="Rows" type="VBoxContainer" parent="VBox/Content" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ColorRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="ColorLabel" type="Label" parent="VBox/Content/Rows/ColorRow"]
+custom_minimum_size = Vector2(100, 34)
+layout_mode = 2
+size_flags_vertical = 0
+text = "Color"
+vertical_alignment = 1
+
+[node name="ColorGrid" parent="VBox/Content/Rows/ColorRow" instance=ExtResource("4_grid")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="HatRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="HatLabel" type="Label" parent="VBox/Content/Rows/HatRow"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Hat"
+
+[node name="HatOption" type="OptionButton" parent="VBox/Content/Rows/HatRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text_overrun_behavior = 3
+fit_to_longest_item = false
+
+[node name="EmojiRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="EmojiLabel" type="Label" parent="VBox/Content/Rows/EmojiRow"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Face"
+
+[node name="EmojiOption" type="OptionButton" parent="VBox/Content/Rows/EmojiRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_focus_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_hover_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_disabled_color = Color(1, 1, 1, 0.5)
+theme_override_constants/icon_max_width = 36
+fit_to_longest_item = false

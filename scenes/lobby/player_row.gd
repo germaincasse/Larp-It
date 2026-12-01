@@ -38,7 +38,10 @@ func set_moderation(enabled: bool) -> void:
 func _icon_button(icon: Texture2D, tooltip: String) -> Button:
 	var button := Button.new()
 	button.icon = icon
-	button.expand_icon = true
+	# Icone a sa taille (24 px) : avec expand_icon, les marges du theme ne lui laissaient rien.
+	button.expand_icon = false
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.add_theme_constant_override("icon_max_width", 22)
 	button.tooltip_text = tooltip
 	button.focus_mode = Control.FOCUS_NONE
 	button.custom_minimum_size = Vector2(40, 40)

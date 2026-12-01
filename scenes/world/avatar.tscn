@@ -50,7 +50,7 @@ transform = Transform3D(1.31403, -0.275216, 0.141675, 0.309541, 1.16832, -0.6014
 visible = false
 
 [node name="LaserPivot" parent="Model/Avatar/Body" index="2" unique_id=29050810]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+visible = false
 
 [node name="PhonePivot" parent="Model/Avatar/Body" index="3" unique_id=969857620]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.39, 0)

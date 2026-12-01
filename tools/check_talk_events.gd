@@ -11,7 +11,7 @@ func _ready() -> void:
 		fails += _check(not ids.has(event["id"]), "id en double : %s" % event["id"])
 		ids[event["id"]] = true
 	fails += _check(TalkEvents.id_at(TalkEvents.DEFS.size() - 1) == TalkEvents.LARPER_CHOICE, "Larper's Choice doit etre le dernier")
-	fails += _check(TalkEvents.DEFS.size() == 50, "50 evenements attendus, %d trouves" % TalkEvents.DEFS.size())
+	fails += _check(TalkEvents.DEFS.size() == 49, "49 evenements attendus, %d trouves" % TalkEvents.DEFS.size())
 	# Chaque texte visible a une traduction francaise.
 	TranslationServer.set_locale("fr")
 	var keys: Array[String] = []

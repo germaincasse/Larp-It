@@ -12,6 +12,12 @@ const MARKER_COLORS: Array[Color] = [
 	Color(1.0, 0.55, 0.05), Color(0.55, 0.25, 0.9), Color(1.0, 0.3, 0.65), Color(0.0, 0.72, 0.78),
 ]
 
+## Lisere clair sous chaque trait, en pixels de chaque cote : le tableau couvre aussi la
+## colonne sombre et l'image du sujet, ou un feutre noir ou bleu fonce disparaitrait. Sur le
+## blanc du tableau, il ne se voit pas.
+@export var halo_width: float = 3.0
+@export var halo_color: Color = Color(1, 1, 1, 0.9)
+
 var _strokes: Array[Dictionary] = []  ## { "points": PackedVector2Array, "color": Color, "width": float }
 
 
@@ -39,19 +45,29 @@ func clear() -> void:
 	queue_redraw()
 
 
+## Tous les liseres d'abord, puis tous les traits : un nouveau trait ne vient pas mordre
+## dans ceux qu'il croise.
 func _draw() -> void:
+	var drawn: Array[PackedVector2Array] = []
 	for stroke in _strokes:
 		var points: PackedVector2Array = stroke["points"]
-		if points.is_empty():
-			continue
-		var color: Color = stroke["color"]
-		var width: float = stroke["width"]
 		var pixels := PackedVector2Array()
 		pixels.resize(points.size())
 		for i in points.size():
 			pixels[i] = points[i] * size
-		if pixels.size() >= 2:
-			draw_polyline(pixels, color, width, true)
-		# Bouts arrondis (et point isole pour un simple clic).
-		draw_circle(pixels[0], width * 0.5, color)
-		draw_circle(pixels[pixels.size() - 1], width * 0.5, color)
+		drawn.append(pixels)
+	if halo_width > 0.0:
+		for i in _strokes.size():
+			_draw_line(drawn[i], halo_color, float(_strokes[i]["width"]) + halo_width * 2.0)
+	for i in _strokes.size():
+		_draw_line(drawn[i], _strokes[i]["color"], float(_strokes[i]["width"]))
+
+
+func _draw_line(pixels: PackedVector2Array, color: Color, width: float) -> void:
+	if pixels.is_empty():
+		return
+	if pixels.size() >= 2:
+		draw_polyline(pixels, color, width, true)
+	# Bouts arrondis (et point isole pour un simple clic).
+	draw_circle(pixels[0], width * 0.5, color)
+	draw_circle(pixels[pixels.size() - 1], width * 0.5, color)

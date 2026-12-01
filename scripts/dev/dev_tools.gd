@@ -25,6 +25,8 @@ var _bot_timer := 0.0
 var _bot_hack_timer := 0.0
 var _bot_phone_up := false
 var _bots_seen := 0
+var _fake_chat_timer := 0.0
+const FAKE_CHAT_INTERVAL := 3.0
 
 
 func _ready() -> void:
@@ -88,6 +90,7 @@ func _on_phase_changed(phase: Game.Phase) -> void:
 
 
 func _process(delta: float) -> void:
+	_fake_chat(delta)
 	if not Args.has("bot") or not Net.is_active():
 		return
 	_bot_hack_timer -= delta
@@ -98,7 +101,8 @@ func _process(delta: float) -> void:
 	match Game.phase:
 		Game.Phase.WRITE:
 			if not Game.topic_sent:
-				Game.submit_topic(["Theremin", "Emu War", "Blobfish", "Jackalope"].pick_random())
+				var topic := Args.get_str("bot-topic")  # test du filtre de gros mots
+				Game.submit_topic(topic if not topic.is_empty() else ["Theremin", "Emu War", "Blobfish", "Jackalope"].pick_random())
 		Game.Phase.RESEARCH:
 			_bot_research()
 		Game.Phase.TALK:
@@ -108,6 +112,20 @@ func _process(delta: float) -> void:
 				Game.judge_challenge(_bot_rng.randf() < 0.6)
 		Game.Phase.VOTE:
 			_bot_vote()
+
+
+## --fake-chat=TEXTE : pendant les exposes, un faux spectateur Twitch (--fake-chat-author)
+## ecrit TEXTE toutes les FAKE_CHAT_INTERVAL secondes, comme une vraie ligne du chat (filtre compris).
+func _fake_chat(delta: float) -> void:
+	if not Args.has("fake-chat") or Game.phase != Game.Phase.TALK:
+		return
+	_fake_chat_timer -= delta
+	if _fake_chat_timer > 0.0:
+		return
+	_fake_chat_timer = FAKE_CHAT_INTERVAL
+	var author := Args.get_str("fake-chat-author", "Viewer").replace(" ", "_")
+	Twitch.call(&"_on_line", "@display-name=%s;emotes= :%s!%s@%s.tmi.twitch.tv PRIVMSG #larp_test :%s"
+		% [author, author.to_lower(), author.to_lower(), author.to_lower(), Args.get_str("fake-chat")])
 
 
 func _bot_research() -> void:

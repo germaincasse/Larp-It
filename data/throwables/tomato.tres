@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://data/throwable_def.gd" id="1_def"]
 [ext_resource type="Texture2D" path="res://assets/icons/throw/tomato.svg" id="2_icon"]
 [ext_resource type="PackedScene" path="res://assets/models/tomato.glb" id="3_model"]
-[ext_resource type="PackedScene" path="res://assets/models/tomato_splat.glb" id="4_splat"]
+[ext_resource type="PackedScene" path="res://scenes/talk/tomato_splat.tscn" id="4_splat"]
 
 [resource]
 script = ExtResource("1_def")

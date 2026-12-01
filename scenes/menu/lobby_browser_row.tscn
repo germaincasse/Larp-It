@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/menu/lobby_browser_row.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/flags/en.svg" id="2_flag"]
+
+[sub_resource type="StyleBoxFlat" id="row"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.04, 0.04, 0.07, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+anti_aliasing_size = 1.2
+
+[node name="LobbyBrowserRow" type="PanelContainer"]
+offset_right = 1000.0
+offset_bottom = 60.0
+theme_override_styles/panel = SubResource("row")
+script = ExtResource("1_script")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Host" type="Label" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+auto_translate_mode = 2
+text = "Host name"
+text_overrun_behavior = 3
+
+[node name="Players" type="Label" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+auto_translate_mode = 2
+text = "3 / 8"
+horizontal_alignment = 1
+
+[node name="LangBox" type="HBoxContainer" parent="Row"]
+custom_minimum_size = Vector2(230, 0)
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Flag" type="TextureRect" parent="Row/LangBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 28)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("2_flag")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Lang" type="Label" parent="Row/LangBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+auto_translate_mode = 2
+text = "English"
+text_overrun_behavior = 3
+
+[node name="Region" type="Label" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+auto_translate_mode = 2
+text = "FR"
+horizontal_alignment = 1
+
+[node name="Ping" type="Label" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+auto_translate_mode = 2
+text = "45 ms"
+horizontal_alignment = 1
+
+[node name="Join" type="Button" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(130, 46)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_type_variation = &"PrimaryButton"
+text = "Join"

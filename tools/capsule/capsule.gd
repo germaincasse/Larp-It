@@ -12,13 +12,13 @@ const AVATAR := preload("res://scenes/world/avatar.tscn")
 ## camera, + = tourne vers la droite de l'image) ; look : tete ; anim, t : clip de la
 ## Universal Animation Library fige a l'instant t (s) ; role : bulle de compose.sh.
 const CAST: Array[Dictionary] = [
-	{"color": 1, "emoji": "nerd", "hat": "headphones", "pos": Vector3(-1.2, 0.0, 0.0), "yaw": 0.9, "look": 0.0,
+	{"color": 5, "emoji": "nerd", "hat": "headphones", "pos": Vector3(-1.2, 0.0, 0.0), "yaw": 0.9, "look": 0.0,
 		"anim": &"Pistol_Aim_Neutral", "t": 0.3, "role": "suspect"},
-	{"color": 3, "emoji": "starstruck", "hat": "party", "pos": Vector3(-2.3, 0.3, -0.6), "yaw": 0.35, "look": 0.4,
+	{"color": 2, "emoji": "starstruck", "hat": "party", "pos": Vector3(-2.3, 0.3, -0.6), "yaw": 0.35, "look": 0.4,
 		"anim": &"Jump", "t": 0.35, "role": "fan"},
 	{"color": 0, "emoji": "hot", "hat": "tophat", "pos": Vector3(0.0, 0.0, 0.9), "yaw": 0.0, "look": 0.0,
 		"mic": true, "role": "speaker"},
-	{"color": 2, "emoji": "smug", "hat": "cowboy", "pos": Vector3(1.2, 0.0, 0.0), "yaw": -0.8, "look": -0.2,
+	{"color": 3, "emoji": "smug", "hat": "cowboy", "pos": Vector3(1.2, 0.0, 0.0), "yaw": -0.8, "look": -0.2,
 		"anim": &"Spell_Simple_Shoot", "t": 0.35, "role": "thrower"},
 	{"color": 7, "emoji": "zany", "hat": "wizard", "pos": Vector3(2.3, 0.0, -0.6), "yaw": -1.0, "look": 0.0,
 		"anim": &"Pistol_Aim_Neutral", "t": 0.3, "role": "suspect"},

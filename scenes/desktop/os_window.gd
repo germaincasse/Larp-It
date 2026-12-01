@@ -35,6 +35,9 @@ const _HANDLE_EDGES := {
 @export var min_window_size: Vector2 = Vector2(340, 240)
 ## La fenetre peut etre deplacee par sa barre de titre.
 @export var draggable: bool = true
+## Tiree, la fenetre reste entiere dans son parent (salle d'attente : rien ne doit finir hors
+## de l'ecran). Sinon, comme un vrai bureau, seule la barre de titre reste attrapable.
+@export var keep_inside: bool = false
 ## Ouvre la fenetre des le chargement de la scene.
 @export var open_at_start: bool = false
 ## Se centre dans son parent a chaque ouverture (sinon garde sa place).
@@ -71,14 +74,29 @@ func _ready() -> void:
 	_close_button.pressed.connect(close)
 	_minimize_button.pressed.connect(minimize)
 	_maximize_button.pressed.connect(toggle_maximized)
+	_update_title_cursor()
 	visible = open_at_start
 
 
 func _input(event: InputEvent) -> void:
-	# Un clic n'importe ou dans la fenetre la fait passer devant les autres.
+	# Un clic n'importe ou dans la fenetre la fait passer devant les autres, sauf si une
+	# fenetre soeur la recouvre a cet endroit (sinon celle du dessous remonterait aussi).
 	if event is InputEventMouseButton and event.pressed and is_visible_in_tree() \
-			and get_global_rect().has_point(event.global_position):
+			and get_global_rect().has_point(event.global_position) \
+			and not _covered_at(event.global_position):
 		_raise.call_deferred()
+
+
+## Vrai si une fenetre soeur dessinee au-dessus de celle-ci contient ce point.
+func _covered_at(point: Vector2) -> bool:
+	var parent := get_parent()
+	if parent == null:
+		return false
+	for i in range(get_index() + 1, parent.get_child_count()):
+		var other := parent.get_child(i) as OsWindow
+		if other != null and other.is_visible_in_tree() and other.get_global_rect().has_point(point):
+			return true
+	return false
 
 
 func open() -> void:
@@ -144,6 +162,13 @@ func toggle_maximized() -> void:
 		size = parent_control.size
 	_maximized = not _maximized
 	_handles.visible = resizable and not _maximized
+	_update_title_cursor()
+
+
+## La croix de deplacement de la barre de titre promet qu'on peut la tirer : retour de
+## Germain, elle trompait sur les fenetres fixes (et une fenetre agrandie ne bouge pas).
+func _update_title_cursor() -> void:
+	_title_bar.mouse_default_cursor_shape = CURSOR_MOVE if draggable and not _maximized else CURSOR_ARROW
 
 
 ## Place la fenetre a une position au hasard qui tient dans le bureau.
@@ -176,6 +201,9 @@ func _on_title_bar_input(event: InputEvent) -> void:
 func _keep_reachable() -> void:
 	var parent_control := get_parent() as Control
 	if parent_control == null:
+		return
+	if keep_inside:
+		position = position.clamp(Vector2.ZERO, (parent_control.size - size).max(Vector2.ZERO))
 		return
 	position.x = clampf(position.x, 120.0 - size.x, parent_control.size.x - 120.0)
 	position.y = clampf(position.y, 0.0, parent_control.size.y - 45.0)

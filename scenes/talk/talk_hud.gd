@@ -5,6 +5,8 @@ extends Control
 ##   - le public voit la scene habillee comme un direct (StreamOverlay), avec les objets
 ##     qu'il peut lancer ;
 ##   - tout le monde peut sortir son telephone (Phone) pour relire ses notes ;
+##   - chaque rappel de touche est une pastille touche + icone + un mot (Prompts pour les
+##     actions du moment : buzzer, prendre le logo...) ;
 ##   - une tomate en pleine tete barbouille l'ecran (FaceSplat).
 
 ## Secondes restantes a partir desquelles le chrono passe au rouge.
@@ -18,8 +20,8 @@ extends Control
 @export_range(0.1, 1.0) var splat_opacity: float = 0.82
 ## La tache tombe au hasard autour du centre de l'ecran, dans ce rayon en pixels.
 @export var splat_spread: float = 260.0
-## Rappel de la touche pour buzzer : hauteur au-dessus du bas de l'ecran, en pixels.
-@export var buzz_hint_margin: float = 150.0
+## Opacite de la pastille Draw de la barre quand l'orateur ne vise pas l'ecran geant.
+@export_range(0.0, 1.0) var idle_tool_alpha: float = 0.5
 
 @onready var _speaker_hud: Control = %SpeakerHud
 @onready var _overlay: StreamOverlay = %StreamOverlay
@@ -27,49 +29,67 @@ extends Control
 @onready var _timer: Label = %HudTimer
 @onready var _markers: HBoxContainer = %Markers
 @onready var _face_splat: TextureRect = %FaceSplat
+## Actions du moment, au-dessus de la barre des touches (touche, icone, un mot) : buzzer a
+## son pupitre, prendre le logo, le lacher ou le lancer.
+@onready var _buzz_pill: Control = %BuzzPill
+@onready var _grab_pill: Control = %GrabPill
+@onready var _drop_pill: Control = %DropPill
+@onready var _logo_throw_pill: Control = %LogoThrowPill
+## Crayon a cote du viseur : l'orateur vise l'ecran geant, il peut dessiner.
+@onready var _draw_cursor: Control = %DrawCursor
+@onready var _draw_tool: Control = $SpeakerHud/Tools/Draw
 
 var _last_beep_second := -1
 var _splat_tween: Tween
-## Rappel de la touche pour buzzer (la rangee des buzzers est sur l'ecran geant).
-var _buzz_hint: Label
-var _buzz_text := ""
 var _can_buzz := false
-var _logo_text := ""
+var _logo_aimed := false
+var _logo_held := false
 
 
 func _ready() -> void:
-	_buzz_text = tr("%s: buzz to stop the talk") % key_label(&"interact")
-	_buzz_hint = outlined_label(_buzz_text, 24, Color.WHITE)
-	_buzz_hint.hide()
-	add_child(_buzz_hint)
-	_buzz_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE)
-	_buzz_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_buzz_hint.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_buzz_hint.offset_top -= buzz_hint_margin
-	_buzz_hint.offset_bottom -= buzz_hint_margin
 	Game.phase_changed.connect(func(_phase: Game.Phase) -> void: _refresh())
 	var discs := _markers.get_children()
 	for i in mini(discs.size(), Whiteboard.MARKER_COLORS.size()):
 		(discs[i] as ColorRect).color = Whiteboard.MARKER_COLORS[i]
-	($SpeakerHud/Tools/Move/HBox/Key/Label as Label).text = move_keys_label()
+	_refresh_keys()
+	# Touches reattribuees dans les parametres (menu Echap) : les rappels suivent.
+	Profile.bindings_changed.connect(_refresh_keys)
 	_refresh()
+
+
+func _refresh_keys() -> void:
+	for pill: Control in [_buzz_pill, _grab_pill, _drop_pill]:
+		(pill.get_node("HBox/Key/Label") as Label).text = key_label(&"interact")
+	# Pas de rappel pour marcher, sauter ou liberer la souris : commandes classiques, la
+	# barre ne garde que ce qui est propre a la conference (retour du 2026-12-01).
+	($SpeakerHud/Tools/Clear/HBox/Key/Label as Label).text = key_label(&"talk_clear")
+	# Finir l'expose : a cote du chrono, en haut. Le telephone porte son propre rappel (Phone).
+	($SpeakerHud/Top/End/HBox/Key/Label as Label).text = key_label(&"talk_end")
+	_update_hint()
 
 
 ## Lettres des touches de deplacement sur le clavier du joueur : "WASD" en QWERTY,
 ## "ZQSD" en AZERTY (les actions sont liees a la position des touches, pas a leur lettre).
+## Une touche reattribuee qui ne tient pas en une lettre (Up, Space) est separee par "/".
 static func move_keys_label() -> String:
-	var text := ""
+	var names: PackedStringArray = []
+	var short := true
 	for action: StringName in [&"move_forward", &"move_left", &"move_back", &"move_right"]:
-		for event in InputMap.action_get_events(action):
-			var key := event as InputEventKey
-			if key != null and key.physical_keycode != KEY_NONE:
-				# Sans ecran (bots lances sans fenetre), pas de clavier a interroger.
-				var label := key.physical_keycode
-				if DisplayServer.get_name() != "headless":
-					label = DisplayServer.keyboard_get_label_from_physical(key.physical_keycode)
-				text += OS.get_keycode_string(label)
-				break
-	return text
+		var text := key_label(action)
+		names.append(text)
+		short = short and text.length() == 1
+	return "".join(names) if short else "/".join(names)
+
+
+## Nom d'une touche physique sur le clavier du joueur ("Z" pour KEY_W en AZERTY).
+static func key_name(physical: Key) -> String:
+	if physical == KEY_NONE:
+		return ""
+	# Sans ecran (bots lances sans fenetre), pas de clavier a interroger.
+	var label := physical
+	if DisplayServer.get_name() != "headless":
+		label = DisplayServer.keyboard_get_label_from_physical(physical)
+	return OS.get_keycode_string(label if label != KEY_NONE else physical)
 
 
 func _process(_delta: float) -> void:
@@ -92,6 +112,11 @@ func _refresh() -> void:
 	_last_beep_second = -1
 	_face_splat.visible = false
 	set_marker_color(0)
+	set_draw_aim(false)
+	_can_buzz = false
+	_logo_aimed = false
+	_logo_held = false
+	_update_hint()
 
 
 ## Lettre de la touche d'une action sur le clavier du joueur ("E" pour interact en QWERTY).
@@ -99,29 +124,40 @@ static func key_label(action: StringName) -> String:
 	for event in InputMap.action_get_events(action):
 		var key := event as InputEventKey
 		if key != null and key.physical_keycode != KEY_NONE:
-			var label := key.physical_keycode
-			if DisplayServer.get_name() != "headless":
-				label = DisplayServer.keyboard_get_label_from_physical(key.physical_keycode)
-			return OS.get_keycode_string(label)
+			return key_name(key.physical_keycode)
 	return ""
 
 
 ## Montre (ou cache) le rappel de la touche pour buzzer.
 func set_can_buzz(possible: bool) -> void:
+	if possible == _can_buzz:
+		return
 	_can_buzz = possible
 	_update_hint()
 
 
 ## Rappel pour le logo LARP IT : vise (le prendre) ou tenu (le lacher / le lancer).
 func set_logo_hint(aimed: bool, holding: bool) -> void:
-	var key := key_label(&"interact")
-	_logo_text = tr("%s: drop the logo, click: throw it") % key if holding else (tr("%s: grab the logo") % key if aimed else "")
+	if aimed == _logo_aimed and holding == _logo_held:
+		return
+	_logo_aimed = aimed
+	_logo_held = holding
 	_update_hint()
 
 
+## L'orateur vise (ou non) l'ecran geant : crayon a cote du viseur, pastille Draw allumee.
+func set_draw_aim(on: bool) -> void:
+	_draw_cursor.visible = on
+	_draw_tool.modulate.a = 1.0 if on else idle_tool_alpha
+
+
 func _update_hint() -> void:
-	_buzz_hint.text = _logo_text if _logo_text != "" else _buzz_text
-	_buzz_hint.visible = _logo_text != "" or _can_buzz
+	_grab_pill.visible = _logo_aimed and not _logo_held
+	_drop_pill.visible = _logo_held
+	_logo_throw_pill.visible = _logo_held
+	_overlay.set_throw_available(not _logo_held)
+	# Meme touche que le logo (interact) : le logo passe avant, comme dans stage_phase.
+	_buzz_pill.visible = _can_buzz and not _logo_aimed and not _logo_held
 
 
 ## Texte centre, contour noir : lisible sur n'importe quel fond (aussi sur l'ecran geant).
@@ -153,7 +189,9 @@ func set_item(index: int) -> void:
 	_overlay.set_item(index)
 
 
-## Montre (ou cache) le rappel de la touche pour se rasseoir.
+## Recharge du lancer du joueur local, sur l'objet choisi de la barre des touches.
+func set_throw_cooldown(ready_at: int, duration_ms: int) -> void:
+	_overlay.set_cooldown(ready_at, duration_ms)
 
 
 ## Barbouille l'ecran du joueur pendant `seconds` secondes, puis la tache s'efface.

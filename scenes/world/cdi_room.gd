@@ -6,6 +6,7 @@ extends Node3D
 ## - Tout modele nomme "Grab_..." (classeurs, cartons, micro-ondes, tasses, raquettes,
 ##   l'enceinte...) devient un petit objet qu'on prend (E) et qu'on lance (clic), voir
 ##   cdi_phase.gd. Dans les .glb, ce sont des objets a part (tools/blender/build_cdi_props.py).
+##   Tout ce qui se prend en main a un contour jaune quand on le vise a portee (GrabOutline).
 ## - Les modeles qui les portent (etageres, cuisine, table de ping-pong) ont une collision
 ##   taillee dans leur maillage : les objets tiennent dessus et on peut les y reposer.
 ## - L'enceinte (Grab_Speaker) joue, quand on clique dessus, un MP3 du joueur
@@ -95,10 +96,12 @@ func _wrap(model: Node3D, size: Vector3, offset: Vector3, weight: float) -> Mova
 
 
 ## Pose le meuble dans la salle, deja a sa place quand il entre dans l'arbre (MovableProp
-## retient alors sa place de depart).
+## retient alors sa place de depart). Ce qu'on peut prendre en main est marque pour le contour.
 func _add(prop: MovableProp, place: Transform3D) -> void:
 	prop.transform = global_transform.affine_inverse() * place
 	add_child(prop)
+	if prop.pickable:
+		GrabOutline.apply(prop)
 
 
 ## Boite englobant les maillages de `node`, dans son repere.

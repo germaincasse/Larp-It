@@ -24,7 +24,27 @@ const GRAVITY: float = 14.0
 ## Part de vitesse gardee apres un rebond (objets sans tache).
 @export_range(0.0, 1.0) var bounce: float = 0.3
 ## Taille de la tache sur un bonhomme, par rapport a sa taille sur le decor.
-@export_range(0.1, 1.0) var avatar_splat_scale: float = 0.55
+@export_range(0.1, 1.0) var avatar_splat_scale: float = 0.5
+## Vitesse d'impact (m/s) a laquelle la tache a la taille de sa scene. Plus lente, elle
+## est plus petite, plus rapide plus grande, dans les bornes de splat_size_range.
+@export var splat_ref_speed: float = 13.0
+@export var splat_size_range: Vector2 = Vector2(0.6, 1.25)
+## Variation au hasard de la taille de chaque tache (+-).
+@export_range(0.0, 0.5) var splat_size_jitter: float = 0.15
+## Etirement de la tache dans le sens du jet quand l'objet arrive en rasant la surface.
+@export_range(0.0, 1.5) var splat_graze_stretch: float = 0.6
+## Corps : la boite du decal va du point touche (sur le volume de collision, plus large que
+## le bonhomme baton) jusqu'a tant de metres derriere l'os le plus proche, et fait au moins
+## avatar_splat_depth : elle attrape la surface visible sans tacher ce qu'il y a derriere.
+@export var avatar_splat_depth: float = 0.2
+## Profondeur de la boite derriere l'os, en metres (traverse un membre du bonhomme baton).
+@export var bone_splat_inset: float = 0.05
+## Tete : rayon de la boule emoji et profondeur du decal. La boite ne depasse la boule que
+## de quelques centimetres : renverse, le bonhomme ne tache pas le sol avec sa tete.
+@export var head_splat_radius: float = 0.25
+@export var head_splat_depth: float = 0.16
+## Sur un bonhomme, la boite du decal deborde de la surface de tant de metres, pas plus.
+@export var avatar_splat_margin: float = 0.02
 ## Le son d'un impact baisse de tant de decibels par metre de distance a la camera.
 @export var sound_falloff_db: float = 0.9
 ## Objet qui roule (ThrowableDef.rolls) : ralentissement au sol (m/s par seconde), rayon,
@@ -46,6 +66,8 @@ var _bounces := 0
 var _spin_axis := Vector3.RIGHT
 var _model: Node3D
 var _rolling := false
+## Point d'attache cree pour suivre un os du bonhomme touche, libere avec la tache.
+var _bone_anchor: BoneAttachment3D
 
 
 ## Lance l'objet. A appeler une fois le noeud dans l'arbre. `targets` : les bonshommes
@@ -86,19 +108,19 @@ func _physics_process(delta: float) -> void:
 			return
 	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1 | MovableProp.LAYER))
 	if not hit.is_empty():
-		_hit(hit["position"], hit["normal"], null, false)
+		_hit(hit["position"], hit["normal"], null, false, hit["collider"])
 		return
 	global_position = to
 	if _model != null:
 		_model.rotate(_spin_axis, definition.spin * TAU * delta)
 
 
-func _hit(point: Vector3, normal: Vector3, avatar: Avatar, on_head: bool) -> void:
+func _hit(point: Vector3, normal: Vector3, avatar: Avatar, on_head: bool, collider: Object = null) -> void:
 	landed.emit(self, avatar, on_head)
 	if not definition.hit_sounds.is_empty():
 		_play(definition.hit_sounds[randi() % definition.hit_sounds.size()], -3.0)
 	if definition.splat != null:
-		_splat(point, normal, avatar)
+		_splat(point, normal, avatar, on_head, collider)
 		return
 	# Objet sans tache : il rebondit sur les gens et sur les murs, et reste pose par terre.
 	var on_ground := avatar == null and normal.y > 0.6
@@ -119,24 +141,120 @@ func _hit(point: Vector3, normal: Vector3, avatar: Avatar, on_head: bool) -> voi
 	global_position = point + normal * 0.03
 
 
-## Remplace l'objet par sa tache, a plat sur ce qu'il a touche. Sur un bonhomme, la tache
-## le suit dans ses deplacements.
-func _splat(point: Vector3, normal: Vector3, avatar: Avatar) -> void:
+## Remplace l'objet par sa tache sur ce qu'il a touche. La tache est un Decal (voir
+## scenes/talk/tomato_splat.tscn) : projetee sur la surface reelle, elle epouse la tete
+## ronde, les membres fins du bonhomme et l'ecran, sans flotter, sans z-fighting et sans
+## rentrer dans le decor, meme quand le volume de collision ne colle pas au visuel.
+## Elle suit ce qu'elle a touche : tete, os du bonhomme (pantin compris), meuble mobile.
+func _splat(point: Vector3, normal: Vector3, avatar: Avatar, on_head: bool, collider: Object) -> void:
 	_flying = false
 	if _model != null:
 		_model.queue_free()
 		_model = null
+	var up := normal.normalized()
+	var center := point
+	var body_depth := avatar_splat_depth
+	var anchor: Node3D = null
 	if avatar != null:
-		reparent(avatar)
+		if on_head:
+			# Chemin de la tete dans avatar.tscn (la boule emoji est centree sur ce noeud).
+			anchor = avatar.get_node_or_null(^"Model/Avatar/Body/Head") as Node3D
+			if anchor != null:
+				up = (point - anchor.global_position).normalized()
+				center = anchor.global_position + up * (head_splat_radius + avatar_splat_margin - head_splat_depth / 2.0)
+		else:
+			var bone_point := _anchor_to_bone(avatar, point)
+			anchor = _bone_anchor
+			body_depth = maxf((point - bone_point).dot(up) + bone_splat_inset + avatar_splat_margin, avatar_splat_depth)
+			center = point + up * (avatar_splat_margin - body_depth / 2.0)
+		if anchor == null:
+			anchor = avatar
+	elif collider is Node3D and not collider is StaticBody3D:
+		anchor = collider as Node3D
+	if anchor != null:
+		reparent(anchor)
 	var splat := definition.splat.instantiate() as Node3D
 	add_child(splat)
-	# La tache est modelisee a plat, normale vers +Y : on couche son +Y sur la surface.
-	var up := normal.normalized()
-	var side := up.cross(Vector3.FORWARD if absf(up.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
-	global_transform = Transform3D(Basis(side, up, side.cross(up)).rotated(up, randf() * TAU), point + up * 0.01)
+	var direction := _velocity.normalized()
+	var along := direction - up * direction.dot(up)
+	# De face, orientation au hasard ; en rasant, la tache s'allonge dans le sens du jet.
+	var graze := clampf(along.length(), 0.0, 1.0) if along.length() > 0.2 else 0.0
+	var side := along.normalized()
+	if graze > 0.0:
+		side = side.rotated(up, randf_range(-0.35, 0.35))
+	else:
+		var helper := Vector3.FORWARD if absf(up.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT
+		side = up.cross(helper).normalized().rotated(up, randf() * TAU)
+	global_transform = Transform3D(Basis(side, up, side.cross(up)), center)
+	var decal := splat as Decal
+	if decal == null:
+		splat.position = Vector3.UP * 0.01
+		_fade_after(definition.stay_time)
+		return
+	var size := clampf(_velocity.length() / splat_ref_speed, splat_size_range.x, splat_size_range.y)
+	size *= randf_range(1.0 - splat_size_jitter, 1.0 + splat_size_jitter)
 	if avatar != null:
-		scale = Vector3.ONE * avatar_splat_scale
-	_fade_after(definition.stay_time)
+		size *= avatar_splat_scale
+	var stretch := 1.0 + splat_graze_stretch * graze * graze
+	var depth := decal.size.y
+	if avatar != null:
+		depth = head_splat_depth if on_head else body_depth
+		# Boite serree sur le bonhomme : pas de fondu en profondeur, la tache resterait rose.
+		decal.upper_fade = 0.0
+		decal.lower_fade = 0.0
+		# Corps : le volume de collision est rond, le bonhomme non ; on tolere plus d'angle.
+		if not on_head:
+			decal.normal_fade = minf(decal.normal_fade, 0.25)
+	decal.size = Vector3(decal.size.x * size * stretch, depth, decal.size.z * size)
+	# Le jus file dans le sens du jet : le centre de la tache glisse un peu en avant.
+	decal.position = Vector3.RIGHT * decal.size.x * 0.12 * graze
+	_fade_decal(decal)
+
+
+## Corps touche : la tache se colle a l'os le plus proche du point d'impact (le pantin la
+## garde ainsi au bon endroit). Renvoie le point de cet os le plus proche de l'impact.
+func _anchor_to_bone(avatar: Avatar, point: Vector3) -> Vector3:
+	var skeletons := avatar.find_children("*", "Skeleton3D", true, false)
+	if skeletons.is_empty():
+		return point
+	var skeleton := skeletons[0] as Skeleton3D
+	var best := -1
+	var best_dist := INF
+	var best_point := point
+	for bone in skeleton.get_bone_count():
+		var parent := skeleton.get_bone_parent(bone)
+		if parent < 0:
+			continue
+		var a := skeleton.global_transform * skeleton.get_bone_global_pose(parent).origin
+		var b := skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin
+		var on_bone := Geometry3D.get_closest_point_to_segment(point, a, b)
+		var dist := on_bone.distance_to(point)
+		if dist < best_dist:
+			best_dist = dist
+			best = parent
+			best_point = on_bone
+	if best < 0:
+		return point
+	_bone_anchor = BoneAttachment3D.new()
+	_bone_anchor.bone_idx = best
+	skeleton.add_child(_bone_anchor)
+	# Pose tout de suite : l'attache ne se recale qu'a la prochaine mise a jour du squelette.
+	_bone_anchor.global_transform = skeleton.global_transform * skeleton.get_bone_global_pose(best)
+	return best_point
+
+
+## La tache palit puis disparait (un decal ne se met pas a l'echelle : on joue sur l'alpha).
+func _fade_decal(decal: Decal) -> void:
+	var tween := create_tween()
+	tween.tween_interval(definition.stay_time)
+	tween.tween_property(decal, "modulate:a", 0.0, fade_time * 3.0).set_ease(Tween.EASE_IN)
+	tween.tween_callback(_free_with_anchor)
+
+
+func _free_with_anchor() -> void:
+	if is_instance_valid(_bone_anchor):
+		_bone_anchor.queue_free()
+	queue_free()
 
 
 func _fade_after(delay: float) -> void:

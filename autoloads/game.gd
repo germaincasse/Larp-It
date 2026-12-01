@@ -45,8 +45,6 @@ signal prop_moved(index: int, place: Transform3D)
 signal speaker_stopped
 ## Un autre joueur fait jouer un MP3 a l'enceinte (salon prive), deja verifie (mp3_stream).
 signal speaker_mp3_received(stream: AudioStreamMP3)
-## Point vise par l'orateur sur l'ecran geant (uv de 0 a 1).
-signal pointer_updated(uv: Vector2, is_visible: bool)
 ## Un autre joueur lance un objet (voir ThrowableDef) depuis `origin`, a la vitesse `velocity`.
 signal item_thrown(player_id: int, item_id: StringName, origin: Vector3, velocity: Vector3)
 ## Un message arrive dans le chat du direct (plus tard : chat Twitch).
@@ -84,6 +82,10 @@ const MP3_CHUNK_INTERVAL := 0.1
 ## Etat d'ecran d'un expert (place des fenetres, contenu), voir scripts/desktop/screen_state.gd.
 ## Charge par son chemin : un autoload ne doit pas dependre du cache des class_name.
 const ScreenStateScript := preload("res://scripts/desktop/screen_state.gd")
+## Succes Steam (scripts/achievements.gd), charges par leur chemin pour la meme raison.
+const AchievementsScript := preload("res://scripts/achievements.gd")
+## Filtre de gros mots (scripts/text_filter.gd), charge par son chemin pour la meme raison.
+const TextFilterScript := preload("res://scripts/text_filter.gd")
 ## Messages d'ecran relayes par seconde au plus pour un meme joueur (anti-flood).
 const MAX_SCREEN_LAYOUTS_PER_SECOND := 12
 const MAX_SCREEN_PAGES_PER_SECOND := 4
@@ -138,6 +140,9 @@ var content_lang := "en"
 var results: Dictionary = {}
 ## Etoiles bonus de fin de partie (BonusStars), recues avec FINAL : [{ "id", "winners" }].
 var bonuses: Array = []
+## XP du joueur local pour la partie qui vient de finir, donnee a la reception de FINAL
+## (voir _reward_local_player) : { "gained", "level_before", "unlocked" }, vide avant.
+var last_reward: Dictionary = {}
 ## Secondes avant le lancement de la partie (l'hote a appuye sur Lancer), 0 : pas de compte a rebours.
 var start_countdown := 0.0
 
@@ -199,11 +204,19 @@ var _srv_last_throw: Dictionary = {}  ## id du joueur -> instant (ms) de son der
 var _srv_ammo: Dictionary = {}  ## (Ammo Limit) id du joueur -> lancers pendant l'expose en cours
 ## id du joueur -> { stat -> nombre } : de quoi decerner les etoiles bonus (BonusStars).
 var _stats: Dictionary = {}
+## Comme _stats, mais pour l'expose en cours seulement (succes Steam "en un expose").
+var _talk_stats: Dictionary = {}
+## Succes Steam deja envoyes pendant la partie : "id:NOM" -> vrai.
+var _achievements_sent: Dictionary = {}
 ## Themes et sujets ecartes par l'hote dans les reglages du lobby (cles : topic_key()).
 var _disabled_topics: Dictionary = {}
 var _default_cooldowns: Dictionary = {}  ## id du hack -> recharge d'origine (hack_catalog.tres)
 var _host_profanity_filter := true  ## (client) rules.profanity_filter de l'hote, recu par _rpc_config
 var _host_lobby_public := false  ## (client) salon ouvert au matchmaking, recu par _rpc_config
+## (hote) identifiant de la partie en cours, tire au lancement et envoye avec FINAL.
+var _game_id := 0
+## Derniere partie dont le joueur local a recu l'XP : une seule fois par partie.
+var _rewarded_game_id := 0
 var _mp3_upload := 0  ## numero de l'envoi de MP3 en cours (send_speaker_mp3) : un nouveau son l'interrompt
 var _mp3_parts: Dictionary = {}  ## id du joueur qui envoie -> debut de son MP3 recu (PackedByteArray)
 var _srv_relay_counts: Dictionary = {}  ## (hote) "id:action" -> [debut de la seconde (ms), messages]
@@ -314,14 +327,17 @@ func ranking() -> Array[int]:
 	return ids
 
 
-## Le filtre de gros mots de l'hote est actif pour cette partie.
+## Le filtre de gros mots de l'hote est actif pour cette partie (listes du jeu, quand le
+## filtre de Steam n'est pas la : voir TextFilter).
 func filters_profanity() -> bool:
 	return rules.profanity_filter if not Net.is_active() or Net.is_host() else _host_profanity_filter
 
 
-## Texte ecrit par un joueur, gros mots masques si l'hote a active le filtre.
-func clean_text(text: String) -> String:
-	return Profanity.clean(text) if filters_profanity() else text
+## Texte ecrit par un joueur, tel que le joueur local doit le voir : filtre de Steam (selon ses
+## reglages Steam), sinon listes du jeu si l'hote a laisse le filtre actif. `context` :
+## TextFilter.Context ; `source_steam_id` : compte Steam de l'auteur, 0 si inconnu.
+func clean_text(text: String, context: int = TextFilterScript.Context.CHAT, source_steam_id: int = 0) -> String:
+	return TextFilterScript.clean(text, context, source_steam_id)
 
 
 func hack_cooldown_left(hack_id: StringName) -> float:
@@ -344,6 +360,9 @@ func start_game() -> void:
 		start_scores[id] = 0
 	scores = start_scores
 	_stats = {}
+	_talk_stats = {}
+	_achievements_sent = {}
+	_game_id = randi_range(1, 0x7FFFFFFF)
 	SteamService.set_lobby_joinable(false)
 	_begin_round(0)
 
@@ -486,10 +505,6 @@ func set_lobby_public(public: bool) -> void:
 		_rpc_config.rpc(rounds_total, rules.profanity_filter, public)
 
 
-func send_pointer(uv: Vector2, is_visible: bool) -> void:
-	_req_pointer.rpc_id(1, uv, is_visible)
-
-
 ## (dev, hote) Scene de test des buzzers : seul l'orateur local peut finir l'expose avant
 ## le chrono (les bots ne le font plus).
 var debug_hold_talk := false
@@ -591,9 +606,9 @@ func on_player_left(id: int) -> void:
 
 ## Tous les themes de la langue de l'hote (et de topics_custom.txt), sans aucun filtre.
 func topic_entries() -> Array:
-	# Salon Steam : sa langue (celle choisie au matchmaking). Sans sujets dans cette langue,
+	# Langue du salon (reglage de l'hote, Net.lobby_lang). Sans sujets dans cette langue,
 	# toute la partie (sujets, recherche) passe en anglais.
-	var lang := SteamService.lobby_lang if SteamService.lobby_id != 0 and not SteamService.lobby_lang.is_empty() else Profile.language
+	var lang := Net.lobby_lang if not Net.lobby_lang.is_empty() else Profile.language
 	content_lang = lang if FileAccess.file_exists(TOPICS_PATH % lang) else "en"
 	var topics_path := TOPICS_PATH % content_lang
 	var entries: Array = []
@@ -903,6 +918,7 @@ func _start_next_talk() -> void:
 	var gain := {}
 	if phase == Phase.TALK:
 		add_stat(speaker_id, "talk_time", _talk_duration() - time_left)
+		_grant_achievement(speaker_id, AchievementsScript.FIRST_TALK)
 		# Defi de la roue tenu ou pas : le public juge avant la suite.
 		if _challenge_due() and Net.players.has(speaker_id) and not audience().is_empty():
 			_judges.clear()
@@ -912,6 +928,7 @@ func _start_next_talk() -> void:
 	elif phase == Phase.JUDGE:
 		gain = _talk_gain()
 	_srv_ammo.clear()
+	_talk_stats.clear()
 	var next_index := talk_index + 1
 	# Les orateurs partis en cours de route ont ete retires de _talk_order.
 	if next_index >= _talk_order.size():
@@ -1019,6 +1036,7 @@ func _finish_vote() -> void:
 	var larper_points := fooled * rules.larper_fooled_points
 	if survived:
 		larper_points += rules.larper_survive_bonus
+		_grant_achievement(_larper_id, AchievementsScript.MASTER_LARPER)
 	# Buzzers : ce que chaque orateur a tenu sans se faire buzzer, en plus du vote.
 	for id: int in _buzz_points:
 		if talk_points.has(id):
@@ -1070,7 +1088,8 @@ func _after_results() -> void:
 		for bonus: Dictionary in awarded:
 			for id: int in bonus["winners"]:
 				scores[id] = score_of(id) + BonusStars.POINTS
-		_set_phase(Phase.FINAL, 0.0, {"scores": scores, "bonuses": awarded})
+		_grant_final_achievements()
+		_set_phase(Phase.FINAL, 0.0, {"scores": scores, "bonuses": awarded, "game": _game_id})
 
 
 func _return_to_lobby() -> void:
@@ -1135,8 +1154,8 @@ func _rpc_countdown(seconds: float) -> void:
 func _rpc_brief(larper: bool, theme_name: String, subject_name: String, wiki_title: String) -> void:
 	is_larper = larper
 	theme = theme_name
-	subject = subject_name
-	subject_wiki = wiki_title
+	subject = clean_text(subject_name)  # peut avoir ete ecrit par un autre joueur
+	subject_wiki = clean_text(wiki_title)
 	larper_unlocked = false
 	watched = false
 	notes = ""
@@ -1153,8 +1172,8 @@ func _rpc_brief(larper: bool, theme_name: String, subject_name: String, wiki_tit
 @rpc("authority", "call_local", "reliable")
 func _rpc_larper_unlock(theme_name: String, subject_name: String, wiki_title: String) -> void:
 	theme = theme_name
-	subject = subject_name
-	subject_wiki = wiki_title
+	subject = clean_text(subject_name)
+	subject_wiki = clean_text(wiki_title)
 	larper_unlocked = true
 	brief_changed.emit()
 
@@ -1180,21 +1199,29 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 			talk_index = int(data["index"])
 			talk_count = int(data["count"])
 			speaker_id = int(data["speaker"])
-			speaker_subject = str(data["subject"])
+			speaker_subject = clean_text(str(data["subject"]))
 			speaker_image = _decode_image(data["image"])
 		Phase.JUDGE:
 			has_judged = false  # speaker_id reste celui de l'expose juge
 		Phase.VOTE:
 			speaker_id = 0
 			talks = data["talks"]
+			for talk: Variant in talks:
+				if talk is Dictionary:
+					talk["subject"] = clean_text(str(talk.get("subject", "")))
 			vote_picks = int(data["picks"])
 			has_voted = false
 		Phase.RESULTS:
 			results = data["results"]
+			var subjects: Variant = results.get("subjects")
+			if subjects is Dictionary:
+				for id: Variant in subjects:
+					subjects[id] = clean_text(str(subjects[id]))
 			scores = data["scores"]
 		Phase.FINAL:
 			scores = data["scores"]
 			bonuses = data.get("bonuses", [])
+			_reward_local_player(int(data.get("game", 0)))
 		Phase.LOBBY:
 			_reset_round_state()
 	if phase == Phase.LOBBY and new_phase != Phase.LOBBY:
@@ -1244,6 +1271,8 @@ func _rpc_screen_layout(player_id: int, layout: PackedInt32Array) -> void:
 func _rpc_screen_page(player_id: int, page: Dictionary) -> void:
 	var clean: Dictionary = ScreenStateScript.clean_page(page)
 	if is_larper and Net.players.has(player_id) and not clean.is_empty():
+		# Notes et recherches de l'autre joueur, texte de ses pages : filtres chez nous.
+		clean = TextFilterScript.clean_screen_page(clean, int(Net.players[player_id].get("steam_id", 0)))
 		screen_pages[player_id] = clean
 		screen_page_received.emit(player_id)
 
@@ -1268,11 +1297,6 @@ func _rpc_move(player_id: int, position: Vector3, yaw: float, pitch: float, seat
 	player_moved.emit(player_id, position, yaw, pitch, seated)
 
 
-@rpc("authority", "call_local", "unreliable_ordered", 2)
-func _rpc_pointer(uv: Vector2, is_visible: bool) -> void:
-	pointer_updated.emit(uv, is_visible)
-
-
 @rpc("authority", "call_local", "reliable")
 func _rpc_throw(player_id: int, item_id: String, origin: Vector3, velocity: Vector3) -> void:
 	item_thrown.emit(player_id, StringName(item_id), origin, velocity)
@@ -1281,6 +1305,12 @@ func _rpc_throw(player_id: int, item_id: String, origin: Vector3, velocity: Vect
 @rpc("authority", "call_local", "reliable")
 func _rpc_phone(player_id: int, raised: bool) -> void:
 	phone_updated.emit(player_id, raised)
+
+
+## Succes Steam gagne (voir _grant_achievement). Le nom est relu par SteamService.unlock_achievement.
+@rpc("authority", "call_local", "reliable")
+func _rpc_achievement(api_name: String) -> void:
+	SteamService.unlock_achievement(api_name)
 
 
 # =============================================================================
@@ -1317,7 +1347,10 @@ func _req_topic(text: String) -> void:
 		return
 	# Une ligne courte, sans BBCode : le sujet s'affiche dans des labels et sert de recherche.
 	var clean := text.replace("\n", " ").replace("[", "(").replace("]", ")").strip_edges().left(MAX_TOPIC_LENGTH)
-	clean = clean_text(clean)  # le sujet est donne a un autre joueur, et affiche a tous
+	# Le sujet est donne a un autre joueur, affiche a tous et sert de recherche (images, web) :
+	# l'hote le passe aux listes du jeu si son filtre est actif. Chacun le refiltre a la reception.
+	if filters_profanity():
+		clean = Profanity.clean(clean)
 	if clean.is_empty():
 		return
 	_written[_sender()] = clean
@@ -1525,15 +1558,6 @@ func _rpc_speaker_mp3(from_id: int, offset: int, part: PackedByteArray, last: bo
 		speaker_mp3_received.emit(stream)
 
 
-@rpc("any_peer", "call_local", "unreliable_ordered", 2)
-func _req_pointer(uv: Vector2, is_visible: bool) -> void:
-	if not multiplayer.is_server():
-		return
-	var sender := _sender()
-	if phase == Phase.TALK and sender == speaker_id:
-		_relay(sender, &"_rpc_pointer", [uv, is_visible])
-
-
 ## Un spectateur buzze (une seule fois par expose). Quand tout le public a buzze, l'expose
 ## s'arrete tout de suite.
 @rpc("any_peer", "call_local", "reliable")
@@ -1628,6 +1652,34 @@ func add_stat(player_id: int, stat: String, amount: float = 1.0) -> void:
 	var entry: Dictionary = _stats.get(player_id, {})
 	entry[stat] = float(entry.get(stat, 0.0)) + amount
 	_stats[player_id] = entry
+	var talk_entry: Dictionary = _talk_stats.get(player_id, {})
+	talk_entry[stat] = float(talk_entry.get(stat, 0.0)) + amount
+	_talk_stats[player_id] = talk_entry
+	var api_name := AchievementsScript.for_stat(stat, float(entry[stat]), float(talk_entry[stat]))
+	if not api_name.is_empty():
+		_grant_achievement(player_id, api_name)
+
+
+## (hote) Fait debloquer un succes Steam a `player_id`, sur sa machine et a lui seul : l'hote
+## est le seul a savoir ce qui s'est passe, le client ne fait que recevoir. Une fois par
+## partie, et jamais pour un bot.
+func _grant_achievement(player_id: int, api_name: String) -> void:
+	var key := "%d:%s" % [player_id, api_name]
+	if not Net.is_host() or _achievements_sent.has(key) or not Net.players.has(player_id):
+		return
+	if bool(Net.players[player_id].get("bot", false)):
+		return
+	_achievements_sent[key] = true
+	_rpc_achievement.rpc_id(player_id, api_name)
+
+
+## (hote) Fin de partie : tous l'ont finie, les premiers (ex aequo compris) l'ont gagnee.
+func _grant_final_achievements() -> void:
+	var order := ranking()
+	for id in order:
+		_grant_achievement(id, AchievementsScript.FIRST_GAME)
+		if score_of(id) > 0 and score_of(id) == score_of(order[0]):
+			_grant_achievement(id, AchievementsScript.WINNER)
 
 
 ## Taille annoncee par l'en-tete d'un JPEG (marqueur SOF), sans le decoder ; ZERO si illisible.
@@ -1684,6 +1736,22 @@ func _reset_round_state() -> void:
 	talks = []
 	results = {}
 	round_index = 0
+
+
+## XP de fin de partie du joueur local : Cosmetics.PLAY_XP plus son score, une seule fois
+## par partie (`game_id` vient de l'hote ; 0 : une fois par passage en FINAL). Donnee ici,
+## a la reception de FINAL, et pas par l'ecran final : elle ne depend pas de la scene affichee.
+func _reward_local_player(game_id: int) -> void:
+	if (game_id != 0 and game_id == _rewarded_game_id) or (game_id == 0 and phase == Phase.FINAL):
+		return
+	_rewarded_game_id = game_id
+	var score := score_of(Net.local_id())
+	var gained := Cosmetics.PLAY_XP + maxi(score, 0)
+	var before := Profile.level()
+	var unlocked := Profile.add_xp(gained)
+	last_reward = {"gained": gained, "level_before": before, "unlocked": unlocked}
+	if Args.has("quit-after"):  # tests automatiques : XP donnee, meme si le profil n'est pas sauvegarde
+		print("[xp] %s id=%d score=%d +%d xp=%d" % [Profile.player_name, Net.local_id(), score, gained, Profile.xp])
 
 
 ## La session reseau s'est terminee : on revient a l'etat d'avant partie.

@@ -40,7 +40,6 @@ var _won := false
 @onready var _wall: Control = %Wall
 @onready var _paddle: Control = %Paddle
 @onready var _ball: Control = %Ball
-@onready var _score: Label = %Score
 
 
 func _start() -> void:
@@ -69,7 +68,6 @@ func _build_wall() -> void:
 			brick.self_modulate = row_colors[row % row_colors.size()] if not row_colors.is_empty() else Color.WHITE
 			_bricks.append(brick)
 	_total = _bricks.size()
-	_refresh_score()
 
 
 func _serve() -> void:
@@ -109,15 +107,15 @@ func _step(delta: float) -> void:
 	if ball_rect.position.x < 0.0:
 		_ball.position.x = 0.0
 		_velocity.x = absf(_velocity.x)
-		Sfx.play("breakout_bounce", -8.0)
+		Sfx.play("breakout_bounce", -3.0, rng.randf_range(0.93, 1.07))
 	elif ball_rect.end.x > size.x:
 		_ball.position.x = size.x - _ball.size.x
 		_velocity.x = -absf(_velocity.x)
-		Sfx.play("breakout_bounce", -8.0)
+		Sfx.play("breakout_bounce", -3.0, rng.randf_range(0.93, 1.07))
 	if ball_rect.position.y < 0.0:
 		_ball.position.y = 0.0
 		_velocity.y = absf(_velocity.y)
-		Sfx.play("breakout_bounce", -8.0)
+		Sfx.play("breakout_bounce", -3.0, rng.randf_range(0.93, 1.07))
 	# Balle perdue en bas : elle revient sur la raquette, sans penalite.
 	if ball_rect.position.y > size.y:
 		_serve()
@@ -129,7 +127,7 @@ func _step(delta: float) -> void:
 		var angle := deg_to_rad(clampf(hit, -1.0, 1.0) * max_bounce_degrees)
 		_velocity = Vector2(sin(angle), -cos(angle)) * _velocity.length()
 		_ball.position.y = paddle_rect.position.y - _ball.size.y
-		Sfx.play("breakout_bounce", -4.0)
+		Sfx.play("breakout_bounce", 0.0, rng.randf_range(0.97, 1.05))
 		return
 	# Briques : une seule par pas, rebond selon le cote touche.
 	for brick in _bricks:
@@ -147,22 +145,16 @@ func _step(delta: float) -> void:
 
 func _break(brick: Control) -> void:
 	_bricks.erase(brick)
-	Sfx.play("breakout_break", -3.0, rng.randf_range(0.9, 1.15))
+	Sfx.play("breakout_break", -3.0, rng.randf_range(0.9, 1.1))
 	var speed := minf(_velocity.length() + speed_gain, max_ball_speed)
 	_velocity = _velocity.normalized() * speed
 	var tween := brick.create_tween().set_parallel()
 	tween.tween_property(brick, "position:y", brick.position.y + 36.0, 0.25)
 	tween.tween_property(brick, "modulate:a", 0.0, 0.25)
 	tween.chain().tween_callback(brick.queue_free)
-	_refresh_score()
 	if _bricks.is_empty():
 		_won = true
 		_ball.visible = false
-		_score.text = tr("Nice!")
 		var end := create_tween()
 		end.tween_interval(1.2)
 		end.tween_callback(finish)
-
-
-func _refresh_score() -> void:
-	_score.text = tr("Bricks: %d / %d") % [_total - _bricks.size(), _total]

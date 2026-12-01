@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/signal.svg" id="4_signal"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/wifi.svg" id="5_wifi"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/battery-medium.svg" id="6_battery"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/smartphone.svg" id="7_phone_icon"]
 
 [sub_resource type="StyleBoxFlat" id="body"]
 bg_color = Color(0.05, 0.05, 0.07, 1)
@@ -218,3 +219,46 @@ offset_bottom = 56.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("island")
+
+[node name="Hint" type="PanelContainer" parent="Body"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = -74.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="Body/Hint"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Key" type="PanelContainer" parent="Body/Hint/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKey"
+
+[node name="Label" type="Label" parent="Body/Hint/HBox/Key"]
+layout_mode = 2
+theme_type_variation = &"HudKeyLabel"
+text = "F"
+
+[node name="Icon" type="TextureRect" parent="Body/Hint/HBox"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("7_phone_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Action" type="Label" parent="Body/Hint/HBox"]
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+text = "Notes"

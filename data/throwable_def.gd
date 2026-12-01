@@ -26,7 +26,8 @@ extends Resource
 @export var rolls: bool = false
 
 @export_group("Impact")
-## Tache laissee a l'impact (un .glb a plat, normale vers +Y). Vide : l'objet reste pose
+## Tache laissee a l'impact : de preference un Decal (projete selon -Y, voir
+## scenes/talk/tomato_splat.tscn), sinon un modele a plat, normale vers +Y. Vide : l'objet reste pose
 ## la ou il est tombe.
 @export var splat: PackedScene
 ## Temps pendant lequel la tache ou l'objet reste visible, en secondes.

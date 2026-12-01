@@ -5,14 +5,39 @@ extends Node
 ## ne sauvegardent rien (plusieurs instances partagent le meme dossier user://).
 
 signal changed
+## Une touche vient d'etre reattribuee (ou remise par defaut) : les rappels de touches a
+## l'ecran (TalkHud.key_label) sont a refaire.
+signal bindings_changed
 
 const SAVE_PATH := "user://profile.cfg"
+
+## Actions du clavier que le joueur peut reattribuer, dans l'ordre de la page "Controls".
+## Les autres (Echap, chiffres des feutres, souris) gardent les touches du projet.
+const REBINDABLE_ACTIONS: Array[StringName] = [
+	&"move_forward", &"move_back", &"move_left", &"move_right", &"jump", &"interact",
+	&"talk_sit", &"radial_menu", &"talk_phone", &"talk_clear", &"leaderboard",
+]
+## Actions qui ne servent jamais en meme temps : elles peuvent partager une touche (C pour
+## s'asseoir dans la salle, C pour effacer le tableau sur scene). Absente = sert partout.
+const _ACTION_CONTEXTS: Dictionary = {
+	&"talk_sit": &"walk", &"talk_clear": &"speaker", &"talk_end": &"speaker",
+}
 
 ## Langues proposees. La premiere est la langue par defaut.
 const LANGUAGES: PackedStringArray = ["en", "fr", "zh_CN", "ru", "es", "pt_BR", "de", "ja", "pl", "ko"]
 
+## Palette d'origine (8 couleurs), dans son ordre : les tout premiers profils gardaient un
+## numero dedans ("color_index") au lieu d'une couleur.
+const _OLD_PALETTE: Array[Color] = [
+	Color("ff4d4d"), Color("4d8dff"), Color("4dd964"), Color("ffcc33"),
+	Color("b266ff"), Color("ff8a3d"), Color("33d6d6"), Color("ff6fb5"),
+]
+
 var player_name: String = ""
-var color_index: int = -1  ## -1 = laisse l'hote choisir une couleur libre
+## Couleur preferee, toujours une de Net.PLAYER_COLORS ; transparente (alpha 0) = laisse l'hote
+## choisir une couleur libre. Gardee en Color (pas en index) dans le fichier : si la palette est
+## reordonnee, le joueur retrouve sa teinte. L'hote en donne une autre si elle est deja prise.
+var color: Color = Color.TRANSPARENT
 var hat: String = ""
 var emoji: String = Emojis.DEFAULT
 ## XP totale gagnee en fin de partie ; le niveau en decoule (Cosmetics.LEVEL_XP).
@@ -20,6 +45,12 @@ var xp: int = 0
 ## Langue du jeu (une de LANGUAGES, "en" par defaut). Regle les textes, et pour l'hote la
 ## langue des sujets et de la recherche (anglais s'il n'y a pas de sujets dans sa langue).
 var language: String = "en"
+## Langue des salons qu'on heberge (une de LANGUAGES), modifiable par l'hote dans le lobby et
+## gardee pour la fois suivante. "" = jamais choisie : on prend la langue du jeu.
+var host_lang: String = ""
+## Langues affichees dans la liste des salons publics (plusieurs possibles), vide = toutes.
+## Sert aussi de filtre a la partie rapide.
+var lobby_filter: PackedStringArray = []
 
 # --- Parametres (fenetre des parametres du menu) ---
 ## Volume general (bus Master), de la musique et des effets sonores, de 0 (coupe) a 1.
@@ -45,8 +76,6 @@ var mic_device: String = "Default"
 var mic_gain: float = 1.0
 ## Volume des voix des autres joueurs, de 0 (coupe) a 1.
 var voice_volume: float = 1.0
-## Camera sans le balancement de la tete en marchant (mal des transports).
-var reduced_bobbing: bool = false
 ## Chaine Twitch dont le chat s'affiche en jeu (autoload Twitch), "" = aucune.
 var twitch_channel: String = ""
 ## Mode Twitch : la chaine est lue et partagee (sinon ignoree), et le chat vote (ChatVote).
@@ -55,12 +84,16 @@ var twitch_mode: bool = false
 var show_chat: bool = true
 ## Messages des spectateurs Twitch qui sortent d'eux dans la salle (ChatterCrowd).
 var crowd_shouts: bool = true
+## Touches reattribuees : action -> physical_keycode. Seules celles qui different du projet
+## y sont ; la touche principale (premier InputEventKey) est remplacee, les fleches restent.
+var key_bindings: Dictionary = {}
 
 var _read_only := false
 
 
 func _ready() -> void:
 	_load()
+	_apply_bindings()
 	_apply_audio()
 	_apply_window()
 	_apply_display()
@@ -74,6 +107,7 @@ func _ready() -> void:
 		_read_only = true
 		twitch_channel = ""  # les bots ne lisent pas le chat du streamer
 		emoji = Emojis.random()
+		color = Color.TRANSPARENT  # pas celle du profil partage : l'hote leur donne des couleurs bien distinctes
 		if player_name.is_empty() or not Args.has("name"):
 			player_name = "Bot %d" % (randi() % 900 + 100)
 	# Avec Steam, le pseudo est toujours celui du compte (plus de champ dans le menu).
@@ -95,9 +129,45 @@ func set_player_name(value: String) -> void:
 	save()
 
 
-func set_look(new_color_index: int, new_hat: String) -> void:
-	color_index = new_color_index
+## `index` dans Net.PLAYER_COLORS, -1 pour n'en preferer aucune.
+func set_color_index(index: int) -> void:
+	color = Net.PLAYER_COLORS[index] if Net.is_palette_index(index) else Color.TRANSPARENT
+	save()
+
+
+## Index de la couleur preferee dans Net.PLAYER_COLORS, -1 si aucune.
+func color_index() -> int:
+	return Net.PLAYER_COLORS.find(color) if color.a > 0.0 else -1
+
+
+## Couleur a montrer hors partie (apercus du menu) : la couleur choisie, sinon la premiere
+## de la palette (celle que l'hote donnerait au premier arrivant).
+func look_color() -> Color:
+	return color if color.a > 0.0 else Net.PLAYER_COLORS[0]
+
+
+func set_hat(new_hat: String) -> void:
 	hat = new_hat
+	save()
+
+
+## Langue des salons qu'on heberge : celle choisie la derniere fois, sinon celle du jeu.
+func host_language() -> String:
+	return host_lang if host_lang in LANGUAGES else language
+
+
+func set_host_lang(code: String) -> void:
+	if code in LANGUAGES:
+		host_lang = code
+		save()
+
+
+func set_lobby_filter(codes: PackedStringArray) -> void:
+	var kept: PackedStringArray = []
+	for code in codes:
+		if code in LANGUAGES and code not in kept:
+			kept.append(code)
+	lobby_filter = kept
 	save()
 
 
@@ -181,11 +251,6 @@ func set_voice_volume(value: float) -> void:
 	save()
 
 
-func set_reduced_bobbing(enabled: bool) -> void:
-	reduced_bobbing = enabled
-	save()
-
-
 func set_twitch_mode(enabled: bool) -> void:
 	twitch_mode = enabled
 	save()
@@ -209,6 +274,107 @@ func set_show_chat(enabled: bool) -> void:
 func set_crowd_shouts(enabled: bool) -> void:
 	crowd_shouts = enabled
 	save()
+
+
+## Touche du projet (project.godot) pour une action, KEY_NONE si elle n'en a pas.
+func default_key(action: StringName) -> Key:
+	for event in _project_events(action):
+		var key := event as InputEventKey
+		if key != null:
+			return key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
+	return KEY_NONE
+
+
+## Touche actuelle d'une action : celle choisie par le joueur, sinon celle du projet.
+func bound_key(action: StringName) -> Key:
+	if key_bindings.has(action):
+		return key_bindings[action]
+	return default_key(action)
+
+
+## Action qui utilise deja cette touche au meme moment que `action`, &"" si aucune.
+## Les fleches et touches secondaires comptent : elles restent liees a leur action.
+func key_conflict(action: StringName, keycode: Key) -> StringName:
+	for other: StringName in InputMap.get_actions():
+		if other == action or String(other).begins_with("ui_") or not _contexts_overlap(action, other):
+			continue
+		for event in InputMap.action_get_events(other):
+			var key := event as InputEventKey
+			if key != null and (key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode) == keycode:
+				return other
+	return &""
+
+
+## Lie la touche a l'action. Une touche deja prise est refusee : renvoie l'action qui la
+## tient (rien n'est change), ou &"" si c'est fait.
+func set_key_binding(action: StringName, keycode: Key) -> StringName:
+	if action not in REBINDABLE_ACTIONS or keycode == KEY_NONE:
+		return &""
+	var other := key_conflict(action, keycode)
+	if other != &"":
+		return other
+	if keycode == default_key(action):
+		key_bindings.erase(action)
+	else:
+		key_bindings[action] = keycode
+	_apply_bindings()
+	save()
+	return &""
+
+
+func reset_key_bindings() -> void:
+	key_bindings.clear()
+	_apply_bindings()
+	save()
+
+
+## Remet les evenements du projet sur chaque action reattribuable, en remplacant la touche
+## principale par celle du joueur. Les evenements du projet ne sont jamais modifies.
+func _apply_bindings() -> void:
+	for action in REBINDABLE_ACTIONS:
+		if not InputMap.has_action(action):
+			continue
+		InputMap.action_erase_events(action)
+		var replaced := not key_bindings.has(action)
+		for event in _project_events(action):
+			if not replaced and event is InputEventKey:
+				var key := event.duplicate() as InputEventKey
+				key.physical_keycode = key_bindings[action]
+				key.keycode = KEY_NONE
+				key.key_label = KEY_NONE
+				event = key
+				replaced = true
+			InputMap.action_add_event(action, event)
+	bindings_changed.emit()
+
+
+func _project_events(action: StringName) -> Array:
+	var setting: Variant = ProjectSettings.get_setting("input/" + String(action))
+	return (setting as Dictionary).get("events", []) if setting is Dictionary else []
+
+
+func _contexts_overlap(a: StringName, b: StringName) -> bool:
+	var context_a: StringName = _ACTION_CONTEXTS.get(a, &"")
+	var context_b: StringName = _ACTION_CONTEXTS.get(b, &"")
+	return context_a == &"" or context_b == &"" or context_a == context_b
+
+
+## Ecrit les touches reattribuees dans le profil (section a part, une ligne par action).
+func write_bindings(cfg: ConfigFile) -> void:
+	for action: StringName in key_bindings:
+		cfg.set_value("bindings", String(action), int(key_bindings[action]))
+
+
+## Relit les touches du profil ; une action inconnue ou une touche vide est ignoree.
+func read_bindings(cfg: ConfigFile) -> void:
+	key_bindings.clear()
+	if not cfg.has_section("bindings"):
+		return
+	for entry in cfg.get_section_keys("bindings"):
+		var action := StringName(entry)
+		var keycode := int(cfg.get_value("bindings", entry, 0))
+		if action in REBINDABLE_ACTIONS and keycode > 0:
+			key_bindings[action] = keycode
 
 
 ## Regle le volume des bus "Music" et "Sfx" (default_bus_layout.tres).
@@ -271,11 +437,13 @@ func save() -> void:
 		return
 	var cfg := ConfigFile.new()
 	cfg.set_value("player", "name", player_name)
-	cfg.set_value("player", "color_index", color_index)
+	cfg.set_value("player", "color", color)
 	cfg.set_value("player", "hat", hat)
 	cfg.set_value("player", "emoji", emoji)
 	cfg.set_value("player", "xp", xp)
 	cfg.set_value("player", "language", language)
+	cfg.set_value("player", "host_lang", host_lang)
+	cfg.set_value("player", "lobby_filter", lobby_filter)
 	cfg.set_value("settings", "master_volume", master_volume)
 	cfg.set_value("settings", "music_volume", music_volume)
 	cfg.set_value("settings", "sfx_volume", sfx_volume)
@@ -289,11 +457,11 @@ func save() -> void:
 	cfg.set_value("settings", "mic_device", mic_device)
 	cfg.set_value("settings", "mic_gain", mic_gain)
 	cfg.set_value("settings", "voice_volume", voice_volume)
-	cfg.set_value("settings", "reduced_bobbing", reduced_bobbing)
 	cfg.set_value("settings", "twitch_channel", twitch_channel)
 	cfg.set_value("settings", "twitch_mode", twitch_mode)
 	cfg.set_value("settings", "show_chat", show_chat)
 	cfg.set_value("settings", "crowd_shouts", crowd_shouts)
+	write_bindings(cfg)
 	cfg.save(SAVE_PATH)
 
 
@@ -302,11 +470,29 @@ func _load() -> void:
 	if cfg.load(SAVE_PATH) != OK:
 		return
 	player_name = str(cfg.get_value("player", "name", ""))
-	color_index = int(cfg.get_value("player", "color_index", -1))
+	var saved_color: Variant = cfg.get_value("player", "color", false)
+	if saved_color is Color and (saved_color as Color).a > 0.0:
+		# Couleur libre de l'ancien color picker (ou palette changee) : la pastille la plus proche.
+		color = Net.PLAYER_COLORS[Net.nearest_color_index(Color(saved_color, 1.0))]
+	elif saved_color is Color:
+		color = Color.TRANSPARENT
+	else:
+		# Profil d'avant le color picker : un numero dans la palette de 8 couleurs d'alors.
+		var old_index := int(cfg.get_value("player", "color_index", -1))
+		color = Net.PLAYER_COLORS[Net.nearest_color_index(_OLD_PALETTE[old_index])] \
+				if old_index >= 0 and old_index < _OLD_PALETTE.size() else Color.TRANSPARENT
 	hat = str(cfg.get_value("player", "hat", ""))
 	emoji = Emojis.valid(str(cfg.get_value("player", "emoji", Emojis.DEFAULT)))
 	var saved_language := str(cfg.get_value("player", "language", "en"))
 	language = saved_language if saved_language in LANGUAGES else "en"
+	var saved_host_lang := str(cfg.get_value("player", "host_lang", ""))
+	host_lang = saved_host_lang if saved_host_lang in LANGUAGES else ""
+	var saved_filter: Variant = cfg.get_value("player", "lobby_filter", PackedStringArray())
+	lobby_filter = []
+	if saved_filter is PackedStringArray:
+		for code: String in saved_filter:
+			if code in LANGUAGES and code not in lobby_filter:
+				lobby_filter.append(code)
 	master_volume = clampf(float(cfg.get_value("settings", "master_volume", master_volume)), 0.0, 1.0)
 	music_volume = clampf(float(cfg.get_value("settings", "music_volume", music_volume)), 0.0, 1.0)
 	sfx_volume = clampf(float(cfg.get_value("settings", "sfx_volume", sfx_volume)), 0.0, 1.0)
@@ -320,12 +506,12 @@ func _load() -> void:
 	mic_device = str(cfg.get_value("settings", "mic_device", mic_device))
 	mic_gain = clampf(float(cfg.get_value("settings", "mic_gain", mic_gain)), 0.0, 4.0)
 	voice_volume = clampf(float(cfg.get_value("settings", "voice_volume", voice_volume)), 0.0, 1.0)
-	reduced_bobbing = bool(cfg.get_value("settings", "reduced_bobbing", reduced_bobbing))
 	twitch_channel = str(cfg.get_value("settings", "twitch_channel", ""))
 	# Ancien profil sans ce reglage : mode actif s'il avait deja une chaine.
 	twitch_mode = bool(cfg.get_value("settings", "twitch_mode", not twitch_channel.is_empty()))
 	show_chat = bool(cfg.get_value("settings", "show_chat", show_chat))
 	crowd_shouts = bool(cfg.get_value("settings", "crowd_shouts", crowd_shouts))
+	read_bindings(cfg)
 	xp = maxi(int(cfg.get_value("player", "xp", 0)), 0)
 	# Ancien profil (chapeaux gagnes au hasard) : un chapeau pas encore debloque est retire.
 	if not owns_hat(hat):

@@ -24,11 +24,21 @@ var _tween: Tween
 @onready var _notes: Label = %PhoneNotes
 @onready var _scroll: ScrollContainer = %PhoneScroll
 @onready var _clock: Label = %PhoneClock
+## Rappel de la touche (touche, icone, "Notes") pose juste au-dessus du telephone range :
+## il suit le telephone, et laisse la barre des touches du bas plus courte (elle passait
+## sous le haut du telephone chez l'orateur).
+@onready var _hint: Control = %Hint
 
 
 func _ready() -> void:
 	_body.offset_transform_position = Vector2(0.0, lowered_offset)
+	_refresh_key()
+	Profile.bindings_changed.connect(_refresh_key)
 	refresh()
+
+
+func _refresh_key() -> void:
+	($Body/Hint/HBox/Key/Label as Label).text = TalkHud.key_label(&"talk_phone")
 
 
 ## Relit les notes du joueur et met l'horloge a l'heure.
@@ -53,6 +63,8 @@ func set_raised(value: bool, animate: bool = true) -> void:
 	if value == raised:
 		return
 	raised = value
+	# Sorti, le telephone se suffit : le rappel ne flotterait plus qu'en haut de l'ecran.
+	_hint.visible = not raised
 	if raised:
 		refresh()
 		_scroll.scroll_vertical = 0

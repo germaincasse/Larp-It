@@ -226,6 +226,10 @@ func navigate(url: String, push_history: bool = true) -> void:
 		await _load_wikipedia(url)
 	else:
 		await _load_web_page(url)
+	if _cache.has(url) and not (_cache[url] as Dictionary).has("filtered"):
+		# Gros mots masques dans le texte des pages et des resultats (TextFilter), une fois.
+		_cache[url] = TextFilter.clean_browser_entry(_cache[url])
+		_cache[url]["filtered"] = true
 	if token != _token or not _cache.has(url):
 		return  # le joueur est deja parti ailleurs
 	_set_loading(false)
@@ -362,10 +366,12 @@ func _load_web_page(url: String) -> void:
 		return
 	# D'abord le navigateur cache : il affiche la page comme un vrai navigateur (scripts
 	# compris) et on en relit le contenu. Sinon, simple telechargement de la page.
+	var started := Time.get_ticks_msec()
 	var read := await HiddenBrowser.read_page(url)
 	if read["aborted"]:
 		return
 	var reached := str(read["url"])
+	_log_read(reached, started, read)
 	if read["ok"] and not wikipedia_unlocked and WebSearch.is_wikipedia(reached):
 		# Un resultat Google peut mener a Wikipedia : on ne le sait qu'une fois arrive.
 		_cache[url] = {
@@ -378,9 +384,12 @@ func _load_web_page(url: String) -> void:
 		return
 	var wall := str(read.get("wall", ""))
 	if read["ok"] and wall.is_empty() and int(read["text_length"]) >= MIN_READABLE_TEXT:
+		# Le grand titre de la page est plus propre que celui de l'onglet ("X | Site | Fandom").
+		var headline := str(read.get("headline", ""))
 		_cache[url] = {
-			"kind": "article", "title": read["title"], "host": HtmlReader.host_of(reached),
-			"blocks": read["blocks"], "image": "", "footer": "", "address": reached,
+			"kind": "article", "title": headline if headline.length() >= 3 else read["title"],
+			"host": HtmlReader.host_of(reached), "blocks": read["blocks"], "image": "", "footer": "",
+			"address": reached, "nav": read.get("nav", []),
 		}
 		return
 	if wall == "consent":
@@ -395,7 +404,7 @@ func _load_web_page(url: String) -> void:
 	elif WebFilter.is_search_redirect(url):
 		_cache[url] = _unreadable_page(url, "", false)
 		return
-	var reply := await _web.fetch(target)
+	var reply := await _web.fetch(WebFilter.safe_search_url(target))  # moteur de recherche : recherche sure
 	if not reply["ok"]:
 		var code := int(reply["code"])
 		_mark_unreadable(url, target, code == 401 or code == 403 or code == 429)
@@ -407,6 +416,8 @@ func _load_web_page(url: String) -> void:
 		_cache[url] = _error_page("Unsupported format", content_type.get_slice(";", 0))
 		return
 	var page := await _parse_in_thread(reply["body"], target, content_type)
+	print("[web] repli HTTP %s : %d ms, %d blocs, %d caracteres" % [HtmlReader.host_of(target),
+		Time.get_ticks_msec() - started, (page.get("blocks", []) as Array).size(), int(page.get("text_length", 0))])
 	if int(page.get("text_length", 0)) < MIN_READABLE_TEXT:
 		_cache[url] = _unreadable_page(url, target, wall == "blocked")
 		return
@@ -454,6 +465,20 @@ func _parse_in_thread(body: PackedByteArray, url: String, content_type: String) 
 	return output.get("page", {})
 
 
+## Une ligne par page lue dans le journal du jeu (godot.log) : de quoi retrouver les sites
+## lents, vides ou bloques apres une partie.
+func _log_read(reached: String, started: int, read: Dictionary) -> void:
+	var images := 0
+	for block: Dictionary in read.get("blocks", []):
+		if str(block.get("type", "")) == "img":
+			images += 1
+	var verdict := "ok" if read["ok"] else "echec"
+	if not str(read.get("wall", "")).is_empty():
+		verdict = str(read["wall"])
+	print("[web] %s : %s, %d ms, %d blocs, %d images, %d caracteres" % [HtmlReader.host_of(reached), verdict,
+		Time.get_ticks_msec() - started, (read.get("blocks", []) as Array).size(), images, int(read.get("text_length", 0))])
+
+
 func _error_page(title: String, body: String) -> Dictionary:
 	return {"kind": "message", "icon": PageMessage.Kind.ERROR, "title": title, "body": body}
 
@@ -495,7 +520,8 @@ func _display_cached(url: String) -> void:
 				int(entry.get("page", 0)), bool(entry.get("has_more", false)))
 			_display(_page_results, url, "Search: %s" % str(entry["query"]))
 		"article":
-			_page_article.show_article(str(entry["title"]), str(entry["host"]), entry["blocks"], str(entry["footer"]), str(entry["image"]))
+			_page_article.show_article(str(entry["title"]), str(entry["host"]), entry["blocks"], str(entry["footer"]),
+				str(entry["image"]), entry.get("nav", []), str(entry.get("address", url)))
 			_display(_page_article, url, str(entry["title"]))
 		"message":
 			_page_message.show_message(entry["icon"], str(entry["title"]), str(entry["body"]))
