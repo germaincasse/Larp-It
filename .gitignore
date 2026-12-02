@@ -20,3 +20,9 @@ Thumbs.db
 
 # Cache des scripts Python (outils Blender)
 __pycache__/
+
+# Roblox
+roblox/*.rbxl.lock
+roblox/sourcemap.json
+roblox/*.rbxl
+/roblox
