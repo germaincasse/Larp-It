@@ -34,6 +34,9 @@ extends Control
 @onready var _help: Button = %HelpButton
 @onready var _tutorial_window: OsWindow = %TutorialWindow
 @onready var _tutorial_text: RichTextLabel = %TutorialText
+@onready var _tutorial_prev: Button = %TutorialPrev
+@onready var _tutorial_next: Button = %TutorialNext
+@onready var _tutorial_dots: HBoxContainer = %TutorialDots
 @onready var _credits: Button = %CreditsButton
 @onready var _credits_window: OsWindow = %CreditsWindow
 @onready var _credits_text: RichTextLabel = %CreditsText
@@ -79,6 +82,8 @@ func _ready() -> void:
 	_friends_join.pressed.connect(_on_friends_join)
 	_friends_refresh.pressed.connect(_fill_friends)
 	_help.pressed.connect(_open_tutorial)
+	_tutorial_prev.pressed.connect(_turn_tutorial_page.bind(-1))
+	_tutorial_next.pressed.connect(_turn_tutorial_page.bind(1))
 	# Parametres et "How to play" s'ouvrent au meme endroit : un seul a la fois. Superposes,
 	# un clic dans celui du dessus remontait aussi celui du dessous (OsWindow._input releve
 	# toute fenetre sous le clic) et les parametres disparaissaient derriere le tutoriel.
@@ -229,6 +234,7 @@ const TUTORIAL := """[center][img width=520]res://assets/ui/logo.svg[/img][/cent
 Larp It is an [b]improv social deduction game[/b]. Everyone gets a subject, researches it, then improvises a short talk about it on stage. But one player is the [b]larper[/b]: they get no subject, and spend the research time sabotaging everyone else. Nobody knows who the larper is, so watch, listen and talk it out (voice chat is always on) to unmask them at the vote.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Write (%d s)[/b]
+[center][img width=860]res://assets/images/tutorial/write.jpg[/img][/center]
 Each round starts with everyone writing a subject. It goes to another player at random, so make it fun to talk about. In Expert Mode (game settings), subjects come from the theme list instead.
 
 [img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]2. Research (%d s)[/b]
@@ -265,12 +271,68 @@ Hold Tab to see the live leaderboard.
 func _open_tutorial() -> void:
 	Sfx.play("ui_click")
 	var r := Game.rules
-	_tutorial_text.text = tr(TUTORIAL) % [r.write_time, r.research_time, r.larper_window,
+	var text: String = tr(TUTORIAL) % [r.write_time, r.research_time, r.larper_window,
 		r.challenge_vote_points, r.talk_time, r.buzz_points_per_second,
 		r.rank_points[0], r.rank_points[1], r.rank_points[2],
 		r.found_larper_points, r.larper_fooled_points, r.larper_survive_bonus, BonusStars.POINTS,
 		r.rounds, r.min_players, Net.MAX_PLAYERS]
-	_tutorial_window.open()
+	_tutorial_pages = tutorial_pages(text)
+	assert(_tutorial_pages.size() == 8, "Tutoriel : une traduction a perdu une ligne vide entre deux etapes")
+	_tutorial_window.open()  # avant la page : sa mise en page passe avant _fit_tutorial_page
+	_show_tutorial_page(0)
+
+
+var _tutorial_pages: PackedStringArray
+var _tutorial_page := 0
+
+
+## Une page par etape (sections separees par une ligne vide, dans toutes les langues) ; la
+## derniere ligne (manches, joueurs, XP) rejoint la page des points. Titres agrandis.
+static func tutorial_pages(text: String) -> PackedStringArray:
+	text = text.replace("[img width=520]res://assets/ui/logo.svg", "[img width=340]res://assets/ui/logo.svg")
+	var header := RegEx.create_from_string("(?m)^\\[img width=44 height=44(.*)$")
+	text = header.sub(text, "[font_size=34][img width=56 height=56$1[/font_size]", true)
+	var pages := text.split("\n\n", false)
+	if pages.size() > 1:
+		pages[pages.size() - 2] += "\n\n[i]%s[/i]" % pages[pages.size() - 1]
+		pages.remove_at(pages.size() - 1)
+	return pages
+
+
+func _turn_tutorial_page(step: int) -> void:
+	Sfx.play("ui_click")
+	if _tutorial_page + step >= _tutorial_pages.size():
+		_tutorial_window.close()
+	else:
+		_show_tutorial_page(_tutorial_page + step)
+
+
+func _show_tutorial_page(page: int) -> void:
+	_tutorial_page = clampi(page, 0, _tutorial_pages.size() - 1)
+	_tutorial_text.text = _tutorial_pages[_tutorial_page]
+	_fit_tutorial_page.call_deferred()
+	_tutorial_prev.disabled = _tutorial_page == 0
+	var last := _tutorial_page == _tutorial_pages.size() - 1
+	_tutorial_next.text = tr("Got it!") if last else tr("Next")
+	# Barre d'etapes : passees et courante en clair, a venir en transparence.
+	for child in _tutorial_dots.get_children():
+		child.free()  # tout de suite : queue_free laisserait l'ancienne barre une image de plus
+	for i in _tutorial_pages.size():
+		var dot := ColorRect.new()
+		dot.custom_minimum_size = Vector2(44 if i == _tutorial_page else 28, 6)
+		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		dot.color = Color(1, 1, 1, 1.0 if i == _tutorial_page else 0.55 if i < _tutorial_page else 0.2)
+		_tutorial_dots.add_child(dot)
+
+
+## L'image de la page retrecit jusqu'a ce que tout tienne sans defiler (certaines langues sont longues).
+func _fit_tutorial_page() -> void:
+	var text := _tutorial_pages[_tutorial_page]
+	for width in range(860, 360, -40):
+		_tutorial_text.text = text.replace("[img width=860]", "[img width=%d]" % width)
+		if _tutorial_text.get_content_height() <= _tutorial_text.size.y:
+			break
+	_tutorial_text.scroll_to_line(0)
 
 
 ## Credits des assets tiers (sources : les CREDITS.md / LICENSE.txt de assets/ et addons/).
