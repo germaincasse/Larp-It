@@ -28,6 +28,9 @@ const MOUSE_ICON := preload("res://assets/icons/lucide/mouse.svg")
 ## Opacite de la pastille Draw de la barre quand l'orateur ne vise pas l'ecran geant.
 @export_range(0.0, 1.0) var idle_tool_alpha: float = 0.5
 
+## Luminance minimale du crayon teint (feutre noir) pour rester visible sur le HUD sombre.
+const MIN_PENCIL_LUMINANCE := 0.45
+
 @onready var _speaker_hud: Control = %SpeakerHud
 @onready var _overlay: StreamOverlay = %StreamOverlay
 @onready var _subject: Label = %HudSubject
@@ -43,6 +46,8 @@ const MOUSE_ICON := preload("res://assets/icons/lucide/mouse.svg")
 ## Crayon a cote du viseur : l'orateur vise l'ecran geant, il peut dessiner.
 @onready var _draw_cursor: Control = %DrawCursor
 @onready var _draw_tool: Control = $SpeakerHud/Tools/Draw
+## Crayons teintes de la couleur du feutre choisi (set_marker_color).
+@onready var _pencils: Array[CanvasItem] = [%DrawCursor.get_node("Icon"), _draw_tool.get_node("HBox/Pencil")]
 
 var _last_beep_second := -1
 var _splat_tween: Tween
@@ -223,7 +228,8 @@ static func outlined_label(text: String, font_size: int, color: Color) -> Label:
 	return label
 
 
-## Met en avant le feutre choisi (appele par la scene de conference).
+## Met en avant le feutre choisi (appele par la scene de conference) et teinte les crayons
+## de sa couleur. Le feutre noir donne un crayon gris : noir, il disparaitrait sur le verre.
 func set_marker_color(index: int) -> void:
 	var discs := _markers.get_children()
 	for i in discs.size():
@@ -231,6 +237,11 @@ func set_marker_color(index: int) -> void:
 		var side := marker_size_selected if i == index else marker_size_idle
 		disc.custom_minimum_size = Vector2(side, side)
 		disc.modulate.a = 1.0 if i == index else 0.55
+	var tint := Whiteboard.MARKER_COLORS[posmod(index, Whiteboard.MARKER_COLORS.size())]
+	if tint.get_luminance() < MIN_PENCIL_LUMINANCE:
+		tint = tint.lerp(Color.WHITE, MIN_PENCIL_LUMINANCE - tint.get_luminance())
+	for pencil in _pencils:
+		pencil.self_modulate = tint
 
 
 ## Met en avant l'objet que le spectateur va lancer.

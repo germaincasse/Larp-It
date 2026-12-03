@@ -3,9 +3,10 @@ extends Node
 ## l'hote, comme les positions (Game._relay). Marche en ENet comme en Steam.
 ##
 ## Capture : AudioStreamMicrophone sur un bus "Mic" coupe (on ne s'entend pas soi-meme), lu
-## par un AudioEffectCapture. Le son est ramene a 16 kHz mono et code en mu-law (8 bits par
-## echantillon, 16 Ko/s), par paquets de 20 ms, seulement quand le joueur parle (seuil de
-## volume, avec un temps de maintien pour ne pas couper les fins de mots).
+## par un AudioEffectCapture. Le son est filtre et ramene a 24 kHz mono (VoiceDsp), puis code
+## en mu-law (8 bits par echantillon, 24 Ko/s), par paquets de 20 ms, seulement quand le
+## joueur parle (seuil de volume, avec un temps de maintien pour ne pas couper les fins de
+## mots, et les PREROLL_FRAMES paquets d'avant pour ne pas couper les debuts).
 ## Lecture : un AudioStreamPlayer par joueur distant, sur son propre bus "Voice <id>" ; le
 ## premier effet de ce bus est un AudioEffectPitchShift, que set_effect regle (voix
 ## d'extraterrestre du VPN, roue des evenements), avec un tremolo applique a la lecture.
@@ -14,8 +15,15 @@ extends Node
 ## Un paquet de voix a recu de quelqu'un (pour un indicateur "il parle").
 signal speaking(player_id: int)
 
-const RATE := 16000
-const FRAME := 320  ## 20 ms a 16 kHz
+## 24 kHz : la voix garde ses consonnes (jusqu'a 10 kHz) ; 16 kHz faisait telephone.
+const RATE := 24000
+const FRAME := 480  ## 20 ms a 24 kHz
+## Paquets gardes pendant le silence et envoyes quand la parole commence : le premier
+## paquet assez fort arrive deja en plein mot.
+const PREROLL_FRAMES := 2
+## Tampon du micro, en secondes : une image lente (chargement, fenetre redimensionnee)
+## ne doit pas faire perdre de son (0.1 s par defaut dans AudioEffectCapture).
+const CAPTURE_BUFFER := 0.5
 const MIC_BUS := &"Mic"
 ## Volume (RMS, de 0 a 1) a partir duquel on considere que le joueur parle.
 const VAD_THRESHOLD := 0.012
@@ -36,11 +44,10 @@ const FAKE_CYCLE := 4.0
 
 var _capture: AudioEffectCapture
 var _mic: AudioStreamPlayer
-var _ratio := 1.0
-var _phase := 0.0
-var _acc := 0.0
-var _acc_n := 0
+var _dsp: VoiceDsp
 var _pending := PackedFloat32Array()
+## Derniers paquets codes pendant le silence (PREROLL_FRAMES), du plus ancien au plus recent.
+var _preroll: Array[PackedByteArray] = []
 var _hang := 0.0
 ## id du joueur distant -> { "player": AudioStreamPlayer, "playback", "bus": StringName }
 var _remote: Dictionary = {}
@@ -56,13 +63,15 @@ func _ready() -> void:
 	if Args.has("bot") or DisplayServer.get_name() == "headless":
 		set_process(false)
 		return
-	_ratio = AudioServer.get_mix_rate() / RATE
+	_dsp = VoiceDsp.new(AudioServer.get_mix_rate(), RATE)
 	var bus := AudioServer.get_bus_index(MIC_BUS)
 	if bus < 0:
 		AudioServer.add_bus()
 		bus = AudioServer.bus_count - 1
 		AudioServer.set_bus_name(bus, MIC_BUS)
-		AudioServer.add_bus_effect(bus, AudioEffectCapture.new())
+		var capture := AudioEffectCapture.new()
+		capture.buffer_length = CAPTURE_BUFFER
+		AudioServer.add_bus_effect(bus, capture)
 	AudioServer.set_bus_mute(bus, true)
 	_capture = AudioServer.get_bus_effect(bus, 0) as AudioEffectCapture
 	_mic = AudioStreamPlayer.new()
@@ -111,27 +120,28 @@ func _process(_delta: float) -> void:
 	var available := _capture.get_frames_available()
 	if available <= 0:
 		return
-	# 48 kHz stereo -> 16 kHz mono : moyenne de chaque groupe d'echantillons (filtre simple).
-	for frame in _capture.get_buffer(available):
-		_acc += (frame.x + frame.y) * 0.5
-		_acc_n += 1
-		_phase += 1.0
-		if _phase >= _ratio:
-			_phase -= _ratio
-			_pending.append(_acc / _acc_n * Profile.mic_gain)
-			_acc = 0.0
-			_acc_n = 0
+	_pending.append_array(_dsp.process(_capture.get_buffer(available), Profile.mic_gain))
 	while _pending.size() >= FRAME:
 		var chunk := _pending.slice(0, FRAME)
 		_pending = _pending.slice(FRAME)
 		var rms := _rms(chunk)
 		_level = _normalized_level(rms)
+		var was_talking := _hang > 0.0
 		if rms >= VAD_THRESHOLD:
 			_hang = VAD_HANG
 		elif _hang > 0.0:
 			_hang -= float(FRAME) / RATE
-		if _hang > 0.0:
-			_req_voice.rpc_id(1, encode(chunk))
+		var packet := encode(chunk)
+		if _hang <= 0.0:
+			_preroll.append(packet)
+			if _preroll.size() > PREROLL_FRAMES:
+				_preroll.pop_front()
+			continue
+		if not was_talking:
+			for early in _preroll:
+				_req_voice.rpc_id(1, early)
+			_preroll.clear()
+		_req_voice.rpc_id(1, packet)
 
 
 ## Vrai si ce joueur parle en ce moment (indicateur a cote de son nom).
@@ -286,7 +296,8 @@ func _req_voice(data: PackedByteArray) -> void:
 	var sender := multiplayer.get_remote_sender_id()
 	if sender == 0:
 		sender = multiplayer.get_unique_id()
-	# 50 paquets par seconde en temps normal : au-dela du double, c'est du flood.
+	# 50 paquets par seconde en temps normal (plus PREROLL_FRAMES d'un coup au debut d'une
+	# phrase) : au-dela du double, c'est du flood.
 	if not Net.players.has(sender) or Game.is_flooding(sender, &"voice", 100):
 		return
 	Game.add_stat(sender, "voice")  # paquets de 20 ms : Chatterbox (BonusStars)
