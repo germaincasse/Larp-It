@@ -174,12 +174,14 @@ Away,Absent,离开,Отошёл,Ausente,Ausente,Abwesend,離席中,Zaraz wracam,
 Invisible,Invisible,隐身,Невидимка,Invisible,Invisível,Unsichtbar,オフライン表示,Niewidoczny,숨김
 Offline,Hors ligne,离线,Не в сети,Desconectado,Offline,Offline,オフライン,Niedostępny,오프라인
 How to play,Comment jouer,玩法说明,Как играть,Cómo jugar,Como jogar,Spielanleitung,遊び方,Jak grać,게임 방법
+Got it!,C'est parti !,明白了！,Понятно!,¡Entendido!,Entendi!,Alles klar!,わかった！,Jasne!,알겠어요!
 "[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]The game[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
 Larp It is an [b]improv social deduction game[/b]. Everyone gets a subject, researches it, then improvises a short talk about it on stage. But one player is the [b]larper[/b]: they get no subject, and spend the research time sabotaging everyone else. Nobody knows who the larper is, so watch, listen and talk it out (voice chat is always on) to unmask them at the vote.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Write (%d s)[/b]
+[center][img width=860]res://assets/images/tutorial/write.jpg[/img][/center]
 Each round starts with everyone writing a subject. It goes to another player at random, so make it fun to talk about. In Expert Mode (game settings), subjects come from the theme list instead.
 
 [img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]2. Research (%d s)[/b]
@@ -216,6 +218,7 @@ Hold Tab to see the live leaderboard.
 Larp It est un [b]jeu d'impro et de déduction sociale[/b]. Chacun reçoit un sujet, se renseigne, puis improvise un court exposé sur scène. Mais un joueur est le [b]larpeur[/b] : il n'a pas de sujet, et passe la recherche à saboter les autres. Personne ne sait qui est le larpeur, alors observe, écoute et discutes-en (le chat vocal est toujours ouvert) pour le démasquer au vote.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Écriture (%d s)[/b]
+[center][img width=860]res://assets/images/tutorial/write.jpg[/img][/center]
 Chaque manche commence par l'écriture d'un sujet par chacun. Il part chez un autre joueur au hasard : choisis-en un dont on a envie de parler. En Mode Expert (réglages de la partie), les sujets viennent plutôt de la liste des thèmes.
 
 [img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]2. Recherche (%d s)[/b]
@@ -252,6 +255,7 @@ Maintiens Tab pour voir le classement en direct.
 Larp It 是一款[b]即兴社交推理游戏[/b]。每个人拿到一个题目，查资料，然后上台即兴做一个简短的演讲。但有一名玩家是[b]冒牌货[/b]：他没有题目，查资料的时间都用来破坏其他人。没人知道谁是冒牌货，所以要观察、倾听、一起讨论（语音聊天全程开启），在投票时把他揪出来。
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. 出题（%d 秒）[/b]
+[center][img width=860]res://assets/images/tutorial/write.jpg[/img][/center]
 每一轮开始时，每个人都要写一个题目，它会随机交给另一名玩家，所以写个有意思的。在专家模式（游戏设置）下，题目改为从主题列表中抽取。
 
 [img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]2. 查资料（%d 秒）[/b]
@@ -288,6 +292,7 @@ Larp It 是一款[b]即兴社交推理游戏[/b]。每个人拿到一个题目�
 Larp It — это [b]импровизационная игра на социальную дедукцию[/b]. Каждый получает предмет, изучает его, а потом импровизирует короткий доклад на сцене. Но один игрок — [b]ларпер[/b]: у него нет предмета, и всё время поиска он саботирует остальных. Никто не знает, кто ларпер, так что наблюдай, слушай и обсуждай (голосовой чат включён всегда), чтобы разоблачить его на голосовании.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Сочинение (%d с)[/b]
+[center][img width=860]res://assets/images/tutorial/write.jpg[/img][/center]
 Каждый раунд начинается с того, что все пишут по предмету. Он достаётся случайному другому игроку, так что придумай что-нибудь, о чём весело рассказывать. В режиме эксперта (настройки игры) предметы берутся из списка тем.
 
 [img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]2. Поиск (%d с)[/b]
@@ -324,6 +329,7 @@ Larp It — это [b]импровизационная игра на социа�
 Larp It es un [b]juego de improvisación y deducción social[/b]. Todos reciben un tema, lo investigan y luego improvisan una charla corta en el escenario. Pero un jugador es el [b]larper[/b]: no tiene tema y pasa la investigación saboteando a los demás. Nadie sabe quién es el larper, así que observa, escucha y debatidlo (el chat de voz está siempre activo) para desenmascararlo en la votación.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Escribir (%d s)[/b]
+[center][img width=860]res://assets/images/tutorial/write.jpg[/img][/center]
 Cada ronda empieza con todos escribiendo un tema. Va a parar a otro jugador al azar, así que elige algo divertido de contar. En el Modo experto (ajustes de la partida), los temas salen de la lista de temáticas.
 
 [img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]2. Investigación (%d s)[/b]
@@ -360,6 +366,7 @@ Mantén Tab para ver la clasificación en directo.
 Larp It é um [b]jogo de improviso e dedução social[/b]. Todo mundo recebe um assunto, pesquisa e depois improvisa uma apresentação curta no palco. Mas um jogador é o [b]larper[/b]: ele não recebe assunto e passa a pesquisa sabotando os outros. Ninguém sabe quem é o larper, então observe, escute e discuta (o chat de voz fica sempre ligado) para desmascará-lo na votação.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Escrever (%d s)[/b]
+[center][img width=860]res://assets/images/tutorial/write.jpg[/img][/center]
 Cada rodada começa com todo mundo escrevendo um assunto. Ele vai para outro jogador por sorteio, então escolha algo divertido de falar. No Modo especialista (configurações da partida), os assuntos vêm da lista de temas.
 
 [img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]2. Pesquisa (%d s)[/b]
@@ -396,6 +403,7 @@ Segure Tab para ver a classificação ao vivo.
 Larp It ist ein [b]Impro-Social-Deduction-Spiel[/b]. Alle bekommen ein Stichwort, recherchieren dazu und improvisieren dann einen kurzen Vortrag auf der Bühne. Aber ein Spieler ist der [b]Larper[/b]: Er bekommt kein Stichwort und sabotiert während der Recherche alle anderen. Niemand weiß, wer der Larper ist, also beobachte, hör zu und diskutiere (der Sprachchat ist immer an), um ihn bei der Abstimmung zu entlarven.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Schreiben (%d s)[/b]
+[center][img width=860]res://assets/images/tutorial/write.jpg[/img][/center]
 Jede Runde beginnt damit, dass alle ein Stichwort schreiben. Es geht zufällig an einen anderen Spieler, also wähl etwas, worüber man gern redet. Im Expertenmodus (Spieleinstellungen) kommen die Stichwörter stattdessen aus der Themenliste.
 
 [img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]2. Recherche (%d s)[/b]
@@ -432,6 +440,7 @@ Halte Tab für die Live-Rangliste.
 Larp It は[b]即興×正体隠匿の推理ゲーム[/b]。全員が題材をもらって調べ、ステージで短い発表を即興でこなします。ただし1人は[b]ニセモノ[/b]：題材をもらえず、調べる時間に他のみんなを妨害します。誰がニセモノかは誰にもわかりません。よく見て、よく聞いて、話し合おう（ボイスチャットは常にオン）。投票で正体を暴こう。
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. お題書き（%d 秒）[/b]
+[center][img width=860]res://assets/images/tutorial/write.jpg[/img][/center]
 各ラウンドは、全員がお題を1つ書くところから始まります。お題はランダムで別のプレイヤーに渡るので、話して楽しいものにしよう。エキスパートモード（ゲーム設定）では、テーマリストからお題が選ばれます。
 
 [img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]2. 調べもの（%d 秒）[/b]
@@ -468,6 +477,7 @@ Tab 長押しでリアルタイムのランキングを表示。
 Larp It to [b]improwizowana gra z dedukcją społeczną[/b]. Każdy dostaje hasło, szuka o nim informacji, a potem improwizuje krótkie wystąpienie na scenie. Ale jeden gracz jest [b]larperem[/b]: nie dostaje hasła i cały czas na szukanie spędza na sabotowaniu innych. Nikt nie wie, kto jest larperem, więc obserwuj, słuchaj i dyskutuj (czat głosowy jest zawsze włączony), żeby zdemaskować go w głosowaniu.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Pisanie (%d s)[/b]
+[center][img width=860]res://assets/images/tutorial/write.jpg[/img][/center]
 Każda runda zaczyna się od tego, że każdy wpisuje hasło. Trafia ono losowo do innego gracza, więc wybierz coś, o czym fajnie się mówi. W trybie eksperta (ustawienia gry) hasła pochodzą z listy tematów.
 
 [img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]2. Szukanie (%d s)[/b]
@@ -504,6 +514,7 @@ Rund: %d, graczy: od %d do %d. Wygrywa najwyższy wynik. Twój wynik zamienia si
 Larp It은 [b]즉흥 소셜 추리 게임[/b]입니다. 모두가 주제를 받아 조사한 뒤 무대에서 짧은 발표를 즉흥으로 해냅니다. 하지만 한 명은 [b]가짜[/b]입니다. 가짜는 주제를 받지 못하고, 조사 시간 동안 다른 사람들을 방해합니다. 누가 가짜인지 아무도 모르니, 잘 보고 잘 듣고 이야기를 나눠(음성 채팅은 항상 켜져 있음) 투표에서 정체를 밝혀내세요.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. 주제 쓰기 (%d초)[/b]
+[center][img width=860]res://assets/images/tutorial/write.jpg[/img][/center]
 매 라운드는 모두가 주제를 하나씩 쓰는 것으로 시작합니다. 주제는 무작위로 다른 플레이어에게 가니, 이야기하기 재미있는 걸로 고르세요. 전문가 모드(게임 설정)에서는 주제가 테마 목록에서 나옵니다.
 
 [img width=44 height=44]res://assets/icons/apps/browser.svg[/img]  [b]2. 조사 (%d초)[/b]

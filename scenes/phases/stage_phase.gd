@@ -336,7 +336,9 @@ func _apply_phase(phase: Game.Phase) -> void:
 			_show_intro_name(Game.talk_index > 0 and TalkEvents.current() == TalkEvents.VPN)
 			_intro_subject.text = Game.speaker_subject
 			_show_overview()
-			Sfx.play("applause", -10.0)
+			# Sons doux (retour de Germain) : un petit pizzicato, les applaudissements loin derriere.
+			Sfx.play("talk_start", -8.0)
+			Sfx.play("applause", -18.0)
 			_event_label.text = ""
 			# La roue tourne une fois par manche, avant le premier expose ; ensuite seul l'effet s'affiche.
 			_wheel.visible = Game.talk_index == 0
@@ -975,6 +977,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		_drop_logo(_walker.velocity - _camera.global_basis.z * logo_throw_speed + Vector3.UP * 1.5)
 		Sfx.play("throw_whoosh", -6.0)
 		return
+	# Orateur : la molette change la couleur du feutre (comme les touches 1 a 8).
+	if Game.is_local_speaker() and event is InputEventMouseButton and event.pressed 			and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		if not TalkEvents.active(TalkEvents.MONOCHROME):
+			var turn := 1 if event.button_index == MOUSE_BUTTON_WHEEL_DOWN else -1
+			_marker_color = posmod(_marker_color + turn, Whiteboard.MARKER_COLORS.size())
+			_hud.set_marker_color(_marker_color)
+			Sfx.play("ui_hover", -10.0)
+		return
 	var slot := _pressed_slot(event)
 	if Game.is_local_speaker():
 		if event.is_action_pressed(&"talk_draw"):
@@ -1442,12 +1452,12 @@ func _show_gain() -> void:
 	set_points.call(0.0)
 	_gain_card.scale = Vector2.ZERO
 	_gain_box.show()
-	Sfx.play("popup", -4.0)
+	Sfx.play("talk_end", -6.0)
 	# La carte grossit et rapetisse (pas de fondu : le verre ne suivrait pas modulate).
 	_gain_tween = create_tween()
 	_gain_tween.tween_property(_gain_card, "scale", Vector2.ONE, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_gain_tween.tween_method(set_points, 0.0, float(points), 0.8)
-	_gain_tween.tween_callback(Sfx.play.bind("score_tick" if points > 0 else "boo", -4.0 if points > 0 else -10.0))
+	_gain_tween.tween_callback(Sfx.play.bind("score_soft" if points > 0 else "boo", -6.0 if points > 0 else -14.0))
 	_gain_tween.tween_interval(1.6 if judged else 1.0)  # le temps de lire les oui / non
 	_gain_tween.tween_property(_gain_card, "scale", Vector2.ZERO, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	_gain_tween.tween_callback(func() -> void:
