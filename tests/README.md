@@ -1,0 +1,40 @@
+# Tests
+
+Suite autonome (pas d'addon) : un runner `SceneTree` qui charge `tests/cases/*.gd`.
+
+## Lancer
+
+```
+tests/run.sh                  # tests rapides (environ 40 s)
+tests/run.sh --integration    # plus la partie complete avec bots (environ 2 min de plus)
+tests/run.sh --only=scoring   # seulement les fichiers dont le nom contient "scoring"
+```
+
+`run.sh` prend le verrou `%TEMP%/godot_test.lock` (un seul Godot de test a la fois), lance le
+Godot 4.7 console en `--headless --audio-driver Dummy`, et le relache a la fin. Autre binaire :
+variable `GODOT`. Sortie : lignes `[TESTS] ECHEC fichier::test : cause`, puis
+`[TESTS] TESTS: N ok, M echecs (duree)`. Code de sortie 1 s'il y a un echec.
+
+Un segfault a la fermeture de Godot (connu, preexistant) vient apres le resume : le resume
+fait foi, pas le code de sortie du processus si le resume est absent.
+
+## Fichiers
+
+| Fichier | Couvre |
+|---|---|
+| `test_translations` | `ui.csv` / `hacks.csv` : 10 colonnes, cellules pleines, formats, cles en conflit, `.translation` a jour |
+| `test_tutorial` | `menu.gd` : 8 pages dans les 10 langues, formatage `%` |
+| `test_voice_dsp` | `VoiceDsp` : 1 kHz, 14 kHz, limiteur, nombre d'echantillons |
+| `test_scoring` | `Game._finish_vote`, `ranking`, `score_of` |
+| `test_args`, `test_profile` | `Args`, `Profile` (codes de touches, valeurs par defaut, XP) |
+| `test_game_data` | reglages, themes, hacks, objets, chapeaux, succes, etoiles, evenements |
+| `test_text_filter` | `Profanity`, `TextFilter` |
+| `test_load_all` | chaque `.gd` et `.tscn` (hors `addons/`, `roblox/`) se charge |
+| `test_existing_checks` | rejoue `tools/check_*` |
+| `slow_local_game` | partie locale hote + 2 bots jusqu'a FINAL (seulement avec `--integration`) |
+
+## Ajouter un test
+
+Creer `tests/cases/test_xxx.gd` avec `extends "res://tests/test_case.gd"` et des methodes
+`test_*` qui appellent `ok`, `eq`, `near`, `fail`. Un test sans aucune assertion est
+signale en echec (signe d'une erreur de script).

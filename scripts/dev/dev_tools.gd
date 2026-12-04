@@ -26,6 +26,8 @@ var _bot_hack_timer := 0.0
 var _bot_phone_up := false
 var _bots_seen := 0
 var _fake_chat_timer := 0.0
+## Sujets deja ecrits par ce bot (mode player_topics) : il n'ecrit jamais deux fois le meme.
+var _bot_topics_used: Dictionary = {}
 const FAKE_CHAT_INTERVAL := 3.0
 
 
@@ -102,7 +104,7 @@ func _process(delta: float) -> void:
 		Game.Phase.WRITE:
 			if not Game.topic_sent:
 				var topic := Args.get_str("bot-topic")  # test du filtre de gros mots
-				Game.submit_topic(topic if not topic.is_empty() else ["Theremin", "Emu War", "Blobfish", "Jackalope"].pick_random())
+				Game.submit_topic(topic if not topic.is_empty() else _bot_pick_topic())
 		Game.Phase.RESEARCH:
 			_bot_research()
 		Game.Phase.TALK:
@@ -112,6 +114,23 @@ func _process(delta: float) -> void:
 				Game.judge_challenge(_bot_rng.randf() < 0.6)
 		Game.Phase.VOTE:
 			_bot_vote()
+
+
+## (mode player_topics) Un sujet au hasard parmi tous ceux du jeu, dans la langue du salon,
+## jamais deja ecrit par ce bot. Repli sur une petite liste si les fichiers manquent.
+func _bot_pick_topic() -> String:
+	var pool: Array[String] = []
+	for entry: Dictionary in Game.topic_entries():
+		for s: Variant in entry.get("subjects", []):
+			if s is Dictionary:
+				var topic_name := str((s as Dictionary).get("name", "")).strip_edges()
+				if not topic_name.is_empty() and not _bot_topics_used.has(topic_name):
+					pool.append(topic_name)
+	if pool.is_empty():
+		pool.assign(["Theremin", "Emu War", "Blobfish", "Jackalope"])
+	var topic := pool[_bot_rng.randi() % pool.size()]
+	_bot_topics_used[topic] = true
+	return topic
 
 
 ## --fake-chat=TEXTE : pendant les exposes, un faux spectateur Twitch (--fake-chat-author)
