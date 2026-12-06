@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/apps/brief.svg" id="9_icon_brief"]
 [ext_resource type="Texture2D" path="res://assets/icons/apps/trash.svg" id="10_icon_trash"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/app-window.svg" id="11_hack_icon"]
+[ext_resource type="Texture2D" path="res://assets/ui/cursors/arrow.svg" id="12_cursor"]
 
 [sub_resource type="ShaderMaterial" id="mat_wallpaper"]
 shader = ExtResource("3_wallpaper")
@@ -207,6 +208,26 @@ theme_type_variation = &"TermTitle"
 theme_override_font_sizes/font_size = 110
 text = "Hack name"
 horizontal_alignment = 1
+
+[node name="HackFrame" type="TextureRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+
+[node name="HackCursor" type="TextureRect" parent="HackFrame"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 64.0
+offset_bottom = 64.0
+mouse_filter = 2
+texture = ExtResource("12_cursor")
 
 [editable path="Windows/NotepadWindow"]
 [editable path="Windows/BrowserWindow"]

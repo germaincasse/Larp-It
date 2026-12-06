@@ -1,7 +1,7 @@
 class_name ScreenMirror
 extends Control
 ## L'ecran d'un autre joueur, reconstruit dans la console du larpeur avec les vraies
-## fenetres du jeu. Aucune image ne voyage : la console lui donne la place des fenetres
+## fenetres du jeu. Aucune image ne voyage (sauf le hack en cours, vu en grand : show_frame) : la console lui donne la place des fenetres
 ## (apply_layout) et le contenu de l'ecran (apply_page), recus du reseau (Game.screen_layouts,
 ## Game.screen_pages) ou inventes sur place pour un bot (BotScreenSim).
 ##
@@ -19,6 +19,16 @@ extends Control
 @onready var _hack_overlay: Control = %HackOverlay
 @onready var _hack_icon: TextureRect = %HackIcon
 @onready var _hack_name: Label = %HackName
+@onready var _hack_frame: TextureRect = %HackFrame
+@onready var _hack_cursor: TextureRect = %HackCursor
+
+## Images du hack en direct (vue en grand) : cachees si plus rien n'arrive depuis ce delai.
+const FRAME_TIMEOUT_MS := 1000
+## Taille maximale d'une image recue, en pixels (Desktop.hack_frame_width en envoie 480).
+const MAX_FRAME_SIDE := 1024
+## Pointe de la fleche dans res://assets/ui/cursors/arrow.svg (voir cursor_theme.tres).
+const CURSOR_HOTSPOT := Vector2(5, 3)
+var _frame_at := 0
 
 var _browser: Browser
 var _notes: TextEdit
@@ -55,6 +65,8 @@ func _exit_tree() -> void:
 
 
 func _process(_delta: float) -> void:
+	if _hack_frame.visible and Time.get_ticks_msec() - _frame_at > FRAME_TIMEOUT_MS:
+		_hack_frame.visible = false
 	# Le contenu d'une page met quelques images a prendre sa hauteur : on recale le
 	# defilement tant qu'il n'est pas a la bonne place.
 	if _scroll_page != _page_id:
@@ -140,6 +152,23 @@ func show_hack(definition: HackDef) -> void:
 func clear_hack() -> void:
 	_hack = null
 	_hack_overlay.visible = false
+	_hack_frame.visible = false
+
+
+## Image du hack en direct, recue du joueur regarde en grand (Game.hack_frame_received), et sa
+## souris (0..1) : elle recouvre tout l'ecran reconstruit tant qu'il en arrive.
+func show_frame(jpg: PackedByteArray, cursor: Vector2) -> void:
+	var image := Image.new()
+	if image.load_jpg_from_buffer(jpg) != OK or image.get_width() > MAX_FRAME_SIDE or image.get_height() > MAX_FRAME_SIDE:
+		return
+	var texture := _hack_frame.texture as ImageTexture
+	if texture != null and Vector2i(texture.get_size()) == image.get_size():
+		texture.update(image)
+	else:
+		_hack_frame.texture = ImageTexture.create_from_image(image)
+	_hack_cursor.position = cursor * size - CURSOR_HOTSPOT
+	_hack_frame.visible = true
+	_frame_at = Time.get_ticks_msec()
 
 
 ## Remet les fenetres dans l'ordre d'empilement recu (rang le plus haut devant).

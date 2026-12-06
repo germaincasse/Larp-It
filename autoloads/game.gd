@@ -32,6 +32,8 @@ signal hack_cooldowns_changed
 signal screen_layout_received(player_id: int)
 ## (larpeur) le contenu de l'ecran d'un joueur vient d'arriver (voir screen_pages).
 signal screen_page_received(player_id: int)
+## (larpeur) image du hack que subit le joueur regarde en grand, et sa souris (0..1).
+signal hack_frame_received(player_id: int, jpg: PackedByteArray, cursor: Vector2)
 signal vote_progress_changed(done: int, total: int)
 signal whiteboard_stroke(points: PackedVector2Array, color_index: int, width: float, begins: bool)
 signal whiteboard_cleared
@@ -89,6 +91,9 @@ const TextFilterScript := preload("res://scripts/text_filter.gd")
 ## Messages d'ecran relayes par seconde au plus pour un meme joueur (anti-flood).
 const MAX_SCREEN_LAYOUTS_PER_SECOND := 12
 const MAX_SCREEN_PAGES_PER_SECOND := 4
+## Images du hack en cours (ecran regarde en grand) : par seconde et taille au plus.
+const MAX_HACK_FRAMES_PER_SECOND := 8
+const MAX_HACK_FRAME_BYTES := 64_000
 ## Cote maximale d'une image recue du reseau (image du sujet), en pixels.
 const MAX_IMAGE_SIDE := 2560
 ## Messages relayes par seconde au plus pour un meme joueur et une meme action (anti-flood).
@@ -456,6 +461,13 @@ func send_screen_layout(layout: PackedInt32Array) -> void:
 func send_screen_page(page: Dictionary) -> void:
 	if phase == Phase.RESEARCH and not is_larper:
 		_req_screen_page.rpc_id(1, page)
+
+
+## (expert regarde en grand pendant un hack) envoie une petite image JPEG de son ecran et
+## la place de sa souris (0..1) : le larpeur voit le hack et comment on s'en debat.
+func send_hack_frame(jpg: PackedByteArray, cursor: Vector2) -> void:
+	if phase == Phase.RESEARCH and not is_larper and watched:
+		_req_hack_frame.rpc_id(1, jpg, cursor)
 
 
 ## (larpeur) regarde l'ecran d'un joueur en grand (0 : plus personne). Ce joueur
@@ -1353,6 +1365,12 @@ func _rpc_screen_layout(player_id: int, layout: PackedInt32Array) -> void:
 		screen_layout_received.emit(player_id)
 
 
+@rpc("authority", "call_local", "unreliable_ordered", 3)
+func _rpc_hack_frame(player_id: int, jpg: PackedByteArray, cursor: Vector2) -> void:
+	if is_larper and Net.players.has(player_id) and jpg.size() <= MAX_HACK_FRAME_BYTES and cursor.is_finite():
+		hack_frame_received.emit(player_id, jpg, cursor.clamp(Vector2.ZERO, Vector2.ONE))
+
+
 @rpc("authority", "call_local", "reliable")
 func _rpc_screen_page(player_id: int, page: Dictionary) -> void:
 	var clean: Dictionary = ScreenStateScript.clean_page(page)
@@ -1479,6 +1497,16 @@ func _req_screen_page(page: Dictionary) -> void:
 	var clean: Dictionary = ScreenStateScript.clean_page(page)
 	if not clean.is_empty():
 		_rpc_screen_page.rpc_id(_larper_id, sender, clean)
+
+
+## Seulement l'ecran regarde en grand, seulement pendant un hack : rien d'autre ne part en image.
+@rpc("any_peer", "call_local", "unreliable_ordered", 3)
+func _req_hack_frame(jpg: PackedByteArray, cursor: Vector2) -> void:
+	var sender := _screen_sender()
+	if sender == 0 or sender != _srv_watched_id or not _srv_hacked.has(sender) \
+			or jpg.size() > MAX_HACK_FRAME_BYTES or is_flooding(sender, &"hack_frame", MAX_HACK_FRAMES_PER_SECOND):
+		return
+	_rpc_hack_frame.rpc_id(_larper_id, sender, jpg, cursor)
 
 
 ## (hote) Joueur qui envoie un message d'ecran, s'il en a le droit (sinon 0) : recherche

@@ -7,7 +7,8 @@ extends PanelContainer
 ##
 ## Aucune image d'ecran ne voyage : chaque ecran est reconstruit ici (ScreenMirror) a partir
 ## de petits messages (Game.screen_layouts, Game.screen_pages). L'ecran d'un bot est invente
-## sur place (BotScreenSim). Un joueur qui subit un hack montre l'icone et le nom du hack.
+## sur place (BotScreenSim). Un joueur qui subit un hack montre l'icone et le nom du hack ;
+## en grand, il envoie en plus de petites images de son ecran (le hack, sa souris).
 ##
 ## Les tuiles sont deja dans la scene (noeud Screens, 7 tuiles) : on les remplit et on
 ## cache celles en trop. Leurs ecrans ne sont crees que lorsque la console s'affiche.
@@ -37,6 +38,7 @@ var _sent_hacks: Dictionary = {}
 func _ready() -> void:
 	Game.screen_layout_received.connect(_on_layout_received)
 	Game.screen_page_received.connect(_on_page_received)
+	Game.hack_frame_received.connect(_on_hack_frame)
 	Net.players_changed.connect(_fill_targets)
 	visibility_changed.connect(_build_mirrors)
 	for tile: HackTargetTile in _screens.get_children():
@@ -154,6 +156,13 @@ func _on_page_received(player_id: int) -> void:
 	var mirror := _real_mirror(player_id)
 	if mirror != null and Game.screen_pages.has(player_id):
 		mirror.apply_page(Game.screen_pages[player_id])
+
+
+## Vue en grand d'un joueur hacke : on voit le hack et ce qu'il en fait, pas seulement son nom.
+func _on_hack_frame(player_id: int, jpg: PackedByteArray, cursor: Vector2) -> void:
+	var mirror := _real_mirror(player_id)
+	if mirror != null and player_id == _focus_id and player_id in Game.hacked_players:
+		mirror.show_frame(jpg, cursor)
 
 
 # --- Ecran en grand ------------------------------------------------------------

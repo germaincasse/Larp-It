@@ -24,6 +24,11 @@ extends Control
 ## Secondes entre deux verifications du contenu (page, notes, consigne). Envoye seulement
 ## s'il a change, donc au plus deux fois par seconde avec 0.5.
 @export var page_interval: float = 0.5
+## Regarde en grand pendant un hack : secondes entre deux images de l'ecran, leur largeur en
+## pixels et leur qualite JPEG (0..1). Une image doit tenir dans Game.MAX_HACK_FRAME_BYTES.
+@export var hack_frame_interval: float = 0.2
+@export var hack_frame_width: int = 480
+@export var hack_frame_quality: float = 0.5
 
 var browser: Browser
 
@@ -31,6 +36,7 @@ var _last_beep_second := -1
 var _layout_timer := 0.0
 var _layout_age := 0.0
 var _page_timer := 0.0
+var _frame_timer := 0.0
 var _sent_layout := PackedInt32Array()
 var _sent_page_key: Array = []
 ## Numero de la page affichee : change a chaque navigation (voir ScreenState).
@@ -121,6 +127,22 @@ func _share_screen(delta: float) -> void:
 	if _page_timer <= 0.0:
 		_page_timer = page_interval
 		_send_page_if_changed()
+	_frame_timer -= delta
+	if Game.watched and _frame_timer <= 0.0 and get_tree().get_first_node_in_group(&"active_hacks") != null:
+		_frame_timer = hack_frame_interval
+		_send_hack_frame()
+
+
+## Le hack ne se reconstruit pas chez le larpeur : on lui envoie l'ecran en petite image,
+## avec la souris (le curseur materiel n'apparait pas dans la capture).
+func _send_hack_frame() -> void:
+	var shot := capture_screen()
+	if shot == null:
+		return
+	shot.resize(hack_frame_width, maxi(roundi(shot.get_height() * float(hack_frame_width) / shot.get_width()), 1), Image.INTERPOLATE_BILINEAR)
+	var jpg := shot.save_jpg_to_buffer(hack_frame_quality)
+	if jpg.size() <= Game.MAX_HACK_FRAME_BYTES:
+		Game.send_hack_frame(jpg, _screen.get_local_mouse_position() / _screen.size)
 
 
 func _send_layout_if_changed() -> void:
@@ -155,7 +177,8 @@ func _send_page_if_changed() -> void:
 
 ## Image de la zone d'ecran du moniteur telle qu'affichee a la derniere image, ou null
 ## (bureau cache, sans fenetre). Ne part nulle part : c'est l'appelant qui decide.
-## Sert seulement a l'image fixe laissee sur le laptop quand le joueur se leve (CdiPhase).
+## Sert a l'image fixe laissee sur le laptop quand le joueur se leve (CdiPhase) et aux
+## images du hack envoyees au larpeur qui regarde en grand (_send_hack_frame).
 func capture_screen() -> Image:
 	if DisplayServer.get_name() == "headless" or not is_visible_in_tree():
 		return null
