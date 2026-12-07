@@ -1,0 +1,100 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/dev/html_surface_test.gd" id="1_script"]
+
+[sub_resource type="Shader" id="Shader_bgra"]
+code = "shader_type canvas_item;
+
+// Steam peint en BGRA, mais GodotSteam 4.24 remet deja les octets en RGBA (cle \"rgba\").
+// Il reste l'alpha : Chromium le laisse parfois a 0 sur les zones opaques, on le force.
+void fragment() {
+	vec4 c = texture(TEXTURE, UV);
+	COLOR = vec4(c.rgb, 1.0);
+}
+"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bgra"]
+shader = SubResource("Shader_bgra")
+
+[node name="HtmlSurfaceTest" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.13, 0.14, 0.16, 1)
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 4
+
+[node name="Bar" type="HBoxContainer" parent="Layout"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+
+[node name="Back" type="Button" parent="Layout/Bar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+focus_mode = 0
+text = "<"
+
+[node name="Forward" type="Button" parent="Layout/Bar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+focus_mode = 0
+text = ">"
+
+[node name="Reload" type="Button" parent="Layout/Bar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+focus_mode = 0
+text = "R"
+
+[node name="Address" type="LineEdit" parent="Layout/Bar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "https://"
+
+[node name="Stats" type="Label" parent="Layout/Bar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(620, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+vertical_alignment = 1
+
+[node name="Page" type="TextureRect" parent="Layout"]
+unique_name_in_owner = true
+material = SubResource("ShaderMaterial_bgra")
+layout_mode = 2
+size_flags_vertical = 3
+focus_mode = 2
+mouse_filter = 0
+expand_mode = 1
+
+[node name="Log" type="Label" parent="Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 130)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+vertical_alignment = 2
+clip_text = true

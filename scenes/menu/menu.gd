@@ -243,7 +243,7 @@ Use the browser on your PC to learn about your subject. Wikipedia is blocked, so
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. The larper[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-The larper watches everyone's screens and fires hacks at them: pop-ups, captchas, gravity... Hang in there. At a random moment the larper gets their PC back for %d seconds (counted once they sit down), learns their subject and gets Wikipedia, then goes back to hacking. On stage, they have to wing it.
+The larper watches everyone's screens and fires hacks at them: pop-ups, captchas, gravity... Hang in there. The larper never sees their subject before going on stage. On stage, they have to wing it.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. The wheel[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
@@ -255,7 +255,7 @@ One by one, everyone takes the stage to present their subject. The speaker can d
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Vote[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
-Rank the best talks (not your own) and point out who you think the larper was. The player you accuse also counts as your 3rd place. Streaming? Turn on Twitch mode in the settings: your chat fills the empty seats and gets its own larper vote.
+Rank the best talks (not your own) and point out who you think the larper was. The player you accuse also counts as your last place. Streaming? Turn on Twitch mode in the settings: your chat fills the empty seats and gets its own larper vote.
 
 [img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Points[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
@@ -271,7 +271,7 @@ Hold Tab to see the live leaderboard.
 func _open_tutorial() -> void:
 	Sfx.play("ui_click")
 	var r := Game.rules
-	var text: String = tr(TUTORIAL) % [r.write_time, r.research_time, r.larper_window,
+	var text: String = tr(TUTORIAL) % [r.write_time, r.research_time,
 		r.challenge_vote_points, r.talk_time, r.buzz_points_per_second,
 		r.rank_points[0], r.rank_points[1], r.rank_points[2],
 		r.found_larper_points, r.larper_fooled_points, r.larper_survive_bonus, BonusStars.POINTS,

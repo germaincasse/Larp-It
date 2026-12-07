@@ -15,7 +15,8 @@
 [ext_resource type="Resource" path="res://data/hacks/language.tres" id="h11_language"]
 [ext_resource type="Resource" path="res://data/hacks/modem_56k.tres" id="h12_modem_56k"]
 [ext_resource type="Resource" path="res://data/hacks/breakout.tres" id="h13_breakout"]
+[ext_resource type="Resource" path="res://data/hacks/unplugged.tres" id="h14_unplugged"]
 
 [resource]
 script = ExtResource("1_catalog")
-hacks = Array[ExtResource("2_def")]([ExtResource("h1_popup_storm"), ExtResource("h2_reset_home"), ExtResource("h3_wizz"), ExtResource("h4_captcha"), ExtResource("h5_pate_clicker"), ExtResource("h6_download_car"), ExtResource("h7_keygen"), ExtResource("h8_jumpscare"), ExtResource("h9_maxwell"), ExtResource("h10_gravity"), ExtResource("h11_language"), ExtResource("h12_modem_56k"), ExtResource("h13_breakout")])
+hacks = Array[ExtResource("2_def")]([ExtResource("h1_popup_storm"), ExtResource("h2_reset_home"), ExtResource("h3_wizz"), ExtResource("h4_captcha"), ExtResource("h5_pate_clicker"), ExtResource("h6_download_car"), ExtResource("h7_keygen"), ExtResource("h8_jumpscare"), ExtResource("h9_maxwell"), ExtResource("h10_gravity"), ExtResource("h11_language"), ExtResource("h12_modem_56k"), ExtResource("h13_breakout"), ExtResource("h14_unplugged")])

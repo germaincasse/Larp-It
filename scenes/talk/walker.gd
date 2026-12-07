@@ -9,11 +9,11 @@ extends CharacterBody3D
 ## conference, qui lui donne `yaw`.
 
 ## Vitesse de marche, en metres par seconde.
-@export var walk_speed: float = 4.2
+@export var walk_speed: float = 5.0
 ## Rapidite a atteindre la vitesse de marche et a s'arreter, en m/s par seconde.
-@export var acceleration: float = 30.0
+@export var acceleration: float = 45.0
 ## Vitesse verticale au depart d'un saut, en metres par seconde.
-@export var jump_speed: float = 4.8
+@export var jump_speed: float = 5.2
 ## Pesanteur, en m/s par seconde.
 @export var gravity: float = 14.0
 ## Hauteur des yeux au-dessus des pieds, en metres (la tete de l'avatar est a 1.74 m).

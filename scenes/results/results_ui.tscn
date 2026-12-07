@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/circle-x.svg" id="10_wrong"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/ghost.svg" id="11_escaped"]
 [ext_resource type="PackedScene" path="res://scenes/results/score_board.tscn" id="12_board"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/drama.svg" id="14_mask"]
 
 [sub_resource type="StyleBoxFlat" id="card"]
 content_margin_left = 44.0
@@ -76,6 +77,28 @@ theme_type_variation = &"Heading1"
 text = "Best talks"
 horizontal_alignment = 1
 autowrap_mode = 3
+
+[node name="LarperTag" type="HBoxContainer" parent="Center/Card/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="Icon" type="TextureRect" parent="Center/Card/VBox/LarperTag"]
+modulate = Color(1, 0.42, 0.42, 1)
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("14_mask")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LarperTagName" type="Label" parent="Center/Card/VBox/LarperTag"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading2"
+text = "Player"
 
 [node name="TalkRows" type="VBoxContainer" parent="Center/Card/VBox"]
 unique_name_in_owner = true

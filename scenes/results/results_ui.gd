@@ -35,6 +35,10 @@ var _laughed := false
 @onready var _laugh: TextureRect = %Laugh
 @onready var _larper_name: Label = %LarperName
 @onready var _larper_subject: Label = %LarperSubject
+## Rappel du larpeur pendant les points (retour du test du 2026-12-06 : un clic passait la
+## revelation, et on ne savait plus qui c'etait).
+@onready var _larper_tag: Control = %LarperTag
+@onready var _larper_tag_name: Label = %LarperTagName
 @onready var _accusations: AccusationBoard = %Accusations
 @onready var _tally: Control = %Tally
 @onready var _right_count: Label = %RightCount
@@ -144,6 +148,7 @@ func _show_step(step: Step) -> void:
 	_talk_rows.visible = step == Step.TALKS
 	_reveal.visible = step == Step.DRUMROLL or step == Step.REVEAL
 	_board.visible = step == Step.SCORES
+	_larper_tag.visible = step == Step.SCORES and Net.players.has(int(Game.results.get("larper", 0)))
 	var revealed := step == Step.REVEAL
 	_larper_name.visible = revealed
 	_larper_subject.visible = revealed
@@ -268,6 +273,8 @@ func _fill_reveal() -> void:
 	var subjects: Dictionary = Game.results.get("subjects", {})
 	_larper_name.text = Net.player_name(larper)
 	_larper_name.add_theme_color_override("font_color", Net.player_color(larper))
+	_larper_tag_name.text = Net.player_name(larper)
+	_larper_tag_name.add_theme_color_override("font_color", Net.player_color(larper))
 	_larper_subject.text = str(subjects.get(larper, ""))
 	_accusations.setup(larper, Game.results.get("suspect_votes", {}))
 

@@ -1,41 +1,75 @@
 class_name GameSettingsWindow
 extends OsWindow
-## Reglages de partie de l'hote, ouverts depuis le lobby : duree des phases, recharge des
-## hacks, themes et sujets tires au sort, salon public et filtre de gros mots. Chaque
-## changement est applique et enregistre tout de suite (Game.set_rule, set_hack_cooldown,
-## set_topic_enabled...) : pas de bouton de validation.
+## Reglages de partie de l'hote, ouverts depuis le lobby : Expert Mode, notes sur le
+## telephone, filtre de gros mots, salon public, duree des phases, recharge des hacks,
+## themes et sujets tires au sort, bans. Chaque changement est applique et enregistre
+## tout de suite (Game.set_rule, set_hack_cooldown, set_topic_enabled...) : pas de bouton
+## de validation.
+## Une seule page qui defile, sans onglets (retour du test joueurs du 2026-12-06 : plus
+## simple a lire) ; les listes longues (recharges par hack, themes) sont des
+## FoldableContainer replies par defaut. Les explications sont en infobulles.
+## Les curseurs ont `scrollable` a false (seconds_row.tscn) : la molette fait defiler la
+## page au lieu de changer une duree au passage.
 
-## Durees de GameRules et leur libelle, dans l'ordre de la partie.
-const TIMER_LABELS := [
-	["write_time", "Writing topics"], ["intro_time", "Theme announcement"], ["research_time", "Research"],
-	["larper_window", "Larper gets their PC back"], ["talk_intro_time", "Next speaker announcement"],
-	["talk_time", "Talk"], ["judge_time", "Challenge judging"], ["vote_time", "Vote"], ["results_time", "Results"],
-]
+const SecondsRow := preload("res://scenes/lobby/seconds_row.gd")
+const SECONDS_ROW_SCENE := preload("res://scenes/lobby/seconds_row.tscn")
 
-var _tab_row: HBoxContainer
-var _pages: MarginContainer  ## une page visible a la fois
-var _tab_group := ButtonGroup.new()
-var _current := 0
+@onready var _expert_mode: CheckBox = %ExpertMode
+@onready var _phone_notes: CheckBox = %PhoneNotes
+@onready var _profanity_filter: CheckBox = %ProfanityFilter
+@onready var _public_lobby: CheckBox = %PublicLobby
+@onready var _timer_list: VBoxContainer = %List
+@onready var _global_cooldown: SecondsRow = $VBox/Content/Box/Scroll/Rows/Hacks/List/GlobalCooldown
+@onready var _hack_rows: VBoxContainer = %HackRows
+@onready var _tree: Tree = %ThemeTree
+@onready var _clear_bans: Button = %ClearBansButton
+@onready var _reset: Button = %ResetButton
+
+## id du hack -> sa ligne (ajoutees une fois, depuis Game.catalog).
+var _hack_row_by_id: Dictionary = {}
 
 
 func _ready() -> void:
 	super()
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	$VBox/Content.add_child(box)
-	_tab_row = HBoxContainer.new()
-	box.add_child(_tab_row)
-	_pages = MarginContainer.new()
-	_pages.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	box.add_child(_pages)
-	var reset := Button.new()
-	reset.text = "Reset to defaults"
-	reset.custom_minimum_size.y = 48
-	reset.pressed.connect(func() -> void:
+	for row: SecondsRow in _timer_rows():
+		var rule := row.rule
+		row.seconds_changed.connect(func(value: float) -> void: Game.set_rule(rule, value))
+	for hack in Game.catalog.hacks:
+		if hack == null:
+			continue
+		var row := SECONDS_ROW_SCENE.instantiate() as SecondsRow
+		row.text = hack.display_name
+		var hack_id := hack.id
+		row.seconds_changed.connect(func(value: float) -> void: Game.set_hack_cooldown(hack_id, value))
+		_hack_rows.add_child(row)
+		_hack_row_by_id[hack.id] = row
+
+	_expert_mode.toggled.connect(func(on: bool) -> void: Game.set_player_topics(not on))
+	_phone_notes.toggled.connect(func(on: bool) -> void: Game.set_phone_notes(on))
+	_profanity_filter.toggled.connect(func(on: bool) -> void: Game.set_profanity_filter(on))
+	# Un salon public est ouvert a des inconnus : le filtre s'active avec (decochable ensuite).
+	_public_lobby.toggled.connect(func(on: bool) -> void:
+		Game.set_lobby_public(on)
+		if on and not _profanity_filter.button_pressed:
+			_profanity_filter.set_pressed_no_signal(true)
+			Game.set_profanity_filter(true, false))
+	_clear_bans.pressed.connect(func() -> void:
+		Sfx.play("ui_click")
+		Net.clear_bans()
+		_fill_bans())
+	_reset.pressed.connect(func() -> void:
 		Sfx.play("ui_click")
 		Game.reset_settings()
 		_fill())
-	box.add_child(reset)
+
+	# Meme allure que les listes du theme (ItemList) : le theme ne style pas Tree.
+	for style in ["panel", "focus", "selected", "selected_focus"]:
+		_tree.add_theme_stylebox_override(style, get_theme_stylebox(style.trim_suffix("_focus"), "ItemList"))
+	for color in ["font_color", "font_hovered_color", "font_selected_color", "font_hovered_selected_color"]:
+		_tree.add_theme_color_override(color, get_theme_color(color, "ItemList"))
+	_tree.item_edited.connect(func() -> void:
+		var item := _tree.get_edited()
+		Game.set_topic_enabled(str(item.get_metadata(0)), item.is_checked(0)))
 
 
 func open() -> void:
@@ -43,165 +77,55 @@ func open() -> void:
 	super()
 
 
-## Reconstruit les onglets depuis Game (themes de la langue du moment compris).
+## Relit tous les reglages depuis Game (themes de la langue du moment compris).
 func _fill() -> void:
-	for child in _tab_row.get_children() + _pages.get_children():
-		child.get_parent().remove_child(child)
-		child.queue_free()
+	_expert_mode.set_pressed_no_signal(not Game.rules.player_topics)
+	_phone_notes.set_pressed_no_signal(Game.rules.phone_notes)
+	_profanity_filter.set_pressed_no_signal(Game.rules.profanity_filter)
+	_public_lobby.set_pressed_no_signal(SteamService.lobby_public)
+	_public_lobby.disabled = Net.transport != Net.Transport.STEAM
 
-	var timers := _new_page("Timers")
-	for entry: Array in TIMER_LABELS:
-		var rule: String = entry[0]
-		_seconds_row(timers, entry[1], Game.rules.get(rule), Game.rule_minimum(rule),
-				func(value: float) -> void: Game.set_rule(rule, value))
-
-	var hacks := _new_page("Hacks")
-	_seconds_row(hacks, "Between any two hacks", Game.rules.hack_global_cooldown, 0.0,
-			func(value: float) -> void: Game.set_rule("hack_global_cooldown", value))
-	hacks.add_child(HSeparator.new())
-	_hint(hacks, "Before the larper can use the same hack again:")
+	for row: SecondsRow in _timer_rows():
+		row.set_seconds(float(Game.rules.get(row.rule)), Game.rule_minimum(row.rule))
 	for hack in Game.catalog.hacks:
-		if hack != null:
-			_seconds_row(hacks, hack.display_name, hack.cooldown, 0.0,
-					func(value: float) -> void: Game.set_hack_cooldown(hack.id, value))
+		if hack != null and _hack_row_by_id.has(hack.id):
+			(_hack_row_by_id[hack.id] as SecondsRow).set_seconds(hack.cooldown, 0.0)
 
-	var topics := _new_page("Topics", false)
-	var expert_mode := CheckBox.new()
-	expert_mode.text = "Expert Mode"
-	expert_mode.button_pressed = not Game.rules.player_topics
-	expert_mode.toggled.connect(func(on: bool) -> void: Game.set_player_topics(not on))
-	topics.add_child(expert_mode)
-	_hint(topics, "Topics are drawn from the themes below instead of written by the players.")
-	topics.add_child(HSeparator.new())
-	_hint(topics, "Unchecked themes and subjects are never drawn. A theme needs at least one subject per player.")
-	var tree := Tree.new()
-	tree.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # noms deja dans la langue des sujets
-	tree.hide_root = true
-	# Meme allure que les listes du theme (ItemList) : le theme ne style pas Tree.
-	for style in ["panel", "focus", "selected", "selected_focus"]:
-		tree.add_theme_stylebox_override(style, get_theme_stylebox(style.trim_suffix("_focus"), "ItemList"))
-	for color in ["font_color", "font_hovered_color", "font_selected_color", "font_hovered_selected_color"]:
-		tree.add_theme_color_override(color, get_theme_color(color, "ItemList"))
-	tree.add_theme_color_override("guide_color", Color.TRANSPARENT)
-	tree.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	topics.add_child(tree)
-	var root := tree.create_item()
+	_fill_topics()
+	_fill_bans()
+
+
+func _fill_topics() -> void:
+	_tree.clear()
+	var root := _tree.create_item()
 	for entry: Dictionary in Game.topic_entries():
 		var theme_id := str(entry.get("id", ""))
-		var theme_item := tree.create_item(root)
+		var theme_item := _tree.create_item(root)
 		_check_item(theme_item, str(entry.get("name", theme_id)), Game.topic_key(theme_id))
 		theme_item.collapsed = true
 		for subject: Dictionary in entry.get("subjects", []):
-			_check_item(tree.create_item(theme_item), str(subject["name"]), Game.topic_key(theme_id, str(subject["name"])))
-	tree.item_edited.connect(func() -> void:
-		var item := tree.get_edited()
-		Game.set_topic_enabled(str(item.get_metadata(0)), item.is_checked(0)))
-
-	var lobby := _new_page("Lobby")
-	var filter := CheckBox.new()
-	filter.text = "Profanity filter"
-	filter.button_pressed = Game.rules.profanity_filter
-	filter.toggled.connect(func(on: bool) -> void: Game.set_profanity_filter(on))
-	var public_lobby := CheckBox.new()
-	public_lobby.text = "Public lobby (matchmaking)"
-	public_lobby.button_pressed = SteamService.lobby_public
-	public_lobby.disabled = Net.transport != Net.Transport.STEAM
-	# Un salon public est ouvert a des inconnus : le filtre s'active avec (decochable ensuite).
-	public_lobby.toggled.connect(func(on: bool) -> void:
-		Game.set_lobby_public(on)
-		if on and not filter.button_pressed:
-			filter.set_pressed_no_signal(true)
-			Game.set_profanity_filter(true, false))
-	lobby.add_child(public_lobby)
-	_hint(lobby, "Players looking for a match can join a public lobby. Otherwise only your Steam friends can.")
-	lobby.add_child(HSeparator.new())
-	lobby.add_child(filter)
-	_hint(lobby, "Hides swear words and slurs in player names, topics, notes and chat.")
-	lobby.add_child(HSeparator.new())
-	var unban := Button.new()
-	unban.text = tr("Clear bans (%d)") % Net.ban_count()
-	unban.disabled = Net.ban_count() == 0
-	unban.custom_minimum_size.y = 44
-	unban.pressed.connect(func() -> void:
-		Sfx.play("ui_click")
-		Net.clear_bans()
-		unban.text = tr("Clear bans (%d)") % 0
-		unban.disabled = true)
-	lobby.add_child(unban)
-	_hint(lobby, "Banned players can't join your games again. Kick and ban from the player list.")
-
-	_show_page(mini(_current, _pages.get_child_count() - 1))
+			_check_item(_tree.create_item(theme_item), str(subject["name"]), Game.topic_key(theme_id, str(subject["name"])))
 
 
-func _new_page(title: String, scrolls: bool = true) -> VBoxContainer:
-	var rows := VBoxContainer.new()
-	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rows.add_theme_constant_override("separation", 8)
-	if scrolls:
-		var scroll := ScrollContainer.new()
-		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		scroll.add_child(rows)
-		_pages.add_child(scroll)
-	else:
-		_pages.add_child(rows)
-	var tab := Button.new()
-	tab.text = title
-	tab.toggle_mode = true
-	tab.button_group = _tab_group
-	tab.focus_mode = Control.FOCUS_NONE
-	tab.theme_type_variation = &"SegmentButton"
-	tab.custom_minimum_size.y = 46
-	tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tab.pressed.connect(_show_page.bind(_tab_row.get_child_count()))
-	_tab_row.add_child(tab)
+func _fill_bans() -> void:
+	_clear_bans.text = tr("Clear bans (%d)") % Net.ban_count()
+	_clear_bans.disabled = Net.ban_count() == 0
+
+
+## Durees de GameRules posees dans la scene (dont la recharge commune des hacks).
+func _timer_rows() -> Array[SecondsRow]:
+	var rows: Array[SecondsRow] = [_global_cooldown]
+	for child in _timer_list.get_children():
+		if child is SecondsRow:
+			rows.append(child as SecondsRow)
 	return rows
-
-
-func _show_page(index: int) -> void:
-	_current = index
-	for i in _pages.get_child_count():
-		(_pages.get_child(i) as Control).visible = i == index
-		(_tab_row.get_child(i) as Button).set_pressed_no_signal(i == index)
-
-
-func _seconds_row(rows: Container, text: String, value: float, minimum: float, on_changed: Callable) -> void:
-	var row := HBoxContainer.new()
-	var label := Label.new()
-	label.text = text
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(label)
-	var slider := HSlider.new()
-	slider.min_value = minimum
-	slider.max_value = maxf(600.0, value)  # garde une valeur deja enregistree au-dela de 10 min
-	slider.step = 0.5
-	slider.focus_mode = Control.FOCUS_NONE
-	slider.custom_minimum_size = Vector2(240, 40)
-	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	slider.value = value
-	var shown := Label.new()
-	shown.custom_minimum_size.x = 70
-	shown.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	shown.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	shown.text = "%s s" % slider.value
-	slider.value_changed.connect(func(seconds: float) -> void:
-		shown.text = "%s s" % seconds
-		on_changed.call(seconds))
-	row.add_child(slider)
-	row.add_child(shown)
-	rows.add_child(row)
-
-
-func _hint(rows: Container, text: String) -> void:
-	var label := Label.new()
-	label.text = text
-	label.theme_type_variation = &"SmallLabel"
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	rows.add_child(label)
 
 
 func _check_item(item: TreeItem, text: String, key: String) -> void:
 	item.set_cell_mode(0, TreeItem.CELL_MODE_CHECK)
 	item.set_editable(0, true)
+	# noms deja dans la langue des sujets : pas de traduction de l'interface
+	item.set_auto_translate_mode(0, Node.AUTO_TRANSLATE_MODE_DISABLED)
 	item.set_text(0, text)
 	item.set_checked(0, Game.is_topic_enabled(key))
 	item.set_metadata(0, key)

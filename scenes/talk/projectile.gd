@@ -55,6 +55,9 @@ const GRAVITY: float = 14.0
 
 var definition: ThrowableDef
 var thrower_id := 0
+## Public de la salle : un objet qui touche un spectateur le renverse, puis retombe a ses
+## pieds (retour du test du 2026-12-06). null : pas de public.
+var crowd: ChatterCrowd
 ## Vrai : aucun son (lancer, impact). Pour le fond du menu principal ; a regler avant launch().
 var muted := false
 
@@ -106,6 +109,14 @@ func _physics_process(delta: float) -> void:
 		if not touched.is_empty():
 			_hit(touched["position"], touched["normal"], avatar, bool(touched["head"]))
 			return
+	# Un spectateur touche bascule ; l'objet perd son elan et retombe devant lui. Pas tout de
+	# suite apres le lancer : un spectateur Twitch lance depuis sa propre tete.
+	if is_instance_valid(crowd) and _age > 0.12:
+		var seat := crowd.hit_by(from, to)
+		if seat >= 0:
+			crowd.knock(seat, _velocity)
+			_velocity = Vector3(-_velocity.x * 0.15, minf(_velocity.y, 0.0) * 0.3, -_velocity.z * 0.15)
+			to = from + _velocity * delta
 	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, 1 | MovableProp.LAYER))
 	if not hit.is_empty():
 		_hit(hit["position"], hit["normal"], null, false, hit["collider"])

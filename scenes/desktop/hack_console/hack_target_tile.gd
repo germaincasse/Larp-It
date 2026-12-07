@@ -20,6 +20,7 @@ var _bot_sim: BotScreenSim
 
 @onready var _holder: Control = %MirrorHolder
 @onready var _name: Label = %Name
+@onready var _away: Control = %Away
 
 
 func _ready() -> void:
@@ -41,6 +42,12 @@ func set_player(id: int) -> void:
 	_name.text = Net.player_name(id)
 	_name.add_theme_color_override("font_color", Net.player_color(id))
 	visible = true
+
+
+## Le joueur s'est leve de son PC (empreintes a cote de son nom) : les hacks
+## HackDef.requires_standing deviennent possibles sur lui.
+func set_standing(standing: bool) -> void:
+	_away.visible = standing
 
 
 ## Cree l'ecran reconstruit s'il n'existe pas encore. Renvoie vrai s'il vient d'etre cree

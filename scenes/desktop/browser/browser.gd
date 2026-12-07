@@ -47,7 +47,8 @@ static var _dead_hosts: Dictionary = {}
 ## Adresses de resultats qui n'ont rien donne : retirees des listes de resultats.
 static var _dead_urls: Dictionary = {}
 
-## Mode du larpeur : Wikipedia est accessible et devient la page d'accueil.
+## Mode du larpeur : tout internet, Wikipedia compris (retour du test du 2026-12-06 : des
+## sujets n'ont pas de page Wikipedia, il cherchait dans le vide).
 var wikipedia_unlocked := false:
 	set(value):
 		wikipedia_unlocked = value
@@ -56,6 +57,8 @@ var wikipedia_unlocked := false:
 var desktop: Desktop
 var current_url := ""
 var current_title := ""
+## Connexion coupee (hack "Unplugged", voir set_offline).
+var offline := false
 
 var _history: Array[String] = []
 var _history_index := -1
@@ -85,6 +88,7 @@ var _page_hacks: Dictionary = {}  ## adresse -> [{ "def": HackDef, "seed": int }
 @onready var _page_results: PageResults = %PageResults
 @onready var _page_article: PageArticle = %PageArticle
 @onready var _page_message: PageMessage = %PageMessage
+@onready var _page_offline: Control = %PageOffline
 
 
 func _ready() -> void:
@@ -138,7 +142,7 @@ func _input(event: InputEvent) -> void:
 # =============================================================================
 
 func home_url() -> String:
-	return WIKI_HOME if wikipedia_unlocked else GLOUGLOU_HOME
+	return GLOUGLOU_HOME
 
 
 func go_home() -> void:
@@ -154,7 +158,7 @@ func search(query: String) -> void:
 
 ## Adresse interne d'une page de resultats (page 0 = la premiere).
 func _search_url(query: String, page: int) -> String:
-	var url := (WIKI_SEARCH if wikipedia_unlocked else GLOUGLOU_SEARCH) + query.uri_encode()
+	var url := GLOUGLOU_SEARCH + query.uri_encode()
 	return url if page <= 0 else "%s&p=%d" % [url, page]
 
 
@@ -212,6 +216,10 @@ func navigate(url: String, push_history: bool = true) -> void:
 		_history_index = _history.size() - 1
 	_address.text = _display_address(url)
 	_update_nav_buttons()
+	if offline:
+		# Meme une page deja vue (cache) echoue : precedent et suivant aussi.
+		_show_offline(url)
+		return
 	if url == GLOUGLOU_HOME or url == WIKI_HOME:
 		_page_home.focus_query.call_deferred()
 		_display(_page_home, url, "Home")
@@ -487,14 +495,13 @@ func _feeling_lucky(query: String) -> void:
 	query = query.strip_edges()
 	if query.is_empty():
 		return
+	if offline:
+		search(query)  # tombe sur la page hors ligne, avec l'adresse de la recherche
+		return
 	_token += 1
 	var token := _token
 	_set_loading(true, tr("Searching..."))
-	var results: Array[Dictionary] = []
-	if wikipedia_unlocked:
-		results = await _search.search_wikipedia(query)
-	else:
-		results = _keep_readable(await _search.search(query))
+	var results: Array[Dictionary] = _keep_readable(await _search.search(query))
 	if token != _token:
 		return
 	_set_loading(false)
@@ -553,7 +560,7 @@ func _set_loading(loading: bool, status: String = "") -> void:
 
 
 func _show_only(page: Control) -> void:
-	for candidate: Control in [_page_home, _page_results, _page_article, _page_message]:
+	for candidate: Control in [_page_home, _page_results, _page_article, _page_message, _page_offline]:
 		candidate.visible = candidate == page
 
 
@@ -571,6 +578,8 @@ func get_screen_view() -> Dictionary:
 	elif page == _page_home:
 		view["kind"] = "home"
 		view["query"] = _page_home.get_query()
+	elif page == _page_offline:
+		view["kind"] = "offline"
 	else:
 		view = (_cache.get(current_url, {}) as Dictionary).duplicate()
 		if view.is_empty():
@@ -596,6 +605,9 @@ func show_remote_page(page: Dictionary) -> void:
 			_show_only(_page_message)
 		ScreenState.PageKind.LOADING:
 			_set_loading(true, tr("Loading..."))
+		ScreenState.PageKind.OFFLINE:
+			_status.text = "Offline"
+			_show_only(_page_offline)
 		_:
 			_page_home.set_query(str(page.get("query", "")))
 			_show_only(_page_home)
@@ -603,8 +615,8 @@ func show_remote_page(page: Dictionary) -> void:
 
 func _apply_branding() -> void:
 	if wikipedia_unlocked:
-		_page_home.set_branding(WIKI_LOGO, "", "Search", "Wikipedia unlocked")
-		_page_results.set_branding(WIKI_LOGO)
+		_page_home.set_branding(GLOUGLOU_LOGO, "", "Search", "Wikipedia unlocked")
+		_page_results.set_branding(GLOUGLOU_LOGO)
 	else:
 		_page_home.set_branding(GLOUGLOU_LOGO, "", "Search", "Wikipedia is blocked")
 		_page_results.set_branding(GLOUGLOU_LOGO)
@@ -638,9 +650,36 @@ func is_loading() -> bool:
 	return _progress.visible
 
 
-## La page actuellement affichee (accueil, resultats, article ou message).
+## Coupe (ou rend) la connexion (hack "Unplugged"). Coupee : toute navigation tombe sur la
+## page hors ligne, meme vers une page deja vue ; la page deja affichee reste utilisable,
+## mais celle qui etait en train de charger echoue. Rendue : la page hors ligne affichee se
+## recharge seule, comme dans un vrai navigateur.
+func set_offline(value: bool) -> void:
+	if value == offline:
+		return
+	offline = value
+	if offline and is_loading():
+		_token += 1  # le chargement en cours n'arrivera jamais
+		_show_offline(_history[_history_index] if _history_index >= 0 else current_url)
+	elif not offline and _page_offline.visible and not current_url.is_empty():
+		# En differe : si le bureau entier est en train de partir (fin de manche), rien ne charge.
+		navigate.call_deferred(current_url, false)
+
+
+func _show_offline(url: String) -> void:
+	_show_only(_page_offline)
+	scroll.set_deferred("scroll_vertical", 0)
+	current_url = url
+	current_title = "No internet"
+	_address.text = _display_address(url)
+	_status.text = "Offline"
+	_progress.visible = false
+	page_changed.emit(url)
+
+
+## La page actuellement affichee (accueil, resultats, article, message ou hors ligne).
 func get_active_page() -> Control:
-	for candidate: Control in [_page_home, _page_results, _page_article, _page_message]:
+	for candidate: Control in [_page_home, _page_results, _page_article, _page_message, _page_offline]:
 		if candidate.visible:
 			return candidate
 	return _page_home

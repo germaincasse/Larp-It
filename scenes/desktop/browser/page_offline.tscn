@@ -1,0 +1,120 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/unplug.svg" id="1_plug"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/wifi-off.svg" id="2_wifi"]
+
+[sub_resource type="StyleBoxFlat" id="halo"]
+bg_color = Color(1, 1, 1, 0.05)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.12)
+corner_radius_top_left = 120
+corner_radius_top_right = 120
+corner_radius_bottom_right = 120
+corner_radius_bottom_left = 120
+
+[sub_resource type="StyleBoxFlat" id="badge"]
+bg_color = Color(0.92, 0.32, 0.3, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.06, 0.06, 0.09, 1)
+corner_radius_top_left = 40
+corner_radius_top_right = 40
+corner_radius_bottom_right = 40
+corner_radius_bottom_left = 40
+
+[node name="PageOffline" type="VBoxContainer"]
+offset_right = 1140.0
+offset_bottom = 540.0
+theme_override_constants/separation = 18
+
+[node name="TopSpace" type="Control" parent="."]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Art" type="Control" parent="."]
+custom_minimum_size = Vector2(240, 240)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="Halo" type="Panel" parent="Art"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("halo")
+
+[node name="Plug" type="TextureRect" parent="Art"]
+self_modulate = Color(0.8, 0.83, 0.9, 1)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -66.0
+offset_top = -66.0
+offset_right = 66.0
+offset_bottom = 66.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("1_plug")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Badge" type="Panel" parent="Art"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -80.0
+offset_top = -80.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("badge")
+
+[node name="WifiOff" type="TextureRect" parent="Art/Badge"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -21.0
+offset_top = -21.0
+offset_right = 21.0
+offset_bottom = 21.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2_wifi")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Title" type="Label" parent="."]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_type_variation = &"Heading1"
+text = "No internet"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Code" type="Label" parent="."]
+auto_translate_mode = 2
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "ERR_INTERNET_DISCONNECTED"
+horizontal_alignment = 1

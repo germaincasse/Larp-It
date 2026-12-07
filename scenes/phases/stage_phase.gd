@@ -40,7 +40,7 @@ enum View { OVERVIEW, PLAY }
 ## Scene d'un objet en vol (res://scenes/talk/projectile.tscn).
 @export var projectile_scene: PackedScene
 ## Delai entre deux lancers du joueur, en secondes.
-@export var throw_cooldown: float = 15.0
+@export var throw_cooldown: float = 5.0
 ## Point de depart d'un lancer par rapport a la camera : a droite, un peu bas, devant.
 @export var throw_offset: Vector3 = Vector3(0.25, -0.2, -0.5)
 
@@ -60,6 +60,8 @@ enum View { OVERVIEW, PLAY }
 @export var apron_radius: float = 5.6
 ## Le spectateur commence l'expose a cette distance derriere son pupitre, en metres.
 @export var stand_back: float = 0.55
+## Vote : rayon du cercle des joueurs sur scene (metres), selon leur nombre.
+@export var vote_circle_radius: Vector2 = Vector2(1.3, 2.4)
 ## Distance a son pupitre en dessous de laquelle on peut buzzer, en metres.
 @export var buzz_distance: float = 1.4
 ## Portee (m) du viseur pour toucher son buzzer.
@@ -143,6 +145,13 @@ var _base_walk_speed := 0.0
 ## Le logo LARP IT, objet lourd qu'on peut prendre (seul meuble mobile de la salle : index 0).
 var _logo: MovableProp
 var _holding_logo := false
+## Renverse par un objet : on ne retombe pas avant KO_COOLDOWN s apres s'etre releve.
+const KO_COOLDOWN := 3.0
+## Duree du retour de la vue aux yeux apres un renversement.
+const KO_RECOVER_TIME := 0.4
+## Avatar -> heure (ms) jusqu'a laquelle il ne peut plus etre renverse.
+var _ko_immune_until: Dictionary = {}
+var _ko_recover := 0.0
 ## Buzzer entoure (vise et a portee), pour retirer le contour quand on ne le vise plus.
 var _outlined_buzzer: MeshInstance3D
 var _logo_basis := Basis.IDENTITY
@@ -216,6 +225,8 @@ var _roaming: Dictionary = {}
 @onready var _leave_button: Button = %LeaveButton
 @onready var _phone: Phone = %Phone
 @onready var _overlay_crosshair: Control = %StreamOverlay.get_node("Crosshair")
+## Revenu en pleine manche (Game.is_spectating) : "Back next round" jusqu'a la suivante.
+@onready var _wait_card: Control = %WaitCard
 
 @onready var _screen_mesh: MeshInstance3D = _stage.get_node_or_null("BigScreen/ScreenMesh")
 @onready var _speaker_avatar: Avatar = _stage.get_node_or_null("SpeakerAvatar")
@@ -319,10 +330,13 @@ func _apply_phase(phase: Game.Phase) -> void:
 	for avatar: Avatar in _home:
 		_send_home(avatar)
 	_phone.set_raised(false, false)
-	_phone.visible = phase == Game.Phase.TALK
+	# Revenu en pleine manche : il regarde (vue d'ensemble), sans telephone, buzzer ni vote.
+	var watching := Game.is_spectating()
+	_wait_card.visible = watching
+	_phone.visible = phase == Game.Phase.TALK and not watching
 	_intro_card.visible = phase == Game.Phase.TALK_INTRO
-	_hud.visible = phase == Game.Phase.TALK
-	_vote_ui.visible = phase == Game.Phase.VOTE
+	_hud.visible = phase == Game.Phase.TALK and not watching
+	_vote_ui.visible = phase == Game.Phase.VOTE and not watching
 	_results_ui.visible = phase == Game.Phase.RESULTS
 	_final_ui.visible = phase == Game.Phase.FINAL
 	_judge_box.visible = false
@@ -355,7 +369,16 @@ func _apply_phase(phase: Game.Phase) -> void:
 			else:
 				_wheel.show_at(Game.round_event)
 		Game.Phase.TALK:
-			_enter_play()
+			if watching:
+				_show_overview()
+			else:
+				_enter_play()
+		Game.Phase.VOTE:
+			_form_vote_circle()
+			_view = View.OVERVIEW
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			var vote_camera := _stage.get_node_or_null("VoteCamera") as Node3D
+			_move_camera(vote_camera.global_transform if vote_camera != null else _overview_transform(), camera_move_time)
 		_:
 			_show_overview()
 	_refresh_avatars()
@@ -494,6 +517,7 @@ func _setup_crowd() -> void:
 	_crowd = ChatterCrowd.new()
 	_stage.add_child(_crowd)
 	await _crowd.setup(_row_seats())
+	_fx.crowd = _crowd
 	if not is_inside_tree():
 		return
 	_seat_extras()
@@ -643,6 +667,23 @@ func _avatar_of(id: int) -> Avatar:
 	if id == Game.speaker_id and _speaker_avatar != null and _speaker_avatar.visible:
 		return _speaker_avatar
 	return _seat_avatar(Net.player_slot(id))
+
+
+## Vote : tout le monde debout en cercle sur scene, face au centre, pour debattre de qui
+## etait le larpeur (retour du test du 2026-12-06). Personne pile devant la camera.
+func _form_vote_circle() -> void:
+	var spot := _stage.get_node_or_null("SpeakerSpot") as Node3D
+	var ids := Net.player_ids()
+	if spot == null or ids.is_empty():
+		return
+	var radius := clampf(0.9 + 0.22 * ids.size(), vote_circle_radius.x, vote_circle_radius.y)
+	for i in ids.size():
+		var avatar := _seat_avatar(Net.player_slot(ids[i]))
+		if avatar == null:
+			continue
+		var angle := TAU * (i + 0.5) / ids.size()
+		var offset := Vector3(sin(angle), 0.0, -cos(angle)) * radius
+		_place(avatar, spot.global_position + offset, atan2(offset.x, offset.z), 0.0, 0.0)
 
 
 ## Remet un avatar a sa place dans la scene : assis sur son siege, ou debout sur le rond
@@ -930,7 +971,10 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if Game.phase != Game.Phase.TALK:
+	if Game.phase != Game.Phase.TALK or Game.is_spectating():
+		return
+	# Pendant la saisie du chat, un clic ne lance rien.
+	if TextChat.typing and event is InputEventMouseButton:
 		return
 	if event.is_action_pressed(&"radial_menu") and not Game.is_local_speaker():
 		_fx.radial.open(_radial_entries(), _item)
@@ -963,14 +1007,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			_phone.scroll_notes(-1)
 			return
-	# Clic gauche (grab) : le logo passe avant tout (le prendre en le visant, le lacher en le
-	# portant), puis le buzzer. Le meme clic dessine pour l'orateur : il ne dessine pas en
+	# Clic gauche (grab) : le logo passe avant tout (on le prend en le visant et il reste en
+	# main tant que le bouton est enfonce, retour du test du 2026-12-06 : il collait a la
+	# main), puis le buzzer. Le meme clic dessine pour l'orateur : il ne dessine pas en
 	# visant ou en portant le logo.
-	if event.is_action_pressed(&"grab") and (_holding_logo or _aiming_logo()):
-		if _holding_logo:
-			_drop_logo(_walker.velocity)
-		else:
-			_grab_logo()
+	if event.is_action_pressed(&"grab") and not _holding_logo and _aiming_logo():
+		_grab_logo()
+		return
+	if _holding_logo and event.is_action_released(&"grab"):
+		_drop_logo(_walker.velocity)
 		return
 	# Clic droit (throw) : le logo porte part, sinon l'objet choisi du public (plus bas).
 	if _holding_logo and event.is_action_pressed(&"throw"):
@@ -1028,17 +1073,30 @@ func _process(delta: float) -> void:
 	# Souris liberee (Echap, retour sur la fenetre) : des qu'on veut bouger, on la reprend,
 	# pour que diriger son personnage aille toujours avec le regard a la souris.
 	var mouse_free := Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
-	if mouse_free and _walker.wants_to_move() and DisplayServer.window_is_focused():
+	# Chat textuel ouvert (TextChat) : les lettres tapees ne font ni marcher ni sauter.
+	var typing := TextChat.typing
+	if mouse_free and not typing and _walker.wants_to_move() and DisplayServer.window_is_focused():
 		Input.mouse_mode = _grab_mode()
 	var in_control := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or _grab_mode() != Input.MOUSE_MODE_CAPTURED
-	_walker.controls_enabled = in_control and not TalkEvents.active(TalkEvents.GLUED)
+	var me := _avatar_of(Net.local_id())
+	var knocked_out := me != null and me.is_ragdoll()
+	_walker.controls_enabled = in_control and not typing and not TalkEvents.active(TalkEvents.GLUED) and not knocked_out
 	# Glued Seats : on reste assis.
-	if _seated and in_control and _walker.wants_to_move() and not TalkEvents.active(TalkEvents.GLUED):
+	if _seated and in_control and not typing and _walker.wants_to_move() and not TalkEvents.active(TalkEvents.GLUED):
 		_stand_up()
 	# L'avatar d'abord : la camera suit sa tete.
 	_update_local_avatar()
-	if _camera_tween == null or not _camera_tween.is_running():
-		_camera.global_transform = _seat_camera() if _seated else _walking_camera()
+	if knocked_out:
+		# Renverse : la vue tombe avec la tete du pantin (retour du test du 2026-12-06).
+		_camera.global_transform = _camera.global_transform.interpolate_with(me.ragdoll_view(), 1.0 - exp(-14.0 * delta))
+		_ko_recover = KO_RECOVER_TIME
+	elif _camera_tween == null or not _camera_tween.is_running():
+		var view := _seat_camera() if _seated else _walking_camera()
+		# Releve : la vue rejoint les yeux en douceur au lieu de sauter d'un coup.
+		if _ko_recover > 0.0:
+			_ko_recover = maxf(_ko_recover - delta, 0.0)
+			view = _camera.global_transform.interpolate_with(view, 1.0 - exp(-12.0 * delta))
+		_camera.global_transform = view
 		# Drunk View, Earthquake, Upside Down.
 		_camera.global_basis *= TalkEvents.camera_tilt(Time.get_ticks_msec() / 1000.0, Game.is_local_speaker(), 1.0)
 	_update_remote_avatars(delta)
@@ -1159,7 +1217,8 @@ func _can_throw() -> bool:
 
 ## (bots) Lance un objet au hasard sur l'orateur, depuis la place du joueur local.
 func throw_at_speaker() -> void:
-	if Game.phase != Game.Phase.TALK or Game.is_local_speaker() or _speaker_avatar == null or not _speaker_avatar.visible:
+	if Game.phase != Game.Phase.TALK or Game.is_local_speaker() or _speaker_avatar == null or not _speaker_avatar.visible \
+			or Game.is_spectating():
 		return
 	if Time.get_ticks_msec() < _throw_ready_at:
 		return
@@ -1222,8 +1281,9 @@ func _on_projectile_landed(projectile: Projectile, avatar: Avatar, on_head: bool
 	# L'orateur touche : quelques figurants du public sautent de joie.
 	if avatar != null and avatar == _speaker_avatar and _crowd != null:
 		_crowd.cheer(extra_cheers)
-	# Qui est touche tombe un moment (chaque machine voit le meme objet le toucher).
-	if avatar != null and not avatar.is_ragdoll():
+	# Qui est touche tombe un moment (chaque machine voit le meme objet le toucher). Une fois
+	# releve, il ne retombe pas avant KO_COOLDOWN s (retour du test : on restait au sol).
+	if avatar != null and not avatar.is_ragdoll() and Time.get_ticks_msec() >= int(_ko_immune_until.get(avatar, 0)):
 		var knock := (avatar.global_position - projectile.global_position).normalized() * 4.0
 		avatar.set_ragdoll(true, knock)
 		# Renverse, on lache ce qu'on porte : il part dans le sens du coup.
@@ -1231,7 +1291,8 @@ func _on_projectile_landed(projectile: Projectile, avatar: Avatar, on_head: bool
 			_drop_logo(knock + Vector3.UP * 2.0)
 		get_tree().create_timer(TalkEvents.RAGDOLL_TIME).timeout.connect(func() -> void:
 			if is_instance_valid(avatar):
-				avatar.set_ragdoll(false))
+				avatar.set_ragdoll(false)
+				_ko_immune_until[avatar] = Time.get_ticks_msec() + int(KO_COOLDOWN * 1000.0))
 	var definition := projectile.definition
 	if avatar == null or definition.splat == null:
 		return
@@ -1524,7 +1585,7 @@ func _fill_judge() -> void:
 	_judge_title.text = tr("The audience is judging your challenge") if speaking \
 		else tr(prompt["ask"]) % Net.player_name(Game.speaker_id)
 	_judge_line.text = tr(TalkEvents.prompt_line(event, Game.round_index, Game.talk_index))
-	_judge_buttons.visible = not speaking
+	_judge_buttons.visible = not speaking and not Game.is_spectating()
 	_set_judge_status(0, Game.audience().size())
 
 
@@ -1555,7 +1616,8 @@ func _apply_round_event() -> void:
 	# Blind Artist : l'ecran disparait chez l'orateur seulement (il vise toujours sa surface).
 	if _screen_mesh != null:
 		_screen_mesh.visible = not (TalkEvents.active(TalkEvents.BLIND_ARTIST) and Game.is_local_speaker())
-	_sleep_shade.visible = TalkEvents.active(TalkEvents.SLEEPY)
+	# Orateur seulement (retour du test du 2026-12-06 : pas drole pour le public).
+	_sleep_shade.visible = TalkEvents.active(TalkEvents.SLEEPY) and Game.is_local_speaker()
 	_set_lighting(TalkEvents.active(TalkEvents.BLACKOUT), TalkEvents.active(TalkEvents.GRAYSCALE))
 
 
@@ -1618,6 +1680,8 @@ func _grab_logo() -> void:
 	var me := _avatar_of(Net.local_id())
 	if me != null and me.is_ragdoll():
 		return  # renverse : on ne ramasse rien
+	if _logo.freeze:
+		return  # un autre joueur le porte (il le suit) : a deux, chacun le voyait ailleurs
 	_holding_logo = true
 	_logo_basis = Basis(Vector3.UP, _walker.yaw).inverse() * _logo.global_basis.orthonormalized()
 	_logo.add_collision_exception_with(_walker)
@@ -1631,6 +1695,10 @@ func _grab_logo() -> void:
 ## la tete et reste au sol, devant les pieds, quand on la baisse.
 func _carry_logo() -> void:
 	if not _holding_logo:
+		return
+	# Bouton relache sans que l'evenement arrive (menu ouvert, fenetre quittee) : on lache.
+	if not Input.is_action_pressed(&"grab"):
+		_drop_logo(_walker.velocity)
 		return
 	var upright := Basis(Vector3.UP, _walker.yaw) * _logo_basis
 	# Base du logo a logo_hold_low sous les yeux en regardant droit devant : son centre est

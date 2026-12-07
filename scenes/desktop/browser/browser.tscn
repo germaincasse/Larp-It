@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://scenes/desktop/browser/page_message.tscn" id="11_message"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/search.svg" id="12_go"]
 [ext_resource type="Resource" path="res://data/web_filter.tres" id="13_filter"]
+[ext_resource type="PackedScene" path="res://scenes/desktop/browser/page_offline.tscn" id="14_offline"]
 
 [node name="Browser" type="VBoxContainer"]
 offset_right = 1290.0
@@ -131,6 +132,11 @@ visible = false
 layout_mode = 2
 
 [node name="PageMessage" parent="PageArea/Scroll/PageMargin" instance=ExtResource("11_message")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="PageOffline" parent="PageArea/Scroll/PageMargin" instance=ExtResource("14_offline")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2

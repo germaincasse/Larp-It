@@ -13,6 +13,9 @@ extends Resource
 @export var player_topics: bool = true
 ## Masque les gros mots dans ce qu'ecrivent les joueurs (noms, sujets, notes, chat), voir Profanity.
 @export var profanity_filter: bool = true
+## Pendant les exposes, le telephone montre les notes du joueur. Decoche par l'hote : les
+## orateurs parlent sans notes (le telephone garde l'heure et les defis de la roue).
+@export var phone_notes: bool = true
 
 @export_group("Durees (secondes)")
 ## Temps pour ecrire son sujet (mode player_topics).
@@ -21,14 +24,15 @@ extends Resource
 @export var intro_time: float = 7.5
 ## Phase de recherche sur les PC.
 @export var research_time: float = 180.0
-## Temps laisse au larpeur a la fin de la recherche (avec Wikipedia).
-@export var larper_window: float = 30.0
+## Temps laisse au larpeur sur son PC pendant la recherche, avec tout internet. 0 (par defaut,
+## retour du test du 2026-12-06) : il ne recupere jamais son PC et improvise sur scene.
+@export var larper_window: float = 0.0
 ## Annonce de l'orateur suivant (et roue des evenements, TalkEvents).
 @export var talk_intro_time: float = 7.0
 ## Duree d'un expose.
 @export var talk_time: float = 90.0
 ## Temps pour voter.
-@export var vote_time: float = 60.0
+@export var vote_time: float = 120.0
 ## Defis de la roue (TalkEvents.PROMPTS) : temps du public pour juger si l'orateur l'a tenu
 ## (fini plus tot quand tout le monde a vote), et points donnes une fois selon la majorite
 ## (+ si plus de oui, - si plus de non, rien en cas d egalite).
@@ -38,9 +42,10 @@ extends Resource
 @export var results_time: float = 40.0
 
 @export_group("Bareme")
-## Points donnes a un expose classe 1er, 2e, 3e par un votant. La derniere place n'est pas
+## Points donnes a un expose classe 1er, 2e, 3e... par un votant (une place par autre expose,
+## moins celui de l'accuse : 6 places a 8 joueurs). La derniere valeur n'est pas
 ## un bouton du vote : c'est celle du joueur que le votant designe comme larpeur.
-@export var rank_points: Array[int] = [300, 200, 100]
+@export var rank_points: Array[int] = [300, 200, 150, 100, 75, 50, 25]
 ## Buzzers : l'orateur gagne ces points par seconde d'expose, pour chaque spectateur qui
 ## n'a pas encore buzze (en plus du vote).
 @export var buzz_points_per_second: float = 1.0

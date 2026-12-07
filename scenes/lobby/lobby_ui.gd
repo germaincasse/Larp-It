@@ -26,18 +26,13 @@ const FLAG_PATH := "res://assets/icons/flags/%s.svg"
 ## Meme ordre que Game.TestRole : hasard, larpeur, normal.
 @onready var _role_buttons: Array[Button] = [%RoleRandom as Button, %RoleLarper as Button, %RoleNormal as Button]
 
-## Bouton "Je suis pret" des invites, copie du bouton Lancer (meme allure, meme place).
-var _ready_button: Button
+## Bouton "Pret" des invites, a la place du bouton Lancer : vert avec sa coche une fois enfonce.
+@onready var _ready_button: Button = %ReadyButton
+
 var _last_count_second := -1
 
 
 func _ready() -> void:
-	_ready_button = _start.duplicate() as Button
-	_ready_button.unique_name_in_owner = false
-	_ready_button.icon = null
-	_ready_button.toggle_mode = true
-	_ready_button.text = "I'm ready"
-	_start.add_sibling(_ready_button)
 	_ready_button.toggled.connect(func(on: bool) -> void:
 		Sfx.play("ui_click")
 		Net.send_ready(on))
@@ -82,10 +77,10 @@ func _refresh() -> void:
 				tags.append(tr("host"))
 			if ids[i] == Net.local_id():
 				tags.append(tr("you"))
-			if ids[i] != 1 and Net.is_ready(ids[i]):
-				tags.append(tr("ready"))
 			row.set_player(ids[i], "(%s)" % ", ".join(tags) if not tags.is_empty() else "")
 			row.set_moderation(Net.is_host() and ids[i] != 1)
+			# l'hote lance la partie : il n'a pas a se dire pret
+			row.set_ready(ids[i] != 1 and Net.is_ready(ids[i]))
 		else:
 			row.visible = false
 

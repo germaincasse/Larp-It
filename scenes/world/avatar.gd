@@ -34,7 +34,7 @@ const ANIM_WALK: StringName = &"Walk"
 const ANIM_JOG: StringName = &"Jog_Fwd"
 const ANIM_SIT: StringName = &"Sitting_Idle"
 const ANIM_BLEND: float = 0.25
-## Allure (0..1) a partir de laquelle il marche, puis trottine (Walker va a 4.2 m/s).
+## Allure (0..1) a partir de laquelle il marche, puis trottine (Walker va a 5 m/s).
 const WALK_FROM: float = 0.05
 const JOG_FROM: float = 0.6
 const PITCH_MAX: float = 1.1
@@ -583,6 +583,12 @@ func set_ragdoll(on: bool, push: Vector3 = Vector3.ZERO) -> void:
 
 func is_ragdoll() -> bool:
 	return _ragdoll_on
+
+
+## Pantin : les yeux dans la tete qui tombe (position et orientation de la boule emoji). La
+## camera du joueur renverse la suit, il voit sa chute a la premiere personne.
+func ragdoll_view() -> Transform3D:
+	return Transform3D(_head.global_basis.orthonormalized(), _head.global_transform * _eye_local)
 
 
 func _build_ragdoll() -> void:

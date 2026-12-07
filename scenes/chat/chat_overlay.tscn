@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/chat/chat_overlay.gd" id="1_script"]
+[ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://scenes/talk/chat_message.tscn" id="3_message"]
+[ext_resource type="PackedScene" path="res://scenes/chat/chat_input.tscn" id="4_input"]
+[ext_resource type="PackedScene" path="res://scenes/chat/mic_off_badge.tscn" id="5_mic_off"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/message-square.svg" id="6_chat"]
+
+[node name="ChatOverlay" type="CanvasLayer"]
+layer = 5
+script = ExtResource("1_script")
+message_scene = ExtResource("3_message")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="Column" type="VBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -580.0
+offset_right = 276.0
+offset_bottom = -30.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="ChatPanel" type="PanelContainer" parent="Root/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="VBox" type="VBoxContainer" parent="Root/Column/ChatPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="MessagesClip" type="Control" parent="Root/Column/ChatPanel/VBox"]
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="ChatMessages" type="VBoxContainer" parent="Root/Column/ChatPanel/VBox/MessagesClip"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Example" parent="Root/Column/ChatPanel/VBox/MessagesClip/ChatMessages" instance=ExtResource("3_message")]
+layout_mode = 2
+
+[node name="ChatInput" parent="Root/Column/ChatPanel/VBox" instance=ExtResource("4_input")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ChatHint" type="PanelContainer" parent="Root/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="Root/Column/ChatHint"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Key" type="PanelContainer" parent="Root/Column/ChatHint/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKey"
+
+[node name="ChatHintKey" type="Label" parent="Root/Column/ChatHint/HBox/Key"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HudKeyLabel"
+text = "T"
+
+[node name="Icon" type="TextureRect" parent="Root/Column/ChatHint/HBox"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("6_chat")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Word" type="Label" parent="Root/Column/ChatHint/HBox"]
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+text = "Chat"
+
+[node name="MicOff" parent="Root/Column" instance=ExtResource("5_mic_off")]
+layout_mode = 2
+size_flags_horizontal = 0

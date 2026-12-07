@@ -58,7 +58,44 @@ theme_type_variation = &"SegmentButton"
 toggle_mode = true
 text = "2nd"
 
+[node name="Rank3" type="Button" parent="HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SegmentButton"
+toggle_mode = true
+text = "3rd"
+
+[node name="Rank4" type="Button" parent="HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SegmentButton"
+toggle_mode = true
+text = "4th"
+
+[node name="Rank5" type="Button" parent="HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SegmentButton"
+toggle_mode = true
+text = "5th"
+
+[node name="Rank6" type="Button" parent="HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SegmentButton"
+toggle_mode = true
+text = "6th"
+
 [node name="Gap" type="Control" parent="HBox"]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(24, 0)
 layout_mode = 2
 

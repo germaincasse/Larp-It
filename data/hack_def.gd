@@ -24,3 +24,6 @@ enum Kind {
 @export_range(1.0, 180.0) var cooldown: float = 20.0
 ## Icone de la console (optionnelle).
 @export var icon: Texture2D
+## Lancable seulement sur un joueur debout, loin de son PC (Game._req_hack le verifie cote
+## hote, la console grise le bouton) : se lever doit avoir un prix.
+@export var requires_standing: bool = false

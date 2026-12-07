@@ -114,7 +114,7 @@ const DEFS: Array[Dictionary] = [
 	{"id": GRAYSCALE, "name": "Grayscale", "text": "The room loses its colors", "color": Color("#7f7f7f")},
 	{"id": BLACKOUT, "name": "Blackout", "text": "Lights out, except on the speaker", "color": Color("#1b1b2f")},
 	{"id": DISCO, "name": "Disco", "text": "The stage lights cycle through colors", "color": Color("#f368e0")},
-	{"id": SLEEPY, "name": "Sleepy Eyes", "text": "Everyone's screen blinks shut now and then", "color": Color("#6c5ce7")},
+	{"id": SLEEPY, "name": "Sleepy Eyes", "text": "The speaker's screen blinks shut now and then", "color": Color("#6c5ce7")},
 	{"id": FAT_MARKERS, "name": "Fat Markers", "text": "Markers are 4 times thicker", "color": Color("#e17055")},
 	{"id": FINE_PRINT, "name": "Fine Print", "text": "Markers are very thin", "color": Color("#636e72")},
 	{"id": MONOCHROME, "name": "Monochrome", "text": "Only one marker color", "color": Color("#2d3436")},

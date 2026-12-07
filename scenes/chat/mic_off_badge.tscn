@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/chat/mic_off_badge.gd" id="1_script"]
+[ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/mic-off.svg" id="3_mic_off"]
+
+[node name="MicOffBadge" type="PanelContainer"]
+offset_right = 190.0
+offset_bottom = 58.0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+theme_type_variation = &"HudPill"
+script = ExtResource("1_script")
+
+[node name="HBox" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Key" type="PanelContainer" parent="HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKey"
+
+[node name="Label" type="Label" parent="HBox/Key"]
+layout_mode = 2
+theme_type_variation = &"HudKeyLabel"
+text = "M"
+
+[node name="Icon" type="TextureRect" parent="HBox"]
+self_modulate = Color(1, 0.36, 0.34, 1)
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_mic_off")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Word" type="Label" parent="HBox"]
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+theme_override_colors/font_color = Color(1, 0.36, 0.34, 1)
+text = "Muted"

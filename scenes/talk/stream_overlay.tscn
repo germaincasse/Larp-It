@@ -13,6 +13,9 @@
 [ext_resource type="Texture2D" path="res://assets/icons/throw/paper_ball.svg" id="18_paper"]
 [ext_resource type="Texture2D" path="res://assets/icons/throw/banana.svg" id="19_banana"]
 [ext_resource type="Script" path="res://scenes/talk/cooldown_ring.gd" id="20_cooldown"]
+[ext_resource type="PackedScene" path="res://scenes/chat/chat_input.tscn" id="21_chat_input"]
+[ext_resource type="PackedScene" path="res://scenes/chat/mic_off_badge.tscn" id="22_mic_off"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/mic-off.svg" id="23_mic_off_icon"]
 
 [sub_resource type="Gradient" id="grad_shade"]
 colors = PackedColorArray(0, 0, 0, 0.55, 0, 0, 0, 0)
@@ -193,6 +196,18 @@ layout_mode = 2
 theme_type_variation = &"HudLabel"
 text = "Now Speaking :"
 
+[node name="SpeakerMuted" type="TextureRect" parent="Speaker/Line"]
+unique_name_in_owner = true
+visible = false
+self_modulate = Color(1, 0.36, 0.34, 1)
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("23_mic_off_icon")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="SpeakerName" type="Label" parent="Speaker/Line"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -261,6 +276,10 @@ grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 10
+
+[node name="ChatInput" parent="Chat/VBox" instance=ExtResource("21_chat_input")]
+unique_name_in_owner = true
+layout_mode = 2
 
 [node name="Crosshair" type="Panel" parent="."]
 layout_mode = 1
@@ -480,3 +499,49 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("20_cooldown")
+
+[node name="Chat" type="PanelContainer" parent="Actions"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="Actions/Chat"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Key" type="PanelContainer" parent="Actions/Chat/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKey"
+
+[node name="Label" type="Label" parent="Actions/Chat/HBox/Key"]
+layout_mode = 2
+theme_type_variation = &"HudKeyLabel"
+text = "T"
+
+[node name="Icon" type="TextureRect" parent="Actions/Chat/HBox"]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("7_chat")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Action" type="Label" parent="Actions/Chat/HBox"]
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+text = "Chat"
+
+[node name="MicOff" parent="." instance=ExtResource("22_mic_off")]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -226.0
+offset_top = 104.0
+offset_right = -36.0
+offset_bottom = 162.0
+grow_horizontal = 0

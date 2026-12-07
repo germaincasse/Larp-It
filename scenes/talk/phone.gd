@@ -43,8 +43,10 @@ func _refresh_key() -> void:
 
 ## Relit les notes du joueur et met l'horloge a l'heure.
 func refresh() -> void:
-	if TalkEvents.active(TalkEvents.CLOSED_BOOK):
-		_notes.text = tr("Notes are hidden")  # Closed Book (roue des evenements)
+	# Closed Book (roue des evenements), ou l'hote a decoche les notes sur le telephone
+	# (rules.phone_notes) : l'heure et les defis de la roue restent.
+	if TalkEvents.active(TalkEvents.CLOSED_BOOK) or not Game.shows_phone_notes():
+		_notes.text = tr("Notes are hidden")
 	else:
 		var notes := TalkEvents.notes_text(Game.clean_text(Game.notes), Game.round_index * 31 + Game.talk_index)
 		_notes.text = notes if not notes.strip_edges().is_empty() else tr("(no notes)")

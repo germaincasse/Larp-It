@@ -21,9 +21,11 @@ func _ready() -> void:
 
 
 ## `subject` : { "name": String, "wiki": String }. Renvoie un JPEG, ou un tableau vide.
-func fetch(subject: Dictionary) -> PackedByteArray:
+## `theme` : theme de la manche, place en tete de la recherche d'images ("" : le sujet seul).
+func fetch(subject: Dictionary, theme: String = "") -> PackedByteArray:
 	var subject_name := str(subject.get("name", ""))
-	var candidates := await _search_image_urls(subject_name)
+	var query := subject_name if theme.strip_edges().is_empty() else "%s %s" % [theme.strip_edges(), subject_name]
+	var candidates := await _search_image_urls(query)
 	candidates.resize(mini(candidates.size(), SEARCH_ATTEMPTS))
 	var wiki_url := await _wikipedia_image_url(str(subject.get("wiki", subject_name)))
 	if not wiki_url.is_empty():

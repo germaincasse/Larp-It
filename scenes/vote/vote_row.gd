@@ -1,7 +1,7 @@
 class_name VoteRow
 extends PanelContainer
-## Une ligne du vote : un expose, ses boutons de classement (1er, 2e) et le bouton
-## d'accusation, qui vaut la 3e place. Un seul de ces boutons est enfonce a la fois.
+## Une ligne du vote : un expose, ses boutons de classement (1er a 6e, selon le nombre de
+## joueurs) et le bouton d'accusation, qui vaut la derniere place. Un seul bouton enfonce a la fois.
 
 signal rank_pressed(player_id: int, rank: int)
 signal suspect_pressed(player_id: int)
@@ -11,7 +11,8 @@ var player_id := 0
 @onready var _swatch: ColorRect = %Swatch
 @onready var _name: Label = %Name
 @onready var _subject: Label = %Subject
-@onready var _rank_buttons: Array[Button] = [%Rank1 as Button, %Rank2 as Button]
+@onready var _rank_buttons: Array[Button] = [%Rank1 as Button, %Rank2 as Button, %Rank3 as Button,
+		%Rank4 as Button, %Rank5 as Button, %Rank6 as Button]
 @onready var _suspect: Button = %Suspect
 
 
@@ -21,7 +22,7 @@ func _ready() -> void:
 	_suspect.pressed.connect(func() -> void: suspect_pressed.emit(player_id))
 
 
-## `picks` : nombre de places de classement (0 a 2), les boutons en trop sont caches.
+## `picks` : nombre de places de classement (0 a 6), les boutons en trop sont caches.
 func setup(id: int, subject: String, picks: int) -> void:
 	player_id = id
 	_swatch.color = Net.player_color(id)
@@ -39,6 +40,12 @@ func show_choice(rank: int, is_suspect: bool) -> void:
 	for i in _rank_buttons.size():
 		_rank_buttons[i].set_pressed_no_signal(i == rank)
 	_suspect.set_pressed_no_signal(is_suspect)
+
+
+## Le bouton d'accusation (cache pour le larpeur, qui ne designe personne).
+func set_suspect_visible(on: bool) -> void:
+	_suspect.visible = on
+	%Gap.visible = on
 
 
 func set_locked(locked: bool) -> void:

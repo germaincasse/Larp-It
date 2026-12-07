@@ -1,6 +1,7 @@
 extends Control
-## Ecran de vote. Chaque joueur attribue trois places aux autres exposes (pas le sien) :
-## 1er, 2e, et le larpeur, qui compte comme le 3e. Un expose n'a qu'une place.
+## Ecran de vote. Chaque joueur classe les autres exposes (pas le sien) : 1er, 2e, 3e...,
+## et designe le larpeur, qui compte comme la derniere place (Game.vote_picks places selon le
+## nombre de joueurs). Le larpeur ne designe personne. Un expose n'a qu'une place.
 ##
 ## Les places forment une file : cliquer une place deja prise ne fait perdre son choix a
 ## personne, ceux qui etaient la se decalent d'un cran (voir _assign). Le vote part quand
@@ -10,6 +11,8 @@ extends Control
 ## 0 = place libre, sinon l'id du joueur.
 var _slots: Array[int] = []
 var _sent := false
+## Le larpeur ne designe personne (retour du test du 2026-12-06) : il n'a que des places.
+var _has_suspect := true
 ## Mode Twitch : le chat designe le larpeur en tapant le numero d'un joueur (1, 2...), le
 ## dernier numero d'un spectateur compte. Compte par cette machine, pour l'affichage
 ## seulement : n'entre pas dans les points. "chaine/pseudo" -> index dans Game.talks.
@@ -55,15 +58,17 @@ func _on_phase_changed(phase: Game.Phase) -> void:
 	_sent = false
 	_progress.text = ""
 	var others: Array = Game.talks.filter(func(talk: Dictionary) -> bool: return int(talk["id"]) != Net.local_id())
-	# Game.vote_picks places de classement, plus celle du larpeur.
+	# Game.vote_picks places de classement, plus celle du larpeur (sauf pour le larpeur).
+	_has_suspect = not Game.is_larper
 	_slots.clear()
-	_slots.resize(Game.vote_picks + 1)
+	_slots.resize(Game.vote_picks + (1 if _has_suspect else 0))
 	_slots.fill(0)
 	var rows := _rows.get_children()
 	for i in rows.size():
 		var row := rows[i] as VoteRow
 		if i < others.size():
 			row.setup(int(others[i]["id"]), str(others[i]["subject"]), Game.vote_picks)
+			row.set_suspect_visible(_has_suspect)
 		else:
 			row.visible = false
 	_refresh()
@@ -127,9 +132,9 @@ func _on_suspect_pressed(player_id: int) -> void:
 	_refresh()
 
 
-## La place du larpeur est la derniere de la file.
+## La place du larpeur est la derniere de la file (hors file pour le larpeur lui-meme).
 func _suspect_slot() -> int:
-	return _slots.size() - 1
+	return _slots.size() - 1 if _has_suspect else _slots.size()
 
 
 ## Donne la place `slot` a ce joueur. Celui qui l'occupait n'est pas efface : il se
@@ -166,7 +171,8 @@ func _refresh() -> void:
 		row.set_locked(_sent)
 	# Complet : le larpeur est designe, et toutes les places possibles sont donnees.
 	var filled := _slots.filter(func(id: int) -> bool: return id != 0).size()
-	var complete := not _slots.is_empty() and _slots[_suspect_slot()] != 0 and filled >= mini(_slots.size(), shown)
+	var suspect_named := not _has_suspect or (not _slots.is_empty() and _slots[_suspect_slot()] != 0)
+	var complete := not _slots.is_empty() and suspect_named and filled >= mini(_slots.size(), shown)
 	_submit.disabled = _sent or not complete
 	_submit.text = "Sent" if _sent else "Submit"
 
@@ -179,6 +185,6 @@ func _send() -> void:
 	for slot in _suspect_slot():
 		if _slots[slot] != 0:
 			ranking.append(_slots[slot])
-	Game.submit_vote(ranking, _slots[_suspect_slot()] if not _slots.is_empty() else 0)
+	Game.submit_vote(ranking, _slots[_suspect_slot()] if _has_suspect and not _slots.is_empty() else 0)
 	Sfx.play("vote_cast")
 	_refresh()

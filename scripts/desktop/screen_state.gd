@@ -11,7 +11,8 @@ extends RefCounted
 ##     la navigation ou quand les notes changent, MAX_PAGE_BYTES au plus.
 ## Tout ce qui arrive du reseau repasse par read_layout ou clean_page : rien n'est cru tel quel.
 
-enum PageKind { HOME, RESULTS, ARTICLE, MESSAGE, LOADING }
+## OFFLINE : page "pas de connexion" du hack Unplugged (rien d'autre ne voyage avec elle).
+enum PageKind { HOME, RESULTS, ARTICLE, MESSAGE, LOADING, OFFLINE }
 ## Type d'un bloc de texte d'article (les images ne voyagent pas).
 enum BlockKind { HEADING, TEXT, LIST_ITEM }
 
@@ -52,7 +53,7 @@ const _BLOCK_KINDS := {"h": BlockKind.HEADING, "p": BlockKind.TEXT, "li": BlockK
 const _BLOCK_TYPES := ["h", "p", "li"]
 const _PAGE_KINDS := {
 	"home": PageKind.HOME, "results": PageKind.RESULTS, "article": PageKind.ARTICLE,
-	"message": PageKind.MESSAGE, "loading": PageKind.LOADING,
+	"message": PageKind.MESSAGE, "loading": PageKind.LOADING, "offline": PageKind.OFFLINE,
 }
 
 static var _tag_regex: RegEx
@@ -117,7 +118,7 @@ static func read_layout(data: Variant) -> Dictionary:
 
 ## Contenu de l'ecran, raccourci pour tenir dans MAX_PAGE_BYTES.
 ## `view` : ce que montre le navigateur (Browser.get_screen_view) : "kind" ("home",
-## "results", "article", "message", "loading"), "address", "query" et les champs de la page.
+## "results", "article", "message", "loading", "offline"), "address", "query" et les champs de la page.
 static func make_page(page_id: int, view: Dictionary, notes: String, theme: String, subject: String) -> Dictionary:
 	# Texte japonais ou coreen : trois octets par caractere. On raccourcit jusqu'a ce que ca tienne.
 	var share := 1.0

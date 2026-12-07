@@ -14,6 +14,8 @@ var camera: Camera3D
 ## Noeud ou poser les objets en vol.
 var world: Node3D
 var projectile_scene: PackedScene
+## Public de la salle (stage_phase), renverse par les objets lances ; null ailleurs.
+var crowd: ChatterCrowd
 ## Point de depart d'un lancer par rapport a la camera.
 var throw_offset := Vector3(0.25, -0.2, -0.5)
 ## Ce que la scene passe a update() pour un objet du catalogue des exposes (tomate...).
@@ -110,6 +112,7 @@ func spawn_projectile(thrower: int, definition: ThrowableDef, origin: Vector3, v
 	projectile.landed.connect(func(p: Projectile, avatar: Avatar, on_head: bool) -> void:
 		projectile_landed.emit(p, avatar, on_head))
 	projectile.tree_exited.connect(func() -> void: _projectiles.erase(projectile))
+	projectile.crowd = crowd
 	projectile.launch(definition, origin, velocity, thrower, targets)
 
 

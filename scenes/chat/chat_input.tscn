@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/chat/chat_input.gd" id="1_script"]
+
+[node name="ChatInput" type="LineEdit"]
+custom_minimum_size = Vector2(0, 48)
+offset_right = 300.0
+offset_bottom = 48.0
+theme_override_font_sizes/font_size = 21
+placeholder_text = "Message"
+max_length = 120
+context_menu_enabled = false
+caret_blink = true
+script = ExtResource("1_script")

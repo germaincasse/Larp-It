@@ -63,6 +63,13 @@ var _kick_at: Dictionary = {}
 var _verifying: Dictionary = {}  ## (hote) pairs dont on verifie le compte Steam (_register)
 var _banned_steam: Dictionary = {}  ## (hote) compte Steam banni -> son nom au moment du ban
 var _banned_addresses: Dictionary = {}  ## (hote) adresses IP bannies en partie locale (ENet)
+## (hote) joueurs partis en pleine partie (connexion perdue, pas renvoyes par l'hote) : cle de
+## _return_key -> { "id" (ancien id de pair), "color_index", "slot" }. Eux seuls peuvent revenir
+## dans la partie en cours (retour de test : un joueur deconnecte ne pouvait plus revenir).
+var _departed: Dictionary = {}
+## (partie rapide) on retente le salon d'une partie perdue en route : s'il n'existe plus, on
+## cherche un salon comme d'habitude (_on_steam_lobby_failed).
+var _retrying_lost_lobby := false
 
 ## Caracteres invisibles ou qui retournent le texte (U+202E...) : un nom pourrait imiter un autre.
 const _NAME_JUNK := "[\\p{Cc}\\x{200B}-\\x{200F}\\x{202A}-\\x{202E}\\x{2060}-\\x{2069}\\x{FEFF}]"
@@ -217,6 +224,7 @@ func join_enet(address: String, port: int = DEFAULT_PORT) -> Error:
 
 func host_steam() -> void:
 	leave()
+	SteamService.lost_lobby_id = 0
 	transport = Transport.STEAM
 	connecting = true
 	_connect_time_left = CONNECT_TIMEOUT
@@ -230,11 +238,20 @@ func find_match() -> void:
 	transport = Transport.STEAM
 	connecting = true
 	_connect_time_left = CONNECT_TIMEOUT
-	SteamService.find_public_lobby(Profile.lobby_filter)
+	# Connexion perdue en pleine partie : on retente d'abord ce salon-la. Il est cache de la
+	# liste pendant la partie (SteamService.set_lobby_playing), mais reste ouvert a qui y revient.
+	var lost := SteamService.lost_lobby_id
+	SteamService.lost_lobby_id = 0
+	_retrying_lost_lobby = lost != 0
+	if lost != 0:
+		SteamService.join_lobby(lost)
+	else:
+		SteamService.find_public_lobby(Profile.lobby_filter)
 
 
 func join_steam(lobby_id: int) -> void:
 	leave()
+	SteamService.lost_lobby_id = 0
 	transport = Transport.STEAM
 	connecting = true
 	_connect_time_left = CONNECT_TIMEOUT
@@ -265,6 +282,15 @@ func _start_connecting(peer: MultiplayerPeer) -> void:
 
 func _end_session(reason: String) -> void:
 	var was_active := transport != Transport.NONE
+	if was_active:
+		# Trace dans le journal (user://logs) : un joueur sorti de la partie dit pourquoi.
+		print("[net] fin de session (phase %s) : %s" % [Game.Phase.keys()[Game.phase], reason if not reason.is_empty() else "depart volontaire"])
+	# Invite coupe de l'hote en pleine partie (sa connexion, ou l'hote parti : on ne sait pas
+	# lequel) : la partie rapide retentera ce salon (find_match).
+	_retrying_lost_lobby = false
+	if transport == Transport.STEAM and not connecting and not multiplayer.is_server() \
+			and Game.phase != Game.Phase.LOBBY and reason == "The host left the game":
+		SteamService.lost_lobby_id = SteamService.lobby_id
 	if transport == Transport.STEAM:
 		SteamService.leave_lobby()
 	transport = Transport.NONE
@@ -273,6 +299,7 @@ func _end_session(reason: String) -> void:
 	lobby_lang = ""
 	_kick_at.clear()
 	_verifying.clear()
+	_departed.clear()
 	_banned_addresses.clear()  # bans locaux : le temps de la session
 	if multiplayer.multiplayer_peer != null:
 		multiplayer.multiplayer_peer.close()
@@ -296,6 +323,7 @@ func _on_steam_lobby_created(_lobby_id: int) -> void:
 func _on_steam_lobby_joined(_lobby_id: int, owner_steam_id: int) -> void:
 	if transport != Transport.STEAM:
 		return
+	_retrying_lost_lobby = false
 	var peer := SteamService.create_client_peer(owner_steam_id)
 	if peer == null:
 		_end_session("Cannot reach the host")
@@ -316,6 +344,10 @@ func _on_steam_lobby_search_done(found_lobby_id: int) -> void:
 
 
 func _on_steam_lobby_failed(reason: String) -> void:
+	if transport == Transport.STEAM and connecting and _retrying_lost_lobby:
+		_retrying_lost_lobby = false  # le salon perdu n'existe plus : partie rapide normale
+		SteamService.find_public_lobby(Profile.lobby_filter)
+		return
 	if transport == Transport.STEAM:
 		_end_session(reason)
 
@@ -344,6 +376,9 @@ func _on_peer_disconnected(id: int) -> void:
 	_kick_at.erase(id)
 	if not multiplayer.is_server() or not players.has(id):
 		return
+	print("[net] joueur deconnecte (phase %s) : %s" % [Game.Phase.keys()[Game.phase], players[id].get("name", id)])
+	if Game.phase != Game.Phase.LOBBY:
+		_departed[_return_key(players[id])] = {"id": id, "color_index": player_color_index(id), "slot": player_slot(id)}
 	players.erase(id)
 	_sync_players.rpc(players)
 	Game.on_player_left(id)
@@ -372,7 +407,7 @@ func _register(info: Dictionary) -> void:
 	if players.has(id) or _verifying.has(id):
 		return
 	var refusal := ""
-	if not Game.accepts_new_players():
+	if not Game.accepts_new_players() and not _may_return(info, id):
 		refusal = "Game already started"
 	elif players.size() >= MAX_PLAYERS:
 		refusal = "Game is full"
@@ -386,14 +421,15 @@ func _register(info: Dictionary) -> void:
 		_verifying.erase(id)
 		if not multiplayer.is_server() or id not in multiplayer.get_peers() or players.has(id):
 			return
+		# Avant les verifications : le retour en partie se reconnait au compte Steam verifie.
+		if steam_id >= 0:
+			info["steam_id"] = steam_id
 		if steam_id > 0 and not SteamService.is_lobby_member(steam_id):
 			refusal = "Not in the lobby"
-		elif not Game.accepts_new_players():
+		elif not Game.accepts_new_players() and not _may_return(info, id):
 			refusal = "Game already started"  # pendant l'attente
 		elif players.size() >= MAX_PLAYERS:
 			refusal = "Game is full"
-		if steam_id >= 0:
-			info["steam_id"] = steam_id
 	if refusal.is_empty() and _is_banned(id, int(info.get("steam_id", 0)) if transport == Transport.STEAM else 0):
 		refusal = BANNED_REASON
 	if not refusal.is_empty():
@@ -401,10 +437,92 @@ func _register(info: Dictionary) -> void:
 		_kick_at[id] = Time.get_ticks_msec() + REFUSE_LINGER_MS  # le temps que le refus arrive
 		return
 	_kick_at.erase(id)
+	var back := {} if Game.accepts_new_players() else _take_return(info, id)
 	players[id] = _sanitize(info, id)
+	if not back.is_empty():
+		_restore_returning(id, back)
 	_sync_lobby_lang.rpc_id(id, lobby_lang)  # avant la liste : son lobby s'affiche deja dans la bonne langue
+	if not back.is_empty():
+		Game.on_player_rejoined(id, int(back["id"]))  # avant la liste : il arrive dans la bonne phase
 	_sync_players.rpc(players)
 	Game.on_player_joined(id)
+
+
+## (hote) Ce qui reconnait un joueur qui revient : son compte Steam (verifie par la connexion,
+## voir _register), ou son pseudo en partie locale. L'id de pair, lui, change a chaque connexion.
+func _return_key(info: Dictionary) -> String:
+	var steam_id := int(info.get("steam_id", 0))
+	if transport == Transport.STEAM and steam_id > 0:
+		return "steam:%d" % steam_id
+	return "name:%s" % clean_name(str(info.get("name", "")))
+
+
+## (hote) Joueur deja present sous la meme identite, sans doute une connexion morte que
+## l'hote n'a pas encore declaree perdue (il attend plusieurs secondes) : meme compte Steam, ou
+## meme pseudo depuis la meme adresse en partie locale. 0 s'il n'y en a pas.
+func _ghost_of(info: Dictionary, id: int) -> int:
+	var key := _return_key(info)
+	for other: int in players:
+		if other == id or other == 1 or _return_key(players[other]) != key:
+			continue
+		if key.begins_with("steam:") or (not _peer_address(other).is_empty() and _peer_address(other) == _peer_address(id)):
+			return other
+	return 0
+
+
+## (hote, partie en cours) L'arrivant peut revenir : parti en route (_departed), ou deja la
+## sous une connexion morte (_ghost_of). Les joueurs renvoyes par l'hote (kick) n'y sont jamais.
+func _may_return(info: Dictionary, id: int) -> bool:
+	return _departed.has(_return_key(info)) or _ghost_of(info, id) != 0
+
+
+## (hote, partie en cours) Accepte le retour : ferme la connexion morte s'il y en a une (elle
+## compte comme un depart), et rend ce qu'on savait du joueur ({} s'il n'est pas attendu).
+func _take_return(info: Dictionary, id: int) -> Dictionary:
+	var ghost := _ghost_of(info, id)
+	if ghost != 0:
+		_on_peer_disconnected(ghost)
+		if ghost in multiplayer.get_peers():
+			multiplayer.multiplayer_peer.disconnect_peer(ghost)
+	var key := _return_key(info)
+	var back: Dictionary = _departed.get(key, {})
+	_departed.erase(key)
+	return back
+
+
+## (hote) Le joueur revenu retrouve sa couleur et sa place si elles sont libres. Il regarde
+## la fin de la manche en cours (spectateur, voir Game.is_spectator) ; en FINAL, il n'y a plus
+## de manche a attendre.
+func _restore_returning(id: int, back: Dictionary) -> void:
+	var info: Dictionary = players[id]
+	var color := int(back.get("color_index", -1))
+	if is_palette_index(color) and color_owner(color) in [0, id]:
+		_give_color(info, color)
+	var slot := int(back.get("slot", -1))
+	var slot_taken := players.keys().any(func(other: int) -> bool: return other != id and player_slot(other) == slot)
+	if slot >= 0 and slot < MAX_PLAYERS and not slot_taken:
+		info["slot"] = slot
+	if Game.phase != Game.Phase.FINAL:
+		info["spectator"] = true
+	print("[net] joueur reconnecte (phase %s) : %s, ancien id %d, score %d" % [Game.Phase.keys()[Game.phase],
+		info.get("name", id), int(back.get("id", 0)), Game.score_of(int(back.get("id", 0)))])
+
+
+## (hote) Debut de manche, FINAL ou retour au lobby : les joueurs revenus en cours de manche
+## jouent de nouveau. Avant le changement de phase, pour que leur ecran le sache deja.
+func end_spectating() -> void:
+	var changed := false
+	for info: Dictionary in players.values():
+		if info.has("spectator"):
+			info.erase("spectator")
+			changed = true
+	if changed:
+		_sync_players.rpc(players)
+
+
+## (hote) Fin de partie : plus personne a attendre.
+func forget_departed() -> void:
+	_departed.clear()
 
 
 ## (hote) renvoie un joueur. `ban` : il ne peut plus revenir ; par son compte Steam (garde

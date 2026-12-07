@@ -104,6 +104,34 @@ text = "Topic"
 horizontal_alignment = 1
 autowrap_mode = 3
 
+[node name="TopicSuggestions" type="HBoxContainer" parent="UI/IntroCard/Panel/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="Suggestion1" type="Button" parent="UI/IntroCard/Panel/VBox/TopicSuggestions"]
+auto_translate_mode = 2
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"GhostButton"
+text = "Topic"
+
+[node name="Suggestion2" type="Button" parent="UI/IntroCard/Panel/VBox/TopicSuggestions"]
+auto_translate_mode = 2
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"GhostButton"
+text = "Topic"
+
+[node name="Suggestion3" type="Button" parent="UI/IntroCard/Panel/VBox/TopicSuggestions"]
+auto_translate_mode = 2
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"GhostButton"
+text = "Topic"
+
 
 [node name="WalkHud" type="HBoxContainer" parent="UI"]
 unique_name_in_owner = true
@@ -312,3 +340,25 @@ layout_mode = 2
 theme_type_variation = &"HudLabel"
 theme_override_font_sizes/font_size = 20
 text = "Stand up"
+
+[node name="WaitCard" type="PanelContainer" parent="UI"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 48.0
+offset_right = 300.0
+offset_bottom = 128.0
+grow_horizontal = 2
+mouse_filter = 2
+theme = ExtResource("5_theme")
+theme_type_variation = &"HudCard"
+
+[node name="WaitLabel" type="Label" parent="UI/WaitCard"]
+layout_mode = 2
+theme_type_variation = &"HudTitle"
+text = "Back next round"
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -1,0 +1,76 @@
+extends CanvasLayer
+## Chat textuel des ecrans sans colonne de chat (lobby et vote), en bas a gauche : les
+## messages des joueurs (TextChat.message_received), le champ de saisie (ChatInput), le rappel
+## de la touche pour ecrire, et la pastille du micro coupe. Instancie par l'autoload TextChat :
+## au-dessus de toutes les scenes du jeu, sans toucher a celles du lobby ou du vote.
+## Pendant les exposes, la colonne de chat du direct (StreamOverlay) prend le relais.
+
+## Ecrans ou cette colonne s'affiche (TextChat.PHASES, sauf les exposes).
+const SHOWN_PHASES: Array[Game.Phase] = [Game.Phase.LOBBY, Game.Phase.VOTE]
+
+## Scene d'une ligne de chat (res://scenes/talk/chat_message.tscn).
+@export var message_scene: PackedScene
+## Nombre de messages gardes ; les plus anciens sont retires.
+@export var max_messages: int = 30
+
+@onready var _root: Control = $Root
+@onready var _panel: Control = %ChatPanel
+@onready var _messages: VBoxContainer = %ChatMessages
+@onready var _input: ChatInput = %ChatInput
+@onready var _hint: Control = %ChatHint
+@onready var _hint_key: Label = %ChatHintKey
+
+
+func _ready() -> void:
+	TextChat.message_received.connect(_on_message)
+	Game.phase_changed.connect(func(_phase: Game.Phase) -> void: _refresh())
+	Net.session_started.connect(_refresh)
+	Net.session_ended.connect(func(_reason: String) -> void:
+		_clear()
+		_refresh())
+	Profile.bindings_changed.connect(_refresh_keys)
+	_input.closed.connect(_refresh)
+	_clear()  # les lignes d'exemple de la scene (editeur)
+	_refresh_keys()
+	_refresh()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _root.visible or _input.is_open() or not TextChat.is_available():
+		return
+	if event.is_action_pressed(TextChat.OPEN_ACTION) and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		_input.open()
+		_refresh()
+
+
+func _refresh() -> void:
+	_root.visible = Net.is_active() and Game.phase in SHOWN_PHASES
+	if not _root.visible:
+		_input.close()
+	# Vide et sans saisie : seulement le rappel de la touche (une colonne vide ne sert a rien).
+	_panel.visible = _input.is_open() or _messages.get_child_count() > 0
+	_hint.visible = not _input.is_open()
+
+
+func _refresh_keys() -> void:
+	_hint_key.text = TextChat.key_label(TextChat.OPEN_ACTION)
+
+
+func _on_message(player_id: int, text: String) -> void:
+	if message_scene == null:
+		return
+	var line := message_scene.instantiate() as ChatMessage
+	_messages.add_child(line)
+	line.setup(Net.player_name(player_id), text, Net.player_color(player_id))
+	while _messages.get_child_count() > max_messages:
+		var oldest := _messages.get_child(0)
+		_messages.remove_child(oldest)
+		oldest.queue_free()
+	_refresh()
+
+
+func _clear() -> void:
+	for line in _messages.get_children():
+		_messages.remove_child(line)
+		line.queue_free()

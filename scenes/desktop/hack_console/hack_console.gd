@@ -24,6 +24,8 @@ var _tiles: Dictionary = {}  ## id du joueur -> HackTargetTile
 var _focus_id := 0  ## joueur regarde en grand (0 : la grille de tous les ecrans)
 ## id du joueur -> { "def": HackDef, "until": instant (ms) } du dernier hack envoye.
 var _sent_hacks: Dictionary = {}
+## id du joueur -> vrai s'il est assis a son PC (Game.player_moved). Absent : assis.
+var _seated: Dictionary = {}
 
 @onready var _countdown: Label = %Countdown
 @onready var _screens: GridContainer = %Screens
@@ -39,6 +41,7 @@ func _ready() -> void:
 	Game.screen_layout_received.connect(_on_layout_received)
 	Game.screen_page_received.connect(_on_page_received)
 	Game.hack_frame_received.connect(_on_hack_frame)
+	Game.player_moved.connect(_on_player_moved)
 	Net.players_changed.connect(_fill_targets)
 	visibility_changed.connect(_build_mirrors)
 	for tile: HackTargetTile in _screens.get_children():
@@ -52,10 +55,13 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var wait := ceili(maxf(Game.time_left - Game.larper_pc_at, 0.0))
 	_countdown.text = tr("PC in %d:%02d") % [wait / 60, wait % 60]
-	_countdown.visible = Game.larper_pc_end < 0.0  # PC deja rendu puis repris : plus rien a attendre
+	# PC deja rendu puis repris, ou jamais rendu (larper_window a 0) : plus rien a attendre.
+	_countdown.visible = Game.larper_pc_end < 0.0 and Game.rules.larper_window > 0.0
 	var busy := _target_id in Game.hacked_players
+	var seated := _is_seated(_target_id)
 	for button in _hacks.get_children():
 		(button as HackButton).target_busy = busy
+		(button as HackButton).target_seated = seated
 	_refresh_hack_overlays()
 
 
@@ -67,6 +73,7 @@ func _fill_targets() -> void:
 		var tile := tiles[i] as HackTargetTile
 		if i < others.size():
 			tile.set_player(others[i])
+			tile.set_standing(not _is_seated(others[i]))
 			_tiles[others[i]] = tile
 		else:
 			tile.visible = false
@@ -121,9 +128,25 @@ func _highlight_target() -> void:
 func _on_hack_pressed(hack: HackDef) -> void:
 	if _target_id == 0 or Game.hack_cooldown_left(hack.id) > 0.0 or _target_id in Game.hacked_players:
 		return
+	if hack.requires_standing and _is_seated(_target_id):
+		return
 	Game.request_hack(_target_id, hack.id)
 	_sent_hacks[_target_id] = {"def": hack, "until": Time.get_ticks_msec() + int(hack_overlay_min_time * 1000.0)}
 	Sfx.play("hack_send")
+
+
+func _is_seated(player_id: int) -> bool:
+	return bool(_seated.get(player_id, true))
+
+
+## Un joueur leve de son PC peut subir les hacks HackDef.requires_standing : sa tuile le montre.
+func _on_player_moved(player_id: int, _position: Vector3, _yaw: float, _pitch: float, seated: bool) -> void:
+	if _is_seated(player_id) == seated:
+		return
+	_seated[player_id] = seated
+	var tile := _tiles.get(player_id) as HackTargetTile
+	if tile != null:
+		tile.set_standing(not seated)
 
 
 ## L'ecran d'un joueur montre le hack qu'on lui a envoye tant que l'hote le dit hacke.

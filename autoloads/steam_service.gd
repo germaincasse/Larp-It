@@ -35,7 +35,7 @@ const GAME_TAG := "larp_it"
 const MAX_MEMBERS := 8
 ## Version du protocole reseau : le matchmaking ne melange pas deux versions du jeu.
 ## A augmenter quand les RPC changent.
-const NET_VERSION := "5"
+const NET_VERSION := "7"
 ## Liste des succes (scripts/achievements.gd). Charge par son chemin : un autoload ne doit
 ## pas dependre du cache des class_name.
 const AchievementsScript := preload("res://scripts/achievements.gd")
@@ -69,6 +69,9 @@ var lobby_lang := ""
 var pending_join_lobby := 0
 ## Salons dont on a ete renvoye (exclu ou banni) : le matchmaking ne nous y remet pas.
 var skipped_lobbies: Dictionary = {}
+## Salon d'une partie dont la connexion a ete coupee en route (Net._end_session) : la partie
+## rapide y retourne d'abord (Net.find_match). 0 si aucun.
+var lost_lobby_id := 0
 
 var _steam: Object = null
 ## Succes deja debloques dans Steam (nom d'API -> vrai) : on ne les redemande pas.
@@ -222,13 +225,14 @@ func request_lobby_list(langs: PackedStringArray) -> void:
 	_request_lobbies(langs)
 
 
-## Salons du jeu, de la meme version, avec une place libre. Les salons en partie sont fermes
-## (set_lobby_joinable) et Steam ne les renvoie pas. Steam ne sait filtrer qu'une valeur par
-## cle : avec plusieurs langues, le tri se fait a la reception (_filter_langs).
+## Salons du jeu, de la meme version, avec une place libre, pas en pleine partie (donnee
+## "playing", voir set_lobby_playing). Steam ne sait filtrer qu'une valeur par cle : avec
+## plusieurs langues, le tri se fait a la reception (_filter_langs).
 func _request_lobbies(langs: PackedStringArray) -> void:
 	_search_langs = langs
 	_steam.addRequestLobbyListStringFilter("game", GAME_TAG, _LOBBY_COMPARISON_EQUAL)
 	_steam.addRequestLobbyListStringFilter("version", NET_VERSION, _LOBBY_COMPARISON_EQUAL)
+	_steam.addRequestLobbyListStringFilter("playing", "0", _LOBBY_COMPARISON_EQUAL)
 	if langs.size() == 1:
 		_steam.addRequestLobbyListStringFilter("lang", langs[0], _LOBBY_COMPARISON_EQUAL)
 	_steam.addRequestLobbyListFilterSlotsAvailable(1)
@@ -331,10 +335,19 @@ func leave_lobby() -> void:
 	lobby_lang = ""
 
 
-## Ferme ou rouvre le lobby aux nouveaux arrivants (ferme pendant une partie).
+## Ferme ou rouvre le lobby aux nouveaux arrivants.
 func set_lobby_joinable(joinable: bool) -> void:
 	if available and lobby_id != 0:
 		_steam.setLobbyJoinable(lobby_id, joinable)
+
+
+## (hote) Partie en cours ou non. Le salon reste ouvert pendant la partie (un joueur coupe
+## doit pouvoir y revenir : invitation, "Rejoindre" de la liste d'amis, partie rapide qui
+## retente son salon), mais la liste et la partie rapide ne le proposent plus (_request_lobbies).
+## L'hote refuse ensuite qui n'etait pas dans la partie (Net._register).
+func set_lobby_playing(playing: bool) -> void:
+	if available and lobby_id != 0:
+		_steam.setLobbyData(lobby_id, "playing", "1" if playing else "0")
 
 
 func _on_lobby_created(connect_result: int, new_lobby_id: int) -> void:
@@ -345,6 +358,7 @@ func _on_lobby_created(connect_result: int, new_lobby_id: int) -> void:
 	_steam.setLobbyJoinable(lobby_id, true)
 	_steam.setLobbyData(lobby_id, "game", GAME_TAG)
 	_steam.setLobbyData(lobby_id, "version", NET_VERSION)
+	_steam.setLobbyData(lobby_id, "playing", "0")
 	_steam.setLobbyData(lobby_id, "lang", lobby_lang)
 	_steam.setLobbyData(lobby_id, "name", "%s's game" % persona_name)
 	_steam.setLobbyData(lobby_id, "host", persona_name)

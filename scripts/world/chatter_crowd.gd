@@ -37,6 +37,17 @@ const MAX_BUBBLES := 60
 ## Une case de l'atlas des emojis, en pixels ; 4 colonnes.
 const ATLAS_CELL := 256
 const ATLAS_COLUMNS := 4
+## Spectateur renverse par un objet lance : il bascule de KNOCK_ANGLE (radians) en
+## KNOCK_FALL s, reste KNOCK_HOLD s, puis se redresse en KNOCK_RISE s.
+const KNOCK_ANGLE := 1.2
+const KNOCK_FALL := 0.18
+const KNOCK_HOLD := 1.4
+const KNOCK_RISE := 0.5
+## Le public vit un peu : toutes les LOOK_INTERVAL s, un spectateur tourne la tete (jusqu'a
+## LOOK_RANGE radians de chaque cote) en LOOK_TIME s (retour du test du 2026-12-06).
+const LOOK_INTERVAL := 0.3
+const LOOK_RANGE := 0.7
+const LOOK_TIME := 0.5
 ## Une instance a echelle nulle n'est pas dessinee : siege vide.
 const HIDDEN := Transform3D(Basis(Vector3.ZERO, Vector3.ZERO, Vector3.ZERO), Vector3.ZERO)
 
@@ -46,6 +57,7 @@ static var _head_mesh: Mesh
 static var _body_place: Transform3D
 static var _head_place: Transform3D
 static var _head_top := 1.5
+static var _head_radius := 0.25
 static var _atlas: Texture2D
 
 ## Sieges (repere global), un spectateur possible par siege.
@@ -56,6 +68,12 @@ var _head: MultiMesh
 var _labels: Dictionary = {}
 ## Index de siege -> temps ecoule depuis le debut de son saut.
 var _jumps: Dictionary = {}
+## Index de siege -> [temps ecoule, axe de bascule dans le repere du siege] : renverses.
+var _knocks: Dictionary = {}
+## Index de siege -> rotation de la tete (radians) ; et ceux qui tournent : [depart, arrivee, temps].
+var _head_yaw: Dictionary = {}
+var _looks: Dictionary = {}
+var _look_timer := 0.0
 ## Index de siege -> [couleur, index dans Emojis.FACES] du figurant anonyme de ce siege.
 var _extras: Dictionary = {}
 var _bubbles := 0
@@ -84,6 +102,7 @@ func setup(seats: Array[Transform3D]) -> void:
 	head_material.set_shader_parameter(&"grid", Vector2(ATLAS_COLUMNS, ceili(Emojis.FACES.size() / float(ATLAS_COLUMNS))))
 	_body = _multimesh(_body_mesh, body_material, false)
 	_head = _multimesh(_head_mesh, head_material, true)
+	set_process(true)  # le public tourne la tete en permanence (_turn_heads)
 
 
 func seat_count() -> int:
@@ -130,6 +149,9 @@ func extra_count() -> int:
 ## Libere le siege `index` d'un spectateur Twitch : son figurant reprend la place s'il y en a un.
 func clear_seat(index: int) -> void:
 	_jumps.erase(index)
+	_looks.erase(index)
+	_head_yaw.erase(index)
+	_knocks.erase(index)
 	clear_name(index)
 	if _extras.has(index):
 		_dress(index, _extras[index][0], _extras[index][1])
@@ -147,9 +169,9 @@ func cheer(count: int) -> void:
 	var seats := _extras.keys()
 	for i in mini(count, seats.size()):
 		var index: int = seats[randi() % seats.size()]
-		if not is_seated(index) and not _jumps.has(index):
+		if not is_seated(index) and not _jumps.has(index) and not _knocks.has(index):
 			_jumps[index] = -randf() * 0.25  # departs un peu decales : pas un seul bloc
-	set_process(not _jumps.is_empty())
+	set_process(true)
 
 
 ## Couleur du corps et de la tete, et emoji (index dans Emojis.FACES) du siege `index`.
@@ -215,7 +237,51 @@ func say(index: int, message: String, emotes: Dictionary, shout: bool = true) ->
 	_bubble(index, " ".join(words).left(BUBBLE_MAX_CHARS), emote)
 
 
+## Siege dont le spectateur (figurant ou Twitch) est sur le segment from -> to (tete ou
+## torse), -1 sinon. Les renverses ne comptent plus.
+func hit_by(from: Vector3, to: Vector3) -> int:
+	var torso_y := _head_place.origin.y * 0.62
+	for index in _seats.size():
+		if _knocks.has(index) or not (is_seated(index) or _extras.has(index)):
+			continue
+		var seat := _seats[index]
+		var head_hit := Geometry3D.segment_intersects_sphere(from, to, seat * _head_place.origin, _head_radius + 0.04)
+		var torso_hit := Geometry3D.segment_intersects_sphere(from, to, seat * Vector3(0.0, torso_y, 0.0), 0.22)
+		if not head_hit.is_empty() or not torso_hit.is_empty():
+			return index
+	return -1
+
+
+## Renverse le spectateur du siege `index`, pousse dans le sens de `push` (global).
+func knock(index: int, push: Vector3) -> void:
+	if index < 0 or index >= _seats.size() or _knocks.has(index):
+		return
+	_jumps.erase(index)
+	var local := _seats[index].basis.inverse() * push
+	local.y = 0.0
+	if local.length_squared() < 0.0001:
+		local = Vector3.BACK
+	_knocks[index] = [0.0, Vector3.UP.cross(local.normalized()).normalized()]
+	set_process(true)
+
+
 func _process(delta: float) -> void:
+	_turn_heads(delta)
+	for index: int in _knocks.keys():
+		var t: float = _knocks[index][0] + delta
+		var angle := 0.0
+		if t < KNOCK_FALL:
+			angle = KNOCK_ANGLE * ease(t / KNOCK_FALL, 0.4)
+		elif t < KNOCK_FALL + KNOCK_HOLD:
+			angle = KNOCK_ANGLE
+		elif t < KNOCK_FALL + KNOCK_HOLD + KNOCK_RISE:
+			angle = KNOCK_ANGLE * (1.0 - smoothstep(0.0, 1.0, (t - KNOCK_FALL - KNOCK_HOLD) / KNOCK_RISE))
+		else:
+			_knocks.erase(index)
+			_place(index, 0.0)
+			continue
+		_knocks[index][0] = t
+		_place(index, 0.0, Basis(_knocks[index][1], angle))
 	for index: int in _jumps.keys():
 		var t: float = _jumps[index] + delta
 		if t >= JUMP_TIME:
@@ -224,15 +290,38 @@ func _process(delta: float) -> void:
 		else:
 			_jumps[index] = t
 			_place(index, JUMP_HEIGHT * sin(PI * maxf(t, 0.0) / JUMP_TIME))
-	if _jumps.is_empty():
-		set_process(false)
 
 
-## Pose le corps, la tete et le pseudo du siege `index`, souleves de `lift` metres.
-func _place(index: int, lift: float) -> void:
-	var seat := _seats[index].translated_local(Vector3(0.0, lift, 0.0))
+## Un spectateur de temps en temps tourne la tete vers un voisin, ou la ramene devant lui.
+func _turn_heads(delta: float) -> void:
+	_look_timer -= delta
+	if _look_timer <= 0.0 and not _seats.is_empty():
+		_look_timer = LOOK_INTERVAL * randf_range(0.5, 1.5)
+		var index := randi() % _seats.size()
+		if (is_seated(index) or _extras.has(index)) and not _looks.has(index):
+			var from: float = _head_yaw.get(index, 0.0)
+			var to := 0.0 if absf(from) > 0.1 and randf() < 0.5 else randf_range(-LOOK_RANGE, LOOK_RANGE)
+			_looks[index] = [from, to, 0.0]
+	for index: int in _looks.keys():
+		var look: Array = _looks[index]
+		look[2] += delta
+		var t := minf(look[2] / LOOK_TIME, 1.0)
+		_head_yaw[index] = lerpf(look[0], look[1], smoothstep(0.0, 1.0, t))
+		if t >= 1.0:
+			_looks.erase(index)
+		# Un spectateur qui saute ou renverse est repose par sa propre animation.
+		if not _jumps.has(index) and not _knocks.has(index) and (is_seated(index) or _extras.has(index)):
+			_place(index, 0.0)
+
+
+## Pose le corps, la tete et le pseudo du siege `index`, souleves de `lift` metres, et
+## bascules de `tilt` autour du siege (renverses).
+func _place(index: int, lift: float, tilt: Basis = Basis.IDENTITY) -> void:
+	var seat := (_seats[index] * Transform3D(tilt, Vector3.ZERO)).translated_local(Vector3(0.0, lift, 0.0))
 	_body.set_instance_transform(index, seat * _body_place)
-	_head.set_instance_transform(index, seat * _head_place)
+	var yaw: float = _head_yaw.get(index, 0.0)
+	var turn := Basis(Vector3.UP, yaw)
+	_head.set_instance_transform(index, seat * Transform3D(turn, _head_place.origin - turn * _head_place.origin) * _head_place)
 	if _labels.has(index):
 		(_labels[index] as Label3D).position = seat * Vector3(0.0, _head_top + NAME_GAP, 0.0)
 
@@ -326,7 +415,8 @@ func _bake_template() -> void:
 	_head_mesh = head.mesh
 	_head_place = inverse * head.global_transform
 	var radius := (head.mesh as SphereMesh).radius if head.mesh is SphereMesh else 0.25
-	_head_top = _head_place.origin.y + radius * _head_place.basis.get_scale().y
+	_head_radius = radius * _head_place.basis.get_scale().y
+	_head_top = _head_place.origin.y + _head_radius
 	avatar.queue_free()
 
 

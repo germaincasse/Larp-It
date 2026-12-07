@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/ted_hall.glb" id="1_a44tp"]
+[ext_resource type="Script" path="res://scripts/world/stage_ambience.gd" id="30_ambience"]
+[ext_resource type="Material" path="res://assets/materials/curtain_sway.tres" id="31_sway"]
 [ext_resource type="PackedScene" path="res://assets/models/stage.glb" id="2_cmaqg"]
 [ext_resource type="PackedScene" path="res://assets/models/curtains.glb" id="3_c1n1n"]
 [ext_resource type="ArrayMesh" path="res://assets/models/meshes/larp_it_letters.res" id="4_1cc0n"]
@@ -652,6 +654,10 @@ omni_range = 2.4
 transform = Transform3D(-1, 0, 0, 0, 0.9972963, 0.07348499, 0, 0.07348499, -0.9972963, 0, 6, -15)
 fov = 60.0
 
+[node name="VoteCamera" type="Camera3D" parent="." unique_id=1749203318]
+transform = Transform3D(-1, 0, 0, 0, 0.8695, 0.494, 0, 0.494, -0.8695, 0, 5, -6)
+fov = 70.0
+
 [node name="Collision" type="Node3D" parent="." unique_id=1164758736]
 
 [node name="Floor" type="StaticBody3D" parent="Collision" unique_id=1544638194]
@@ -875,6 +881,13 @@ shape = SubResource("BoxShape3D_12")
 [node name="Row13Right" type="CollisionShape3D" parent="Collision/Seats" unique_id=1485607400]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.68, 3.395313, -20.58)
 shape = SubResource("BoxShape3D_12")
+
+[node name="Ambience" type="Node" parent="." unique_id=1938475620 node_paths=PackedStringArray("beams", "chasers", "curtains")]
+script = ExtResource("30_ambience")
+curtains = NodePath("../Curtains")
+curtain_material = ExtResource("31_sway")
+beams = [NodePath("../Lights/BeamLeft"), NodePath("../Lights/BeamRight")]
+chasers = [NodePath("../Lights/Uplight0"), NodePath("../Lights/Uplight1"), NodePath("../Lights/Uplight2"), NodePath("../Lights/Uplight3"), NodePath("../Lights/Uplight4"), NodePath("../Lights/Uplight5"), NodePath("../Lights/Uplight6"), NodePath("../Lights/Uplight7")]
 
 [editable path="Audience/Seat0"]
 [editable path="Audience/Seat1"]

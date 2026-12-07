@@ -20,6 +20,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/lock-open.svg" id="19_icon_unlock"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/circle-user.svg" id="20_icon_user"]
 [ext_resource type="Texture2D" path="res://assets/icons/apps/hack.svg" id="22_icon_hack"]
+[ext_resource type="PackedScene" path="res://scenes/chat/mic_off_badge.tscn" id="23_mic_off"]
 
 [sub_resource type="ShaderMaterial" id="mat_wallpaper"]
 shader = ExtResource("3_wallpaper")
@@ -87,6 +88,8 @@ corner_detail = 8
 shadow_color = Color(0, 0, 0, 0.35)
 shadow_size = 24
 shadow_offset = Vector2(0, 10)
+
+[sub_resource type="StyleBoxEmpty" id="tray_mic_off"]
 
 [node name="Desktop" type="Control"]
 layout_mode = 3
@@ -279,6 +282,14 @@ theme_type_variation = &"OsTray"
 [node name="HBox" type="HBoxContainer" parent="Screen/Taskbar/HBox/Tray"]
 layout_mode = 2
 theme_override_constants/separation = 10
+
+[node name="MicOff" parent="Screen/Taskbar/HBox/Tray/HBox" instance=ExtResource("23_mic_off")]
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &""
+theme_override_styles/panel = SubResource("tray_mic_off")
+show_key = false
+show_word = false
 
 [node name="TimerIcon" type="TextureRect" parent="Screen/Taskbar/HBox/Tray/HBox"]
 custom_minimum_size = Vector2(30, 30)

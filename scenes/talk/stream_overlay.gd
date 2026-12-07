@@ -28,6 +28,14 @@ var _live_tween: Tween
 @onready var _items: HBoxContainer = %Items
 ## Colonne de chat : du haut jusqu'au-dessus du bandeau de l'orateur ; masquable (Parametres).
 @onready var _chat: Control = $Chat
+## Champ du chat textuel (TextChat), en bas de la colonne : ouvert par chat_open.
+@onready var _chat_input: ChatInput = %ChatInput
+## Rappel de la touche pour ecrire, dans la barre des touches du public.
+@onready var _chat_hint: Control = $Actions/Chat
+## Micro coupe : la pastille du joueur local (en haut a droite, aussi chez l'orateur), et
+## l'icone devant le nom de l'orateur quand c'est le sien qui est coupe.
+@onready var _mic_off: Control = $MicOff
+@onready var _speaker_muted: Control = %SpeakerMuted
 
 ## Touche du menu radial (Q en QWERTY, A en AZERTY), affichee devant l'objet choisi.
 var _radial_key := ""
@@ -37,7 +45,8 @@ var _radial_key := ""
 ## (son sujet est en bas a gauche, a la place du bandeau "Now Speaking").
 func set_chat_only(on: bool) -> void:
 	for child: Node in get_children():
-		if child != _chat and child is CanvasItem:
+		# La pastille du micro coupe gere sa visibilite elle-meme (MicOffBadge).
+		if child != _chat and child != _mic_off and child is CanvasItem:
 			(child as CanvasItem).visible = not on
 
 
@@ -60,6 +69,8 @@ func _ready() -> void:
 	Game.phase_changed.connect(_on_phase_changed)
 	Net.players_changed.connect(refresh)
 	Profile.changed.connect(refresh)
+	Voice.mute_changed.connect(refresh)
+	_chat_input.closed.connect(_refresh_chat_visible)
 	visibility_changed.connect(_update_live_blink)
 	refresh()
 	_update_live_blink()
@@ -80,8 +91,10 @@ func refresh() -> void:
 	_name.text = "???" if vpn else Net.player_name(Game.speaker_id)
 	_subject.text = Game.speaker_subject
 	_name.add_theme_color_override("font_color", Color.GRAY if vpn else Net.player_color(Game.speaker_id))
+	# Orateur au micro coupe : le public sait que ce n'est pas son son qui manque.
+	_speaker_muted.visible = not vpn and Voice.is_muted(Game.speaker_id)
 	set_viewers(maxi(Net.players.size() - 1, 0))
-	_chat.visible = Profile.show_chat
+	_refresh_chat_visible()
 
 
 ## Nombre affiche a cote de l'oeil (joueurs dans le public, plus tard spectateurs Twitch).
@@ -117,6 +130,7 @@ func _refresh_keys() -> void:
 		(slot.get_node("Key/Label") as Label).text = _radial_key
 	# Lancer : clic droit par defaut (action throw), ou la touche choisie dans les parametres.
 	TalkHud.show_binding(&"throw", $Actions/Throw/HBox/Key, $Actions/Throw/HBox/Mouse)
+	($Actions/Chat/HBox/Key/Label as Label).text = TextChat.key_label(TextChat.OPEN_ACTION)
 	# Pas de pastille Move : marcher, sauter, Echap sont des commandes classiques (retour du
 	# 2026-12-01). Le rappel du telephone est pose sur le telephone lui-meme (Phone, noeud Hint).
 
@@ -129,6 +143,7 @@ func add_message(author: String, text: String, color: Color = Color.WHITE, emote
 	var line := message_scene.instantiate() as ChatMessage
 	_messages.add_child(line)
 	line.setup(author, text, color, emotes, icon)
+	_refresh_chat_visible()
 	while _messages.get_child_count() > max_messages:
 		var oldest := _messages.get_child(0)
 		_messages.remove_child(oldest)
@@ -137,7 +152,32 @@ func add_message(author: String, text: String, color: Color = Color.WHITE, emote
 
 func clear_chat() -> void:
 	for line in _messages.get_children():
+		_messages.remove_child(line)
 		line.queue_free()
+	_refresh_chat_visible()
+
+
+## Colonne de chat : masquee dans les Parametres, ou vide sans aucun joueur en mode Twitch
+## (retour du test du 2026-12-06 : une colonne vide a gauche ne sert a rien).
+func _refresh_chat_visible() -> void:
+	var twitch := Net.players.keys().any(func(id: int) -> bool: return not Net.player_twitch(id).is_empty())
+	_chat.visible = Profile.show_chat and (twitch or _messages.get_child_count() > 0 or _chat_input.is_open())
+	_chat_hint.visible = Profile.show_chat and not _chat_input.is_open()
+
+
+## Chat textuel (TextChat) : T ou Entree ouvre le champ en bas de la colonne. Entree reste
+## a l'orateur pour finir son expose (talk_end) : chez lui, seul T ouvre le chat. Le noeud est
+## sous la scene de conference : il voit la touche avant elle (_unhandled_input).
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or not Profile.show_chat or _chat_input.is_open() or not TextChat.is_available():
+		return
+	if not event.is_action_pressed(TextChat.OPEN_ACTION) or event.is_echo():
+		return
+	if Game.is_local_speaker() and event.is_action(&"talk_end"):
+		return
+	get_viewport().set_input_as_handled()
+	_chat_input.open()
+	_refresh_chat_visible()
 
 
 func _on_phase_changed(phase: Game.Phase) -> void:

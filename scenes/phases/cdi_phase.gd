@@ -134,6 +134,11 @@ var _mp3_picker := FileDialog.new()
 @onready var _role_label: Label = %RoleLabel
 @onready var _theme_label: Label = %ThemeLabel
 @onready var _subject_label: Label = %SubjectLabel
+## (phase WRITE) Trois sujets du jeu proposes sous le champ, pour qui n'a pas d'idee : un clic
+## remplit le champ (retour du test du 2026-12-06).
+@onready var _suggestions: Control = %TopicSuggestions
+## Revenu en pleine manche (Game.is_spectating) : "Back next round" jusqu'a la suivante.
+@onready var _wait_card: Control = %WaitCard
 ## Champ du sujet a ecrire (phase WRITE), ajoute sous les textes de la carte d'annonce.
 var _topic_input := LineEdit.new()
 var _pc_call := Label.new()
@@ -161,6 +166,14 @@ func _ready() -> void:
 	_topic_input.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_topic_input.visible = false
 	_topic_input.text_submitted.connect(_send_topic)
+	for button: Button in _suggestions.get_children():
+		button.pressed.connect(func() -> void:
+			if not _topic_input.editable:
+				return
+			Sfx.play("ui_click")
+			_topic_input.text = button.text
+			_topic_input.caret_column = button.text.length()
+			_topic_input.grab_focus())
 	_subject_label.add_sibling(_topic_input)
 	# Larpeur debout quand son PC se libere : ses secondes ne partent qu'une fois assis.
 	_pc_call.text = "Your PC is free: sit down to research your subject!"
@@ -231,6 +244,7 @@ func _apply_phase(phase: Game.Phase) -> void:
 	_lobby_ui.visible = phase == Game.Phase.LOBBY
 	_intro.visible = phase == Game.Phase.INTRO  # WRITE : la carte arrive une fois assis (_fill_write)
 	_topic_input.visible = phase == Game.Phase.WRITE
+	_suggestions.visible = phase == Game.Phase.WRITE
 	# Chaque phase commence avec tout le monde a son poste.
 	_remote.clear()
 	_last_sent_move = []
@@ -238,6 +252,16 @@ func _apply_phase(phase: Game.Phase) -> void:
 		_send_home(avatar)
 	_set_walking(false)
 	_refresh_screens()
+	_wait_card.visible = Game.is_spectating()
+	if Game.is_spectating():
+		# Revenu en pleine manche : vue de la salle, sans PC ni carte d'annonce (son role et
+		# son sujet viendront avec la manche suivante).
+		_intro.visible = false
+		_topic_input.visible = false
+		_suggestions.visible = false
+		_place_camera(_overview_transform())
+		_refresh_avatars()
+		return
 	match phase:
 		Game.Phase.LOBBY:
 			# Salle d'attente : camera sur son avatar (_frame_lobby, apres _refresh_avatars).
@@ -261,10 +285,28 @@ func _fill_write() -> void:
 	_subject_label.visible = false
 	_topic_input.clear()
 	_topic_input.editable = true
+	_fill_suggestions()
 	get_tree().create_timer(Game.SEAT_TIME).timeout.connect(func() -> void:
 		if Game.phase == Game.Phase.WRITE:
 			_intro.visible = true
 			_topic_input.grab_focus())
+
+
+## Trois sujets au hasard parmi ceux du jeu (langue du salon), tous differents.
+func _fill_suggestions() -> void:
+	var pool: Array[String] = []
+	for entry: Dictionary in Game.topic_entries():
+		for s: Variant in entry.get("subjects", []):
+			if s is Dictionary:
+				var topic_name := str((s as Dictionary).get("name", "")).strip_edges()
+				if not topic_name.is_empty() and topic_name.length() <= Game.MAX_TOPIC_LENGTH:
+					pool.append(topic_name)
+	pool.shuffle()
+	var buttons := _suggestions.get_children()
+	for i in buttons.size():
+		(buttons[i] as Button).visible = i < pool.size()
+		if i < pool.size():
+			(buttons[i] as Button).text = pool[i]
 
 
 func _send_topic(text: String) -> void:
@@ -272,6 +314,7 @@ func _send_topic(text: String) -> void:
 		return
 	Game.submit_topic(text)
 	_topic_input.editable = false
+	_suggestions.visible = false
 	_theme_label.text = tr("Waiting for the others...")
 	Sfx.play("ui_click")
 
@@ -283,7 +326,7 @@ func _fill_intro() -> void:
 	# Le moins de texte possible : le theme en gros, le sujet en dessous.
 	if Game.is_larper:
 		_role_label.text = tr("YOU ARE THE LARPER")
-		_theme_label.text = "%s — %s" % [tr("Sabotage the others"), Game.theme]
+		_theme_label.text = "%s : %s" % [tr("Sabotage the others"), Game.theme]
 		_subject_label.text = Game.subject
 	else:
 		_role_label.text = Game.theme
@@ -297,7 +340,7 @@ func _fill_intro() -> void:
 ## Passe le joueur local debout (corps actif, a cote de son poste) ou assis a son poste.
 func _set_walking(walking: bool) -> void:
 	_walking = walking
-	var researching := Game.phase == Game.Phase.RESEARCH
+	var researching := Game.phase == Game.Phase.RESEARCH and not Game.is_spectating()
 	# Assis en recherche, le bureau couvre tout l'ecran : inutile de dessiner la salle.
 	_desktop.visible = researching and not walking
 	_seat_hud.visible = researching and not walking

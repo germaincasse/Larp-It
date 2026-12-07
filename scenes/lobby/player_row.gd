@@ -1,12 +1,14 @@
 class_name PlayerRow
 extends HBoxContainer
-## Une ligne de joueur : pastille de couleur, emoji, pseudo, haut-parleur quand il parle,
-## mention, score ; dans le lobby, pour l'hote, boutons pour exclure ou bannir.
+## Une ligne de joueur : pastille de couleur, emoji, pseudo, coche verte quand il est pret
+## (lobby), haut-parleur quand il parle, mention, score ; dans le lobby, pour l'hote,
+## boutons pour exclure ou bannir.
 ## Sert dans le lobby, les resultats et le classement final.
 
 @onready var _swatch: ColorRect = %Swatch
 @onready var _emoji: TextureRect = %Emoji
 @onready var _name: Label = %Name
+@onready var _ready_icon: TextureRect = %Ready
 @onready var _speaking: TextureRect = %Speaking
 @onready var _tag: Label = %Tag
 @onready var _value: Label = %Value
@@ -62,6 +64,12 @@ func _on_ban_pressed() -> void:
 		return
 	_ban.text = ""
 	Net.kick(_player_id, true)
+
+
+## (lobby) coche verte a cote du nom, a la place de la mention "(ready)" (retour du test
+## joueurs du 2026-12-06 : l'etat pret se lisait mal en texte).
+func set_ready(is_ready: bool) -> void:
+	_ready_icon.visible = is_ready
 
 
 ## `tag` : petite mention grisee apres le nom. `value` : texte aligne a droite (score...).
