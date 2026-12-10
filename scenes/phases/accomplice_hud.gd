@@ -171,14 +171,15 @@ func _build_debate() -> void:
 	# Sous la barre du direct (LIVE, spectateurs, chrono).
 	_banner = _pill(BANNER_ICON, 100.0, 160.0)
 
-	# A droite (la colonne du chat est a gauche), sous le bouton Quitter : vitesse du chrono
-	# quand le public a buzze, puis le rappel de la question et de son sujet.
+	# A droite (la colonne du chat est a gauche), sous le bouton Quitter et la pastille du
+	# micro coupe (StreamOverlay/MicOff, jusqu'a 162 px) : vitesse du chrono quand le public a
+	# buzze, puis le rappel de la question et de son sujet.
 	var right := VBoxContainer.new()
 	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	right.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	right.offset_right = -36.0
-	right.offset_top = 100.0
+	right.offset_top = 180.0
 	right.add_theme_constant_override("separation", 12)
 	_debate_root.add_child(right)
 	var speed_card := PanelContainer.new()
