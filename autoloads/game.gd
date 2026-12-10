@@ -538,7 +538,7 @@ func set_test_role(role: TestRole) -> void:
 ## (mode complice, WRITE) envoie la question ecrite par le joueur local et son theme.
 func submit_question(question_text: String) -> void:
 	topic_sent = true
-	_req_question.rpc_id(1, question_text)
+	_req_accomplice_question.rpc_id(1, question_text)
 
 
 ## (mode complice, ANSWERS) envoie toutes ses reponses (a chaque ajout) ; `done` : il a valide.
@@ -1956,7 +1956,7 @@ func _req_hack(target_id: int, hack_id: String) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func _req_topic(text: String) -> void:
-	if not multiplayer.is_server() or phase != Phase.WRITE or accomplice_round:  # complice : _req_question
+	if not multiplayer.is_server() or phase != Phase.WRITE or accomplice_round:  # complice : _req_accomplice_question
 		return
 	var clean := _clean_written(text)
 	if clean.is_empty():
@@ -1975,7 +1975,7 @@ func _clean_written(text: String) -> String:
 
 ## (mode complice, WRITE) question d'un joueur : l'une d'elles sera celle de la manche.
 @rpc("any_peer", "call_local", "reliable")
-func _req_question(question_text: String) -> void:
+func _req_accomplice_question(question_text: String) -> void:
 	if not multiplayer.is_server() or phase != Phase.WRITE or not accomplice_round:
 		return
 	var clean_question := _clean_written(question_text)

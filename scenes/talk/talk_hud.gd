@@ -13,6 +13,9 @@ extends Control
 const MOUSE_LEFT_ICON := preload("res://assets/icons/lucide/mouse-left.svg")
 const MOUSE_RIGHT_ICON := preload("res://assets/icons/lucide/mouse-right.svg")
 const MOUSE_ICON := preload("res://assets/icons/lucide/mouse.svg")
+const HAND_ICON := preload("res://assets/icons/lucide/hand.svg")
+## Jaune du bandeau de question (main, chrono).
+const QUESTION_COLOR := Color(1, 0.85, 0.35)
 
 ## Secondes restantes a partir desquelles le chrono passe au rouge.
 @export var panic_seconds: int = 10
@@ -57,17 +60,15 @@ var _splat_tween: Tween
 var _can_buzz := false
 var _logo_aimed := false
 var _logo_held := false
-## En haut de l'ecran, pour tous : qui pose une question, et son temps restant.
-var _question_banner: Label
+## En haut de l'ecran, pour tous : pastille de verre (HudPill, comme les rappels de touches)
+## avec la main, qui pose une question et son temps restant.
+var _question_banner: Control
+var _question_text: Label
+var _question_clock: Label
 
 
 func _ready() -> void:
-	_question_banner = outlined_label("", 34, Color(1, 0.85, 0.35))
-	_question_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_question_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_question_banner.position.y = 120.0
-	_question_banner.hide()
-	add_child(_question_banner)
+	_build_question_banner()
 	Game.phase_changed.connect(func(_phase: Game.Phase) -> void: _refresh())
 	var discs := _markers.get_children()
 	for i in mini(discs.size(), Whiteboard.MARKER_COLORS.size()):
@@ -133,6 +134,8 @@ func _refresh() -> void:
 	_speaker_hud.visible = speaking
 	# L'orateur garde le chat du direct (et celui de Twitch) pour reagir a la salle.
 	_overlay.set_chat_only(speaking)
+	if Game.phase == Game.Phase.DEBATE:
+		_overlay.hide_speaker_parts()
 	_subject.text = Game.speaker_subject
 	_last_beep_second = -1
 	_face_splat.visible = false
@@ -227,6 +230,41 @@ func _update_hint() -> void:
 	_buzz_pill.visible = _can_buzz and not _logo_aimed and not _logo_held
 
 
+func _build_question_banner() -> void:
+	# Bande pleine largeur en haut : la pastille y reste centree quelle que soit sa largeur.
+	_question_banner = CenterContainer.new()
+	_question_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_question_banner.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_question_banner.offset_top = 110.0
+	_question_banner.offset_bottom = 170.0
+	_question_banner.hide()
+	add_child(_question_banner)
+	var pill := PanelContainer.new()
+	pill.theme_type_variation = &"HudPill"  # verre (Glass) et rebond a l'apparition (UiMotion)
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_question_banner.add_child(pill)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 12)
+	pill.add_child(row)
+	var icon := TextureRect.new()
+	icon.texture = HAND_ICON
+	icon.custom_minimum_size = Vector2(34, 34)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.modulate = QUESTION_COLOR
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(icon)
+	_question_text = Label.new()
+	_question_text.theme_type_variation = &"HudLabel"
+	row.add_child(_question_text)
+	_question_clock = Label.new()
+	_question_clock.theme_type_variation = &"HudLabel"
+	_question_clock.add_theme_color_override("font_color", QUESTION_COLOR)
+	row.add_child(_question_clock)
+
+
 ## Question (Game.asker) : bandeau pour tous ; rappel de la touche pour le public a qui il
 ## reste du temps, quand personne d'autre n'a la main levee.
 func _update_question() -> void:
@@ -236,7 +274,8 @@ func _update_question() -> void:
 	var clock := "%d:%02d" % [left / 60, left % 60]
 	_question_banner.visible = talking and Game.asker != 0
 	if _question_banner.visible:
-		_question_banner.text = tr("%s has a question") % Net.player_name(Game.asker) + "  " + clock
+		_question_text.text = tr("%s has a question") % Net.player_name(Game.asker)
+		_question_clock.text = clock
 	_question_pill.visible = talking and not Game.is_local_speaker() and left > 0 \
 		and (Game.asker == 0 or Game.asker == me)
 	_question_action.text = (tr("Lower hand") if Game.asker == me else tr("Ask the speaker")) + " (" + clock + ")"

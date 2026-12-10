@@ -50,6 +50,13 @@ func set_chat_only(on: bool) -> void:
 			(child as CanvasItem).visible = not on
 
 
+## Debat du mode complice : personne sur scene ni rien a lancer. Apres set_chat_only, qui
+## rend tout visible.
+func hide_speaker_parts() -> void:
+	($Speaker as CanvasItem).visible = false
+	($Actions/Throw as CanvasItem).visible = false
+
+
 func _ready() -> void:
 	# Un emplacement par objet du catalogue ; ceux en trop restent caches.
 	var slots := _items.get_children()

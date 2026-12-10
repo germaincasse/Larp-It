@@ -359,7 +359,8 @@ func _apply_phase(phase: Game.Phase) -> void:
 	_wait_card.visible = watching
 	_phone.visible = _playing() and not watching
 	_intro_card.visible = phase == Game.Phase.TALK_INTRO
-	_hud.visible = phase == Game.Phase.TALK and not watching
+	# Debat du mode complice : meme habillage que le public d'un expose (direct, chat, rappels).
+	_hud.visible = _playing() and not watching
 	_vote_ui.visible = phase == Game.Phase.VOTE and not watching
 	_results_ui.visible = phase == Game.Phase.RESULTS
 	_final_ui.visible = phase == Game.Phase.FINAL

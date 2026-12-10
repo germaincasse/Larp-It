@@ -11,6 +11,8 @@ extends Control
 
 const GOLD := Color(1, 0.85, 0.35)
 const DIM := Color(1, 1, 1, 0.6)
+const BANNER_ICON := preload("res://assets/icons/lucide/scan-eye.svg")
+const BELL_ICON := preload("res://assets/icons/lucide/bell.svg")
 
 var _card_box: CenterContainer
 var _kicker: Label  ## petite ligne du haut de la carte (manche, role, question)
@@ -28,7 +30,6 @@ var _footer: Label
 
 var _debate_root: Control
 var _banner: Label
-var _clock: Label
 var _speed: Label
 var _reminder: Label
 var _buzz_hint: Label
@@ -130,64 +131,75 @@ func _build_card() -> void:
 	_footer = _label(rows, 24, DIM)
 
 
-func _corner_card(preset: Control.LayoutPreset) -> PanelContainer:
-	var card := PanelContainer.new()
-	card.theme_type_variation = &"HudCard"
-	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.set_anchors_and_offsets_preset(preset)
-	_debate_root.add_child(card)
-	return card
+## Pastille de verre (HudPill, comme les rappels de touches de l'expose) centree dans une
+## bande pleine largeur entre `top` et `bottom` (negatifs : depuis le bas), avec un texte.
+func _pill(icon: Texture2D, top: float, bottom: float) -> Label:
+	var strip := CenterContainer.new()
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE if top >= 0.0 else Control.PRESET_BOTTOM_WIDE)
+	strip.offset_top = top
+	strip.offset_bottom = bottom
+	_debate_root.add_child(strip)
+	var pill := PanelContainer.new()
+	pill.theme_type_variation = &"HudPill"
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.add_child(pill)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 10)
+	pill.add_child(row)
+	var picture := TextureRect.new()
+	picture.texture = icon
+	picture.custom_minimum_size = Vector2(34, 34)
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(picture)
+	var text := _label(row, 24, Color.WHITE, &"HudLabel")
+	text.autowrap_mode = TextServer.AUTOWRAP_OFF  # pastille a la taille du texte
+	return text
 
 
+## Meme habillage que le public d'un expose (TalkHud : direct, chat, viseur, rappels de touches,
+## affiche aussi pendant le debat par StagePhase) ; ici seulement ce qui est propre au debat.
 func _build_debate() -> void:
 	_debate_root = Control.new()
 	_debate_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_debate_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_debate_root)
-	_banner = _label(_debate_root, 34, Color.WHITE, &"HudTitle")
-	_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_banner.offset_left = -520.0
-	_banner.offset_right = 520.0
-	_banner.offset_top = 24.0
+	# Sous la barre du direct (LIVE, spectateurs, chrono).
+	_banner = _pill(BANNER_ICON, 100.0, 160.0)
 
-	# Chrono en haut a droite, sous le bouton Quitter ; sa vitesse en dessous quand on a buzze.
-	var clock_card := _corner_card(Control.PRESET_TOP_RIGHT)
-	clock_card.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	clock_card.offset_left = -200.0
-	clock_card.offset_right = -24.0
-	clock_card.offset_top = 84.0
-	var clock_rows := VBoxContainer.new()
-	clock_card.add_child(clock_rows)
-	_clock = _label(clock_rows, 52, Color.WHITE)
-	_speed = _label(clock_rows, 22, GOLD)
-	for label: Label in [_clock, _speed]:
-		label.autowrap_mode = TextServer.AUTOWRAP_OFF  # carte a la taille du texte
-
-	# Rappel en haut a gauche : la question et son sujet.
-	var reminder_card := _corner_card(Control.PRESET_TOP_LEFT)
-	reminder_card.offset_left = 24.0
-	reminder_card.offset_top = 84.0
+	# A droite (la colonne du chat est a gauche), sous le bouton Quitter : vitesse du chrono
+	# quand le public a buzze, puis le rappel de la question et de son sujet.
+	var right := VBoxContainer.new()
+	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	right.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	right.offset_right = -36.0
+	right.offset_top = 100.0
+	right.add_theme_constant_override("separation", 12)
+	_debate_root.add_child(right)
+	var speed_card := PanelContainer.new()
+	speed_card.theme_type_variation = &"HudPill"
+	speed_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	speed_card.size_flags_horizontal = Control.SIZE_SHRINK_END
+	right.add_child(speed_card)
+	_speed = _label(speed_card, 24, GOLD, &"HudLabel")
+	_speed.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var reminder_card := PanelContainer.new()
+	reminder_card.theme_type_variation = &"HudCard"
+	reminder_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	reminder_card.custom_minimum_size = Vector2(380, 0)
+	right.add_child(reminder_card)
 	_reminder = _label(reminder_card, 22, Color.WHITE, &"")
 	_reminder.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	_reminder.custom_minimum_size = Vector2(340, 0)
 
-	# Viseur et consigne du buzzer, au centre et en bas.
-	var dot := ColorRect.new()
-	dot.color = Color(1, 1, 1, 0.85)
-	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dot.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	dot.offset_left = -3.0
-	dot.offset_top = -3.0
-	dot.offset_right = 3.0
-	dot.offset_bottom = 3.0
-	_debate_root.add_child(dot)
-	_buzz_hint = _label(_debate_root, 30, Color.WHITE, &"HudTitle")
-	_buzz_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_buzz_hint.offset_left = -520.0
-	_buzz_hint.offset_right = 520.0
-	_buzz_hint.offset_top = -100.0
-	_buzz_hint.offset_bottom = -44.0
+	# Consigne du buzzer a la place des rappels de l'expose (TalkHud Prompts) : quand le
+	# buzzer est vise, c'est la pastille Buzz de TalkHud qui s'affiche a cette place.
+	_buzz_hint = _pill(BELL_ICON, -172.0, -112.0)
 
 
 # --- Phases ----------------------------------------------------------------------
@@ -198,10 +210,9 @@ func _process(_delta: float) -> void:
 	var seconds := ceili(Game.time_left)
 	var clock := "%d:%02d" % [seconds / 60, seconds % 60]
 	_footer.text = clock
-	_clock.text = clock
 	var speed := Game.debate_speed()
-	_speed.visible = speed > 1.01
-	_speed.text = "x%.1f" % speed
+	_speed.get_parent().visible = speed > 1.01  # sa pastille
+	_speed.text = tr("Clock x%.1f") % speed
 
 
 func _on_phase_changed(phase: Game.Phase) -> void:
@@ -364,9 +375,8 @@ func _fill_debate() -> void:
 func _refresh_buzz() -> void:
 	if Game.phase != Game.Phase.DEBATE:
 		return
-	if Net.local_id() in Game.buzzed:
-		_buzz_hint.text = tr("Buzzed! The clock runs faster")
-	elif _can_buzz:
-		_buzz_hint.text = tr("Click to buzz")
-	else:
-		_buzz_hint.text = tr("Buzz at your stand to speed up the clock")
+	var buzzed := Net.local_id() in Game.buzzed
+	# Buzzer vise : la pastille Buzz de TalkHud (touche, cloche) prend la place de celle-ci.
+	_buzz_hint.get_parent().get_parent().visible = buzzed or not _can_buzz
+	_buzz_hint.text = tr("Buzzed! The clock runs faster") if buzzed \
+		else tr("Buzz at your stand to speed up the clock")
