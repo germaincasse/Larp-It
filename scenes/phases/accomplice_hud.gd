@@ -31,7 +31,12 @@ var _footer: Label
 var _debate_root: Control
 var _banner: Label
 var _speed: Label
-var _reminder: Label
+## Bulles de droite pendant le debat : la question, puis son role et sa reponse.
+var _question_kicker: Label
+var _question_text: Label
+var _role_kicker: Label
+var _role_answer: Label
+var _role_note: Label
 var _buzz_hint: Label
 var _can_buzz := false
 
@@ -172,8 +177,7 @@ func _build_debate() -> void:
 	_banner = _pill(BANNER_ICON, 100.0, 160.0)
 
 	# A droite (la colonne du chat est a gauche), sous le bouton Quitter et la pastille du
-	# micro coupe (StreamOverlay/MicOff, jusqu'a 162 px) : vitesse du chrono quand le public a
-	# buzze, puis le rappel de la question et de son sujet.
+	# micro coupe (StreamOverlay/MicOff, jusqu'a 162 px) : le rappel de la question et du sujet.
 	var right := VBoxContainer.new()
 	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	right.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -182,25 +186,57 @@ func _build_debate() -> void:
 	right.offset_top = 180.0
 	right.add_theme_constant_override("separation", 12)
 	_debate_root.add_child(right)
-	var speed_card := PanelContainer.new()
-	speed_card.theme_type_variation = &"HudPill"
-	speed_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	speed_card.size_flags_horizontal = Control.SIZE_SHRINK_END
-	right.add_child(speed_card)
-	_speed = _label(speed_card, 24, GOLD, &"HudLabel")
-	_speed.autowrap_mode = TextServer.AUTOWRAP_OFF
-	var reminder_card := PanelContainer.new()
-	reminder_card.theme_type_variation = &"HudCard"
-	reminder_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	reminder_card.custom_minimum_size = Vector2(380, 0)
-	right.add_child(reminder_card)
-	_reminder = _label(reminder_card, 22, Color.WHITE, &"")
-	_reminder.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_reminder.custom_minimum_size = Vector2(340, 0)
+	# Deux bulles : la question de la manche, puis ce que le joueur doit savoir (son role, sa
+	# reponse, la consigne ; pour le complice, qui couvrir).
+	var question_rows := _reminder_card(right)
+	_question_kicker = _label(question_rows, 13, DIM, &"HudLabel")
+	_question_text = _label(question_rows, 18, Color.WHITE, &"HudLabel")
+	var role_rows := _reminder_card(right)
+	_role_kicker = _label(role_rows, 13, DIM, &"HudLabel")
+	_role_answer = _label(role_rows, 21, GOLD, &"HudLabel")
+	_role_note = _label(role_rows, 15, Color.WHITE, &"HudLabel")
+	for label: Label in [_question_kicker, _question_text, _role_kicker, _role_answer, _role_note]:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	# Consigne du buzzer a la place des rappels de l'expose (TalkHud Prompts) : quand le
 	# buzzer est vise, c'est la pastille Buzz de TalkHud qui s'affiche a cette place.
 	_buzz_hint = _pill(BELL_ICON, -172.0, -112.0)
+
+	# Juste au-dessus, au centre : vitesse du chrono quand le public a buzze.
+	var speed_strip := CenterContainer.new()
+	speed_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	speed_strip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	speed_strip.offset_top = -232.0
+	speed_strip.offset_bottom = -180.0
+	_debate_root.add_child(speed_strip)
+	var speed_card := PanelContainer.new()
+	speed_card.theme_type_variation = &"HudPill"
+	speed_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	speed_strip.add_child(speed_card)
+	_speed = _label(speed_card, 24, GOLD, &"HudLabel")
+	_speed.autowrap_mode = TextServer.AUTOWRAP_OFF
+
+
+## Une bulle de rappel (HudCard) dans la colonne de droite ; rend la colonne de ses lignes.
+func _reminder_card(column: Control) -> VBoxContainer:
+	var card := PanelContainer.new()
+	card.theme_type_variation = &"HudCard"
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.custom_minimum_size = Vector2(270, 0)
+	column.add_child(card)
+	# Marges du HudCard trop larges pour une petite bulle : meme style, marges reduites.
+	var style := card.get_theme_stylebox(&"panel").duplicate() as StyleBox
+	style.content_margin_left = 24.0
+	style.content_margin_right = 24.0
+	style.content_margin_top = 14.0
+	style.content_margin_bottom = 14.0
+	card.add_theme_stylebox_override(&"panel", style)
+	var rows := VBoxContainer.new()
+	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rows.custom_minimum_size = Vector2(240, 0)  # les labels a retour a la ligne ont une largeur
+	rows.add_theme_constant_override("separation", 2)
+	card.add_child(rows)
+	return rows
 
 
 # --- Phases ----------------------------------------------------------------------
@@ -365,11 +401,18 @@ func _cover_line() -> String:
 func _fill_debate() -> void:
 	_banner.text = tr("%s was voted out. Not the larper!") % Net.player_name(Game.voted_out) \
 		if Game.voted_out != 0 else tr("Debate! Who's the larper?")
-	var head := Game.question if not Game.is_larper else tr("The question is hidden from you")
-	var lines := PackedStringArray([head, tr("Your answer") + " : " + Game.subject])
-	if Game.accomplice_of != 0:
-		lines.append(_cover_line())
-	_reminder.text = "\n".join(lines)
+	_question_kicker.text = tr("THE QUESTION")
+	_question_text.text = tr("The question is hidden from you") if Game.is_larper else Game.question
+	_role_answer.text = Game.subject
+	if Game.is_larper:
+		_role_kicker.text = tr("YOU ARE THE LARPER")
+		_role_note.text = tr("Guess the question from what the others say. Blend in!")
+	elif Game.accomplice_of != 0:
+		_role_kicker.text = tr("YOU ARE THE ACCOMPLICE")
+		_role_note.text = _cover_line()
+	else:
+		_role_kicker.text = tr("Your answer").to_upper()
+		_role_note.text = tr("Defend it, and find the larper!")
 	_refresh_buzz()
 
 
