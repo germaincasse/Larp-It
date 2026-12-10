@@ -11,6 +11,8 @@ const FLAG_PATH := "res://assets/icons/flags/%s.svg"
 @onready var _players: VBoxContainer = %Players
 @onready var _lang_option: OptionButton = %LangOption
 @onready var _invite: Button = %InviteButton
+## Mode de jeu (Game.set_accomplice_mode) : 0 classique, 1 "Larper + Accomplice".
+@onready var _mode: OptionButton = %ModeOption
 @onready var _rounds: HSlider = %RoundsSpin
 @onready var _rounds_value: Label = %RoundsValue
 @onready var _start: Button = %StartButton
@@ -49,6 +51,11 @@ func _ready() -> void:
 		Sfx.play("ui_click")
 		_game_settings_window.open())
 	_leave.pressed.connect(Net.leave)
+	_mode.add_item("Classic")
+	_mode.add_item("Larper + Accomplice")
+	_mode.item_selected.connect(func(index: int) -> void:
+		Sfx.play("ui_click")
+		Game.set_accomplice_mode(index == 1))
 	_rounds.value_changed.connect(func(value: float) -> void:
 		_rounds_value.text = str(int(value))
 		Game.set_rounds(int(value)))
@@ -88,6 +95,8 @@ func _refresh() -> void:
 	# Langue : reglable par l'hote seulement, les autres la voient.
 	_lang_option.select(maxi(Profile.LANGUAGES.find(Net.lobby_lang), 0))
 	_lang_option.disabled = not is_host
+	_mode.select(1 if Game.accomplice_mode_on() else 0)
+	_mode.disabled = not is_host
 	_rounds.editable = is_host
 	_rounds.set_value_no_signal(Game.rounds_total)
 	_rounds_value.text = str(Game.rounds_total)

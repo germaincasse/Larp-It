@@ -144,6 +144,18 @@ rule = "vote_time"
 text = "Vote"
 seconds = 120
 
+[node name="AnswersTime" parent="VBox/Content/Box/Scroll/Rows/Timers/List" instance=ExtResource("4_row")]
+layout_mode = 2
+rule = "answers_time"
+text = "Answers (Larper + Accomplice)"
+seconds = 45
+
+[node name="DebateTime" parent="VBox/Content/Box/Scroll/Rows/Timers/List" instance=ExtResource("4_row")]
+layout_mode = 2
+rule = "debate_time"
+text = "Debate (Larper + Accomplice)"
+seconds = 180
+
 [node name="ResultsTime" parent="VBox/Content/Box/Scroll/Rows/Timers/List" instance=ExtResource("4_row")]
 layout_mode = 2
 rule = "results_time"

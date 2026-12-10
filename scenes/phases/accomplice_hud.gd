@@ -1,0 +1,372 @@
+extends Control
+## Affichage du mode "Larper + Accomplice" sur la scene TEDx (StagePhase), tout en code comme
+## les autres cartes de la scene (HudCard, BigWhite) :
+##   WRITE   une question a ecrire ;
+##   ANSWERS la question tiree (cachee au larpeur) : on tape ses reponses (pastilles) ;
+##   INTRO   son role et son sujet (une de ses reponses) ;
+##   DEBATE  on marche dans le cercle : bandeau du haut (qui vient d'etre elimine), chrono et
+##           sa vitesse, rappel de son sujet, viseur et consigne du buzzer.
+## Le cercle, les pupitres et la camera sont geres par StagePhase. Les labels ne se traduisent
+## pas seuls (tr() explicite) : ils affichent aussi des textes de joueurs.
+
+const GOLD := Color(1, 0.85, 0.35)
+const DIM := Color(1, 1, 1, 0.6)
+
+var _card_box: CenterContainer
+var _kicker: Label  ## petite ligne du haut de la carte (manche, role, question)
+var _title: Label
+var _subtitle: Label
+var _big: Label  ## sujet, en gros
+var _write_box: VBoxContainer
+var _question_input: LineEdit
+var _send: Button
+var _answer_box: VBoxContainer
+var _answer_input: LineEdit
+var _chips: HFlowContainer
+var _done: Button
+var _footer: Label
+
+var _debate_root: Control
+var _banner: Label
+var _clock: Label
+var _speed: Label
+var _reminder: Label
+var _buzz_hint: Label
+var _can_buzz := false
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_build_card()
+	_build_debate()
+	Game.phase_changed.connect(_on_phase_changed)
+	Game.brief_changed.connect(func() -> void: _on_phase_changed(Game.phase))
+	Game.buzzers_changed.connect(_refresh_buzz)
+	_on_phase_changed(Game.phase)
+
+
+## (StagePhase) le joueur vise son buzzer et peut buzzer.
+func set_can_buzz(on: bool) -> void:
+	if on != _can_buzz:
+		_can_buzz = on
+		_refresh_buzz()
+
+
+# --- Construction ----------------------------------------------------------------
+
+func _label(parent: Control, size: int, color: Color, variation: StringName = &"BigWhite") -> Label:
+	var made := Label.new()
+	made.theme_type_variation = variation
+	made.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	made.add_theme_font_size_override("font_size", size)
+	made.add_theme_color_override("font_color", color)
+	made.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	made.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	made.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(made)
+	return made
+
+
+func _field(parent: Control, placeholder: String) -> LineEdit:
+	var field := LineEdit.new()
+	field.max_length = Game.MAX_TOPIC_LENGTH
+	field.custom_minimum_size = Vector2(0, 60)
+	field.add_theme_font_size_override("font_size", 28)
+	field.placeholder_text = placeholder
+	parent.add_child(field)
+	return field
+
+
+func _button(parent: Control, text: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.theme_type_variation = &"PrimaryButton"
+	button.custom_minimum_size = Vector2(320, 64)
+	button.add_theme_font_size_override("font_size", 28)
+	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(action)
+	parent.add_child(button)
+	return button
+
+
+func _build_card() -> void:
+	_card_box = CenterContainer.new()
+	_card_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_card_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_card_box)
+	var card := PanelContainer.new()
+	card.theme_type_variation = &"HudCard"
+	card.custom_minimum_size = Vector2(860, 0)
+	_card_box.add_child(card)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 16)
+	card.add_child(rows)
+	_kicker = _label(rows, 22, DIM)
+	_title = _label(rows, 44, Color.WHITE)
+	_subtitle = _label(rows, 26, GOLD)
+	_big = _label(rows, 60, Color.WHITE)
+
+	_write_box = VBoxContainer.new()
+	_write_box.add_theme_constant_override("separation", 12)
+	rows.add_child(_write_box)
+	_question_input = _field(_write_box, "Question (e.g. Favorite Pokémon?)")
+	_question_input.text_submitted.connect(func(_text: String) -> void: _send_question())
+	_send = _button(_write_box, "Submit", _send_question)
+
+	_answer_box = VBoxContainer.new()
+	_answer_box.add_theme_constant_override("separation", 12)
+	rows.add_child(_answer_box)
+	_answer_input = _field(_answer_box, "Type an answer, then Enter")
+	_answer_input.text_submitted.connect(_add_answer)
+	_chips = HFlowContainer.new()
+	_chips.alignment = FlowContainer.ALIGNMENT_CENTER
+	_chips.add_theme_constant_override("h_separation", 8)
+	_chips.add_theme_constant_override("v_separation", 8)
+	_answer_box.add_child(_chips)
+	_done = _button(_answer_box, "Done", _finish_answers)
+
+	_footer = _label(rows, 24, DIM)
+
+
+func _corner_card(preset: Control.LayoutPreset) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.theme_type_variation = &"HudCard"
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.set_anchors_and_offsets_preset(preset)
+	_debate_root.add_child(card)
+	return card
+
+
+func _build_debate() -> void:
+	_debate_root = Control.new()
+	_debate_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_debate_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_debate_root)
+	_banner = _label(_debate_root, 34, Color.WHITE, &"HudTitle")
+	_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_banner.offset_left = -520.0
+	_banner.offset_right = 520.0
+	_banner.offset_top = 24.0
+
+	# Chrono en haut a droite, sous le bouton Quitter ; sa vitesse en dessous quand on a buzze.
+	var clock_card := _corner_card(Control.PRESET_TOP_RIGHT)
+	clock_card.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	clock_card.offset_left = -200.0
+	clock_card.offset_right = -24.0
+	clock_card.offset_top = 84.0
+	var clock_rows := VBoxContainer.new()
+	clock_card.add_child(clock_rows)
+	_clock = _label(clock_rows, 52, Color.WHITE)
+	_speed = _label(clock_rows, 22, GOLD)
+	for label: Label in [_clock, _speed]:
+		label.autowrap_mode = TextServer.AUTOWRAP_OFF  # carte a la taille du texte
+
+	# Rappel en haut a gauche : la question et son sujet.
+	var reminder_card := _corner_card(Control.PRESET_TOP_LEFT)
+	reminder_card.offset_left = 24.0
+	reminder_card.offset_top = 84.0
+	reminder_card.custom_minimum_size = Vector2(380, 0)
+	_reminder = _label(reminder_card, 22, Color.WHITE, &"")
+	_reminder.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_reminder.custom_minimum_size = Vector2(340, 0)
+
+	# Viseur et consigne du buzzer, au centre et en bas.
+	var dot := ColorRect.new()
+	dot.color = Color(1, 1, 1, 0.85)
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dot.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	dot.offset_left = -3.0
+	dot.offset_top = -3.0
+	dot.offset_right = 3.0
+	dot.offset_bottom = 3.0
+	_debate_root.add_child(dot)
+	_buzz_hint = _label(_debate_root, 30, Color.WHITE, &"HudTitle")
+	_buzz_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_buzz_hint.offset_left = -520.0
+	_buzz_hint.offset_right = 520.0
+	_buzz_hint.offset_top = -100.0
+	_buzz_hint.offset_bottom = -44.0
+
+
+# --- Phases ----------------------------------------------------------------------
+
+func _process(_delta: float) -> void:
+	if not visible:
+		return
+	var seconds := ceili(Game.time_left)
+	var clock := "%d:%02d" % [seconds / 60, seconds % 60]
+	_footer.text = clock
+	_clock.text = clock
+	var speed := Game.debate_speed()
+	_speed.visible = speed > 1.01
+	_speed.text = "x%.1f" % speed
+
+
+func _on_phase_changed(phase: Game.Phase) -> void:
+	var shown := [Game.Phase.WRITE, Game.Phase.ANSWERS, Game.Phase.INTRO, Game.Phase.DEBATE]
+	visible = Game.accomplice_round and phase in shown and not Game.is_spectating()
+	if not visible:
+		return
+	_card_box.visible = phase != Game.Phase.DEBATE
+	_debate_root.visible = phase == Game.Phase.DEBATE
+	_write_box.visible = false
+	_answer_box.visible = false
+	_footer.visible = phase != Game.Phase.INTRO
+	_kicker.text = tr("ROUND %d / %d") % [Game.round_index + 1, Game.rounds_total]
+	_big.text = ""
+	match phase:
+		Game.Phase.WRITE:
+			_fill_write()
+		Game.Phase.ANSWERS:
+			_fill_answers()
+		Game.Phase.INTRO:
+			_fill_role()
+		Game.Phase.DEBATE:
+			_fill_debate()
+	for label: Label in [_kicker, _subtitle, _big]:
+		label.visible = not label.text.is_empty()
+
+
+func _fill_write() -> void:
+	_title.text = tr("Ask a question")
+	_subtitle.text = tr("Waiting for the others...") if Game.topic_sent \
+		else tr("Everyone but the larper may have to answer it")
+	_write_box.visible = true
+	_question_input.clear()
+	_set_write_locked(Game.topic_sent)
+	if not Game.topic_sent:
+		_question_input.grab_focus()
+
+
+func _set_write_locked(locked: bool) -> void:
+	_question_input.editable = not locked
+	_send.disabled = locked
+	_send.text = "Sent" if locked else "Submit"
+
+
+func _send_question() -> void:
+	if Game.topic_sent or Game.phase != Game.Phase.WRITE:
+		return
+	var question_text := _question_input.text.strip_edges()
+	if question_text.is_empty():
+		_question_input.grab_focus()
+		return
+	Game.submit_question(question_text)
+	_set_write_locked(true)
+	_subtitle.text = tr("Waiting for the others...")
+	Sfx.play("ui_click")
+
+
+func _fill_answers() -> void:
+	if Game.is_larper:
+		_kicker.text = tr("YOU ARE THE LARPER")
+		_title.text = tr("The question is hidden from you")
+		_subtitle.text = tr("The others are answering. You'll get one of their answers!")
+		return
+	_kicker.text = tr("THE QUESTION")
+	_title.text = Game.question
+	_subtitle.text = tr("Type as many answers as you can: +%d each") % Game.rules.answer_points
+	_answer_box.visible = true
+	_answer_input.clear()
+	_refresh_answers()
+	_answer_input.grab_focus()
+
+
+func _add_answer(text: String) -> void:
+	var answer := text.strip_edges()
+	_answer_input.clear()
+	if answer.is_empty() or Game.answers_sent or answer in Game.my_answers or Game.my_answers.size() >= Game.MAX_ANSWERS:
+		return
+	var answers := Game.my_answers.duplicate()
+	answers.append(answer)
+	Game.submit_answers(answers, false)
+	Sfx.play("ui_click")
+	_refresh_answers()
+
+
+func _remove_answer(answer: String) -> void:
+	if Game.answers_sent:
+		return
+	var answers := Game.my_answers.duplicate()
+	answers.remove_at(answers.find(answer))
+	Game.submit_answers(answers, false)
+	_refresh_answers()
+
+
+func _finish_answers() -> void:
+	if Game.my_answers.is_empty() or Game.answers_sent:
+		return
+	Game.submit_answers(Game.my_answers, true)
+	Sfx.play("ui_click")
+	_refresh_answers()
+
+
+## Une pastille par reponse (clic : la retirer), et l'etat du bouton Done.
+func _refresh_answers() -> void:
+	for child in _chips.get_children():
+		_chips.remove_child(child)
+		child.queue_free()
+	for answer in Game.my_answers:
+		var chip := Button.new()
+		chip.text = answer if Game.answers_sent else answer + "  ×"
+		chip.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		chip.focus_mode = Control.FOCUS_NONE
+		chip.add_theme_font_size_override("font_size", 24)
+		chip.disabled = Game.answers_sent
+		chip.pressed.connect(_remove_answer.bind(answer))
+		_chips.add_child(chip)
+	_chips.visible = not Game.my_answers.is_empty()
+	_answer_input.editable = not Game.answers_sent
+	_done.disabled = Game.answers_sent or Game.my_answers.is_empty()
+	_done.text = "Waiting for the others..." if Game.answers_sent else "Done"
+
+
+func _fill_role() -> void:
+	_big.text = Game.subject
+	if Game.is_larper:
+		_kicker.text = tr("The question is hidden from you")
+		_title.text = tr("YOU ARE THE LARPER")
+		_subtitle.text = tr("Guess the question from what the others say. Blend in!")
+	elif Game.accomplice_of != 0:
+		_kicker.text = Game.question
+		_title.text = tr("YOU ARE THE ACCOMPLICE")
+		_subtitle.text = _cover_line()
+	else:
+		_kicker.text = Game.question
+		_title.text = tr("Your answer")
+		_subtitle.text = tr("Defend it, and find the larper!")
+	# Le telephone (F) le rappelle pendant le debat.
+	var lines := PackedStringArray([_kicker.text, Game.subject])
+	if Game.accomplice_of != 0:
+		lines.append(_cover_line())
+	if not Game.my_answers.is_empty():
+		lines.append(", ".join(Game.my_answers))
+	Game.notes = "\n\n".join(lines)
+
+
+func _cover_line() -> String:
+	return tr("Cover for %s, who got your answer: %s") % [Net.player_name(Game.accomplice_of), Game.larper_topic]
+
+
+func _fill_debate() -> void:
+	_banner.text = tr("%s was voted out. Not the larper!") % Net.player_name(Game.voted_out) \
+		if Game.voted_out != 0 else tr("Debate! Who's the larper?")
+	var head := Game.question if not Game.is_larper else tr("The question is hidden from you")
+	var lines := PackedStringArray([head, tr("Your answer") + " : " + Game.subject])
+	if Game.accomplice_of != 0:
+		lines.append(_cover_line())
+	_reminder.text = "\n".join(lines)
+	_refresh_buzz()
+
+
+func _refresh_buzz() -> void:
+	if Game.phase != Game.Phase.DEBATE:
+		return
+	if Net.local_id() in Game.buzzed:
+		_buzz_hint.text = tr("Buzzed! The clock runs faster")
+	elif _can_buzz:
+		_buzz_hint.text = tr("Click to buzz")
+	else:
+		_buzz_hint.text = tr("Buzz at your stand to speed up the clock")

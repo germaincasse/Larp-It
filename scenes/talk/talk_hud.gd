@@ -43,6 +43,9 @@ const MIN_PENCIL_LUMINANCE := 0.45
 @onready var _grab_pill: Control = %GrabPill
 @onready var _drop_pill: Control = %DropPill
 @onready var _logo_throw_pill: Control = %LogoThrowPill
+## Public : lever la main (Game.ask_question), avec le temps de question qui lui reste.
+@onready var _question_pill: Control = %QuestionPill
+@onready var _question_action: Label = %QuestionPill.get_node("HBox/Action")
 ## Crayon a cote du viseur : l'orateur vise l'ecran geant, il peut dessiner.
 @onready var _draw_cursor: Control = %DrawCursor
 @onready var _draw_tool: Control = $SpeakerHud/Tools/Draw
@@ -54,9 +57,17 @@ var _splat_tween: Tween
 var _can_buzz := false
 var _logo_aimed := false
 var _logo_held := false
+## En haut de l'ecran, pour tous : qui pose une question, et son temps restant.
+var _question_banner: Label
 
 
 func _ready() -> void:
+	_question_banner = outlined_label("", 34, Color(1, 0.85, 0.35))
+	_question_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_question_banner.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_question_banner.position.y = 120.0
+	_question_banner.hide()
+	add_child(_question_banner)
 	Game.phase_changed.connect(func(_phase: Game.Phase) -> void: _refresh())
 	var discs := _markers.get_children()
 	for i in mini(discs.size(), Whiteboard.MARKER_COLORS.size()):
@@ -72,6 +83,7 @@ func _refresh_keys() -> void:
 	for pill: Control in [_buzz_pill, _grab_pill, _drop_pill]:
 		show_binding(&"grab", pill.get_node("HBox/Key"), pill.get_node("HBox/Mouse"))
 	show_binding(&"throw", _logo_throw_pill.get_node("HBox/Key"), _logo_throw_pill.get_node("HBox/Mouse"))
+	show_binding(&"talk_question", _question_pill.get_node("HBox/Key"), _question_pill.get_node("HBox/Mouse"))
 	# Pas de rappel pour marcher, sauter ou liberer la souris : commandes classiques, la
 	# barre ne garde que ce qui est propre a la conference (retour du 2026-12-01).
 	($SpeakerHud/Tools/Clear/HBox/Key/Label as Label).text = key_label(&"talk_clear")
@@ -105,6 +117,7 @@ static func key_name(physical: Key) -> String:
 
 
 func _process(_delta: float) -> void:
+	_update_question()
 	if Game.phase != Game.Phase.TALK:
 		return
 	var seconds := ceili(Game.time_left)
@@ -212,6 +225,21 @@ func _update_hint() -> void:
 	_overlay.set_throw_available(not _logo_held)
 	# Meme bouton que le logo (grab) : le logo passe avant, comme dans stage_phase.
 	_buzz_pill.visible = _can_buzz and not _logo_aimed and not _logo_held
+
+
+## Question (Game.asker) : bandeau pour tous ; rappel de la touche pour le public a qui il
+## reste du temps, quand personne d'autre n'a la main levee.
+func _update_question() -> void:
+	var talking := Game.phase == Game.Phase.TALK and not Game.is_spectating()
+	var me := Net.local_id()
+	var left := ceili(Game.question_time_left(Game.asker if Game.asker != 0 else me))
+	var clock := "%d:%02d" % [left / 60, left % 60]
+	_question_banner.visible = talking and Game.asker != 0
+	if _question_banner.visible:
+		_question_banner.text = tr("%s has a question") % Net.player_name(Game.asker) + "  " + clock
+	_question_pill.visible = talking and not Game.is_local_speaker() and left > 0 \
+		and (Game.asker == 0 or Game.asker == me)
+	_question_action.text = (tr("Lower hand") if Game.asker == me else tr("Ask the speaker")) + " (" + clock + ")"
 
 
 ## Texte centre, contour noir : lisible sur n'importe quel fond (aussi sur l'ecran geant).

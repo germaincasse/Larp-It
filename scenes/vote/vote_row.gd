@@ -28,6 +28,7 @@ func setup(id: int, subject: String, picks: int) -> void:
 	_swatch.color = Net.player_color(id)
 	_name.text = Net.player_name(id)
 	_subject.text = subject
+	_subject.visible = not subject.is_empty()  # mode complice : pas de sujet, ligne plus courte
 	for rank in _rank_buttons.size():
 		_rank_buttons[rank].visible = rank < picks
 	show_choice(-1, false)
@@ -46,6 +47,11 @@ func show_choice(rank: int, is_suspect: bool) -> void:
 func set_suspect_visible(on: bool) -> void:
 	_suspect.visible = on
 	%Gap.visible = on
+
+
+## "Larper?", ou "Accomplice?" pour le larpeur du mode complice.
+func set_suspect_text(text: String) -> void:
+	_suspect.text = text
 
 
 func set_locked(locked: bool) -> void:

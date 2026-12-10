@@ -101,6 +101,15 @@ func _process(delta: float) -> void:
 		return
 	_bot_timer = _bot_rng.randf_range(3.0, 6.0)
 	match Game.phase:
+		Game.Phase.WRITE when Game.accomplice_round:
+			if not Game.topic_sent:
+				Game.submit_question(Game.fallback_question(Game.content_lang))
+		Game.Phase.ANSWERS:
+			# Une reponse de plus a chaque tour, puis valide a la troisieme.
+			if not Game.is_larper and not Game.answers_sent:
+				var answers := Game.my_answers.duplicate()
+				answers.append(_bot_pick_topic())
+				Game.submit_answers(answers, answers.size() >= 3)
 		Game.Phase.WRITE:
 			if not Game.topic_sent:
 				var topic := Args.get_str("bot-topic")  # test du filtre de gros mots
@@ -114,6 +123,9 @@ func _process(delta: float) -> void:
 				Game.judge_challenge(_bot_rng.randf() < 0.6)
 		Game.Phase.VOTE:
 			_bot_vote()
+		Game.Phase.DEBATE:
+			if Net.local_id() not in Game.buzzed and _bot_rng.randf() < 0.3:
+				Game.buzz()
 
 
 ## (mode player_topics) Un sujet au hasard parmi tous ceux du jeu, dans la langue du salon,

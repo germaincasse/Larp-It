@@ -48,6 +48,10 @@ const LEAN_MAX: float = 0.12
 const PHONE_PITCH: float = -0.6
 const PHONE_LEAN: float = 0.12
 const PHONE_TIME: float = 0.25
+## Main levee (set_hand_raised) : duree de la montee, amplitude et vitesse du balancement.
+const HAND_RAISE_TIME: float = 0.35
+const HAND_WAVE: float = 0.25
+const HAND_WAVE_SPEED: float = 7.0
 ## Le telephone sort de sous la poitrine : decalage vertical quand il est range.
 const PHONE_STOW_DROP: float = 0.2
 ## Position de la lueur d'ecran (PhoneGlow) dans le repere du telephone : devant l'ecran (+Z).
@@ -203,6 +207,9 @@ var _phone_on: bool = false
 # 0 = telephone range, 1 = sorti : anime la sortie et le mouvement de tete.
 var _phone_blend: float = 0.0
 var _phone_tween: Tween
+# 0 = main baissee, 1 = levee (set_hand_raised).
+var _hand_blend: float = 0.0
+var _hand_tween: Tween
 var _body_visible: bool = true
 var _typing: bool = false
 var _typing_phase: float = 0.0
@@ -369,6 +376,29 @@ func set_phone_visible(shown: bool) -> void:
 	_phone_tween.tween_method(_set_phone_blend, _phone_blend, target, PHONE_TIME)
 
 
+## Main gauche levee (une question pour l'orateur) : le bras monte et la main s'agite un peu.
+func set_hand_raised(raised: bool) -> void:
+	if _hand_tween != null:
+		_hand_tween.kill()
+	var target := 1.0 if raised else 0.0
+	if not is_node_ready() or not is_inside_tree() or Engine.is_editor_hint():
+		_hand_blend = target
+		return
+	# Levee vive avec un leger depassement, descente plus douce.
+	_hand_tween = create_tween().set_trans(Tween.TRANS_BACK if raised else Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_hand_tween.tween_property(self, ^"_hand_blend", target, HAND_RAISE_TIME if raised else HAND_RAISE_TIME * 1.5)
+
+
+## Bras gauche vers le haut, un peu vers l'avant ; l'avant-bras se balance (pour se faire voir).
+func _hand_aims() -> Dictionary:
+	var wave := HAND_WAVE * sin(Time.get_ticks_msec() * 0.001 * HAND_WAVE_SPEED)
+	return {
+		&"LeftUpperArm": Vector3(0.25, 1.0, 0.15),
+		&"LeftLowerArm": Vector3(0.05 + wave, 1.0, 0.1),
+		&"LeftHand": Vector3(0.05 + wave * 1.4, 1.0, 0.05),
+	}
+
+
 ## Vue premiere personne (false) : cache la boule emoji, le chapeau, le nom et le
 ## telephone (l'interface 2D le montre), mais garde le bonhomme et le micro, que le joueur
 ## voit en baissant les yeux. La camera est dans la tete.
@@ -516,6 +546,8 @@ func _after_animation() -> void:
 	# Pantin : le micro suit la main (_follow_ragdoll), pas l'inverse.
 	if mic_shown and not _ragdoll_on:
 		aims.merge(_mic_arm_aims(), true)
+	var hand := _hand_aims() if _hand_blend > 0.0 and not _ragdoll_on else {}
+	aims.merge(hand, true)
 	# Une direction (Vector3) oriente l'axe de l'os au plus court ; une orientation complete
 	# (Basis, espace du squelette) le tourne aussi sur lui-meme (main qui tient le micro).
 	for bone_name: StringName in aims:
@@ -528,7 +560,10 @@ func _after_animation() -> void:
 			target = aims[bone_name]
 		else:
 			var current := _skeleton.get_bone_global_pose(bone).basis.orthonormalized()
-			target = Basis(Quaternion(current.y, (aims[bone_name] as Vector3).normalized())) * current
+			var aim := (aims[bone_name] as Vector3).normalized()
+			if hand.has(bone_name):
+				aim = current.y.slerp(aim, _hand_blend).normalized()  # le bras part du clip et monte
+			target = Basis(Quaternion(current.y, aim)) * current
 		_skeleton.set_bone_pose_rotation(bone, (parent_basis.inverse() * target).get_rotation_quaternion())
 
 

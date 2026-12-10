@@ -171,6 +171,22 @@ theme_override_colors/icon_disabled_color = Color(1, 1, 1, 1)
 theme_override_constants/icon_max_width = 40
 fit_to_longest_item = false
 
+[node name="ModeRow" type="HBoxContainer" parent="LobbyWindow/VBox/Content/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="ModeLabel" type="Label" parent="LobbyWindow/VBox/Content/VBox/ModeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Game mode"
+
+[node name="ModeOption" type="OptionButton" parent="LobbyWindow/VBox/Content/VBox/ModeRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 48)
+layout_mode = 2
+tooltip_text = "Larper + Accomplice: everyone writes a question, one is drawn. Everyone answers it (points per answer) except the larper, who never sees the question and gets someone's answer: that player is their secret accomplice. Debate in a circle, vote someone out, repeat until the larper is caught."
+focus_mode = 0
+
 [node name="RoundsRow" type="HBoxContainer" parent="LobbyWindow/VBox/Content/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 9

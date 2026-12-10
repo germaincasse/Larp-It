@@ -15,6 +15,12 @@ extends Node
 ## Apres la derniere manche : FINAL (classement general), puis retour au LOBBY.
 ## Mode rules.player_topics : chaque manche commence par WRITE, ou chacun ecrit un sujet
 ## qui sera donne a un autre joueur.
+## Mode rules.accomplice_mode ("Larper + Accomplice"), tout sur la scene TEDx, en cercle :
+##   WRITE   chacun ecrit une question ; une est tiree, jamais celle du larpeur, qui ne la voit pas
+##   ANSWERS tous sauf le larpeur tapent leurs reponses (points par reponse) ; chacun en
+##           recoit une comme sujet, le larpeur celle d'un autre (son complice)
+##   INTRO   les roles, puis DEBATE (on marche, les buzzers accelerent le chrono) et VOTE,
+##           jusqu'a demasquer le larpeur.
 ##
 ## Convention des RPC :
 ##   _req_*  client -> hote  (any_peer, l'hote verifie qui demande)
@@ -55,9 +61,11 @@ signal chat_message(author: String, text: String, color: Color)
 signal phone_updated(player_id: int, raised: bool)
 ## Un spectateur vient de buzzer (Game.buzzed).
 signal buzzers_changed
+## Un spectateur leve ou baisse la main pour poser une question (voir asker).
+signal question_changed
 
-## JUDGE est en fin d'enum pour ne pas decaler les autres valeurs (comme WRITE).
-enum Phase { LOBBY, INTRO, RESEARCH, TALK_INTRO, TALK, VOTE, RESULTS, FINAL, WRITE, JUDGE }
+## JUDGE, ANSWERS et DEBATE sont en fin d'enum pour ne pas decaler les autres valeurs (comme WRITE).
+enum Phase { LOBBY, INTRO, RESEARCH, TALK_INTRO, TALK, VOTE, RESULTS, FINAL, WRITE, JUDGE, ANSWERS, DEBATE }
 ## Role que l'hote s'impose pour tester une partie avec des bots (bouton du lobby).
 enum TestRole { RANDOM, LARPER, NORMAL }
 
@@ -68,6 +76,10 @@ const TOPICS_PATH := "res://data/topics_%s.json"
 ## Themes ajoutes a la main, charges en plus, dans toutes les langues.
 const CUSTOM_TOPICS_PATH := "res://data/topics_custom.txt"
 const THROWABLES_PATH := "res://data/throwable_catalog.tres"
+## Questions de secours du mode complice, par langue : { "en": ["Pokemon prefere ?", ...] }.
+const QUESTIONS_PATH := "res://data/accomplice_questions.json"
+## Mode complice : reponses gardees par joueur au plus.
+const MAX_ANSWERS := 12
 const MAX_STROKE_POINTS := 96
 ## Les joueurs ne sortent pas de la salle de conference : au-dela de cette distance du
 ## centre (en metres), une position recue est ignoree.
@@ -104,10 +116,12 @@ const MAX_TOPIC_LENGTH := 60
 const SEAT_TIME := 3.0
 ## Compte a rebours affiche a tous quand l'hote lance la partie, en secondes.
 const START_COUNTDOWN := 5.0
+## Temps de question de chaque spectateur par expose, en secondes (chrono de l'expose arrete).
+const QUESTION_TIME := 60.0
 ## Sources de points, dans l'ordre ou les ecrans de resultats les devoilent (results["parts"],
-## game_parts) : classement des votants, secondes d'expose sans buzz, defis de la roue,
+## game_parts) : reponses tapees (mode complice), classement des votants, secondes d'expose sans buzz, defis de la roue,
 ## larpeur demasque, joueurs dupes et bonus du larpeur, etoiles bonus de fin de partie.
-const SCORE_PARTS: Array[String] = ["votes", "airtime", "wheel", "caught", "fooled", "escaped", "stars"]
+const SCORE_PARTS: Array[String] = ["answers", "votes", "airtime", "wheel", "caught", "fooled", "escaped", "stars"]
 
 ## Reglages de la partie (copie locale, l'hote envoie les valeurs utiles aux clients).
 var rules: GameRules
@@ -130,6 +144,11 @@ var speaker_image: Texture2D
 var talk_gain: Dictionary = {}
 ## Evenement de la roue pour toute la manche (index dans TalkEvents.DEFS), tire a son debut.
 var round_event := 0
+## Question en cours : le spectateur qui a la main levee (0 : personne). Le chrono de
+## l'expose est arrete tant qu'elle dure.
+var asker := 0
+## Secondes de question restantes a chaque spectateur pour l'expose en cours (absent : QUESTION_TIME).
+var question_left: Dictionary = {}
 ## Spectateurs qui ont buzze pendant l'expose en cours (un buzz ne s'annule pas).
 var buzzed: Array[int] = []
 ## (hote) Points de buzzer gagnes par chaque orateur pendant la manche, ajoutes au vote.
@@ -144,6 +163,12 @@ var chosen_event := -1
 var phase_duration := 0.0
 var talks: Array = []  ## pour le vote : [{ "id": int, "subject": String }]
 var vote_picks := 0
+## La manche en cours est du mode rules.accomplice_mode (recu avec WRITE et INTRO).
+var accomplice_round := false
+## (VOTE) vote du mode complice : on designe seulement le larpeur (lui, son complice).
+var debate := false
+## (DEBATE) joueur elimine au vote d'avant, 0 au premier debat de la manche.
+var voted_out := 0
 ## Langue des sujets et de la recherche pour toute la partie : c'est celle de l'hote.
 var content_lang := "en"
 var results: Dictionary = {}
@@ -169,6 +194,14 @@ var theme := ""
 var subject := ""
 ## Titre de l'article Wikipedia du sujet (pour la cle USB), dans la langue de la partie.
 var subject_wiki := ""
+## (mode complice, complice) le larpeur qu'on couvre et son sujet (ecrit par nous) ; 0 sinon.
+var accomplice_of := 0
+var larper_topic := ""
+## (mode complice) question de la manche ; vide pour le larpeur, qui ne connait que `theme`.
+var question := ""
+## (mode complice, ANSWERS) reponses tapees par le joueur local, et s'il a valide.
+var my_answers: PackedStringArray = []
+var answers_sent := false
 ## (larpeur) vrai pendant la fenetre ou il a son PC (rules.larper_window secondes).
 var larper_unlocked := false
 ## time_left auquel le larpeur recupere son PC, tire au hasard a chaque manche par l'hote.
@@ -203,6 +236,16 @@ var _themes: Array = []
 var _used_themes: Array[String] = []
 var _larper_id := 0
 var _last_larper_id := 0
+## (mode complice) auteur du sujet du larpeur, 0 sans complice.
+var _accomplice_id := 0
+## (mode complice) points de la manche cumules vote apres vote : id -> { part -> points }.
+var _debate_parts: Dictionary = {}
+## (mode complice) id du votant -> dernier joueur qu'il a designe (ecran de resultats).
+var _debate_suspects: Dictionary = {}
+## (mode complice) question de la manche, id -> reponses tapees (ANSWERS), et ceux qui ont valide.
+var _round_question := ""
+var _answers: Dictionary = {}
+var _answers_done: Dictionary = {}
 var _assignments: Dictionary = {}  ## id -> { "name", "wiki" }
 var _talk_order: Array[int] = []
 var _images: Dictionary = {}  ## id -> PackedByteArray (jpg)
@@ -235,6 +278,7 @@ var _disabled_topics: Dictionary = {}
 var _default_cooldowns: Dictionary = {}  ## id du hack -> recharge d'origine (hack_catalog.tres)
 var _host_profanity_filter := true  ## (client) rules.profanity_filter de l'hote, recu par _rpc_config
 var _host_lobby_public := false  ## (client) salon ouvert au matchmaking, recu par _rpc_config
+var _host_accomplice := false  ## (client) rules.accomplice_mode de l'hote, recu par _rpc_config
 var _host_phone_notes := true  ## (client) rules.phone_notes de l'hote, recu avec la phase INTRO
 ## (hote) identifiant de la partie en cours, tire au lancement et envoye avec FINAL.
 var _game_id := 0
@@ -260,6 +304,8 @@ func _ready() -> void:
 	_load_settings()
 	if Args.has("fast"):
 		_apply_fast_rules()
+	if Args.has("accomplice"):  # tests : mode complice sans toucher aux reglages enregistres
+		rules.accomplice_mode = true
 	if Args.has("rounds"):
 		rules.rounds = clampi(Args.get_int("rounds", rules.rounds), 1, 10)
 	rounds_total = rules.rounds
@@ -290,7 +336,13 @@ func _process(delta: float) -> void:
 			if _buzz_out_left <= 0.0:
 				_start_next_talk()
 		return
-	time_left = maxf(time_left - delta, 0.0)
+	# Main levee : le chrono de l'expose attend, c'est le temps de question qui file.
+	if asker != 0:
+		question_left[asker] = maxf(question_time_left(asker) - delta, 0.0)
+		if Net.is_host() and question_left[asker] <= 0.0:
+			_rpc_question.rpc(0, time_left, question_left)
+		return
+	time_left = maxf(time_left - delta * debate_speed(), 0.0)
 	if not Net.is_host():
 		return
 	if phase == Phase.TALK:
@@ -314,6 +366,8 @@ func _apply_fast_rules() -> void:
 	rules.talk_intro_time = 3.0
 	rules.talk_time = 12.0
 	rules.vote_time = 15.0
+	rules.answers_time = 20.0
+	rules.debate_time = 20.0
 	rules.judge_time = 6.0
 	rules.results_time = 10.0
 	rules.hack_global_cooldown = 1.5
@@ -459,13 +513,39 @@ func host_continue() -> void:
 ## (hote) regle le nombre de manches depuis le lobby.
 func set_rounds(count: int) -> void:
 	if Net.is_host() and phase == Phase.LOBBY:
-		_rpc_config.rpc(clampi(count, 1, 10), rules.profanity_filter, is_lobby_public())
+		_rpc_config.rpc(clampi(count, 1, 10), rules.profanity_filter, is_lobby_public(), rules.accomplice_mode)
+
+
+## (hote) mode de jeu choisi dans le lobby : classique, ou "Larper + Accomplice".
+func set_accomplice_mode(enabled: bool) -> void:
+	if Net.is_host() and phase == Phase.LOBBY:
+		rules.accomplice_mode = enabled
+		_save_settings()
+		_rpc_config.rpc(rounds_total, rules.profanity_filter, is_lobby_public(), enabled)
+
+
+## Le mode de jeu du salon, tel que l'hote l'a choisi (les invites l'apprennent par _rpc_config).
+func accomplice_mode_on() -> bool:
+	return rules.accomplice_mode if not Net.is_active() or Net.is_host() else _host_accomplice
 
 
 ## (hote) choisit son role pour les prochaines manches, pour tester avec des bots.
 func set_test_role(role: TestRole) -> void:
 	test_role = role
 	config_changed.emit()
+
+
+## (mode complice, WRITE) envoie la question ecrite par le joueur local et son theme.
+func submit_question(question_text: String) -> void:
+	topic_sent = true
+	_req_question.rpc_id(1, question_text)
+
+
+## (mode complice, ANSWERS) envoie toutes ses reponses (a chaque ajout) ; `done` : il a valide.
+func submit_answers(answers: PackedStringArray, done: bool) -> void:
+	my_answers = answers
+	answers_sent = done
+	_req_answers.rpc_id(1, answers, done)
 
 
 ## (mode player_topics) envoie le sujet ecrit par le joueur local.
@@ -578,7 +658,7 @@ func is_lobby_public() -> bool:
 func set_lobby_public(public: bool) -> void:
 	SteamService.set_lobby_public(public)
 	if Net.is_host():
-		_rpc_config.rpc(rounds_total, rules.profanity_filter, public)
+		_rpc_config.rpc(rounds_total, rules.profanity_filter, public, rules.accomplice_mode)
 
 
 ## (dev, hote) Scene de test des buzzers : seul l'orateur local peut finir l'expose avant
@@ -595,6 +675,16 @@ func debug_buzz(player_id: int) -> void:
 ## Points de buzzer gagnes par `player_id` comme orateur pendant la manche (connus de l'hote).
 func buzz_points(player_id: int) -> int:
 	return roundi(float(_buzz_points.get(player_id, 0.0)))
+
+
+## Secondes de question qu'il reste a `player_id` pour l'expose en cours.
+func question_time_left(player_id: int) -> float:
+	return float(question_left.get(player_id, QUESTION_TIME))
+
+
+## Le joueur local (spectateur) leve la main (le chrono s'arrete) ou la baisse.
+func ask_question(raise: bool) -> void:
+	_req_question.rpc_id(1, raise)
 
 
 ## Le joueur local (spectateur) appuie sur son buzzer : il veut que l'expose s'arrete.
@@ -615,6 +705,15 @@ func unbuzzed() -> Array[int]:
 	var ids: Array[int] = []
 	ids.assign(audience().filter(func(id: int) -> bool: return id not in buzzed))
 	return ids
+
+
+## (DEBATE) vitesse du chrono : 1 sans buzz, rules.debate_max_speed quand tout le monde a buzze.
+## Calculee pareil chez tous a partir de `buzzed` : les chronos restent d'accord.
+func debate_speed() -> float:
+	if phase != Phase.DEBATE or audience().is_empty():
+		return 1.0
+	var share := float(audience().size() - unbuzzed().size()) / audience().size()
+	return lerpf(1.0, maxf(rules.debate_max_speed, 1.0), share)
 
 
 ## Tout le public a buzze : l'expose est fini, lumieres rouges avant la suite (chez tous).
@@ -649,7 +748,7 @@ func post_chat(author: String, text: String, color: Color = Color.WHITE) -> void
 # =============================================================================
 
 func on_player_joined(id: int) -> void:
-	_rpc_config.rpc_id(id, rounds_total, rules.profanity_filter, is_lobby_public())
+	_rpc_config.rpc_id(id, rounds_total, rules.profanity_filter, is_lobby_public(), rules.accomplice_mode)
 
 
 func on_player_left(id: int) -> void:
@@ -667,6 +766,8 @@ func on_player_left(id: int) -> void:
 		return
 	match phase:
 		Phase.TALK_INTRO, Phase.TALK:
+			if id == asker:
+				_rpc_question.rpc(0, time_left, question_left)
 			if id == speaker_id:
 				_start_next_talk()
 			else:
@@ -720,6 +821,7 @@ func _public_state() -> Dictionary:
 		"talk_index": talk_index, "talk_count": talk_count, "speaker": speaker_id, "subject": speaker_subject,
 		"image": _images.get(speaker_id, PackedByteArray()), "talks": talks, "picks": vote_picks,
 		"results": results, "buzzed": buzzed, "phone_notes": rules.phone_notes,
+		"accomplice": accomplice_round, "debate": debate, "out": voted_out,
 	}
 
 
@@ -763,7 +865,7 @@ func _load_topics() -> void:
 
 ## Durees reglables (proprietes de GameRules, en secondes).
 const TIMER_RULES: PackedStringArray = ["write_time", "intro_time", "research_time", "larper_window", "talk_intro_time",
-	"talk_time", "judge_time", "vote_time", "results_time", "hack_global_cooldown"]
+	"talk_time", "judge_time", "vote_time", "answers_time", "debate_time", "results_time", "hack_global_cooldown"]
 const SETTINGS_PATH := "user://game_settings.cfg"
 ## Version des reglages enregistres. Avant la 2, toutes les durees etaient ecrites, meme
 ## celles jamais touchees : les anciennes valeurs par defaut (OLD_TIMER_DEFAULTS) sont
@@ -813,7 +915,7 @@ func set_profanity_filter(enabled: bool, save: bool = true) -> void:
 	else:
 		config_changed.emit()
 	if Net.is_host():
-		_rpc_config.rpc(rounds_total, enabled, is_lobby_public())
+		_rpc_config.rpc(rounds_total, enabled, is_lobby_public(), rules.accomplice_mode)
 
 
 ## Notes sur le telephone pendant les exposes. Les invites l'apprennent avec la phase
@@ -860,6 +962,7 @@ func _save_settings() -> void:
 	cfg.set_value("topics", "expert_mode", not rules.player_topics)
 	cfg.set_value("chat", "profanity_filter", rules.profanity_filter)
 	cfg.set_value("talk", "phone_notes", rules.phone_notes)
+	cfg.set_value("topics", "accomplice_mode", rules.accomplice_mode)
 	cfg.save(SETTINGS_PATH)
 	config_changed.emit()
 
@@ -883,6 +986,7 @@ func _load_settings() -> void:
 	rules.player_topics = not bool(cfg.get_value("topics", "expert_mode", not rules.player_topics))
 	rules.profanity_filter = bool(cfg.get_value("chat", "profanity_filter", rules.profanity_filter))
 	rules.phone_notes = bool(cfg.get_value("talk", "phone_notes", rules.phone_notes))
+	rules.accomplice_mode = bool(cfg.get_value("topics", "accomplice_mode", rules.accomplice_mode))
 
 
 ## Liste de themes ecrite a la main (voir l'en-tete de topics_custom.txt) :
@@ -922,18 +1026,21 @@ func _fallback_theme() -> Dictionary:
 
 ## Mode player_topics : on fait d'abord ecrire un sujet a chacun (phase WRITE).
 func _begin_round(index: int) -> void:
-	if not rules.player_topics:
+	# Le mode complice a besoin des sujets ecrits (l'auteur du sujet du larpeur est son complice).
+	if not rules.player_topics and not rules.accomplice_mode:
+		accomplice_round = false
 		_start_round(index)
 		return
 	Net.end_spectating()  # les joueurs revenus ecrivent eux aussi
 	_written.clear()
 	_pending_round = index
-	_set_phase(Phase.WRITE, SEAT_TIME + rules.write_time, {"round": index, "rounds": rules.rounds})
+	_set_phase(Phase.WRITE, SEAT_TIME + rules.write_time, {"round": index, "rounds": rules.rounds,
+		"accomplice": rules.accomplice_mode})
 
 
 func _check_all_written() -> void:
 	if phase == Phase.WRITE and active_ids().all(func(id: int) -> bool: return _written.has(id)):
-		_start_round(_pending_round)
+		_after_write()
 
 
 func _start_round(index: int) -> void:
@@ -946,6 +1053,9 @@ func _start_round(index: int) -> void:
 	_votes.clear()
 	_buzz_points.clear()
 	_challenge_points.clear()
+	_debate_parts.clear()
+	_debate_suspects.clear()
+	_accomplice_id = 0
 	_images.clear()
 	_srv_hack_ready.clear()
 	_srv_hack_global_ready = 0
@@ -962,23 +1072,7 @@ func _start_round(index: int) -> void:
 	var picked_theme: Dictionary = candidates.pick_random()
 	_used_themes.append(str(picked_theme["id"]))
 
-	# Larpeur : au hasard, mais pas deux manches de suite le meme.
-	var larper_pool := ids.filter(func(id: int) -> bool: return id != _last_larper_id)
-	_larper_id = (larper_pool if not larper_pool.is_empty() else ids).pick_random()
-	# Role de test : choisi dans le lobby (avec des bots) ou force par la ligne de commande.
-	var forced := test_role if Net.has_bots() else TestRole.RANDOM
-	if Args.has("larper-host"):
-		forced = TestRole.LARPER
-	elif Args.has("larper-guest"):
-		forced = TestRole.NORMAL
-	if forced == TestRole.LARPER:
-		_larper_id = 1  # l'hote est le larpeur
-	elif forced == TestRole.NORMAL:
-		# le larpeur est un invite : l'hote fait ses recherches et subit les hacks
-		var guests := ids.filter(func(id: int) -> bool: return id != 1)
-		if not guests.is_empty():
-			_larper_id = guests.pick_random()
-	_last_larper_id = _larper_id
+	_pick_larper(ids)
 
 	# Un sujet different par joueur, larpeur compris.
 	var subjects: Array = (picked_theme["subjects"] as Array).duplicate()
@@ -1005,7 +1099,7 @@ func _start_round(index: int) -> void:
 	# seul l'acces au PC reste bloque jusqu'a _unlock_larper().
 	for id in ids:
 		_rpc_brief.rpc_id(id, id == _larper_id, _round_theme, str(_assignments[id]["name"]),
-			str(_assignments[id]["wiki"]))
+			str(_assignments[id]["wiki"]), 0, "", "")
 	# La roue de la manche : quelques evenements au hasard (lisibles), dont celui tire.
 	var wheel := range(TalkEvents.DEFS.size())
 	wheel.shuffle()
@@ -1018,6 +1112,113 @@ func _start_round(index: int) -> void:
 		"phone_notes": rules.phone_notes,
 	})
 	_fetch_images()
+
+
+## Larpeur : au hasard, mais pas deux manches de suite le meme (ou force pour les tests).
+func _pick_larper(ids: Array[int]) -> void:
+	var larper_pool := ids.filter(func(id: int) -> bool: return id != _last_larper_id)
+	_larper_id = (larper_pool if not larper_pool.is_empty() else ids).pick_random()
+	# Role de test : choisi dans le lobby (avec des bots) ou force par la ligne de commande.
+	var forced := test_role if Net.has_bots() else TestRole.RANDOM
+	if Args.has("larper-host"):
+		forced = TestRole.LARPER
+	elif Args.has("larper-guest"):
+		forced = TestRole.NORMAL
+	if forced == TestRole.LARPER:
+		_larper_id = 1  # l'hote est le larpeur
+	elif forced == TestRole.NORMAL:
+		# le larpeur est un invite : l'hote fait ses recherches et subit les hacks
+		var guests := ids.filter(func(id: int) -> bool: return id != 1)
+		if not guests.is_empty():
+			_larper_id = guests.pick_random()
+	_last_larper_id = _larper_id
+
+
+## Fin de WRITE (tous ont ecrit, ou chrono fini).
+func _after_write() -> void:
+	if accomplice_round:
+		_start_accomplice_round(_pending_round)
+	else:
+		_start_round(_pending_round)
+
+
+## (mode complice) Larpeur tire, question tiree parmi celles des autres (sinon dans
+## data/accomplice_questions.json), puis ANSWERS. Le larpeur n'apprend que le theme.
+func _start_accomplice_round(index: int) -> void:
+	Net.end_spectating()
+	var ids := Net.player_ids()
+	if Args.has("quit-after"):  # tests automatiques : qui joue chaque manche
+		print("[round] %d : %s" % [index, ", ".join(PackedStringArray(ids.map(func(id: int) -> String:
+			return "%s=%d" % [Net.player_name(id), score_of(id)])))])
+	_votes.clear()
+	_debate_parts.clear()
+	_debate_suspects.clear()
+	_answers.clear()
+	_answers_done.clear()
+	_assignments.clear()
+	_accomplice_id = 0
+	_pick_larper(ids)
+	var authors := _written.keys().filter(func(id: int) -> bool: return id != _larper_id and id in ids)
+	_round_question = str(_written[authors.pick_random()]) if not authors.is_empty() else fallback_question(content_lang)
+	_round_theme = _round_question  # le theme de la manche, c'est la question (resultats, etc.)
+	for id in ids:
+		var shown := "" if id == _larper_id else _round_question  # le larpeur ne la voit jamais
+		_rpc_brief.rpc_id(id, id == _larper_id, shown, "", "", 0, "", shown)
+	_set_phase(Phase.ANSWERS, rules.answers_time, {"round": index, "rounds": rules.rounds, "scores": scores,
+		"accomplice": true})
+
+
+## Question de secours (personne d'autre que le larpeur n'a ecrit) : data/accomplice_questions.json,
+## dans la langue de la partie si elle y est, sinon en anglais.
+static func fallback_question(lang: String) -> String:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(QUESTIONS_PATH))
+	var lists: Dictionary = parsed if parsed is Dictionary else {}
+	var questions: Array = lists.get(lang, lists.get("en", []))
+	if questions.is_empty():
+		return "Favorite animal?"
+	return str(questions.pick_random())
+
+
+## (mode complice) Fin de ANSWERS : chacun recoit une de ses reponses comme sujet ; le larpeur
+## recoit celle d'un autre, tiree au hasard, et son auteur devient le complice (qui recoit alors
+## une autre de ses reponses, ou celle de quelqu'un d'autre). Sans reponse du tout : la question.
+## Chaque reponse tapee rapporte rules.answer_points.
+func _finish_answers() -> void:
+	var ids := active_ids()
+	var pool: Array = []  # [auteur, reponse]
+	for author: int in _answers:
+		if author in ids and author != _larper_id:
+			for answer: String in _answers[author]:
+				pool.append([author, answer])
+	var fake := _round_question
+	if not pool.is_empty():
+		var pick: Array = pool.pick_random()
+		_accomplice_id = int(pick[0])
+		fake = str(pick[1])
+	var others := pool.map(func(entry: Array) -> String: return str(entry[1])).filter(func(a: String) -> bool: return a != fake)
+	for author: int in _answers:
+		if author in ids and author != _larper_id and not (_answers[author] as Array).is_empty():
+			_add_debate_part(author, "answers", (_answers[author] as Array).size() * rules.answer_points)
+	for id in ids:
+		var subject_name := fake
+		if id != _larper_id:
+			var own: Array = (_answers.get(id, []) as Array).filter(func(a: String) -> bool: return a != fake)
+			subject_name = own.pick_random() if not own.is_empty() else (others.pick_random() if not others.is_empty() else fake)
+		_assignments[id] = {"name": subject_name, "wiki": subject_name}
+		var accomplice := id == _accomplice_id
+		var shown := "" if id == _larper_id else _round_question  # le larpeur ne la voit jamais
+		_rpc_brief.rpc_id(id, id == _larper_id, shown, subject_name, subject_name,
+			_larper_id if accomplice else 0, fake if accomplice else "", shown)
+	_set_phase(Phase.INTRO, rules.intro_time, {
+		"round": round_index, "rounds": rules.rounds, "scores": scores, "larper_window": rules.larper_window, "lang": content_lang,
+		"event": -1, "wheel": [], "phone_notes": rules.phone_notes, "accomplice": true,
+	})
+
+
+func _check_all_answered() -> void:
+	var typing := active_ids().filter(func(id: int) -> bool: return id != _larper_id)
+	if phase == Phase.ANSWERS and typing.all(func(id: int) -> bool: return _answers_done.has(id)):
+		_finish_answers()
 
 
 func _fetch_images() -> void:
@@ -1050,9 +1251,16 @@ func _set_larper_pc(on: bool) -> void:
 func _on_phase_timeout() -> void:
 	match phase:
 		Phase.WRITE:
-			_start_round(_pending_round)
+			_after_write()
 		Phase.INTRO:
-			_set_phase(Phase.RESEARCH, rules.research_time)
+			if accomplice_round:
+				_start_debate()
+			else:
+				_set_phase(Phase.RESEARCH, rules.research_time)
+		Phase.ANSWERS:
+			_finish_answers()
+		Phase.DEBATE:
+			_start_debate_vote()
 		Phase.RESEARCH:
 			talk_index = -1
 			_start_next_talk()
@@ -1157,8 +1365,120 @@ func _check_all_voted() -> void:
 		_finish_vote()
 
 
+## (mode complice) Debat en cercle entre les joueurs encore en jeu (les elimines sont
+## spectateurs). `out` : elimine au vote d'avant, annonce a tous.
+func _start_debate(out: int = 0) -> void:
+	_set_phase(Phase.DEBATE, rules.debate_time, {"out": out})
+
+
+## (mode complice) Fin du debat : chacun designe le larpeur (le larpeur, son complice).
+func _start_debate_vote() -> void:
+	var talk_list: Array = []
+	for id in active_ids():
+		talk_list.append({"id": id, "subject": ""})  # le sujet trahirait le larpeur
+	_votes.clear()
+	_set_phase(Phase.VOTE, rules.vote_time, {"talks": talk_list, "picks": 0, "debate": true})
+
+
+func _add_debate_part(id: int, part: String, points: int) -> void:
+	var parts: Dictionary = _debate_parts.get(id, {})
+	parts[part] = int(parts.get(part, 0)) + points
+	_debate_parts[id] = parts
+
+
+## (mode complice) Depouille un vote. Le plus designe (au hasard entre ex aequo) est elimine ;
+## le vote du larpeur ne compte pas, c'est son pari sur le complice. Chaque vote qui rate le
+## larpeur rapporte au larpeur et au complice encore en jeu. La manche finit quand le larpeur
+## tombe, ou qu'il ne reste que deux joueurs.
+func _finish_debate() -> void:
+	var tally := {}
+	for voter: int in _votes:
+		var suspect: int = _votes[voter]["suspect"]
+		if suspect == 0:
+			continue
+		if voter == _larper_id:
+			if suspect == _accomplice_id and not _debate_parts.get(voter, {}).has("caught"):
+				_add_debate_part(voter, "caught", rules.accomplice_found_points)
+			continue
+		_debate_suspects[voter] = suspect
+		tally[suspect] = int(tally.get(suspect, 0)) + 1
+		if suspect == _larper_id:
+			_add_debate_part(voter, "caught", rules.found_larper_points)
+			add_stat(voter, "caught_larper")
+	var out := 0
+	if not tally.is_empty():
+		var top: int = tally.values().max()
+		out = tally.keys().filter(func(id: int) -> bool: return tally[id] == top).pick_random()
+	var caught := out == _larper_id
+	if not caught:
+		_add_debate_part(_larper_id, "fooled", rules.accomplice_survive_points)
+		if _accomplice_id != 0 and _accomplice_id != out and _accomplice_id in active_ids():
+			_add_debate_part(_accomplice_id, "fooled", rules.accomplice_survive_points)
+		if out != 0:
+			Net.set_spectator(out)  # avant la phase suivante, pour que son ecran le sache deja
+	if caught or out == 0 or active_ids().size() <= 2 or not Net.players.has(_larper_id):
+		_end_debate(not caught)
+	else:
+		_start_debate(out)
+
+
+## Fin de manche du mode complice : memes resultats que _finish_vote, sans exposes.
+func _end_debate(survived: bool) -> void:
+	if survived:
+		_add_debate_part(_larper_id, "escaped", rules.larper_survive_bonus)
+	Net.end_spectating()  # les elimines voient les resultats avec les autres
+	var gains := {}
+	var parts := {}
+	var finders: Array[int] = []
+	for id in Net.player_ids():
+		var part := {"answers": 0, "votes": 0, "airtime": 0, "wheel": 0, "caught": 0, "fooled": 0, "escaped": 0}
+		part.merge(_debate_parts.get(id, {}), true)
+		parts[id] = part
+		gains[id] = part.values().reduce(func(sum: int, value: int) -> int: return sum + value, 0)
+		scores[id] = score_of(id) + int(gains[id])
+		_add_game_parts(id, part)
+		if id != _larper_id and int(part["caught"]) > 0:
+			finders.append(id)
+	var subjects := {}
+	for id: int in _assignments:
+		subjects[id] = str(_assignments[id]["name"])
+	_larper_history.append({"larper": _larper_id, "subject": str(subjects.get(_larper_id, "")),
+		"suspect_votes": _debate_suspects.duplicate()})
+	var larper_part: Dictionary = parts.get(_larper_id, {})
+	_set_phase(Phase.RESULTS, rules.results_time, {
+		"results": {
+			"larper": _larper_id,
+			"accomplice": _accomplice_id, "question": _round_question,
+			"theme": _round_theme,
+			"subjects": subjects,
+			"talk_points": {},
+			"rank_votes": {},
+			"suspect_votes": _debate_suspects.duplicate(),
+			"finders": finders,
+			"survived": survived,
+			"larper_points": int(larper_part.get("fooled", 0)) + int(larper_part.get("escaped", 0)),
+			"found_points": rules.found_larper_points,
+			"gains": gains,
+			"parts": parts,
+			"multiplier": 1,
+		},
+		"scores": scores,
+	})
+
+
+## Cumul de la partie (game_parts, envoye avec FINAL).
+func _add_game_parts(id: int, part: Dictionary) -> void:
+	var total: Dictionary = _game_parts.get(id, {})
+	for key: String in part:
+		total[key] = int(total.get(key, 0)) + int(part[key])
+	_game_parts[id] = total
+
+
 func _finish_vote() -> void:
 	if phase != Phase.VOTE:
+		return
+	if debate:
+		_finish_debate()
 		return
 	var talk_points := {}
 	var gains := {}
@@ -1233,10 +1553,7 @@ func _finish_vote() -> void:
 			"escaped": rules.larper_survive_bonus * multiplier if id == _larper_id and survived else 0,
 		}
 		parts[id] = part
-		var total: Dictionary = _game_parts.get(id, {})
-		for key: String in part:
-			total[key] = int(total.get(key, 0)) + int(part[key])
-		_game_parts[id] = total
+		_add_game_parts(id, part)
 	var subjects := {}
 	for id: int in _assignments:
 		subjects[id] = str(_assignments[id]["name"])
@@ -1326,11 +1643,12 @@ func _relay(except_id: int, method: StringName, args: Array) -> void:
 # =============================================================================
 
 @rpc("authority", "call_local", "reliable")
-func _rpc_config(new_rounds: int, profanity_filter: bool, lobby_public: bool) -> void:
+func _rpc_config(new_rounds: int, profanity_filter: bool, lobby_public: bool, accomplice: bool) -> void:
 	rounds_total = new_rounds
 	rules.rounds = new_rounds
 	_host_profanity_filter = profanity_filter
 	_host_lobby_public = lobby_public
+	_host_accomplice = accomplice
 	config_changed.emit()
 
 
@@ -1341,9 +1659,13 @@ func _rpc_countdown(seconds: float) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _rpc_brief(larper: bool, theme_name: String, subject_name: String, wiki_title: String) -> void:
+func _rpc_brief(larper: bool, theme_name: String, subject_name: String, wiki_title: String,
+		accomplice_of_id: int, larper_topic_name: String, question_text: String) -> void:
 	is_larper = larper
-	theme = theme_name
+	accomplice_of = accomplice_of_id
+	larper_topic = clean_text(larper_topic_name)
+	question = clean_text(question_text)  # ecrite par un autre joueur
+	theme = clean_text(theme_name) if accomplice_round else theme_name
 	subject = clean_text(subject_name)  # peut avoir ete ecrit par un autre joueur
 	subject_wiki = clean_text(wiki_title)
 	larper_unlocked = false
@@ -1386,7 +1708,16 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 		Phase.WRITE:
 			round_index = int(data["round"])
 			rounds_total = int(data["rounds"])
+			accomplice_round = bool(data.get("accomplice", false))
 			topic_sent = false
+		Phase.ANSWERS:
+			round_index = int(data["round"])
+			rounds_total = int(data["rounds"])
+			scores = data["scores"]
+			accomplice_round = true
+			my_answers = PackedStringArray()
+			answers_sent = false
+			results = {}
 		Phase.INTRO:
 			round_index = int(data["round"])
 			rounds_total = int(data["rounds"])
@@ -1394,6 +1725,7 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 			rules.larper_window = float(data["larper_window"])
 			larper_pc_at = float(data.get("larper_at", rules.larper_window))
 			_host_phone_notes = bool(data.get("phone_notes", true))
+			accomplice_round = bool(data.get("accomplice", false))
 			larper_pc_end = -1.0
 			content_lang = str(data.get("lang", "en"))
 			round_event = int(data.get("event", 0))
@@ -1408,6 +1740,9 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 			speaker_image = _decode_image(data["image"])
 		Phase.JUDGE:
 			has_judged = false  # speaker_id reste celui de l'expose juge
+		Phase.DEBATE:
+			speaker_id = 0  # tout le monde est public : tout le monde peut buzzer
+			voted_out = int(data.get("out", 0))
 		Phase.VOTE:
 			speaker_id = 0
 			talks = data["talks"]
@@ -1415,6 +1750,7 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 				if talk is Dictionary:
 					talk["subject"] = clean_text(str(talk.get("subject", "")))
 			vote_picks = int(data["picks"])
+			debate = bool(data.get("debate", false))
 			has_voted = false
 		Phase.RESULTS:
 			results = data["results"]
@@ -1442,6 +1778,10 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 	time_left = duration
 	phase_duration = duration
 	buzzed.clear()
+	question_left.clear()
+	if asker != 0:
+		asker = 0
+		question_changed.emit()
 	phase_changed.emit(phase)
 
 
@@ -1462,6 +1802,9 @@ func _rpc_rejoin(state: Dictionary) -> void:
 	wheel_events.assign(state.get("wheel", []))
 	chosen_event = int(state.get("chosen", -1))
 	_host_phone_notes = bool(state.get("phone_notes", true))
+	accomplice_round = bool(state.get("accomplice", false))
+	debate = bool(state.get("debate", false))
+	voted_out = int(state.get("out", 0))
 	talk_index = int(state.get("talk_index", 0))
 	talk_count = int(state.get("talk_count", 0))
 	speaker_id = int(state.get("speaker", 0))
@@ -1565,6 +1908,16 @@ func _rpc_phone(player_id: int, raised: bool) -> void:
 	phone_updated.emit(player_id, raised)
 
 
+## Main levee (player_id) ou baissee (0). Le chrono et les temps de question de l'hote
+## remplacent ceux de chacun : tout le monde reste d'accord.
+@rpc("authority", "call_local", "reliable")
+func _rpc_question(player_id: int, talk_left: float, left: Dictionary) -> void:
+	time_left = talk_left
+	question_left = left.duplicate()
+	asker = player_id
+	question_changed.emit()
+
+
 ## Succes Steam gagne (voir _grant_achievement). Le nom est relu par SteamService.unlock_achievement.
 @rpc("authority", "call_local", "reliable")
 func _rpc_achievement(api_name: String) -> void:
@@ -1603,18 +1956,50 @@ func _req_hack(target_id: int, hack_id: String) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func _req_topic(text: String) -> void:
-	if not multiplayer.is_server() or phase != Phase.WRITE:
+	if not multiplayer.is_server() or phase != Phase.WRITE or accomplice_round:  # complice : _req_question
 		return
-	# Une ligne courte, sans BBCode : le sujet s'affiche dans des labels et sert de recherche.
-	var clean := text.replace("\n", " ").replace("[", "(").replace("]", ")").strip_edges().left(MAX_TOPIC_LENGTH)
-	# Le sujet est donne a un autre joueur, affiche a tous et sert de recherche (images, web) :
-	# l'hote le passe aux listes du jeu si son filtre est actif. Chacun le refiltre a la reception.
-	if filters_profanity():
-		clean = Profanity.clean(clean)
+	var clean := _clean_written(text)
 	if clean.is_empty():
 		return
 	_written[_sender()] = clean
 	_check_all_written()
+
+
+## Une ligne courte, sans BBCode : le texte s'affiche dans des labels et sert de recherche.
+## Il est donne a d'autres joueurs, affiche a tous et sert de recherche (images, web) : l'hote
+## le passe aux listes du jeu si son filtre est actif. Chacun le refiltre a la reception.
+func _clean_written(text: String) -> String:
+	var clean := text.replace("\n", " ").replace("[", "(").replace("]", ")").strip_edges().left(MAX_TOPIC_LENGTH)
+	return Profanity.clean(clean) if filters_profanity() else clean
+
+
+## (mode complice, WRITE) question d'un joueur : l'une d'elles sera celle de la manche.
+@rpc("any_peer", "call_local", "reliable")
+func _req_question(question_text: String) -> void:
+	if not multiplayer.is_server() or phase != Phase.WRITE or not accomplice_round:
+		return
+	var clean_question := _clean_written(question_text)
+	if clean_question.is_empty():
+		return
+	_written[_sender()] = clean_question
+	_check_all_written()
+
+
+## (mode complice, ANSWERS) reponses d'un joueur (pas du larpeur), la liste entiere a chaque fois.
+@rpc("any_peer", "call_local", "reliable")
+func _req_answers(answers: PackedStringArray, done: bool) -> void:
+	var sender := _sender()
+	if not multiplayer.is_server() or phase != Phase.ANSWERS or sender == _larper_id or is_spectator(sender):
+		return
+	var clean: Array[String] = []
+	for answer in answers:
+		var one := _clean_written(answer)
+		if not one.is_empty() and one not in clean and clean.size() < MAX_ANSWERS:
+			clean.append(one)
+	_answers[sender] = clean
+	if done:
+		_answers_done[sender] = true
+		_check_all_answered()
 
 
 ## (expert -> hote) "j'ai un hack actif" / "je n'en ai plus".
@@ -1716,7 +2101,8 @@ func _req_vote(ranking_ids: Array, suspect_id: int) -> void:
 		return
 	# Le larpeur ne designe personne : son classement seul compte. Un spectateur n'a pas joue la
 	# manche : on ne peut pas le designer.
-	var suspect := suspect_id if (suspect_id != voter and voter != _larper_id and Net.players.has(suspect_id)
+	# Vote du mode complice : le larpeur designe son complice.
+	var suspect := suspect_id if (suspect_id != voter and (voter != _larper_id or debate) and Net.players.has(suspect_id)
 		and not is_spectator(suspect_id)) else 0
 	# Un expose n'a qu'une place : celui qu'on designe comme larpeur n'est pas classe en plus.
 	var clean: Array[int] = []
@@ -1840,6 +2226,22 @@ func _rpc_speaker_mp3(from_id: int, offset: int, part: PackedByteArray, last: bo
 		speaker_mp3_received.emit(stream)
 
 
+## Un spectateur leve la main (une question a la fois, tant qu'il lui reste du temps) ou la baisse.
+@rpc("any_peer", "call_local", "reliable")
+func _req_question(raise: bool) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	if not raise:
+		if asker == sender:
+			_rpc_question.rpc(0, time_left, question_left)
+		return
+	if phase != Phase.TALK or asker != 0 or sender not in audience() or is_buzzed_out() \
+			or time_left <= 0.0 or question_time_left(sender) <= 0.0:
+		return
+	_rpc_question.rpc(sender, time_left, question_left)
+
+
 ## Un spectateur buzze (une seule fois par expose). Quand tout le public a buzze, l'expose
 ## s'arrete tout de suite.
 @rpc("any_peer", "call_local", "reliable")
@@ -1850,7 +2252,7 @@ func _req_buzz() -> void:
 
 
 func _accept_buzz(player_id: int) -> void:
-	if phase != Phase.TALK or player_id == speaker_id or not Net.players.has(player_id) or player_id in buzzed \
+	if phase not in [Phase.TALK, Phase.DEBATE] or player_id == speaker_id or not Net.players.has(player_id) or player_id in buzzed \
 			or is_spectator(player_id):
 		return
 	_rpc_buzzed.rpc(player_id)
@@ -2004,6 +2406,14 @@ func _decode_image(bytes: PackedByteArray) -> Texture2D:
 
 func _reset_round_state() -> void:
 	is_larper = false
+	accomplice_of = 0
+	larper_topic = ""
+	question = ""
+	my_answers = PackedStringArray()
+	answers_sent = false
+	accomplice_round = false
+	debate = false
+	voted_out = 0
 	theme = ""
 	subject = ""
 	larper_unlocked = false

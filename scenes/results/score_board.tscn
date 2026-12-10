@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/ghost.svg" id="8_escaped"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/star.svg" id="9_stars"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/zap.svg" id="10_zap"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/pencil.svg" id="11_answers"]
 
 [node name="ScoreBoard" type="VBoxContainer"]
 offset_right = 1140.0
@@ -60,6 +61,26 @@ text = "x2"
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 4
+
+[node name="Answers" type="VBoxContainer" parent="Header/Cells"]
+custom_minimum_size = Vector2(104, 0)
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/separation = 0
+
+[node name="Icon" type="TextureRect" parent="Header/Cells/Answers"]
+modulate = Color(0.55, 0.95, 0.6, 1)
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+texture = ExtResource("11_answers")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="Header/Cells/Answers"]
+layout_mode = 2
+theme_type_variation = &"SmallLabel"
+text = "Answers"
+horizontal_alignment = 1
 
 [node name="Votes" type="VBoxContainer" parent="Header/Cells"]
 custom_minimum_size = Vector2(104, 0)

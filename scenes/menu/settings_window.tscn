@@ -1231,6 +1231,31 @@ toggle_mode = true
 text = "F"
 clip_text = true
 
+[node name="talk_question" type="PanelContainer" parent="VBox/Content/Body/Pages/ControlsPage/Rows/KeyGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"SettingsRow"
+
+[node name="HBox" type="HBoxContainer" parent="VBox/Content/Body/Pages/ControlsPage/Rows/KeyGrid/talk_question"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="VBox/Content/Body/Pages/ControlsPage/Rows/KeyGrid/talk_question/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Raise hand"
+text_overrun_behavior = 3
+
+[node name="Key" type="Button" parent="VBox/Content/Body/Pages/ControlsPage/Rows/KeyGrid/talk_question/HBox"]
+auto_translate_mode = 2
+custom_minimum_size = Vector2(150, 50)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"KeyButton"
+toggle_mode = true
+text = "E"
+clip_text = true
+
 [node name="talk_clear" type="PanelContainer" parent="VBox/Content/Body/Pages/ControlsPage/Rows/KeyGrid"]
 layout_mode = 2
 size_flags_horizontal = 3

@@ -19,7 +19,7 @@ const SAVE_PATH := "user://profile.cfg"
 ## gardee pour elles dans un profil est ignoree (read_bindings), le nouveau defaut s'applique.
 const REBINDABLE_ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right", &"jump", &"grab", &"throw",
-	&"aim", &"talk_sit", &"radial_menu", &"talk_phone", &"talk_clear", &"leaderboard",
+	&"aim", &"talk_sit", &"radial_menu", &"talk_phone", &"talk_question", &"talk_clear", &"leaderboard",
 ]
 ## Actions qui ne servent jamais en meme temps : elles peuvent partager une touche (C pour
 ## s'asseoir dans la salle, C pour effacer le tableau sur scene). Absente = sert partout.

@@ -16,6 +16,14 @@ extends Resource
 ## Pendant les exposes, le telephone montre les notes du joueur. Decoche par l'hote : les
 ## orateurs parlent sans notes (le telephone garde l'heure et les defis de la roue).
 @export var phone_notes: bool = true
+## Mode "Larper + Accomplice", choisi dans le lobby, tout sur la scene TEDx, sans PC ni
+## exposes : chacun ecrit une question ("Pokemon prefere ?"), une est
+## tiree (jamais celle du larpeur, qui ne la voit pas). Tous sauf le larpeur y tapent des reponses
+## (answers_time, answer_points chacune) ; chacun recoit une des siennes comme sujet. Le larpeur
+## recoit la reponse d'un autre joueur, qui devient son complice. Puis debat en
+## cercle (debate_time, accelere par les buzzers), vote, le plus designe est elimine, et on
+## recommence jusqu'a demasquer le larpeur ou qu'il ne reste que deux joueurs.
+@export var accomplice_mode: bool = false
 
 @export_group("Durees (secondes)")
 ## Temps pour ecrire son sujet (mode player_topics).
@@ -33,6 +41,13 @@ extends Resource
 @export var talk_time: float = 90.0
 ## Temps pour voter.
 @export var vote_time: float = 120.0
+## (accomplice_mode) Temps pour taper ses reponses a la question (fini plus tot quand tout le
+## monde a valide).
+@export var answers_time: float = 45.0
+## (accomplice_mode) Debat en cercle avant chaque vote. Chaque buzz fait tourner le chrono
+## plus vite, jusqu'a debate_max_speed quand tout le monde a buzze.
+@export var debate_time: float = 180.0
+@export var debate_max_speed: float = 4.0
 ## Defis de la roue (TalkEvents.PROMPTS) : temps du public pour juger si l'orateur l'a tenu
 ## (fini plus tot quand tout le monde a vote), et points donnes une fois selon la majorite
 ## (+ si plus de oui, - si plus de non, rien en cas d egalite).
@@ -57,6 +72,13 @@ extends Resource
 @export var larper_fooled_points: int = 300
 ## Bonus du larpeur si moins de la moitie des autres l'ont demasque.
 @export var larper_survive_bonus: int = 500
+## (accomplice_mode) Points du larpeur, et du complice s'il est encore en jeu, a chaque vote
+## qui rate le larpeur. larper_survive_bonus en plus s'il tient jusqu'au bout.
+@export var accomplice_survive_points: int = 300
+## (accomplice_mode) Points par reponse tapee pendant ANSWERS (colonne "Answers" des scores).
+@export var answer_points: int = 10
+## (accomplice_mode) Points du larpeur qui designe son complice (une fois par manche).
+@export var accomplice_found_points: int = 300
 
 @export_group("Hacks")
 ## Delai impose au larpeur entre deux hacks, quel que soit le hack.

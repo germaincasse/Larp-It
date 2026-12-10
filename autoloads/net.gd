@@ -510,6 +510,13 @@ func _restore_returning(id: int, back: Dictionary) -> void:
 
 ## (hote) Debut de manche, FINAL ou retour au lobby : les joueurs revenus en cours de manche
 ## jouent de nouveau. Avant le changement de phase, pour que leur ecran le sache deja.
+## (hote) Elimine d'un vote (Game, mode complice) : spectateur jusqu'a la fin de la manche.
+func set_spectator(id: int) -> void:
+	if players.has(id):
+		players[id]["spectator"] = true
+		_sync_players.rpc(players)
+
+
 func end_spectating() -> void:
 	var changed := false
 	for info: Dictionary in players.values():

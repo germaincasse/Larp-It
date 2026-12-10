@@ -95,10 +95,11 @@ theme_type_variation = &"Heading1"
 theme_override_colors/font_color = Color(0.93, 0.22, 0.24, 1)
 text = "60 s"
 
-[node name="VoteRows" type="VBoxContainer" parent="Center/Stack/Card/VBox"]
+[node name="VoteRows" type="GridContainer" parent="Center/Stack/Card/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
 
 [node name="Row0" parent="Center/Stack/Card/VBox/VoteRows" instance=ExtResource("3_row")]
 layout_mode = 2

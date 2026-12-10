@@ -18,11 +18,14 @@ var _has_suspect := true
 ## seulement : n'entre pas dans les points. "chaine/pseudo" -> index dans Game.talks.
 var _chat_votes: Dictionary = {}
 
-@onready var _rows: VBoxContainer = %VoteRows
+@onready var _rows: GridContainer = %VoteRows
 @onready var _timer: Label = %VoteTimer
 @onready var _submit: Button = %SubmitButton
 @onready var _progress: Label = %VoteProgress
 @onready var _stack: Control = $Center/Stack
+@onready var _title: Label = $DebateTitle
+@onready var _card_title: Label = $Center/Stack/Card/VBox/Header/Title
+@onready var _center: Control = $Center
 @onready var _chat_card: Control = %ChatCard
 @onready var _chat_rows: HBoxContainer = %ChatVoteRows
 @onready var _chat_total: Label = %ChatVoteTotal
@@ -59,7 +62,16 @@ func _on_phase_changed(phase: Game.Phase) -> void:
 	_progress.text = ""
 	var others: Array = Game.talks.filter(func(talk: Dictionary) -> bool: return int(talk["id"]) != Net.local_id())
 	# Game.vote_picks places de classement, plus celle du larpeur (sauf pour le larpeur).
-	_has_suspect = not Game.is_larper
+	# Vote du mode complice : pas de classement, et le larpeur designe son complice.
+	_has_suspect = not Game.is_larper or Game.debate
+	var guess_accomplice := Game.debate and Game.is_larper
+	_title.text = "Who's your accomplice?" if guess_accomplice else "Who's the larper?"
+	# Mode complice : une ligne courte par joueur (ni sujet ni places), sur deux colonnes, la
+	# question dans l'en-tete de la carte, et la carte remontee : rien ne deborde de l'ecran.
+	_title.visible = not Game.debate
+	_card_title.text = _title.text if Game.debate else "Vote"
+	_rows.columns = 2 if Game.debate and others.size() > 3 else 1
+	_center.anchor_top = 0.12 if Game.debate else 0.34
 	_slots.clear()
 	_slots.resize(Game.vote_picks + (1 if _has_suspect else 0))
 	_slots.fill(0)
@@ -69,6 +81,8 @@ func _on_phase_changed(phase: Game.Phase) -> void:
 		if i < others.size():
 			row.setup(int(others[i]["id"]), str(others[i]["subject"]), Game.vote_picks)
 			row.set_suspect_visible(_has_suspect)
+			row.set_suspect_text("Accomplice?" if guess_accomplice else "Larper?")
+			row.size_flags_horizontal = Control.SIZE_EXPAND_FILL  # colonnes de meme largeur
 		else:
 			row.visible = false
 	_refresh()

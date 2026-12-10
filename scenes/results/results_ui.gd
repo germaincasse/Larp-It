@@ -86,7 +86,8 @@ func _on_phase_changed(phase: Game.Phase) -> void:
 	_fill_reveal()
 	_fill_scores()
 	_pace = clampf(Game.time_left / full_pace_time, 0.2, 1.0)
-	_go(Step.TALKS)
+	# Mode complice : pas d'exposes a classer, on passe directement a la revelation.
+	_go(Step.DRUMROLL if Game.results.has("accomplice") else Step.TALKS)
 
 
 ## Vitesse des animations : une fin de manche raccourcie les accelere, sans exces.
@@ -276,6 +277,12 @@ func _fill_reveal() -> void:
 	_larper_tag_name.text = Net.player_name(larper)
 	_larper_tag_name.add_theme_color_override("font_color", Net.player_color(larper))
 	_larper_subject.text = str(subjects.get(larper, ""))
+	var accomplice := int(Game.results.get("accomplice", 0))
+	if accomplice != 0:
+		_larper_subject.text += "\n" + tr("Accomplice: %s") % Net.player_name(accomplice)
+	var question_text := Game.clean_text(str(Game.results.get("question", "")))  # ecrite par un joueur
+	if not question_text.is_empty():
+		_larper_subject.text = question_text + "\n" + _larper_subject.text
 	_accusations.setup(larper, Game.results.get("suspect_votes", {}))
 
 

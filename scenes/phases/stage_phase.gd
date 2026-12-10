@@ -97,6 +97,21 @@ enum View { OVERVIEW, PLAY }
 ## l'ecran.
 @export var logo_body_radius: float = 0.6
 
+## Cartes du mode "Larper + Accomplice" (ecrire, role, notes, debat).
+const AccompliceHudScript := preload("res://scenes/phases/accomplice_hud.gd")
+## Mode complice : phases jouees debout en cercle sur scene, chacun derriere son pupitre.
+const CIRCLE_PHASES: Array[Game.Phase] = [Game.Phase.WRITE, Game.Phase.INTRO, Game.Phase.ANSWERS,
+	Game.Phase.DEBATE, Game.Phase.VOTE]
+## Rayon (m) du cercle des joueurs du mode complice : 1.6 + 0.25 par joueur, borne. Plus large
+## que le cercle de vote : les pupitres des voisins ne bouchent pas la vue.
+const CIRCLE_RADIUS_MIN := 2.4
+const CIRCLE_RADIUS_MAX := 3.6
+## Camera du cercle : un peu derriere et au-dessus des yeux, vers ce point du centre (hauteur
+## en m), pour voir son propre buzzer en bas de l'ecran et les autres par-dessus leurs pupitres.
+const CIRCLE_LOOK_HEIGHT := 0.7
+const CIRCLE_CAMERA_BACK := 0.45
+const CIRCLE_CAMERA_UP := 0.35
+
 const MOVE_SEND_INTERVAL := 0.08
 const STROKE_SEND_INTERVAL := 0.06
 ## Duree pendant laquelle un trait recu fait entendre le feutre, en ms (gigue reseau comprise).
@@ -112,6 +127,10 @@ const CHAT_THROW_COOLDOWN := 15.0
 const CHAT_THROW_MAX := 40
 
 var _view := View.OVERVIEW
+## Mode complice : camera a sa place dans le cercle, son propre corps cache.
+var _circle_view := false
+## Cartes du mode complice (AccompliceHudScript).
+var _accomplice_hud: Control
 ## Le joueur local est assis sur son siege (jamais vrai pour l'orateur).
 var _seated := false
 var _seat: Node3D
@@ -238,6 +257,7 @@ func _ready() -> void:
 	Game.player_moved.connect(_on_player_moved)
 	Game.item_thrown.connect(_on_item_thrown)
 	Game.phone_updated.connect(_on_phone_updated)
+	Game.question_changed.connect(_on_question_changed)
 	Game.whiteboard_stroke.connect(_on_stroke_heard)
 	Game.buzzers_changed.connect(func() -> void:
 		Sfx.play("buzzer", -4.0)
@@ -283,6 +303,9 @@ func _ready() -> void:
 	gain_rows.add_child(_gain_detail)
 	_hud.get_parent().add_child(_gain_box)
 	_build_judge_card()
+	_accomplice_hud = AccompliceHudScript.new() as Control
+	_accomplice_hud.theme = _intro_card.theme
+	_hud.get_parent().add_child(_accomplice_hud)
 	for light in _stage.get_node("Lights").find_children("*", "Light3D", true, false):
 		_lights[light] = [light.visible, (light as Light3D).light_color]
 	var world_env := _stage.get_node_or_null("WorldEnvironment") as WorldEnvironment
@@ -316,6 +339,7 @@ func _exit_tree() -> void:
 
 func _apply_phase(phase: Game.Phase) -> void:
 	_stop_drawing()
+	_circle_view = false
 	# Chaque expose commence telephones ranges et tout le monde a sa place.
 	_phones_up.clear()
 	_remote.clear()
@@ -333,7 +357,7 @@ func _apply_phase(phase: Game.Phase) -> void:
 	# Revenu en pleine manche : il regarde (vue d'ensemble), sans telephone, buzzer ni vote.
 	var watching := Game.is_spectating()
 	_wait_card.visible = watching
-	_phone.visible = phase == Game.Phase.TALK and not watching
+	_phone.visible = _playing() and not watching
 	_intro_card.visible = phase == Game.Phase.TALK_INTRO
 	_hud.visible = phase == Game.Phase.TALK and not watching
 	_vote_ui.visible = phase == Game.Phase.VOTE and not watching
@@ -368,11 +392,16 @@ func _apply_phase(phase: Game.Phase) -> void:
 				_wheel.spin_to(Game.round_event, maxf(Game.time_left - 2.0, 1.0))
 			else:
 				_wheel.show_at(Game.round_event)
-		Game.Phase.TALK:
+		# Debat du mode complice : comme un expose sans orateur, chacun part de son pupitre du cercle.
+		Game.Phase.TALK, Game.Phase.DEBATE:
 			if watching:
 				_show_overview()
 			else:
 				_enter_play()
+		Game.Phase.WRITE, Game.Phase.INTRO, Game.Phase.ANSWERS:
+			_enter_circle()  # seulement en mode complice : sinon ces phases sont dans la salle des PC
+		Game.Phase.VOTE when Game.accomplice_round:
+			_enter_circle()
 		Game.Phase.VOTE:
 			_form_vote_circle()
 			_view = View.OVERVIEW
@@ -469,7 +498,7 @@ func _refresh_avatars() -> void:
 	# JUDGE : l'orateur reste sur scene pendant que le public le juge.
 	var on_stage := Game.phase in [Game.Phase.TALK_INTRO, Game.Phase.TALK, Game.Phase.JUDGE]
 	var speaker := Game.speaker_id if on_stage else 0
-	var first_person := _view == View.PLAY
+	var first_person := _view == View.PLAY or _circle_view
 	var by_slot := {}
 	for id in Net.player_ids():
 		by_slot[Net.player_slot(id)] = id
@@ -686,6 +715,43 @@ func _form_vote_circle() -> void:
 		_place(avatar, spot.global_position + offset, atan2(offset.x, offset.z), 0.0, 0.0)
 
 
+## Mode complice : vrai pendant les phases jouees en cercle (CIRCLE_PHASES).
+func _in_circle() -> bool:
+	return Game.accomplice_round and Game.phase in CIRCLE_PHASES
+
+
+## Rayon du cercle des joueurs (la ou ils se tiennent), selon leur nombre.
+func _circle_radius(count: int) -> float:
+	return clampf(1.6 + 0.25 * count, CIRCLE_RADIUS_MIN, CIRCLE_RADIUS_MAX)
+
+
+## Mode complice, avant le debat (WRITE, ANSWERS, INTRO) : la camera prend la place du joueur
+## local dans le cercle (derriere son pupitre, place par _layout_stands), tournee vers le
+## centre, souris libre pour les cartes. Elimine (spectateur) : vue d'ensemble du cercle.
+func _enter_circle() -> void:
+	_view = View.OVERVIEW
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var stand: BuzzerStand = _stand_by_id.get(Net.local_id())
+	var spot := _stage.get_node_or_null("SpeakerSpot") as Node3D
+	var own := _avatar_of(Net.local_id())
+	if stand == null or spot == null or own == null:
+		var vote_camera := _stage.get_node_or_null("VoteCamera") as Node3D
+		_move_camera(vote_camera.global_transform if vote_camera != null else _overview_transform(), camera_move_time)
+		return
+	_circle_view = true
+	var center := spot.global_position + Vector3.UP * CIRCLE_LOOK_HEIGHT
+	var outward := own.get_eye_position() - spot.global_position
+	outward.y = 0.0
+	var eyes := own.get_eye_position() + outward.normalized() * CIRCLE_CAMERA_BACK + Vector3.UP * CIRCLE_CAMERA_UP
+	_move_camera(Transform3D.IDENTITY.translated(eyes).looking_at(center, Vector3.UP), camera_move_time)
+
+
+## On joue a la premiere personne (marcher, buzzer, le logo) : pendant un expose, ou le debat
+## du mode complice (sans orateur : ni lancers, ni dessin, ni defis de la roue).
+func _playing() -> bool:
+	return Game.phase == Game.Phase.TALK or Game.phase == Game.Phase.DEBATE
+
+
 ## Remet un avatar a sa place dans la scene : assis sur son siege, ou debout sur le rond
 ## de l'orateur.
 func _send_home(avatar: Avatar) -> void:
@@ -757,6 +823,16 @@ func _on_phone_updated(player_id: int, raised: bool) -> void:
 	var avatar := _avatar_of(player_id)
 	if avatar != null:
 		avatar.set_phone_visible(raised)
+
+
+## Main levee de celui qui pose une question (Game.asker), baissee pour tous les autres.
+func _on_question_changed() -> void:
+	for id in Net.player_ids():
+		var avatar := _avatar_of(id)
+		if avatar != null:
+			avatar.set_hand_raised(id == Game.asker)
+	if Game.asker != 0:
+		Sfx.play("notify", -6.0)
 
 
 ## Sort ou range le telephone du joueur local, et previent les autres.
@@ -876,12 +952,16 @@ func _flat_copy(mesh: MeshInstance3D, surface: int) -> Material:
 ## l'orateur, chacun tourne vers lui. Refait a chaque phase (l'orateur change).
 func _layout_stands() -> void:
 	_stand_by_id.clear()
-	var audience := Game.audience()
+	# Mode complice : cercle complet des joueurs encore en jeu, les elimines au public.
+	var circle := _in_circle()
+	var audience := Game.active_ids() if circle else Game.audience()
 	var count := mini(audience.size(), _stands.size())
+	# En cercle, les joueurs se tiennent sur le rayon du cercle de vote, leur pupitre devant eux.
+	var radius := _circle_radius(count) - stand_back if circle else stand_radius
 	for i in count:
-		var angle := deg_to_rad(stand_arc_degrees) * ((i + 0.5) / count - 0.5)
+		var angle := TAU * (i + 0.5) / count if circle else deg_to_rad(stand_arc_degrees) * ((i + 0.5) / count - 0.5)
 		var stand := _stands[i]
-		stand.position = _stand_center + Vector3(sin(angle), 0.0, -cos(angle)) * stand_radius
+		stand.position = _stand_center + Vector3(sin(angle), 0.0, -cos(angle)) * radius
 		stand.rotation.y = -angle  # le devant (+Z) vers l'orateur
 		_stand_by_id[audience[i]] = stand
 		# Chacun (bots compris) attend debout derriere son pupitre ; _home est vide au tout premier appel.
@@ -899,7 +979,7 @@ func _stand_spot(stand: BuzzerStand) -> Vector3:
 ## Chaque pupitre aux couleurs de son spectateur (caches : ceux en trop, et ceux des
 ## joueurs partis), allume s'il a buzze. VPN ON : couleurs melangees.
 func _refresh_stands() -> void:
-	var talking := Game.phase == Game.Phase.TALK_INTRO or Game.phase == Game.Phase.TALK
+	var talking := Game.phase == Game.Phase.TALK_INTRO or Game.phase == Game.Phase.TALK or _in_circle()
 	var vpn := TalkEvents.active(TalkEvents.VPN)
 	var colors := TalkEvents.vpn_colors(Net.player_ids(), Game.round_index) if vpn else {}
 	for stand in _stands:
@@ -953,7 +1033,7 @@ func _aiming_buzzer(stand: BuzzerStand) -> bool:
 ## element de l'affichage ne peut avaler le mouvement de la souris.
 func _input(event: InputEvent) -> void:
 	var motion := event as InputEventMouseMotion
-	if motion == null or Game.phase != Game.Phase.TALK or _view != View.PLAY:
+	if motion == null or not _playing() or _view != View.PLAY:
 		return
 	if _fx.radial.is_open():
 		_fx.radial.feed(motion.relative)  # menu radial ouvert : la souris choisit, la camera ne bouge pas
@@ -971,10 +1051,15 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if Game.phase != Game.Phase.TALK or Game.is_spectating():
+	if not _playing() or Game.is_spectating():
 		return
 	# Pendant la saisie du chat, un clic ne lance rien.
 	if TextChat.typing and event is InputEventMouseButton:
+		return
+	# Debat du mode complice : pas d'orateur, donc rien a lancer (ni menu des objets).
+	var debating := Game.phase == Game.Phase.DEBATE
+	if debating and (event.is_action(&"radial_menu") or (event.is_action_pressed(&"throw") and not _holding_logo \
+			and not event.is_action(&"talk_phone"))):
 		return
 	if event.is_action_pressed(&"radial_menu") and not Game.is_local_speaker():
 		_fx.radial.open(_radial_entries(), _item)
@@ -993,6 +1078,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	var in_control := captured or _grab_mode() != Input.MOUSE_MODE_CAPTURED
 	if event is InputEventMouseButton and event.pressed and not in_control and event.button_index < MOUSE_BUTTON_WHEEL_UP:
 		Input.mouse_mode = _grab_mode()
+		return
+	# Le public leve la main pour poser une question (le chrono s'arrete), ou la baisse.
+	if event.is_action_pressed(&"talk_question") and Game.phase == Game.Phase.TALK and not Game.is_local_speaker():
+		Game.ask_question(Game.asker != Net.local_id())
 		return
 	# Le clic droit lance (throw) quand on a de quoi lancer ; sinon (l'orateur) il sort le
 	# telephone, comme F.
@@ -1068,7 +1157,7 @@ func _pressed_slot(event: InputEvent) -> int:
 func _process(delta: float) -> void:
 	# Le bouton pour quitter n'apparait que quand la souris est libre.
 	_leave_button.visible = Input.mouse_mode == Input.MOUSE_MODE_VISIBLE
-	if Game.phase != Game.Phase.TALK or _view != View.PLAY:
+	if not _playing() or _view != View.PLAY:
 		return
 	# Souris liberee (Echap, retour sur la fenetre) : des qu'on veut bouger, on la reprend,
 	# pour que diriger son personnage aille toujours avec le regard a la souris.
@@ -1106,6 +1195,7 @@ func _process(delta: float) -> void:
 	_play_steps(delta)
 	var can_buzz := _can_buzz()
 	_hud.set_can_buzz(can_buzz)
+	_accomplice_hud.call(&"set_can_buzz", can_buzz)
 	_outline_buzzer(can_buzz)
 	_carry_logo()
 	_update_logo_aim()
@@ -1122,7 +1212,7 @@ func _process(delta: float) -> void:
 		_send_move()
 	# Defis (Sponsor Break, Plot Twist...) : au moment prevu, il arrive chez tout le monde.
 	var event := TalkEvents.current()
-	if TalkEvents.PROMPTS.has(event) and not _prompt_shown \
+	if Game.phase == Game.Phase.TALK and TalkEvents.PROMPTS.has(event) and not _prompt_shown \
 			and Game.time_left <= Game.phase_duration * float(TalkEvents.PROMPTS[event]["at"]):
 		_prompt_shown = true
 		_show_prompt(event)

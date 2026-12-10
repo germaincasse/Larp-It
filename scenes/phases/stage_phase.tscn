@@ -725,6 +725,52 @@ layout_mode = 2
 theme_type_variation = &"HudLabel"
 text = "Throw"
 
+[node name="QuestionPill" type="PanelContainer" parent="UI/TalkHud/Prompts"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="UI/TalkHud/Prompts/QuestionPill"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Key" type="PanelContainer" parent="UI/TalkHud/Prompts/QuestionPill/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKey"
+
+[node name="Label" type="Label" parent="UI/TalkHud/Prompts/QuestionPill/HBox/Key"]
+layout_mode = 2
+theme_type_variation = &"HudKeyLabel"
+text = "E"
+
+[node name="Mouse" type="TextureRect" parent="UI/TalkHud/Prompts/QuestionPill/HBox"]
+visible = false
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Icon" type="TextureRect" parent="UI/TalkHud/Prompts/QuestionPill/HBox"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("22_hand")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Action" type="Label" parent="UI/TalkHud/Prompts/QuestionPill/HBox"]
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+text = "Ask the speaker"
+
 [node name="Phone" parent="UI/TalkHud" instance=ExtResource("9_phone")]
 unique_name_in_owner = true
 layout_mode = 1

@@ -79,6 +79,9 @@ func _exit_tree() -> void:
 func _wanted_scene() -> PackedScene:
 	if not Net.is_active():
 		return menu_scene
+	# Mode complice : toute la manche sur la scene TEDx, en cercle (jamais la salle des PC).
+	if Game.accomplice_round and Game.phase in [Game.Phase.WRITE, Game.Phase.INTRO]:
+		return stage_scene
 	match Game.phase:
 		Game.Phase.LOBBY, Game.Phase.WRITE, Game.Phase.INTRO, Game.Phase.RESEARCH:
 			return cdi_scene
@@ -100,7 +103,7 @@ func _update_music() -> void:
 		tracks = MENU_MUSIC
 	elif Game.phase == Game.Phase.WRITE:
 		tracks = SEARCH_MUSIC  # la manche commence : role pas encore connu, le larpeur bascule a l'INTRO
-	elif Game.phase in [Game.Phase.INTRO, Game.Phase.RESEARCH]:
+	elif Game.phase in [Game.Phase.INTRO, Game.Phase.RESEARCH, Game.Phase.ANSWERS]:
 		# Le role est connu des l'annonce : sa musique arrive avec lui et continue en recherche.
 		tracks = LARPER_MUSIC if Game.is_larper else SEARCH_MUSIC
 	elif Game.phase in [Game.Phase.TALK_INTRO, Game.Phase.TALK, Game.Phase.JUDGE]:
