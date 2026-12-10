@@ -1,7 +1,12 @@
 extends Node
 ## Micro-navigateur integre : un vrai moteur de navigateur, cache, pilote par le jeu.
 ##
-## Le jeu lance le navigateur Chromium installe sur le PC (Chrome, Edge, Brave ou Chromium)
+## Premier choix : le navigateur integre de Steam (ISteamHTMLSurface, via GodotSteam), un
+## Chromium que Steam fait deja tourner : rien a installer, rien a lancer. Il ne renvoie pas la
+## valeur du JavaScript execute : la page nous la donne par des alert() (voir _evaluate_steam).
+## `--no-steam-browser` le saute, pour comparer.
+##
+## Sinon, le jeu lance le navigateur Chromium installe sur le PC (Chrome, Edge, Brave ou Chromium)
 ## SANS FENETRE, avec un profil vierge et isole (aucun acces aux favoris, mots de passe ou
 ## historique du joueur), puis le pilote par le protocole DevTools : "va a cette adresse",
 ## "execute ce script et rends-moi le resultat". Pour les sites, c'est un vrai navigateur :
@@ -64,6 +69,15 @@ var _blocked_url := ""
 ## Identifiant du cadre principal de l'onglet (les autres sont des cadres dans la page).
 var _main_frame := ""
 
+## Moteur du navigateur integre de Steam (vide : c'est le Chromium du PC).
+var _steam: Object = null
+var _handle := 0
+var _steam_loads := 0  ## pages finies de charger (html_finished_request)
+var _steam_commits := 0  ## adresses changees (html_url_changed) : le nouveau document est la
+var _steam_url := ""  ## derniere adresse du document affiche, "" pendant une navigation
+var _js_parts: Dictionary = {}  ## id de script -> morceaux de reponse recus
+var _js_done: Dictionary = {}  ## id de script -> reponse complete (JSON)
+
 
 func _ready() -> void:
 	set_process(false)
@@ -84,7 +98,14 @@ func start() -> void:
 	if available or _starting:
 		return
 	_starting = true
-	var ok := await _launch()
+	var ok := false
+	if SteamService.available and not Args.has("no-steam-browser"):
+		ok = await _launch_steam()
+		if not ok:
+			push_warning("Navigateur integre de Steam indisponible : essai du Chromium du PC.")
+			stop()
+	if not ok:
+		ok = await _launch()
 	_starting = false
 	if not ok:
 		stop()
@@ -104,6 +125,14 @@ func stop() -> void:
 		OS.kill(_pid)
 	_pid = 0
 	_replies.clear()
+	if _steam != null:
+		if _handle != 0:
+			_steam.removeBrowser(_handle)
+		_steam.htmlShutdown()
+		_steam = null
+	_handle = 0
+	_js_parts.clear()
+	_js_done.clear()
 
 
 func _launch() -> bool:
@@ -238,16 +267,12 @@ func _process(_delta: float) -> void:
 func _on_request_paused(params: Dictionary) -> void:
 	var request_id := str(params.get("requestId", ""))
 	var url := str((params.get("request", {}) as Dictionary).get("url", ""))
-	var refused := str(params.get("resourceType", "")) != "Document"
-	if not refused and filter != null and url.begins_with("http") \
-			and int(filter.call("check_url", url)) == WebFilter.Verdict.BLOCKED:
-		refused = true
+	var is_document := str(params.get("resourceType", "")) == "Document"
+	var safe_url := _filtered_url(url) if is_document else ""
+	if safe_url.is_empty():
 		# Un cadre de pub d'un site interdit dans une page normale ne condamne pas la page.
-		if str(params.get("frameId", "")) == _main_frame:
+		if is_document and str(params.get("frameId", "")) == _main_frame:
 			_blocked_url = url
-	# Page d'un moteur de recherche (tapee, ou suivie depuis une page) : recherche sure forcee.
-	var safe_url := WebFilter.safe_search_url(url) if not refused and url.begins_with("http") else url
-	if refused:
 		_send("Fetch.failRequest", {"requestId": request_id, "errorReason": "BlockedByClient"})
 	elif safe_url != url:
 		# Vraie redirection : la requete suivante repasse ici, deja sure.
@@ -255,6 +280,16 @@ func _on_request_paused(params: Dictionary) -> void:
 			"responseHeaders": [{"name": "Location", "value": safe_url}]})
 	else:
 		_send("Fetch.continueRequest", {"requestId": request_id})
+
+
+## Adresse a charger a la place de `url` : "" pour un site interdit, sinon `url`, mise en
+## recherche sure si c'est un moteur de recherche (tape, ou suivi depuis une page).
+func _filtered_url(url: String) -> String:
+	if not url.begins_with("http"):
+		return url
+	if filter != null and int(filter.call("check_url", url)) == WebFilter.Verdict.BLOCKED:
+		return ""
+	return WebFilter.safe_search_url(url)
 
 
 # =============================================================================
@@ -446,6 +481,8 @@ func _take_turn() -> int:
 
 ## Charge une adresse et attend la fin du chargement (ou `load_timeout`).
 func _navigate(url: String, ticket: int) -> bool:
+	if _steam != null:
+		return await _navigate_steam(url, ticket)
 	var loads_before := _load_events
 	var doms_before := _dom_events
 	var reply := await _command("Page.navigate", {"url": url})
@@ -471,6 +508,8 @@ func _navigate(url: String, ticket: int) -> bool:
 
 ## Execute du JavaScript dans la page et renvoie sa valeur (null en cas d'erreur).
 func _evaluate(script: String) -> Variant:
+	if _steam != null:
+		return await _evaluate_steam(script)
 	var reply := await _command("Runtime.evaluate", {
 		"expression": script, "returnByValue": true, "awaitPromise": true,
 	})
@@ -511,6 +550,175 @@ func _http_json(url: String) -> Variant:
 	if int(reply[0]) != HTTPRequest.RESULT_SUCCESS:
 		return null
 	return JSON.parse_string((reply[3] as PackedByteArray).get_string_from_utf8())
+
+
+# =============================================================================
+# Navigateur integre de Steam (ISteamHTMLSurface)
+# =============================================================================
+
+## Enveloppe d'un script pour Steam, qui n'en renvoie pas la valeur : la page la passe en
+## JSON, non-ASCII echappe (le texte traverse Steam en octets), en alert() de 8 000
+## caracteres au plus (Steam coupe un message a 10 240 octets), que _on_steam_alert recolle.
+const _STEAM_REPLY_JS := """(async () => (__SCRIPT__))()
+.then(v => JSON.stringify(v) || 'null').catch(() => 'null').then(t => {
+  t = t.replace(/[\\u007f-\\uffff]/g, c => '\\\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+  const n = Math.max(1, Math.ceil(t.length / 8000));
+  for (let i = 0; i < n; i++) alert('LARPJS|__ID__|' + i + '|' + n + '|' + t.substr(i * 8000, 8000));
+});"""
+
+## Pas de son d'une page que personne ne voit : chaque video ou son est coupe des qu'il demarre.
+const _STEAM_MUTE_JS := "document.addEventListener('play', e => { e.target.muted = true; e.target.pause(); }, true);"
+
+
+func _launch_steam() -> bool:
+	_steam = Engine.get_singleton("Steam")
+	var handlers := {
+		"html_browser_ready": _on_steam_ready, "html_start_request": _on_steam_request,
+		"html_finished_request": _on_steam_finished, "html_url_changed": _on_steam_url_changed,
+		"html_js_alert": _on_steam_alert, "html_js_confirm": _on_steam_confirm,
+		"html_new_window": _on_steam_new_window, "html_close_browser": _on_steam_closed,
+	}
+	for signal_name: String in handlers:
+		if not _steam.is_connected(signal_name, handlers[signal_name]):
+			_steam.connect(signal_name, handlers[signal_name])
+	if not _steam.htmlInit():
+		return false
+	_steam.createBrowser("", "")
+	var deadline := Time.get_ticks_msec() + 10_000
+	while _handle == 0 and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	if _handle == 0:
+		return false
+	_steam.setSize(1366, 900, _handle)
+	engine_name = "Steam"
+	available = true
+	return true
+
+
+## Charge une adresse et attend la fin du chargement (ou `load_timeout`). Steam ne signale
+## pas l'arrivee du texte : une fois le document change, on demande son etat.
+func _navigate_steam(url: String, ticket: int) -> bool:
+	var loads_before := _steam_loads
+	var commits_before := _steam_commits
+	_steam_url = ""
+	_blocked_url = ""
+	_steam.loadURL(url, "", _handle)
+	var deadline := Time.get_ticks_msec() + int(load_timeout * 1000.0)
+	var ready_since := 0
+	var next_check := 0
+	while _steam_loads == loads_before and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+		if ticket != _ticket or not available or not _blocked_url.is_empty():
+			return false
+		if _steam_commits == commits_before or Time.get_ticks_msec() < next_check:
+			continue
+		next_check = Time.get_ticks_msec() + 250
+		# Le texte de la page est arrive : on n'attend plus ses images et ses pubs bien longtemps.
+		if str(await _evaluate_steam("document.readyState")) != "loading":
+			if ready_since == 0:
+				ready_since = Time.get_ticks_msec()
+			elif Time.get_ticks_msec() - ready_since > int(dom_grace * 1000.0):
+				break
+	if not available or ticket != _ticket:
+		return false
+	if _steam_loads == loads_before and _steam_commits == commits_before:
+		_steam.stopLoad(_handle)  # page trop lente : on lit ce qui est deja affiche
+	await get_tree().create_timer(settle_time).timeout
+	return available and ticket == _ticket
+
+
+## Execute du JavaScript dans la page et renvoie sa valeur (null en cas d'erreur).
+func _evaluate_steam(script: String) -> Variant:
+	_next_id += 1
+	var id := _next_id
+	_steam.executeJavascript(_STEAM_REPLY_JS.replace("__ID__", str(id)).replace("__SCRIPT__", script), _handle)
+	var deadline := Time.get_ticks_msec() + 15_000
+	while not _js_done.has(id):
+		if _steam == null or Time.get_ticks_msec() > deadline:
+			_js_parts.erase(id)
+			return null
+		await get_tree().process_frame
+	var text: String = _js_done[id]
+	_js_done.erase(id)
+	return JSON.parse_string(text)
+
+
+func _on_steam_ready(handle: int) -> void:
+	if _starting and _steam != null and _handle == 0:
+		_handle = handle
+
+
+## Chaque navigation attend notre verdict : sites interdits refuses, moteurs de recherche
+## renvoyes en recherche sure.
+func _on_steam_request(handle: int, url: String, _target: String, _post: String, redirect: bool) -> void:
+	if handle != _handle:
+		return
+	# L'adresse de la page elle-meme, et pas d'un cadre de pub : pendant notre navigation,
+	# au bout d'une redirection, ou depuis la page de redirection d'un resultat Google.
+	var for_page := redirect or _steam_url.is_empty() or _is_google_redirect(_steam_url)
+	var safe_url := _filtered_url(url)
+	if safe_url.is_empty():
+		_steam.allowStartRequest(false, handle)
+		if for_page:
+			_blocked_url = url
+	elif safe_url != url and for_page:
+		_steam.allowStartRequest(false, handle)
+		_steam.loadURL(safe_url, "", handle)
+	else:
+		_steam.allowStartRequest(true, handle)
+
+
+func _on_steam_finished(handle: int, _url: String, _title: String) -> void:
+	if handle == _handle:
+		_steam_loads += 1
+
+
+func _on_steam_url_changed(handle: int, url_data: Dictionary) -> void:
+	if handle != _handle:
+		return
+	_steam_commits += 1
+	_steam_url = str(url_data.get("url", ""))
+	_steam.executeJavascript(_STEAM_MUTE_JS, _handle)
+
+
+## Morceau de reponse d'un script (voir _STEAM_REPLY_JS) ; les autres alert() de la page
+## sont refermes aussitot.
+func _on_steam_alert(handle: int, message: String) -> void:
+	if handle != _handle:
+		return
+	_steam.jsDialogResponse(true, handle)
+	var head := message.split("|", true, 4)  # LARPJS, id, morceau, nombre de morceaux, texte
+	if head.size() < 5 or head[0] != "LARPJS":
+		return
+	var id := head[1].to_int()
+	var parts: PackedStringArray = _js_parts.get(id, PackedStringArray())
+	parts.append(head[4])
+	if parts.size() < head[3].to_int():
+		_js_parts[id] = parts
+		return
+	_js_parts.erase(id)
+	_js_done[id] = "".join(parts)
+
+
+func _on_steam_confirm(handle: int, _message: String) -> void:
+	if handle == _handle:
+		_steam.jsDialogResponse(false, handle)
+
+
+## Fenetre surgissante : Steam a deja cree un navigateur pour elle, on le referme.
+func _on_steam_new_window(handle: int, window_data: Dictionary) -> void:
+	var popup := int(window_data.get("new_handle", 0))
+	if handle == _handle and popup != 0:
+		_steam.removeBrowser(popup)
+
+
+func _on_steam_closed(handle: int) -> void:
+	if handle != _handle or not available:
+		return
+	push_warning("Le navigateur integre de Steam s'est ferme.")
+	_handle = 0
+	stop()
+	ready_changed.emit()
 
 
 # =============================================================================
