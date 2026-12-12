@@ -2,7 +2,6 @@
 
 [ext_resource type="PackedScene" path="res://scenes/desktop/os_window.tscn" id="1_window"]
 [ext_resource type="Script" path="res://scenes/menu/hats_window.gd" id="2_script"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/crown.svg" id="3_icon"]
 [ext_resource type="PackedScene" path="res://scenes/world/avatar.tscn" id="4_avatar"]
 [ext_resource type="PackedScene" path="res://scenes/lobby/color_grid.tscn" id="5_grid"]
 
@@ -17,7 +16,6 @@ offset_right = 900.0
 offset_bottom = 700.0
 script = ExtResource("2_script")
 title = "Hat collection"
-icon = ExtResource("3_icon")
 resizable = false
 
 [node name="Rows" type="VBoxContainer" parent="VBox/Content" index="0"]
@@ -167,4 +165,5 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
 focus_mode = 0
+theme_type_variation = &"Primary"
 text = "Wear"

@@ -14,11 +14,9 @@ const MOUSE_LEFT_ICON := preload("res://assets/icons/lucide/mouse-left.svg")
 const MOUSE_RIGHT_ICON := preload("res://assets/icons/lucide/mouse-right.svg")
 const MOUSE_ICON := preload("res://assets/icons/lucide/mouse.svg")
 const HAND_ICON := preload("res://assets/icons/lucide/hand.svg")
-## Jaune du bandeau de question (main, chrono).
-const QUESTION_COLOR := Color(1, 0.85, 0.35)
+## Ambre du bandeau de question (main, chrono).
+const QUESTION_COLOR := Office.AMBER_TEXT
 
-## Secondes restantes a partir desquelles le chrono passe au rouge.
-@export var panic_seconds: int = 10
 ## Taille de la pastille du feutre choisi, et des autres, en pixels.
 @export var marker_size_selected: float = 38.0
 @export var marker_size_idle: float = 24.0
@@ -31,13 +29,8 @@ const QUESTION_COLOR := Color(1, 0.85, 0.35)
 ## Opacite de la pastille Draw de la barre quand l'orateur ne vise pas l'ecran geant.
 @export_range(0.0, 1.0) var idle_tool_alpha: float = 0.5
 
-## Luminance minimale du crayon teint (feutre noir) pour rester visible sur le HUD sombre.
-const MIN_PENCIL_LUMINANCE := 0.45
-
 @onready var _speaker_hud: Control = %SpeakerHud
 @onready var _overlay: StreamOverlay = %StreamOverlay
-@onready var _subject: Label = %HudSubject
-@onready var _timer: Label = %HudTimer
 @onready var _markers: HBoxContainer = %Markers
 @onready var _face_splat: TextureRect = %FaceSplat
 ## Actions du moment, au-dessus de la barre des touches (touche, icone, un mot) : buzzer a
@@ -122,8 +115,6 @@ func _process(_delta: float) -> void:
 	if Game.phase != Game.Phase.TALK:
 		return
 	var seconds := ceili(Game.time_left)
-	_timer.text = "%d:%02d" % [seconds / 60, seconds % 60]
-	_timer.modulate = Color(1.0, 0.4, 0.38) if seconds <= panic_seconds else Color.WHITE
 	if seconds <= 5 and seconds > 0 and seconds != _last_beep_second:
 		_last_beep_second = seconds
 		Sfx.play("countdown_final", -10.0)
@@ -136,7 +127,6 @@ func _refresh() -> void:
 	_overlay.set_chat_only(speaking)
 	if Game.phase == Game.Phase.DEBATE:
 		_overlay.hide_speaker_parts()
-	_subject.text = Game.speaker_subject
 	_last_beep_second = -1
 	_face_splat.visible = false
 	set_marker_color(0)
@@ -153,6 +143,8 @@ static func key_label(action: StringName) -> String:
 		var key := event as InputEventKey
 		if key != null and key.physical_keycode != KEY_NONE:
 			return key_name(key.physical_keycode)
+		if key != null and key.keycode != KEY_NONE:  # chat_open, toggle_mute : liees par keycode
+			return OS.get_keycode_string(key.keycode)
 	return ""
 
 
@@ -296,7 +288,7 @@ static func outlined_label(text: String, font_size: int, color: Color) -> Label:
 
 
 ## Met en avant le feutre choisi (appele par la scene de conference) et teinte les crayons
-## de sa couleur. Le feutre noir donne un crayon gris : noir, il disparaitrait sur le verre.
+## de sa couleur (verre clair : meme le feutre noir s'y voit).
 func set_marker_color(index: int) -> void:
 	var discs := _markers.get_children()
 	for i in discs.size():
@@ -305,8 +297,6 @@ func set_marker_color(index: int) -> void:
 		disc.custom_minimum_size = Vector2(side, side)
 		disc.modulate.a = 1.0 if i == index else 0.55
 	var tint := Whiteboard.MARKER_COLORS[posmod(index, Whiteboard.MARKER_COLORS.size())]
-	if tint.get_luminance() < MIN_PENCIL_LUMINANCE:
-		tint = tint.lerp(Color.WHITE, MIN_PENCIL_LUMINANCE - tint.get_luminance())
 	for pencil in _pencils:
 		pencil.self_modulate = tint
 

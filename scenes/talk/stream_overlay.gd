@@ -1,9 +1,10 @@
 class_name StreamOverlay
 extends Control
-## Habillage "direct" de la vue des spectateurs pendant un expose : pastille LIVE,
-## nombre de spectateurs, chrono, "Now Speaking" en bas a gauche, colonne de chat, viseur, et en
-## bas le rappel des touches (touche, icone, un mot) avec les objets a lancer (noeud Items, un
-## emplacement par objet du catalogue Game.throwables, chacun avec son anneau de recharge).
+## Habillage "direct" de la vue des spectateurs pendant un expose (maquette B-Stage) : colonne
+## de chat a droite (des cartes claires), viseur, et en bas le rappel des touches (touche,
+## icone, un mot) avec les objets a lancer (noeud Items, un emplacement par objet du catalogue
+## Game.throwables, chacun avec son anneau de recharge). L'orateur, son sujet et le chrono sont
+## dans le bandeau du haut (StagePhase, OfficeBand).
 ##
 ## Le chat affiche tout ce qui passe par Game.chat_message, plus le chat Twitch de la chaine
 ## du joueur (autoload Twitch, avec ses emotes). Pour brancher une autre source, appeler
@@ -14,35 +15,23 @@ extends Control
 ## Nombre de messages gardes ; les plus anciens sont retires. La colonne coupe ceux qui
 ## depassent en haut : de quoi la remplir sur toute sa hauteur.
 @export var max_messages: int = 40
-## Secondes restantes a partir desquelles le chrono passe au rouge.
-@export var panic_seconds: int = 10
 
-var _live_tween: Tween
-
-@onready var _live_dot: CanvasItem = %LiveDot
-@onready var _viewers: Label = %ViewerCount
-@onready var _timer: Label = %StreamTimer
-@onready var _name: Label = %SpeakerName
-@onready var _subject: Label = %SpeakerSubject
 @onready var _messages: VBoxContainer = %Messages
 @onready var _items: HBoxContainer = %Items
-## Colonne de chat : du haut jusqu'au-dessus du bandeau de l'orateur ; masquable (Parametres).
+## Colonne de chat : sous la barre du haut a droite, jusqu'au-dessus des touches ; masquable (Parametres).
 @onready var _chat: Control = $Chat
 ## Champ du chat textuel (TextChat), en bas de la colonne : ouvert par chat_open.
 @onready var _chat_input: ChatInput = %ChatInput
 ## Rappel de la touche pour ecrire, dans la barre des touches du public.
 @onready var _chat_hint: Control = $Actions/Chat
-## Micro coupe : la pastille du joueur local (en haut a droite, aussi chez l'orateur), et
-## l'icone devant le nom de l'orateur quand c'est le sien qui est coupe.
+## Micro coupe : la pastille du joueur local (en haut a gauche, aussi chez l'orateur).
 @onready var _mic_off: Control = $MicOff
-@onready var _speaker_muted: Control = %SpeakerMuted
 
 ## Touche du menu radial (Q en QWERTY, A en AZERTY), affichee devant l'objet choisi.
 var _radial_key := ""
 
 
-## Vrai pour l'orateur : il ne garde que la colonne de chat, par-dessus son propre affichage
-## (son sujet est en bas a gauche, a la place du bandeau "Now Speaking").
+## Vrai pour l'orateur : il ne garde que la colonne de chat, par-dessus son propre affichage.
 func set_chat_only(on: bool) -> void:
 	for child: Node in get_children():
 		# La pastille du micro coupe gere sa visibilite elle-meme (MicOffBadge).
@@ -50,14 +39,13 @@ func set_chat_only(on: bool) -> void:
 			(child as CanvasItem).visible = not on
 
 
-## Debat du mode complice : personne sur scene ni rien a lancer. Apres set_chat_only, qui
-## rend tout visible.
+## Debat du mode complice : rien a lancer. Apres set_chat_only, qui rend tout visible.
 func hide_speaker_parts() -> void:
-	($Speaker as CanvasItem).visible = false
 	($Actions/Throw as CanvasItem).visible = false
 
 
 func _ready() -> void:
+	_chat.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	# Un emplacement par objet du catalogue ; ceux en trop restent caches.
 	var slots := _items.get_children()
 	for i in slots.size():
@@ -76,38 +64,12 @@ func _ready() -> void:
 	Game.phase_changed.connect(_on_phase_changed)
 	Net.players_changed.connect(refresh)
 	Profile.changed.connect(refresh)
-	Voice.mute_changed.connect(refresh)
 	_chat_input.closed.connect(_refresh_chat_visible)
-	visibility_changed.connect(_update_live_blink)
 	refresh()
-	_update_live_blink()
 
 
-func _process(_delta: float) -> void:
-	if not is_visible_in_tree():
-		return
-	var seconds := ceili(Game.time_left)
-	_timer.text = "%d:%02d" % [seconds / 60, seconds % 60]
-	_timer.modulate = Color(1.0, 0.4, 0.38) if seconds <= panic_seconds else Color.WHITE
-
-
-## Met a jour le bandeau de l'orateur et le nombre de spectateurs.
 func refresh() -> void:
-	# VPN ON (roue des evenements) : l'orateur est anonyme.
-	var vpn := TalkEvents.active(TalkEvents.VPN)
-	_name.text = "???" if vpn else Net.player_name(Game.speaker_id)
-	_subject.text = Game.speaker_subject
-	_name.add_theme_color_override("font_color", Color.GRAY if vpn else Net.player_color(Game.speaker_id))
-	# Orateur au micro coupe : le public sait que ce n'est pas son son qui manque.
-	_speaker_muted.visible = not vpn and Voice.is_muted(Game.speaker_id)
-	set_viewers(maxi(Net.players.size() - 1, 0))
 	_refresh_chat_visible()
-
-
-## Nombre affiche a cote de l'oeil (joueurs dans le public, plus tard spectateurs Twitch).
-func set_viewers(count: int) -> void:
-	_viewers.text = str(count)
-
 
 ## Montre l'objet que le spectateur va lancer (0 = le premier), seul dans la barre.
 func set_item(index: int) -> void:
@@ -191,16 +153,3 @@ func _on_phase_changed(phase: Game.Phase) -> void:
 	if phase == Game.Phase.TALK_INTRO:
 		clear_chat()
 	refresh()
-
-
-## La pastille LIVE clignote doucement tant que l'habillage est affiche.
-func _update_live_blink() -> void:
-	if _live_tween != null:
-		_live_tween.kill()
-		_live_tween = null
-	_live_dot.modulate.a = 1.0
-	if not is_visible_in_tree():
-		return
-	_live_tween = create_tween().set_loops()
-	_live_tween.tween_property(_live_dot, "modulate:a", 0.25, 0.7)
-	_live_tween.tween_property(_live_dot, "modulate:a", 1.0, 0.7)

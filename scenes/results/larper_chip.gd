@@ -17,7 +17,7 @@ func setup(round_number: int, rounds: int, entry: Dictionary) -> void:
 	_round.text = tr("ROUND %d / %d") % [round_number, rounds]
 	_portrait.set_player(larper)
 	_name.text = Net.player_name(larper)
-	_name.add_theme_color_override("font_color", Net.player_color(larper).lightened(0.3))
+	_name.add_theme_color_override("font_color", Net.player_text_color(larper))
 	var votes: Dictionary = entry.get("suspect_votes", {})
 	var voters: Array[int] = []
 	for voter: int in votes:

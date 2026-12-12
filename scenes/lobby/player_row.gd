@@ -78,6 +78,7 @@ func set_player(player_id: int, tag: String = "", value: String = "") -> void:
 		_ban.text = ""  # la ligne montre un autre joueur : plus de ban en attente
 	_player_id = player_id
 	_swatch.color = Net.player_color(player_id)
+	PlayerPicture.put(_swatch, player_id)
 	_emoji.texture = Emojis.texture(Net.player_emoji(player_id))
 	_name.text = Net.player_name(player_id)
 	_tag.text = tag

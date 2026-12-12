@@ -22,9 +22,6 @@ corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 corner_detail = 8
-shadow_color = Color(0, 0, 0, 0.35)
-shadow_size = 40
-shadow_offset = Vector2(0, 16)
 
 [node name="FinalUI" type="Control"]
 layout_mode = 3
@@ -43,7 +40,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.04, 0.03, 0.1, 0.6)
+color = Color(0.04, 0.03, 0.1, 0.35)
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1

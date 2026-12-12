@@ -117,7 +117,6 @@ var _mp3_picker := FileDialog.new()
 @onready var _camera: Camera3D = %Camera
 @onready var _walker: Walker = %Walker
 @onready var _lobby_ui: Control = %LobbyUI
-@onready var _intro: Control = %IntroCard
 @onready var _desktop: Desktop = %Desktop
 @onready var _walk_hud: Control = %WalkHud
 @onready var _sit_pill: Control = %SitPill
@@ -130,17 +129,27 @@ var _mp3_picker := FileDialog.new()
 @onready var _throw_icon: TextureRect = _throw_pill.get_node("HBox/Icon")
 @onready var _throw_text: Label = %ThrowText
 @onready var _seat_hud: Control = %SeatHud
-@onready var _round_label: Label = %RoundLabel
-@onready var _role_label: Label = %RoleLabel
-@onready var _theme_label: Label = %ThemeLabel
-@onready var _subject_label: Label = %SubjectLabel
-## (phase WRITE) Trois sujets du jeu proposes sous le champ, pour qui n'a pas d'idee : un clic
-## remplit le champ (retour du test du 2026-12-06).
-@onready var _suggestions: Control = %TopicSuggestions
 ## Revenu en pleine manche (Game.is_spectating) : "Back next round" jusqu'a la suivante.
 @onready var _wait_card: Control = %WaitCard
-## Champ du sujet a ecrire (phase WRITE), ajoute sous les textes de la carte d'annonce.
-var _topic_input := LineEdit.new()
+## Fenetres Office (maquette BC-Topic) : "New topic" a la phase WRITE, son sujet a INTRO,
+## dans un calque plein ecran (_intro), avec la barre du haut et le bandeau.
+var _intro := Control.new()
+var _bar: OfficeBar
+var _band: OfficeBand
+var _band_clock: Label
+var _topic_window: OfficeWindow
+var _from_label: Label
+## Champ du sujet a ecrire (phase WRITE).
+var _topic_input: LineEdit
+var _topic_count: Label
+var _send_button: Button
+## (phase WRITE) Trois sujets du jeu proposes dans le pied de la fenetre, pour qui n'a pas
+## d'idee : un clic remplit le champ (retour du test du 2026-12-06).
+var _suggestions: HBoxContainer
+var _brief_window: OfficeWindow
+var _brief_kicker: Label
+var _brief_subject: Label
+var _brief_note: Label
 var _pc_call := Label.new()
 
 
@@ -159,22 +168,7 @@ func _ready() -> void:
 			_stand_up())
 	stand_pill.mouse_entered.connect(func() -> void: stand_pill.modulate = Color(1.15, 1.15, 1.15))
 	stand_pill.mouse_exited.connect(func() -> void: stand_pill.modulate = Color.WHITE)
-	_topic_input.max_length = Game.MAX_TOPIC_LENGTH
-	_topic_input.placeholder_text = "Press Enter to send"
-	_topic_input.custom_minimum_size = Vector2(600, 56)
-	_topic_input.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_topic_input.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_topic_input.visible = false
-	_topic_input.text_submitted.connect(_send_topic)
-	for button: Button in _suggestions.get_children():
-		button.pressed.connect(func() -> void:
-			if not _topic_input.editable:
-				return
-			Sfx.play("ui_click")
-			_topic_input.text = button.text
-			_topic_input.caret_column = button.text.length()
-			_topic_input.grab_focus())
-	_subject_label.add_sibling(_topic_input)
+	_build_mail()
 	# Larpeur debout quand son PC se libere : ses secondes ne partent qu'une fois assis.
 	_pc_call.text = "Your PC is free: sit down to research your subject!"
 	_pc_call.theme_type_variation = &"HudTitle"
@@ -243,6 +237,7 @@ func _notification(what: int) -> void:
 func _apply_phase(phase: Game.Phase) -> void:
 	_lobby_ui.visible = phase == Game.Phase.LOBBY
 	_intro.visible = phase == Game.Phase.INTRO  # WRITE : la carte arrive une fois assis (_fill_write)
+	_bar.visible = phase in [Game.Phase.WRITE, Game.Phase.INTRO] and not Game.is_spectating()
 	_topic_input.visible = phase == Game.Phase.WRITE
 	_suggestions.visible = phase == Game.Phase.WRITE
 	# Chaque phase commence avec tout le monde a son poste.
@@ -278,18 +273,183 @@ func _apply_phase(phase: Game.Phase) -> void:
 	_refresh_avatars()
 
 
+## Barre "Larp Mail", bandeau, fenetre "New topic" (De, A, le sujet ; idees et Envoyer en bas)
+## et fenetre du sujet recu (INTRO).
+func _build_mail() -> void:
+	_intro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_intro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_intro.visible = false
+	_walk_hud.add_sibling(_intro)
+	_bar = OfficeBar.new(tr("Larp Mail"))
+	_bar.add_leave_button(tr("Leave"), func() -> void:
+		ConfirmDialog.ask(self, tr("Leave the game?"), tr("Leave"), Net.leave))
+	_bar.visible = false
+	_intro.add_sibling(_bar)
+	_band = OfficeBand.new()
+	_intro.add_child(_band)
+
+	_topic_window = _mail_window("New topic", Office.BLUE, "notebook-pen")
+	var sheet := Office.panel(Office.box(Office.WHITE, 0, Color.TRANSPARENT, 0, Vector2(30, 0)))
+	_topic_window.body.add_child(sheet)
+	var rows := Office.vbox(0)
+	sheet.add_child(rows)
+	_from_label = Office.label("", 21, 600)
+	_from_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_mail_row(rows, "From", _from_label, 66)
+	var to := Office.label("A random colleague", 21, 600)
+	to.add_theme_stylebox_override("normal", Office.box(Color("EEF0F3"), 30, Color.TRANSPARENT, 0, Vector2(18, 4)))
+	var to_row := _mail_row(rows, "To", to, 66)
+	var why := Office.label("· they research it and give the talk", 21, 400, Office.MUTED)
+	why.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	to_row.add_child(why)
+	_topic_input = LineEdit.new()
+	_topic_input.max_length = Game.MAX_TOPIC_LENGTH
+	_topic_input.placeholder_text = "Ketchup"
+	_topic_input.custom_minimum_size.y = 78
+	_topic_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_topic_input.add_theme_font_size_override("font_size", 33)
+	_topic_input.add_theme_font_override("font", Office.font(600))
+	var field_style := Office.box(Office.WHITE, 12, Office.GREEN, 3, Vector2(21, 0))
+	_topic_input.add_theme_stylebox_override("normal", field_style)
+	_topic_input.add_theme_stylebox_override("focus", field_style)
+	_topic_input.add_theme_stylebox_override("read_only", Office.box(Office.PANEL, 12, Office.RULE, 2, Vector2(21, 0)))
+	_topic_input.text_submitted.connect(_send_topic)
+	_topic_input.text_changed.connect(func(text: String) -> void:
+		_topic_count.text = "%d / %d" % [text.length(), Game.MAX_TOPIC_LENGTH])
+	_mail_row(rows, "Topic", _topic_input, 114, true)
+
+	var foot := _topic_window.footer()
+	var ideas := Office.label("Ideas", 20, 400, Office.MUTED)
+	ideas.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	foot.add_child(ideas)
+	_suggestions = Office.hbox(12)
+	_suggestions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foot.add_child(_suggestions)
+	for i in 3:
+		var idea := Office.button("")
+		idea.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		idea.custom_minimum_size.y = 45
+		idea.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		idea.add_theme_font_size_override("font_size", 19)
+		idea.clip_text = true
+		idea.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		idea.custom_minimum_size.x = 60
+		for state in ["normal", "hover", "pressed"]:
+			var style: StyleBoxFlat = Office.theme().get_stylebox(state, &"Button").duplicate()  # pas encore dans l'arbre
+			style.set_corner_radius_all(30)
+			style.content_margin_left = 18
+			style.content_margin_right = 18
+			idea.add_theme_stylebox_override(state, style)
+		idea.pressed.connect(func() -> void:
+			if not _topic_input.editable:
+				return
+			Sfx.play("ui_click")
+			_topic_input.text = idea.text
+			_topic_input.caret_column = idea.text.length()
+			_topic_input.text_changed.emit(idea.text)
+			_topic_input.grab_focus())
+		_suggestions.add_child(idea)
+	_topic_count = Office.label("", 18, 400, Office.MUTED)
+	_topic_count.add_theme_font_override("font", Office.font(400, true))
+	_topic_count.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	foot.add_child(_topic_count)
+	_send_button = Office.button("Send topic", "Primary")
+	_send_button.custom_minimum_size.y = 66
+	_send_button.add_theme_font_size_override("font_size", 22)
+	_send_button.pressed.connect(func() -> void: _send_topic(_topic_input.text))
+	foot.add_child(_send_button)
+
+	# Sujet recu : role, sujet en gros (rapetisse avec sa longueur), consigne.
+	_brief_window = _mail_window("Your topic", Office.GREEN, "file-text")
+	var only := Office.label("Only you see this", 18, 600, Office.MUTED)
+	only.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_brief_window.title_bar.add_child(only)
+	var pad := Office.margin(36, 27, 36, 33)
+	_brief_window.body.add_child(pad)
+	var column := Office.vbox(21)
+	pad.add_child(column)
+	var box := Office.panel(Office.box(Office.WHITE, 15, Office.GREEN, 3, Vector2(30, 24)))
+	box.custom_minimum_size.y = 252
+	column.add_child(box)
+	var inside := Office.vbox(6)
+	inside.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(inside)
+	_brief_kicker = Office.caption("", Office.GREEN_TEXT, 16)
+	_brief_kicker.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	inside.add_child(_brief_kicker)
+	_brief_subject = Office.label("", 66, 700)
+	_brief_subject.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_brief_subject.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_brief_subject.max_lines_visible = 2
+	inside.add_child(_brief_subject)
+	var strip := Office.panel(Office.box(Office.INK, 15, Color.TRANSPARENT, 0, Vector2(27, 21)))
+	column.add_child(strip)
+	_brief_note = Office.label("", 25, 600, Office.WHITE)
+	_brief_note.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_brief_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	strip.add_child(_brief_note)
+
+
+func _mail_window(title: String, color: Color, glyph: String) -> OfficeWindow:
+	var window := OfficeWindow.new(title, color, false, load("res://assets/icons/lucide/%s.svg" % glyph))
+	window.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	window.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	window.offset_left = -525
+	window.offset_right = 525
+	window.offset_top = 210
+	_intro.add_child(window)
+	return window
+
+
+## Ligne "From / To / Topic" du message : libelle gris a gauche, contenu a droite.
+func _mail_row(parent: Control, caption: String, content: Control, height: int, last := false) -> HBoxContainer:
+	var style := Office.box(Color.TRANSPARENT)
+	if not last:
+		style.border_color = Office.RULE_LIGHT
+		style.border_width_bottom = 2
+	var row_panel := Office.panel(style)
+	row_panel.custom_minimum_size.y = height
+	parent.add_child(row_panel)
+	var row := Office.hbox(18)
+	row_panel.add_child(row)
+	var label := Office.label(caption, 21, 400, Office.MUTED)
+	label.custom_minimum_size.x = 120
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(label)
+	content.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(content)
+	return row
+
+
+## Bandeau du haut : la manche, l'etape, le temps restant (case sombre, _process).
+func _fill_band(step: String) -> void:
+	_band.clear()
+	_band.add_cell("Round", "%d / %d" % [Game.round_index + 1, Game.rounds_total])
+	_band.add_cell("Step", step)
+	_band_clock = _band.add_dark_cell("Left")
+	_bar.set_detail(tr("%d colleagues at their desks") % Net.players.size())
+
+
 func _fill_write() -> void:
-	_round_label.text = tr("ROUND %d / %d") % [Game.round_index + 1, Game.rounds_total]
-	_role_label.text = tr("Write a topic")
-	_theme_label.text = tr("Someone else will have to present it")
-	_subject_label.visible = false
+	_fill_band("Write a topic")
+	_topic_window.visible = true
+	_brief_window.visible = false
+	_from_label.text = Net.player_name(Net.local_id())
 	_topic_input.clear()
-	_topic_input.editable = true
+	_topic_input.text_changed.emit("")
+	_set_topic_sent(Game.topic_sent)
 	_fill_suggestions()
 	get_tree().create_timer(Game.SEAT_TIME).timeout.connect(func() -> void:
 		if Game.phase == Game.Phase.WRITE:
 			_intro.visible = true
 			_topic_input.grab_focus())
+
+
+func _set_topic_sent(sent: bool) -> void:
+	_topic_input.editable = not sent
+	_suggestions.visible = not sent
+	_send_button.disabled = sent
+	_send_button.text = tr("Sent ✓") if sent else tr("Send topic")
 
 
 ## Trois sujets au hasard parmi ceux du jeu (langue du salon), tous differents.
@@ -306,33 +466,37 @@ func _fill_suggestions() -> void:
 	for i in buttons.size():
 		(buttons[i] as Button).visible = i < pool.size()
 		if i < pool.size():
-			(buttons[i] as Button).text = pool[i]
+			var idea := buttons[i] as Button
+			idea.text = pool[i]
+			# clip_text ramene le bouton a sa taille mini : largeur du texte, plafonnee pour 3 pastilles
+			var text_width := idea.get_theme_font(&"font").get_string_size(pool[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
+			idea.custom_minimum_size.x = minf(text_width + idea.get_theme_stylebox(&"normal").get_minimum_size().x + 4, 230)
 
 
 func _send_topic(text: String) -> void:
 	if text.strip_edges().is_empty() or Game.topic_sent:
 		return
 	Game.submit_topic(text)
-	_topic_input.editable = false
-	_suggestions.visible = false
-	_theme_label.text = tr("Waiting for the others...")
+	_set_topic_sent(true)
 	Sfx.play("ui_click")
 
 
 func _fill_intro() -> void:
 	if Game.phase == Game.Phase.WRITE:
 		return  # le brief arrive juste avant INTRO : on ne cache pas encore le champ
-	_round_label.text = tr("ROUND %d / %d") % [Game.round_index + 1, Game.rounds_total]
-	# Le moins de texte possible : le theme en gros, le sujet en dessous.
+	_fill_band("Your topic")
+	_topic_window.visible = false
+	_brief_window.visible = true
+	# Le moins de texte possible : le sujet en gros, le theme au-dessus.
 	if Game.is_larper:
-		_role_label.text = tr("YOU ARE THE LARPER")
-		_theme_label.text = "%s : %s" % [tr("Sabotage the others"), Game.theme]
-		_subject_label.text = Game.subject
+		_brief_kicker.text = tr("YOU ARE THE LARPER")
+		_brief_note.text = "%s · %s" % [tr("Sabotage the others"), Game.theme]
 	else:
-		_role_label.text = Game.theme
-		_theme_label.text = tr("Your topic")
-		_subject_label.text = Game.subject
-	_subject_label.visible = not _subject_label.text.is_empty()
+		_brief_kicker.text = Game.theme
+		_brief_note.text = tr("Research it on your PC, then give the talk.")
+	_brief_subject.text = Game.subject
+	var length := Game.subject.length()
+	_brief_subject.add_theme_font_size_override("font_size", 96 if length <= 16 else 66 if length <= 32 else 48)
 
 
 # --- Marcher, s'asseoir ----------------------------------------------------------
@@ -497,6 +661,10 @@ func _process(delta: float) -> void:
 	_camera.fov = Profile.field_of_view - 10.0  # le CDI garde ses 10 deg de moins que la scene (60 contre 70)
 	_update_own_head()
 	_pc_call.visible = _walking and Game.is_larper and Game.larper_unlocked and Game.larper_pc_end < 0.0
+	if _bar.visible and _band_clock != null:
+		var seconds := ceili(Game.time_left)
+		_band_clock.text = "%d:%02d" % [seconds / 60, seconds % 60]
+		OfficeBand.warn(_band_clock, seconds <= 10)
 	if not _walking:
 		return
 	# Un champ de texte a le clavier (lobby, reglages) : les lettres ne font pas marcher.

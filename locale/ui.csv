@@ -147,6 +147,7 @@ WIKIPEDIA UNLOCKED,WIKIPÉDIA DÉBLOQUÉ,维基百科已解锁,ВИКИПЕДИ�
 Wikipedia unlocked,Wikipédia débloqué,维基百科已解锁,Википедия открыта,Wikipedia desbloqueada,Wikipédia liberada,Wikipedia freigeschaltet,ウィキペディア解禁,Wikipedia odblokowana,위키백과 해제
 Window,Fenêtre,窗口,Окно,Ventana,Janela,Fenster,ウィンドウ,Okno,창
 you,toi,你,ты,tú,você,du,あなた,ty,나
+You,Toi,你,Ты,Tú,Você,Du,あなた,Ty,나
 YOU ARE THE LARPER,TU ES LE LARPEUR,你是冒牌货,ТЫ — ЛАРПЕР,ERES EL LARPER,VOCÊ É O LARPER,DU BIST DER LARPER,あなたがニセモノ,TY JESTEŚ LARPEREM,네가 가짜다
 Your notes,Tes notes,你的笔记,Твои заметки,Tus notas,Suas notas,Deine Notizen,あなたのメモ,Twoje notatki,내 메모
 Your role when playing with bots,Ton rôle quand tu joues avec des bots,与机器人游戏时你的角色,Твоя роль в игре с ботами,Tu rol al jugar con bots,Seu papel ao jogar com bots,Deine Rolle beim Spiel mit Bots,ボットと遊ぶときの役割,Twoja rola w grze z botami,봇과 플레이할 때 내 역할
@@ -180,7 +181,7 @@ Got it!,C'est parti !,明白了！,Понятно!,¡Entendido!,Entendi!,Alles k
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
 Larp It is an [b]improv social deduction game[/b]. Everyone gets a subject, researches it, then improvises a short talk about it on stage. But one player is the [b]larper[/b]: they get no subject, and spend the research time sabotaging everyone else. Nobody knows who the larper is, so watch, listen and talk it out (voice chat is always on) to unmask them at the vote.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Write (%d s)[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Write (%d s)[/b]
 [center][img width=860]res://assets/images/tutorial/write.jpg[/img][/center]
 Each round starts with everyone writing a subject. It goes to another player at random, so make it fun to talk about. In Expert Mode (game settings), subjects come from the theme list instead.
 
@@ -192,19 +193,19 @@ Use the browser on your PC to learn about your subject. Wikipedia is blocked, so
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 The larper watches everyone's screens and fires hacks at them: pop-ups, captchas, gravity... Hang in there. The larper never sees their subject before going on stage. On stage, they have to wing it.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. The wheel[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/dices.svg[/img]  [b]4. The wheel[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
 Before the talks, a wheel picks the round's twist out of 50: alien voices, a deaf speaker, hidden notes, earthquakes, a food fight... Some are improv challenges that land mid-talk: a sponsor to plug, a forbidden word, a plot twist, a question from the audience, an accent, explaining it to 5-year-olds. After the talk, the audience votes on whether the speaker pulled it off: %d points, won or lost. On Larper's Choice, the larper secretly picks the twist.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Talks (%d s each)[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Talks (%d s each)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
 One by one, everyone takes the stage to present their subject. The speaker can draw on the big screen with markers (keys 1 to 8) and check their notes on their phone (F). The audience stands at their podiums and heckles: hold Q to pick a tomato, a rose, a paper ball or a banana, then right click to throw it. Had enough? Left click at your podium to buzz. When the whole audience has buzzed, the talk is over. The speaker earns %d per second for each listener who hasn't buzzed yet.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Vote[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Vote[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
 Rank the best talks (not your own) and point out who you think the larper was. The player you accuse also counts as your last place. Streaming? Turn on Twitch mode in the settings: your chat fills the empty seats and gets its own larper vote.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Points[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/trophy.svg[/img]  [b]Points[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
 • Your talk ranked 1st / 2nd / 3rd by a voter: %d / %d / %d
 • Catching the larper: %d
@@ -217,7 +218,7 @@ Hold Tab to see the live leaderboard.
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
 Larp It est un [b]jeu d'impro et de déduction sociale[/b]. Chacun reçoit un sujet, se renseigne, puis improvise un court exposé sur scène. Mais un joueur est le [b]larpeur[/b] : il n'a pas de sujet, et passe la recherche à saboter les autres. Personne ne sait qui est le larpeur, alors observe, écoute et discutes-en (le chat vocal est toujours ouvert) pour le démasquer au vote.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Écriture (%d s)[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Écriture (%d s)[/b]
 [center][img width=860]res://assets/images/tutorial/write.jpg[/img][/center]
 Chaque manche commence par l'écriture d'un sujet par chacun. Il part chez un autre joueur au hasard : choisis-en un dont on a envie de parler. En Mode Expert (réglages de la partie), les sujets viennent plutôt de la liste des thèmes.
 
@@ -229,19 +230,19 @@ Utilise le navigateur de ton PC pour te renseigner sur ton sujet. Wikipédia est
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 Le larpeur voit les écrans de tout le monde et leur envoie des hacks : pop-ups, captchas, gravité... Accroche-toi. Le larpeur ne découvre son sujet qu'en montant sur scène. Sur scène, il doit improviser.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. La roue[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/dices.svg[/img]  [b]4. La roue[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
 Avant les exposés, une roue tire le rebondissement de la manche parmi 50 : voix d'extraterrestre, orateur sourd, notes cachées, tremblements de terre, bataille de bouffe... Certains sont des défis d'impro qui tombent en plein exposé : un sponsor à placer, un mot interdit, un retournement de situation, une question du public, un accent, tout expliquer à des enfants de 5 ans. Après l'exposé, le public vote : l'orateur a-t-il relevé le défi ? %d points, gagnés ou perdus. Sur Le choix du larpeur, c'est le larpeur qui choisit en secret.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Exposés (%d s chacun)[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Exposés (%d s chacun)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
 Chacun son tour, tout le monde monte sur scène pour présenter son sujet. L'orateur peut dessiner sur l'écran géant avec des feutres (touches 1 à 8) et relire ses notes sur son téléphone (F). Le public, debout à ses pupitres, chahute : maintiens A pour choisir une tomate, une rose, une boule de papier ou une banane, puis clic droit pour la lancer. Tu en as assez ? Clic gauche à ton pupitre pour buzzer. Quand tout le public a buzzé, l'exposé s'arrête. L'orateur gagne %d par seconde pour chaque spectateur qui n'a pas encore buzzé.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Vote[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Vote[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
 Classe les meilleurs exposés (pas le tien) et désigne celui que tu penses être le larpeur. Le joueur que tu accuses compte aussi comme ton dernier. Tu streames ? Active le Mode Twitch dans les paramètres : ton chat remplit les sièges vides et a son propre vote pour le larpeur.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Points[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/trophy.svg[/img]  [b]Points[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
 • Ton exposé classé 1er / 2e / 3e par un votant : %d / %d / %d
 • Démasquer le larpeur : %d
@@ -254,7 +255,7 @@ Maintiens Tab pour voir le classement en direct.
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
 Larp It 是一款[b]即兴社交推理游戏[/b]。每个人拿到一个题目，查资料，然后上台即兴做一个简短的演讲。但有一名玩家是[b]冒牌货[/b]：他没有题目，查资料的时间都用来破坏其他人。没人知道谁是冒牌货，所以要观察、倾听、一起讨论（语音聊天全程开启），在投票时把他揪出来。
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. 出题（%d 秒）[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/pencil.svg[/img]  [b]1. 出题（%d 秒）[/b]
 [center][img width=860]res://assets/images/tutorial/write.jpg[/img][/center]
 每一轮开始时，每个人都要写一个题目，它会随机交给另一名玩家，所以写个有意思的。在专家模式（游戏设置）下，题目改为从主题列表中抽取。
 
@@ -266,19 +267,19 @@ Larp It 是一款[b]即兴社交推理游戏[/b]。每个人拿到一个题目�
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 冒牌货能看到所有人的屏幕，并向他们发动黑客攻击：弹窗、验证码、重力……坚持住。冒牌货直到上台才知道自己的题目。上台后就只能硬着头皮即兴发挥了。
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. 转盘[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/dices.svg[/img]  [b]4. 转盘[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
 演讲开始前，转盘会从 50 个事件中抽出本轮的变数：外星人声音、听不见的演讲者、隐藏笔记、地震、食物大战……有些是演讲中途出现的即兴挑战：要植入的赞助商、禁用词、剧情反转、观众提问、口音、讲给 5 岁小孩听。演讲结束后，观众投票判断演讲者是否完成挑战：%d 分，赢或输。抽到“Larper 的选择”时，由冒牌货秘密选择事件。
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. 演讲（每人 %d 秒）[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/presentation.svg[/img]  [b]5. 演讲（每人 %d 秒）[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
 所有人轮流登台介绍自己的题目。演讲者可以用记号笔在大屏幕上画画（按键 1 到 8），也可以在手机上看笔记（F）。观众站在自己的讲台后起哄：按住 Q 选择番茄、玫瑰、纸团或香蕉，再按右键扔出去。听够了？在讲台前按左键按下蜂鸣器。全体观众都按下后，演讲立即结束。每有一名观众还没按蜂鸣器，演讲者每秒就得 %d 分。
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. 投票[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. 投票[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
 给最佳演讲排名（不能投自己），并指出你认为谁是冒牌货。你指认的玩家也算作你的最后一名。 在直播？在设置里打开 Twitch 模式：你的聊天室观众会坐满空座位，还能单独投票指认冒牌货。
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]计分[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/trophy.svg[/img]  [b]计分[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
 • 你的演讲被投票者排在第 1 / 2 / 3 名：%d / %d / %d
 • 揪出冒牌货：%d
@@ -291,7 +292,7 @@ Larp It 是一款[b]即兴社交推理游戏[/b]。每个人拿到一个题目�
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
 Larp It — это [b]импровизационная игра на социальную дедукцию[/b]. Каждый получает предмет, изучает его, а потом импровизирует короткий доклад на сцене. Но один игрок — [b]ларпер[/b]: у него нет предмета, и всё время поиска он саботирует остальных. Никто не знает, кто ларпер, так что наблюдай, слушай и обсуждай (голосовой чат включён всегда), чтобы разоблачить его на голосовании.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Сочинение (%d с)[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Сочинение (%d с)[/b]
 [center][img width=860]res://assets/images/tutorial/write.jpg[/img][/center]
 Каждый раунд начинается с того, что все пишут по предмету. Он достаётся случайному другому игроку, так что придумай что-нибудь, о чём весело рассказывать. В режиме эксперта (настройки игры) предметы берутся из списка тем.
 
@@ -303,19 +304,19 @@ Larp It — это [b]импровизационная игра на социа�
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 Ларпер видит экраны всех игроков и запускает в них хаки: всплывающие окна, капчи, гравитация... Держись. Ларпер узнаёт свой предмет, только когда выходит на сцену. А на сцене — импровизация.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. Колесо[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/dices.svg[/img]  [b]4. Колесо[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
 Перед докладами колесо выбирает поворот раунда из 50 вариантов: инопланетные голоса, глухой докладчик, скрытые заметки, землетрясения, битва едой... Некоторые — импровизационные испытания посреди доклада: спонсор, которого надо упомянуть, запретное слово, сюжетный поворот, вопрос из зала, акцент, объяснить всё пятилетним. После доклада зрители голосуют, справился ли докладчик: %d очков, выигранных или потерянных. При «Выборе ларпера» поворот тайно выбирает ларпер.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Доклады (по %d с)[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Доклады (по %d с)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
 По очереди все выходят на сцену и рассказывают о своём предмете. Докладчик может рисовать маркерами на большом экране (клавиши 1–8) и подглядывать в заметки на телефоне (F). Зрители стоят у своих трибун и мешают: зажми Q, чтобы выбрать помидор, розу, бумажный шарик или банан, и брось его правой кнопкой мыши. Надоело? Щёлкни левой кнопкой у своей трибуны, чтобы нажать на кнопку. Когда все зрители нажали, доклад заканчивается. Докладчик получает %d в секунду за каждого слушателя, который ещё не нажал.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Голосование[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Голосование[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
 Расставь лучшие доклады по местам (кроме своего) и укажи, кто, по-твоему, ларпер. Обвинённый тобой игрок также получает твоё последнее место. Стримишь? Включи режим Twitch в настройках: твой чат займёт пустые места и сам проголосует за ларпера.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Очки[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/trophy.svg[/img]  [b]Очки[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
 • Твой доклад на 1-м / 2-м / 3-м месте у голосующего: %d / %d / %d
 • Разоблачить ларпера: %d
@@ -328,7 +329,7 @@ Larp It — это [b]импровизационная игра на социа�
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
 Larp It es un [b]juego de improvisación y deducción social[/b]. Todos reciben un tema, lo investigan y luego improvisan una charla corta en el escenario. Pero un jugador es el [b]larper[/b]: no tiene tema y pasa la investigación saboteando a los demás. Nadie sabe quién es el larper, así que observa, escucha y debatidlo (el chat de voz está siempre activo) para desenmascararlo en la votación.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Escribir (%d s)[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Escribir (%d s)[/b]
 [center][img width=860]res://assets/images/tutorial/write.jpg[/img][/center]
 Cada ronda empieza con todos escribiendo un tema. Va a parar a otro jugador al azar, así que elige algo divertido de contar. En el Modo experto (ajustes de la partida), los temas salen de la lista de temáticas.
 
@@ -340,19 +341,19 @@ Usa el navegador de tu PC para informarte sobre tu tema. Wikipedia está bloquea
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 El larper ve las pantallas de todos y les lanza hacks: ventanas emergentes, captchas, gravedad... Aguanta. El larper no descubre su tema hasta subir al escenario. En el escenario le toca improvisar.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. La ruleta[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/dices.svg[/img]  [b]4. La ruleta[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
 Antes de las charlas, una ruleta elige el giro de la ronda entre 50: voces de alien, un ponente sordo, notas ocultas, terremotos, una guerra de comida... Algunos son retos de improvisación que caen en plena charla: un patrocinador que mencionar, una palabra prohibida, un giro argumental, una pregunta del público, un acento, explicarlo como a niños de 5 años. Después de la charla, el público vota si el ponente lo consiguió: %d puntos, ganados o perdidos. Con La elección del larper, el larper elige el giro en secreto.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Charlas (%d s cada una)[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Charlas (%d s cada una)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
 Uno a uno, todos suben al escenario a presentar su tema. El ponente puede dibujar en la pantalla gigante con rotuladores (teclas 1 a 8) y mirar sus notas en el móvil (F). El público, de pie en sus atriles, abuchea: mantén Q para elegir un tomate, una rosa, una bola de papel o un plátano, y haz clic derecho para lanzarlo. ¿Ya basta? Haz clic izquierdo en tu atril para darle al pulsador. Cuando todo el público ha pulsado, la charla se acaba. El ponente gana %d por segundo por cada oyente que aún no ha pulsado.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Votación[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Votación[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
 Ordena las mejores charlas (no la tuya) y señala quién crees que era el larper. El jugador al que acusas cuenta también como tu último puesto. ¿Haces directo? Activa el Modo Twitch en los ajustes: tu chat llena los asientos vacíos y tiene su propio voto para el larper.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Puntos[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/trophy.svg[/img]  [b]Puntos[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
 • Tu charla en 1.º / 2.º / 3.er puesto para un votante: %d / %d / %d
 • Desenmascarar al larper: %d
@@ -365,7 +366,7 @@ Mantén Tab para ver la clasificación en directo.
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
 Larp It é um [b]jogo de improviso e dedução social[/b]. Todo mundo recebe um assunto, pesquisa e depois improvisa uma apresentação curta no palco. Mas um jogador é o [b]larper[/b]: ele não recebe assunto e passa a pesquisa sabotando os outros. Ninguém sabe quem é o larper, então observe, escute e discuta (o chat de voz fica sempre ligado) para desmascará-lo na votação.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Escrever (%d s)[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Escrever (%d s)[/b]
 [center][img width=860]res://assets/images/tutorial/write.jpg[/img][/center]
 Cada rodada começa com todo mundo escrevendo um assunto. Ele vai para outro jogador por sorteio, então escolha algo divertido de falar. No Modo especialista (configurações da partida), os assuntos vêm da lista de temas.
 
@@ -377,19 +378,19 @@ Use o navegador do seu PC para aprender sobre o seu assunto. A Wikipédia está 
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 O larper vê a tela de todo mundo e dispara hacks: pop-ups, captchas, gravidade... Aguente firme. O larper só descobre o assunto quando sobe ao palco. No palco, é improvisar.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. A roleta[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/dices.svg[/img]  [b]4. A roleta[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
 Antes das apresentações, uma roleta sorteia a reviravolta da rodada entre 50: vozes de alienígena, um apresentador surdo, anotações escondidas, terremotos, guerra de comida... Algumas são desafios de improviso que caem no meio da apresentação: um patrocinador para citar, uma palavra proibida, uma reviravolta na história, uma pergunta da plateia, um sotaque, explicar para crianças de 5 anos. Depois da apresentação, a plateia vota se o apresentador conseguiu: %d pontos, ganhos ou perdidos. Em A escolha do larper, o larper escolhe a reviravolta em segredo.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Apresentações (%d s cada)[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Apresentações (%d s cada)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
 Um por um, todos sobem ao palco para apresentar o assunto. Quem apresenta pode desenhar no telão com canetinhas (teclas 1 a 8) e conferir as anotações no celular (F). A plateia fica de pé nos púlpitos e zoa: segure Q para escolher um tomate, uma rosa, uma bolinha de papel ou uma banana, e clique com o direito para jogar. Cansou? Clique com o esquerdo no seu púlpito para apertar o buzzer. Quando a plateia inteira apertou, a apresentação acaba. Quem apresenta ganha %d por segundo para cada espectador que ainda não apertou.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Votação[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Votação[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
 Classifique as melhores apresentações (menos a sua) e aponte quem você acha que era o larper. Quem você acusa também conta como o seu último lugar. Faz live? Ative o Modo Twitch nas configurações: seu chat ocupa as cadeiras vazias e tem o próprio voto para o larper.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Pontos[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/trophy.svg[/img]  [b]Pontos[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
 • Sua apresentação em 1º / 2º / 3º para um eleitor: %d / %d / %d
 • Desmascarar o larper: %d
@@ -402,7 +403,7 @@ Segure Tab para ver a classificação ao vivo.
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
 Larp It ist ein [b]Impro-Social-Deduction-Spiel[/b]. Alle bekommen ein Stichwort, recherchieren dazu und improvisieren dann einen kurzen Vortrag auf der Bühne. Aber ein Spieler ist der [b]Larper[/b]: Er bekommt kein Stichwort und sabotiert während der Recherche alle anderen. Niemand weiß, wer der Larper ist, also beobachte, hör zu und diskutiere (der Sprachchat ist immer an), um ihn bei der Abstimmung zu entlarven.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Schreiben (%d s)[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Schreiben (%d s)[/b]
 [center][img width=860]res://assets/images/tutorial/write.jpg[/img][/center]
 Jede Runde beginnt damit, dass alle ein Stichwort schreiben. Es geht zufällig an einen anderen Spieler, also wähl etwas, worüber man gern redet. Im Expertenmodus (Spieleinstellungen) kommen die Stichwörter stattdessen aus der Themenliste.
 
@@ -414,19 +415,19 @@ Nutze den Browser auf deinem PC, um mehr über dein Stichwort zu erfahren. Wikip
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 Der Larper sieht alle Bildschirme und schießt Hacks auf sie ab: Pop-ups, Captchas, Schwerkraft... Halt durch. Der Larper erfährt sein Stichwort erst auf der Bühne. Auf der Bühne muss er improvisieren.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. Das Glücksrad[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/dices.svg[/img]  [b]4. Das Glücksrad[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
 Vor den Vorträgen bestimmt ein Glücksrad die Wendung der Runde, aus 50 Möglichkeiten: Alienstimmen, ein tauber Vortragender, versteckte Notizen, Erdbeben, eine Essensschlacht... Manche sind Impro-Herausforderungen mitten im Vortrag: ein Sponsor zum Unterbringen, ein verbotenes Wort, eine überraschende Wendung, eine Frage aus dem Publikum, ein Akzent, alles für Fünfjährige erklären. Nach dem Vortrag stimmt das Publikum ab, ob es geklappt hat: %d Punkte, gewonnen oder verloren. Bei „Wahl des Larpers“ wählt der Larper die Wendung heimlich aus.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Vorträge (je %d s)[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Vorträge (je %d s)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
 Nacheinander gehen alle auf die Bühne und stellen ihr Stichwort vor. Der Vortragende kann mit Markern auf die Leinwand malen (Tasten 1 bis 8) und seine Notizen auf dem Handy nachlesen (F). Das Publikum steht an seinen Pulten und funkt dazwischen: Halte Q, um eine Tomate, eine Rose, eine Papierkugel oder eine Banane zu wählen, und wirf mit der rechten Maustaste. Genug gehört? Klick mit der linken Maustaste an deinem Pult, um zu buzzern. Wenn das ganze Publikum gebuzzert hat, ist der Vortrag vorbei. Der Vortragende bekommt %d pro Sekunde für jeden Zuhörer, der noch nicht gebuzzert hat.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Abstimmung[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Abstimmung[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
 Ordne die besten Vorträge (nicht deinen eigenen) und tippe, wer der Larper war. Wen du beschuldigst, der zählt auch als dein letzter Platz. Du streamst? Schalte in den Einstellungen den Twitch-Modus ein: Dein Chat füllt die leeren Plätze und stimmt selbst über den Larper ab.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Punkte[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/trophy.svg[/img]  [b]Punkte[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
 • Dein Vortrag auf Platz 1 / 2 / 3 bei einem Wähler: %d / %d / %d
 • Den Larper entlarven: %d
@@ -439,7 +440,7 @@ Halte Tab für die Live-Rangliste.
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
 Larp It は[b]即興×正体隠匿の推理ゲーム[/b]。全員が題材をもらって調べ、ステージで短い発表を即興でこなします。ただし1人は[b]ニセモノ[/b]：題材をもらえず、調べる時間に他のみんなを妨害します。誰がニセモノかは誰にもわかりません。よく見て、よく聞いて、話し合おう（ボイスチャットは常にオン）。投票で正体を暴こう。
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. お題書き（%d 秒）[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/pencil.svg[/img]  [b]1. お題書き（%d 秒）[/b]
 [center][img width=860]res://assets/images/tutorial/write.jpg[/img][/center]
 各ラウンドは、全員がお題を1つ書くところから始まります。お題はランダムで別のプレイヤーに渡るので、話して楽しいものにしよう。エキスパートモード（ゲーム設定）では、テーマリストからお題が選ばれます。
 
@@ -451,19 +452,19 @@ PCのブラウザで自分の題材を調べよう。ウィキペディアはブ
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 ニセモノは全員の画面を覗き、ハックを仕掛けます：ポップアップ、キャプチャ、重力……耐えよう。ニセモノは登壇するまで自分の題材を知りません。発表はアドリブ勝負。
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. ルーレット[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/dices.svg[/img]  [b]4. ルーレット[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
 発表の前に、ルーレットが50種類の中からラウンドのハプニングを決めます：宇宙人ボイス、耳が聞こえない発表者、隠されたメモ、地震、食べ物合戦……発表中に届く即興チャレンジもあります：スポンサーの宣伝、禁止ワード、どんでん返し、客席からの質問、なまり、5歳児向けの説明。発表のあと、観客がチャレンジ成功かを投票：%d 点を獲得または失います。「ラーパーの選択」では、ニセモノがこっそりハプニングを選びます。
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. 発表（各 %d 秒）[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/presentation.svg[/img]  [b]5. 発表（各 %d 秒）[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
 1人ずつステージに上がって題材を発表します。発表者はマーカーで大画面に絵を描けて（キー1〜8）、スマホでメモも見られます（F）。観客は自分の演台に立ってヤジを飛ばせます：Q 長押しでトマト、バラ、紙くず、バナナを選び、右クリックで投げよう。もう十分？演台で左クリックしてブザーを鳴らそう。観客全員がブザーを鳴らすと発表は終了。まだブザーを押していない観客1人につき、発表者は毎秒 %d 点を獲得します。
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. 投票[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. 投票[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
 よかった発表を順位づけし（自分以外）、ニセモノだと思う人を指名しよう。指名した人はあなたの最下位としても数えられます。 配信中？設定で Twitchモードをオンにすると、チャットの視聴者が空席を埋め、独自にニセモノ投票もできます。
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]得点[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/trophy.svg[/img]  [b]得点[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
 • 投票者による発表の1位／2位／3位：%d / %d / %d
 • ニセモノを見破る：%d
@@ -476,7 +477,7 @@ Tab 長押しでリアルタイムのランキングを表示。
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
 Larp It to [b]improwizowana gra z dedukcją społeczną[/b]. Każdy dostaje hasło, szuka o nim informacji, a potem improwizuje krótkie wystąpienie na scenie. Ale jeden gracz jest [b]larperem[/b]: nie dostaje hasła i cały czas na szukanie spędza na sabotowaniu innych. Nikt nie wie, kto jest larperem, więc obserwuj, słuchaj i dyskutuj (czat głosowy jest zawsze włączony), żeby zdemaskować go w głosowaniu.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Pisanie (%d s)[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Pisanie (%d s)[/b]
 [center][img width=860]res://assets/images/tutorial/write.jpg[/img][/center]
 Każda runda zaczyna się od tego, że każdy wpisuje hasło. Trafia ono losowo do innego gracza, więc wybierz coś, o czym fajnie się mówi. W trybie eksperta (ustawienia gry) hasła pochodzą z listy tematów.
 
@@ -488,19 +489,19 @@ Użyj przeglądarki na swoim PC, żeby dowiedzieć się czegoś o haśle. Wikipe
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 Larper widzi ekrany wszystkich i odpala w nich hacki: wyskakujące okienka, captche, grawitację... Trzymaj się. Larper poznaje swoje hasło dopiero na scenie. Na scenie musi improwizować.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. Koło[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/dices.svg[/img]  [b]4. Koło[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
 Przed wystąpieniami koło losuje zwrot akcji rundy spośród 50: głosy kosmitów, głuchy mówca, ukryte notatki, trzęsienia ziemi, bitwa na jedzenie... Niektóre to wyzwania improwizacyjne w trakcie wystąpienia: sponsor do wplecenia, zakazane słowo, nagły zwrot akcji, pytanie z widowni, akcent, wytłumaczenie wszystkiego pięciolatkom. Po wystąpieniu publiczność głosuje, czy mówcy się udało: %d punktów, zdobytych albo straconych. Przy Wyborze larpera to larper w tajemnicy wybiera zwrot akcji.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Wystąpienia (po %d s)[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Wystąpienia (po %d s)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
 Po kolei każdy wchodzi na scenę i przedstawia swoje hasło. Mówca może rysować markerami po wielkim ekranie (klawisze 1–8) i zerkać na notatki w telefonie (F). Publiczność stoi przy swoich pulpitach i przeszkadza: przytrzymaj Q, żeby wybrać pomidora, różę, papierową kulkę albo banana, i rzuć prawym przyciskiem myszy. Masz dość? Kliknij lewym przyciskiem przy swoim pulpicie, żeby nacisnąć buzzer. Gdy cała publiczność naciśnie buzzer, wystąpienie się kończy. Mówca dostaje %d na sekundę za każdego słuchacza, który jeszcze nie nacisnął.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Głosowanie[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Głosowanie[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
 Uszereguj najlepsze wystąpienia (nie swoje) i wskaż, kto twoim zdaniem był larperem. Oskarżony gracz liczy się też jako twoje ostatnie miejsce. Streamujesz? Włącz tryb Twitch w ustawieniach: twój czat zajmuje wolne miejsca i ma własny głos na larpera.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Punkty[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/trophy.svg[/img]  [b]Punkty[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
 • Twoje wystąpienie na 1. / 2. / 3. miejscu u głosującego: %d / %d / %d
 • Zdemaskowanie larpera: %d
@@ -513,7 +514,7 @@ Rund: %d, graczy: od %d do %d. Wygrywa najwyższy wynik. Twój wynik zamienia si
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
 Larp It은 [b]즉흥 소셜 추리 게임[/b]입니다. 모두가 주제를 받아 조사한 뒤 무대에서 짧은 발표를 즉흥으로 해냅니다. 하지만 한 명은 [b]가짜[/b]입니다. 가짜는 주제를 받지 못하고, 조사 시간 동안 다른 사람들을 방해합니다. 누가 가짜인지 아무도 모르니, 잘 보고 잘 듣고 이야기를 나눠(음성 채팅은 항상 켜져 있음) 투표에서 정체를 밝혀내세요.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. 주제 쓰기 (%d초)[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/pencil.svg[/img]  [b]1. 주제 쓰기 (%d초)[/b]
 [center][img width=860]res://assets/images/tutorial/write.jpg[/img][/center]
 매 라운드는 모두가 주제를 하나씩 쓰는 것으로 시작합니다. 주제는 무작위로 다른 플레이어에게 가니, 이야기하기 재미있는 걸로 고르세요. 전문가 모드(게임 설정)에서는 주제가 테마 목록에서 나옵니다.
 
@@ -525,19 +526,19 @@ PC의 브라우저로 주제를 알아보세요. 위키백과는 차단되어 �
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 가짜는 모두의 화면을 보며 해킹을 날립니다: 팝업, 캡차, 중력... 버티세요. 가짜는 무대에 오를 때까지 자기 주제를 모릅니다. 발표는 즉흥 연기!
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. 룰렛[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/dices.svg[/img]  [b]4. 룰렛[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
 발표 전에 룰렛이 50가지 중에서 이번 라운드의 변수를 고릅니다: 외계인 목소리, 귀가 안 들리는 발표자, 숨겨진 메모, 지진, 음식 싸움... 일부는 발표 중에 날아오는 즉흥 도전입니다: 홍보해야 할 스폰서, 금지어, 반전, 관객 질문, 억양 흉내, 5살 아이에게 설명하기. 발표가 끝나면 관객이 성공했는지 투표합니다: %d점을 얻거나 잃습니다. '라퍼의 선택'이 나오면 가짜가 몰래 변수를 고릅니다.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. 발표 (각 %d초)[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/presentation.svg[/img]  [b]5. 발표 (각 %d초)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
 한 명씩 무대에 올라 주제를 발표합니다. 발표자는 마커로 대형 스크린에 그림을 그리고(키 1~8) 휴대폰으로 메모를 볼 수 있습니다(F). 관객은 자기 단상에 서서 야유할 수 있습니다: Q를 누른 채 토마토, 장미, 종이 뭉치, 바나나를 고르고 우클릭으로 던지세요. 그만 듣고 싶다면? 단상에서 좌클릭해 버저를 누르세요. 관객 전원이 버저를 누르면 발표가 끝납니다. 발표자는 아직 버저를 누르지 않은 관객 한 명당 매초 %d점을 얻습니다.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. 투표[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. 투표[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
 최고의 발표 순위를 매기고(자기 발표 제외), 가짜라고 생각하는 사람을 지목하세요. 지목한 사람은 내 꼴찌로도 계산됩니다. 방송 중인가요? 설정에서 트위치 모드를 켜면 채팅 시청자들이 빈자리를 채우고 가짜 투표도 따로 합니다.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]점수[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/trophy.svg[/img]  [b]점수[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
 • 투표자가 내 발표를 1위 / 2위 / 3위로 뽑으면: %d / %d / %d
 • 가짜 찾아내기: %d
@@ -975,3 +976,139 @@ Lower hand,Baisser la main,放下手,Опустить руку,Bajar la mano,Aba
 Ask the speaker,Poser une question,向演讲者提问,Задать вопрос,Preguntar al orador,Perguntar ao palestrante,Frage stellen,質問する,Zadaj pytanie,발표자에게 질문
 %s has a question,%s a une question,%s 有个问题,У %s есть вопрос,%s tiene una pregunta,%s tem uma pergunta,%s hat eine Frage,%s が質問中,%s ma pytanie,%s 님이 질문 중
 Clock x%.1f,Chrono x%.1f,计时 x%.1f,Таймер x%.1f,Reloj x%.1f,Relógio x%.1f,Uhr x%.1f,タイマー x%.1f,Zegar x%.1f,타이머 x%.1f
+Your chat becomes the audience in game.,Ton chat devient le public en jeu.,你的聊天变成游戏里的观众。,Твой чат становится зрителями в игре.,Tu chat se convierte en el público del juego.,Seu chat vira a plateia no jogo.,Dein Chat wird zum Publikum im Spiel.,チャットがゲーム内の観客になります。,Twój czat staje się publicznością w grze.,채팅이 게임 속 관객이 됩니다.
+"Steam isn't running, so online play is off.","Steam n'est pas lancé, le jeu en ligne est coupé.",Steam 未运行，在线游戏已关闭。,"Steam не запущен, игра по сети отключена.","Steam no está abierto, el juego en línea está desactivado.","A Steam não está aberta, o jogo online está desativado.","Steam läuft nicht, Online-Spiel ist aus.",Steamが起動していないため、オンラインプレイはオフです。,"Steam nie jest uruchomiony, gra online jest wyłączona.",Steam이 실행 중이 아니어서 온라인 플레이가 꺼져 있습니다.
+Local network,Réseau local,局域网,Локальная сеть,Red local,Rede local,Lokales Netzwerk,ローカルネットワーク,Sieć lokalna,로컬 네트워크
+In this meeting,Dans cette réunion,本次会议中,На этой встрече,En esta reunión,Nesta reunião,In diesem Meeting,この会議の参加者,Na tym spotkaniu,이 회의 참석자
+Empty seat,Place libre,空位,Свободное место,Asiento libre,Lugar vazio,Freier Platz,空席,Wolne miejsce,빈 자리
+Not ready,Pas prêt,未准备,Не готов,No listo,Não pronto,Nicht bereit,準備中,Niegotowy,준비 안 됨
+Speakers see their notes on the phone during talks.,Les orateurs voient leurs notes sur le téléphone pendant les exposés.,演讲者在演讲时可以在手机上看到自己的笔记。,Докладчики видят свои заметки на телефоне во время выступлений.,Los oradores ven sus notas en el teléfono durante las charlas.,Os oradores veem suas notas no celular durante as palestras.,Vortragende sehen ihre Notizen während der Vorträge auf dem Handy.,発表者は発表中にスマホでメモを見られます。,Mówcy widzą swoje notatki na telefonie podczas wystąpień.,발표자는 발표 중에 휴대폰에서 메모를 볼 수 있습니다.
+Accuse,Accuser,指控,Обвинить,Acusar,Acusar,Beschuldigen,告発する,Oskarż,고발
+Accused,Accusé,已指控,Обвинён,Acusado,Acusado,Beschuldigt,告発済み,Oskarżony,고발함
+You can't vote for yourself,Tu ne peux pas voter pour toi,你不能投票给自己,Нельзя голосовать за себя,No puedes votar por ti,Você não pode votar em si mesmo,Du kannst nicht für dich selbst stimmen,自分には投票できません,Nie możesz głosować na siebie,자신에게는 투표할 수 없습니다
+Submit vote,Envoyer le vote,提交投票,Отправить голос,Enviar voto,Enviar voto,Stimme abgeben,投票する,Wyślij głos,투표 제출
+Voted,Ont voté,已投票,Проголосовали,Han votado,Votaram,Abgestimmt,投票済み,Zagłosowali,투표함
+Time left,Temps restant,剩余时间,Осталось времени,Tiempo restante,Tempo restante,Verbleibende Zeit,残り時間,Pozostały czas,남은 시간
+Round,Manche,回合,Раунд,Ronda,Rodada,Runde,ラウンド,Runda,라운드
+Ranked,Classés,已排名,Оценено,Clasificados,Classificados,Gereiht,順位付け済み,Ocenione,순위 매김
+Most votes is out for the round.,Le plus de votes est éliminé pour la manche.,得票最多者本回合出局。,Набравший больше всех голосов выбывает на этот раунд.,Quien tenga más votos queda fuera de la ronda.,Quem tiver mais votos está fora da rodada.,"Wer die meisten Stimmen hat, ist für die Runde raus.",最多得票者はこのラウンドから脱落します。,Osoba z największą liczbą głosów odpada z rundy.,최다 득표자는 이번 라운드에서 탈락합니다.
+Clicking a taken place pushes the others down one.,Cliquer une place prise décale les autres d'un cran.,点击已占用的名次会把其他人往后推一位。,Клик по занятому месту сдвигает остальных на одно вниз.,Pulsar un puesto ocupado baja a los demás un lugar.,Clicar num lugar ocupado empurra os outros uma posição para baixo.,Ein Klick auf einen belegten Platz schiebt die anderen um eins nach unten.,埋まっている順位をクリックすると、他の人が1つ下がります。,Kliknięcie zajętego miejsca przesuwa pozostałych o jedno w dół.,이미 찬 순위를 누르면 다른 사람들이 한 칸씩 내려갑니다.
+"Best talk first, and who was larping?","Meilleur exposé en premier, et qui larpait ?",最佳演讲排第一，谁在装？,"Лучший доклад первым, и кто притворялся?","La mejor charla primero, ¿y quién estaba fingiendo?","Melhor palestra primeiro, e quem estava fingindo?","Bester Vortrag zuerst, und wer hat geblufft?",一番良かった発表を先に。誰が演じていた？,"Najlepsze wystąpienie pierwsze, a kto udawał?","최고의 발표를 먼저, 그리고 누가 연기했을까요?"
+You accuse %s.,Tu accuses %s.,你指控了 %s。,Ты обвиняешь: %s.,Acusas a %s.,Você acusa %s.,Du beschuldigst %s.,%s を告発します。,Oskarżasz: %s.,%s 님을 고발합니다.
+%d watching,%d spectateurs,%d 人观看,Смотрят: %d,%d mirando,%d assistindo,%d schauen zu,%d 人が視聴中,Ogląda: %d,%d명 시청 중
+%d colleagues,%d collègues,%d 位同事,Коллег: %d,%d compañeros,%d colegas,%d Kollegen,同僚 %d 人,Współpracownicy: %d,동료 %d명
+Presenting,Présente,正在演讲,Выступает,Presentando,Apresentando,Präsentiert,発表中,Prezentuje,발표 중
+Step,Étape,步骤,Этап,Paso,Etapa,Schritt,ステップ,Etap,단계
+Brainstorm,Remue-méninges,头脑风暴,Мозговой штурм,Lluvia de ideas,Brainstorm,Brainstorming,ブレインストーミング,Burza mózgów,브레인스토밍
+New question,Nouvelle question,新问题,Новый вопрос,Nueva pregunta,Nova pergunta,Neue Frage,新しい質問,Nowe pytanie,새 질문
+From,De,发件人,От,De,De,Von,差出人,Od,보낸 사람
+To,À,收件人,Кому,Para,Para,An,宛先,Do,받는 사람
+Question,Question,问题,Вопрос,Pregunta,Pergunta,Frage,質問,Pytanie,질문
+Everyone but the larper,Tout le monde sauf le larpeur,除了装的人以外的所有人,Все кроме притворщика,Todos menos el impostor,Todos menos o impostor,Alle außer dem Blender,演じている人以外の全員,Wszyscy oprócz udawacza,연기자를 뺀 모두
+Open questions with lots of possible answers work best.,Les questions ouvertes avec beaucoup de réponses possibles marchent le mieux.,有很多种可能答案的开放式问题效果最好。,Лучше всего работают открытые вопросы с множеством возможных ответов.,Las preguntas abiertas con muchas respuestas posibles funcionan mejor.,Perguntas abertas com muitas respostas possíveis funcionam melhor.,Offene Fragen mit vielen möglichen Antworten funktionieren am besten.,答えがたくさんあり得る自由な質問が一番うまくいきます。,Najlepiej działają pytania otwarte z wieloma możliwymi odpowiedziami.,가능한 답이 많은 열린 질문이 가장 좋습니다.
+Add,Ajouter,添加,Добавить,Añadir,Adicionar,Hinzufügen,追加,Dodaj,추가
+Send,Envoyer,发送,Отправить,Enviar,Enviar,Senden,送信,Wyślij,보내기
+Ends early when everyone presses Done.,Se termine plus tôt quand tout le monde appuie sur Terminé.,所有人都按下完成后提前结束。,"Заканчивается раньше, когда все нажмут «Готово».",Termina antes cuando todos pulsan Listo.,Termina antes quando todos apertam Pronto.,"Endet früher, wenn alle auf Fertig drücken.",全員が完了を押すと早めに終わります。,"Kończy się wcześniej, gdy wszyscy naciśną Gotowe.",모두 완료를 누르면 일찍 끝납니다.
+You answered,Tu as répondu,你的回答,Твой ответ,Respondiste,Você respondeu,Du hast geantwortet,あなたの回答,Twoja odpowiedź,내 답변
+Debate,Débat,辩论,Дебаты,Debate,Debate,Debatte,ディベート,Debata,토론
+Starts in,Commence dans,开始倒计时,Начало через,Empieza en,Começa em,Beginnt in,開始まで,Start za,시작까지
+Only you see this,Toi seul vois ceci,只有你能看到,Это видишь только ты,Solo tú ves esto,Só você vê isto,Nur du siehst das,あなただけに表示,Tylko ty to widzisz,나만 볼 수 있음
+Menu open,Menu ouvert,菜单已打开,Меню открыто,Menú abierto,Menu aberto,Menü offen,メニューを開いています,Menu otwarte,메뉴 열림
++%d if right,+%d si c'est juste,猜对 +%d,"+%d, если угадаешь",+%d si aciertas,+%d se acertar,+%d bei Treffer,当たれば +%d,+%d za trafienie,맞히면 +%d
+A chat column on screen during talks.,Une colonne de chat à l'écran pendant les exposés.,演讲时屏幕上显示聊天栏。,Колонка чата на экране во время выступлений.,Una columna de chat en pantalla durante las charlas.,Uma coluna de chat na tela durante as palestras.,Eine Chatspalte auf dem Bildschirm während der Vorträge.,発表中に画面にチャット欄を表示します。,Kolumna czatu na ekranie podczas wystąpień.,발표 중 화면에 채팅 칸을 띄워요.
+A random colleague,Un collègue au hasard,一位随机同事,Случайный коллега,Un colega al azar,Um colega aleatório,Ein zufälliger Kollege,ランダムな同僚,Losowy współpracownik,무작위 동료
+Accomplice!,Complice !,同伙！,Сообщник!,¡Cómplice!,Cúmplice!,Komplize!,共犯者！,Wspólnik!,공범!
+Larper!,Larpeur !,冒牌货！,Ларпер!,¡Larper!,Larper!,Larper!,ニセモノ！,Larper!,가짜!
+Add answer,Ajouter la réponse,添加答案,Добавить ответ,Añadir respuesta,Adicionar resposta,Antwort hinzufügen,答えを追加,Dodaj odpowiedź,답 추가
+All set.,C'est bon.,全部完成。,Всё готово.,Todo listo.,Tudo pronto.,Alles bereit.,準備完了。,Gotowe.,다 됐어요.
+All set. The talk you call the larper counts as last place.,C'est bon. L'exposé que tu désignes comme larpeur compte comme dernière place.,全部完成。你指认为冒牌货的演讲算作最后一名。,"Всё готово. Выступление, которое ты назовёшь ларпером, считается последним местом.",Todo listo. La charla que señalas como larper cuenta como último puesto.,Tudo pronto. A palestra que você apontar como larper conta como último lugar.,"Alles bereit. Der Vortrag, den du als Larper nennst, zählt als letzter Platz.",準備完了。ニセモノに選んだ発表は最下位になります。,Gotowe. Wystąpienie wskazane jako larper liczy się jako ostatnie miejsce.,다 됐어요. 가짜로 지목한 발표는 꼴찌로 쳐요.
+Back to the room,Retour à la salle,回到房间,Вернуться в зал,Volver a la sala,Voltar para a sala,Zurück in den Raum,部屋に戻る,Wróć do sali,방으로 돌아가기
+Best talk first,Le meilleur exposé d'abord,最佳演讲排第一,Лучшее выступление первым,La mejor charla primero,A melhor palestra primeiro,Bester Vortrag zuerst,一番良かった発表から,Najlepsze wystąpienie najpierw,최고의 발표부터
+Caught +%d · Fooled +%d per player fooled · Escaped +%d when under half caught them,Démasqué +%d · Dupés +%d par joueur dupé · Échappé +%d si moins de la moitié l'a démasqué,识破 +%d · 每骗过一人 +%d · 不到一半人识破时逃脱 +%d,"Разоблачил +%d · Обманул +%d за каждого обманутого · Ушёл +%d, если разоблачили меньше половины",Descubierto +%d · Engañados +%d por jugador engañado · Escapó +%d si menos de la mitad lo descubrió,Descoberto +%d · Enganados +%d por jogador enganado · Escapou +%d se menos da metade o descobriu,"Entlarvt +%d · Getäuscht +%d pro getäuschtem Spieler · Entkommen +%d, wenn ihn weniger als die Hälfte entlarvt",見抜いた +%d · だました人1人につき +%d · 見抜いた人が半分未満なら逃げ切り +%d,"Zdemaskowany +%d · Oszukani +%d za każdego oszukanego · Ucieczka +%d, gdy zdemaskowała go mniej niż połowa",들킴 +%d · 속인 사람 1명당 +%d · 절반 미만이 알아채면 탈출 +%d
+Changes are saved as you make them.,Les changements sont enregistrés au fur et à mesure.,更改会即时保存。,Изменения сохраняются сразу.,Los cambios se guardan al momento.,As alterações são salvas na hora.,Änderungen werden sofort gespeichert.,変更はすぐに保存されます。,Zmiany zapisują się od razu.,바꾸는 즉시 저장돼요.
+Chat vote: type a number,Vote du chat : tapez un numéro,聊天投票：输入一个数字,Голосование чата: введите номер,Voto del chat: escribe un número,Voto do chat: digite um número,Chat-Abstimmung: Zahl eintippen,チャット投票：番号を入力,Głosowanie czatu: wpisz numer,채팅 투표: 번호를 입력
+"Click a key, then press the new one.","Clique sur une touche, puis appuie sur la nouvelle.",点击一个按键，然后按下新的按键。,"Нажми на клавишу, затем нажми новую.",Haz clic en una tecla y pulsa la nueva.,Clique em uma tecla e pressione a nova.,Klick auf eine Taste und drück dann die neue.,キーをクリックしてから、新しいキーを押してください。,"Kliknij klawisz, a potem naciśnij nowy.",키를 클릭한 뒤 새 키를 누르세요.
+Color taken,Couleur prise,颜色已被占用,Цвет занят,Color ocupado,Cor já usada,Farbe vergeben,使用中の色,Kolor zajęty,이미 쓰는 색
+Dev scenes,Scènes de dev,开发场景,Сцены разработки,Escenas de desarrollo,Cenas de dev,Dev-Szenen,開発用シーン,Sceny deweloperskie,개발용 장면
+Dismiss,Masquer,关闭,Скрыть,Descartar,Dispensar,Ausblenden,閉じる,Ukryj,닫기
+Done ✓,Fini ✓,完成 ✓,Готово ✓,Listo ✓,Pronto ✓,Fertig ✓,完了 ✓,Gotowe ✓,완료 ✓
+Favorite Pokémon?,Pokémon préféré ?,最喜欢的宝可梦？,Любимый покемон?,¿Pokémon favorito?,Pokémon favorito?,Lieblings-Pokémon?,好きなポケモンは？,Ulubiony Pokémon?,가장 좋아하는 포켓몬?
+Hack cooldowns,Recharges des hacks,黑客冷却时间,Перезарядка взломов,Recarga de hackeos,Recarga dos hacks,Hack-Abklingzeiten,ハックのクールダウン,Odnowienie hacków,해킹 쿨타임
+Hats,Chapeaux,帽子,Шляпы,Sombreros,Chapéus,Hüte,帽子,Kapelusze,모자
+Host on LAN,Héberger en local,在局域网创建,Создать в локальной сети,Crear en red local,Criar na rede local,Im LAN hosten,LANでホストする,Hostuj w LAN,LAN에서 방 만들기
+Ideas,Idées,灵感,Идеи,Ideas,Ideias,Ideen,アイデア,Pomysły,아이디어
+"Join a public game, or open one","Rejoins une partie publique, ou ouvres-en une",加入公开游戏，或开一局,Войди в открытую игру или создай свою,Únete a una partida pública o abre una,Entre em uma partida pública ou abra uma,Tritt einem öffentlichen Spiel bei oder eröffne eins,公開ゲームに参加するか、自分で開こう,Dołącz do publicznej gry albo otwórz własną,공개 게임에 참가하거나 새로 열기
+Larp Live — up next,Larp Live — à suivre,Larp Live — 下一位,Larp Live — далее,Larp Live — a continuación,Larp Live — a seguir,Larp Live — als Nächstes,Larp Live — 次の発表,Larp Live — następny,Larp Live — 다음 순서
+Larp Poll — rank the talks,Larp Poll — classe les exposés,Larp Poll — 给演讲排名,Larp Poll — оцени выступления,Larp Poll — ordena las charlas,Larp Poll — classifique as palestras,Larp Poll — Vorträge bewerten,Larp Poll — 発表をランク付け,Larp Poll — oceń wystąpienia,Larp Poll — 발표 순위 매기기
+Larp Poll — results,Larp Poll — résultats,Larp Poll — 结果,Larp Poll — результаты,Larp Poll — resultados,Larp Poll — resultados,Larp Poll — Ergebnisse,Larp Poll — 結果,Larp Poll — wyniki,Larp Poll — 결과
+Leave the lobby,Quitter le salon,离开大厅,Выйти из лобби,Salir de la sala,Sair da sala,Lobby verlassen,ロビーを出る,Opuść lobby,로비 나가기
+Leave the lobby?,Quitter le salon ?,离开大厅？,Выйти из лобби?,¿Salir de la sala?,Sair da sala?,Lobby verlassen?,ロビーを出ますか？,Opuścić lobby?,로비를 나갈까요?
+Left,Reste,剩余,Осталось,Queda,Resta,Übrig,残り,Zostało,남은 시간
+Mic muted,Micro coupé,麦克风已静音,Микрофон выключен,Micro silenciado,Microfone mudo,Mikro stumm,マイクオフ,Mikrofon wyciszony,마이크 꺼짐
+Mic on,Micro ouvert,麦克风已开启,Микрофон включён,Micro activado,Microfone ligado,Mikro an,マイクオン,Mikrofon włączony,마이크 켜짐
+Mode,Mode,模式,Режим,Modo,Modo,Modus,モード,Tryb,모드
+Most votes is out for the round. Under each name: their answer in the debate.,Le plus de votes est éliminé pour la manche. Sous chaque nom : sa réponse au débat.,得票最多的人本回合出局。每个名字下方是他在辩论中的答案。,Набравший больше всех голосов выбывает из раунда. Под каждым именем — ответ в дебатах.,El más votado queda fuera de la ronda. Bajo cada nombre: su respuesta en el debate.,O mais votado sai da rodada. Abaixo de cada nome: a resposta no debate.,"Wer die meisten Stimmen hat, scheidet für die Runde aus. Unter jedem Namen: die Antwort in der Debatte.",最多票の人はこのラウンドで脱落。名前の下はディベートでの答えです。,Najwięcej głosów odpada z rundy. Pod każdym imieniem: odpowiedź z debaty.,가장 많은 표를 받은 사람은 이번 라운드에서 탈락해요. 이름 아래는 토론에서 한 답이에요.
+New topic,Nouveau sujet,新题目,Новая тема,Tema nuevo,Novo tema,Neues Thema,新しいテーマ,Nowy temat,새 주제
+Next in,Suite dans,下一步倒计时,Далее через,Sigue en,Próximo em,Weiter in,次まで,Dalej za,다음까지
+Normal,Normal,普通,Обычный,Normal,Normal,Normal,ノーマル,Zwykły,일반
+Now speaking,Au micro,正在发言,Сейчас выступает,Ahora habla,Falando agora,Spricht jetzt,発表中,Teraz mówi,지금 발표 중
+On stage in,Sur scène dans,上台倒计时,На сцену через,En escena en,No palco em,Auf der Bühne in,登壇まで,Na scenie za,무대까지
+Only this mode's steps are listed,Seules les étapes de ce mode sont listées,只列出此模式的步骤,Показаны только этапы этого режима,Solo se muestran los pasos de este modo,Só as etapas deste modo aparecem,Nur die Schritte dieses Modus sind aufgeführt,このモードのステップのみ表示,Pokazane są tylko etapy tego trybu,이 모드의 단계만 보여요
+"Only you, the host, can change these. Everyone sees them.","Toi seul, l'hôte, peux les changer. Tout le monde les voit.",只有你（房主）能修改，所有人都能看到。,"Менять их можешь только ты, хост. Видят все.","Solo tú, el anfitrión, puedes cambiarlos. Todos los ven.","Só você, o anfitrião, pode mudar. Todos veem.",Nur du als Host kannst sie ändern. Alle sehen sie.,変更できるのはホストのあなただけ。全員に表示されます。,"Tylko ty, host, możesz je zmienić. Wszyscy je widzą.",방장인 당신만 바꿀 수 있어요. 모두에게 보여요.
+Pick one colleague. You can't vote for yourself.,Choisis un collègue. Tu ne peux pas voter pour toi.,选一位同事。你不能投给自己。,Выбери коллегу. За себя голосовать нельзя.,Elige a un colega. No puedes votarte.,Escolha um colega. Você não pode votar em si mesmo.,Wähle einen Kollegen. Für dich selbst kannst du nicht stimmen.,同僚を1人選んでください。自分には投票できません。,Wybierz współpracownika. Nie możesz głosować na siebie.,동료 한 명을 고르세요. 자기 자신에게는 투표할 수 없어요.
+Players looking for a match can join. Otherwise only your Steam friends can.,"Les joueurs qui cherchent une partie peuvent rejoindre. Sinon, seuls tes amis Steam le peuvent.",正在找游戏的玩家可以加入。否则只有你的 Steam 好友可以。,"Игроки, ищущие матч, могут войти. Иначе — только друзья в Steam.","Los jugadores que buscan partida pueden unirse. Si no, solo tus amigos de Steam.","Jogadores procurando partida podem entrar. Senão, só seus amigos da Steam.",Spieler auf Matchsuche können beitreten. Sonst nur deine Steam-Freunde.,マッチを探しているプレイヤーが参加できます。オフならSteamのフレンドだけです。,Gracze szukający meczu mogą dołączyć. W przeciwnym razie tylko znajomi ze Steama.,게임을 찾는 플레이어가 들어올 수 있어요. 아니면 Steam 친구만 들어와요.
+Public lobby,Salon public,公开大厅,Открытое лобби,Sala pública,Sala pública,Öffentliche Lobby,公開ロビー,Publiczne lobby,공개 로비
+Quit the game,Quitter le jeu,退出游戏,Выйти из игры,Salir del juego,Sair do jogo,Spiel beenden,ゲームを終了,Wyjdź z gry,게임 종료
+Rank %d more,Classe encore %d,还需排名 %d 个,Оцени ещё %d,Ordena %d más,Classifique mais %d,Noch %d einordnen,あと %d 件ランク付け,Oceń jeszcze %d,%d개 더 순위 매기기
+Ready! (click to undo),Prêt ! (clique pour annuler),已准备！（点击取消）,"Готов! (нажми, чтобы отменить)",¡Listo! (clic para deshacer),Pronto! (clique para desfazer),Bereit! (Klick zum Rückgängigmachen),準備OK！（クリックで取り消し）,"Gotowy! (kliknij, aby cofnąć)",준비 완료! (클릭해서 취소)
+Remove,Retirer,移除,Убрать,Quitar,Remover,Entfernen,削除,Usuń,삭제
+"Research it on your PC, then give the talk.","Renseigne-toi sur ton PC, puis fais l'exposé.",在电脑上查资料，然后上台演讲。,"Изучи тему на компьютере, потом выступи.",Investígalo en tu PC y luego da la charla.,Pesquise no seu PC e depois faça a palestra.,Recherchiere am PC und halte dann den Vortrag.,PCで調べてから発表しよう。,"Poszukaj informacji na komputerze, a potem wygłoś wystąpienie.",PC로 조사한 뒤 발표하세요.
+Reset keys,Réinitialiser les touches,重置按键,Сбросить клавиши,Restablecer teclas,Redefinir teclas,Tasten zurücksetzen,キーをリセット,Przywróć klawisze,키 초기화
+Round %d results,Résultats de la manche %d,第 %d 回合结果,Итоги раунда %d,Resultados de la ronda %d,Resultados da rodada %d,Ergebnisse der Runde %d,ラウンド %d の結果,Wyniki rundy %d,%d라운드 결과
+Saved as you go,Enregistré au fur et à mesure,即时保存,Сохраняется сразу,Se guarda al momento,Salvo na hora,Wird sofort gespeichert,自動で保存,Zapisuje się na bieżąco,바로 저장돼요
+Scores come next.,Les scores arrivent ensuite.,接下来是分数。,Дальше — очки.,Luego vienen las puntuaciones.,"Em seguida, os pontos.",Gleich kommen die Punkte.,次はスコアです。,Zaraz punkty.,다음은 점수예요.
+Send question,Envoyer la question,发送问题,Отправить вопрос,Enviar pregunta,Enviar pergunta,Frage senden,質問を送信,Wyślij pytanie,질문 보내기
+Send topic,Envoyer le sujet,发送题目,Отправить тему,Enviar tema,Enviar tema,Thema senden,テーマを送信,Wyślij temat,주제 보내기
+Sent as is when time runs out.,Envoyé tel quel à la fin du chrono.,时间到时按当前状态发送。,"Когда время выйдет, отправится как есть.",Se envía tal cual cuando se acabe el tiempo.,Enviado como está quando o tempo acabar.,Wird bei Zeitablauf so gesendet.,時間切れになるとこのまま送信されます。,"Po upływie czasu zostanie wysłane tak, jak jest.",시간이 끝나면 지금 상태로 보내져요.
+Sent ✓,Envoyé ✓,已发送 ✓,Отправлено ✓,Enviado ✓,Enviado ✓,Gesendet ✓,送信済み ✓,Wysłano ✓,보냄 ✓
+Start game,Lancer la partie,开始游戏,Начать игру,Empezar partida,Começar partida,Spiel starten,ゲーム開始,Rozpocznij grę,게임 시작
+Stay,Rester,留下,Остаться,Quedarse,Ficar,Bleiben,とどまる,Zostań,머무르기
+"Steam isn't running, so online play is off. Start Steam, or play solo below.","Steam n'est pas lancé, donc le jeu en ligne est désactivé. Lance Steam, ou joue en solo ci-dessous.",Steam 未运行，因此无法在线游戏。请启动 Steam，或在下方单人游玩。,"Steam не запущен, поэтому онлайн-игра недоступна. Запусти Steam или играй один ниже.","Steam no está abierto, así que el juego en línea está desactivado. Abre Steam o juega en solitario abajo.","A Steam não está aberta, então o jogo online está desligado. Abra a Steam ou jogue solo abaixo.","Steam läuft nicht, daher ist Online-Spiel aus. Starte Steam oder spiel unten solo.",Steamが起動していないため、オンラインプレイはオフです。Steamを起動するか、下からソロでプレイしてください。,"Steam nie jest uruchomiony, więc gra online jest wyłączona. Uruchom Steama albo zagraj solo poniżej.",Steam이 실행 중이 아니라 온라인 플레이가 꺼져 있어요. Steam을 켜거나 아래에서 혼자 플레이하세요.
+Steam offline,Steam hors ligne,Steam 离线,Steam не в сети,Steam sin conexión,Steam offline,Steam offline,Steam オフライン,Steam offline,Steam 오프라인
+Steam online,Steam en ligne,Steam 在线,Steam в сети,Steam en línea,Steam online,Steam online,Steam オンライン,Steam online,Steam 온라인
+The host starts when everyone is ready,L'hôte lance quand tout le monde est prêt,所有人准备好后由房主开始,"Хост начнёт, когда все будут готовы",El anfitrión empieza cuando todos estén listos,O anfitrião começa quando todos estiverem prontos,"Der Host startet, wenn alle bereit sind",全員の準備ができたらホストが開始します,"Host zacznie, gdy wszyscy będą gotowi",모두 준비되면 방장이 시작해요
+The question,La question,问题,Вопрос,La pregunta,A pergunta,Die Frage,質問,Pytanie,질문
+The wheel says,La roue dit,转盘结果,Колесо говорит,La ruleta dice,A roleta diz,Das Rad sagt,ルーレットの結果,Koło mówi,룰렛 결과
+Themes,Thèmes,主题,Темы,Temas,Temas,Themen,テーマ,Tematy,테마
+Turn on,Activer,开启,Включить,Activar,Ativar,Einschalten,オンにする,Włącz,켜기
+Vote sent ✓,Vote envoyé ✓,投票已发送 ✓,Голос отправлен ✓,Voto enviado ✓,Voto enviado ✓,Stimme gesendet ✓,投票済み ✓,Głos wysłany ✓,투표 완료 ✓
+Vote sent.,Vote envoyé.,投票已发送。,Голос отправлен.,Voto enviado.,Voto enviado.,Stimme gesendet.,投票しました。,Głos wysłany.,투표했어요.
+Waiting for the host to start,En attente du lancement par l'hôte,等待房主开始,"Ждём, когда хост начнёт",Esperando a que el anfitrión empiece,Aguardando o anfitrião começar,"Warte, bis der Host startet",ホストの開始を待っています,"Czekanie, aż host zacznie",방장이 시작하기를 기다리는 중
+Walk around,Se déplacer,四处走走,Ходить,Moverse,Andar,Herumlaufen,歩き回る,Chodź,돌아다니기
+"Welcome back, %s","Content de te revoir, %s",欢迎回来，%s,"С возвращением, %s","Bienvenido de nuevo, %s","Bem-vindo de volta, %s","Willkommen zurück, %s",おかえり、%s,"Witaj ponownie, %s","다시 오신 걸 환영해요, %s"
+Writing questions,Écriture des questions,写问题,Написание вопросов,Escribir preguntas,Escrever perguntas,Fragen schreiben,質問を書く,Pisanie pytań,질문 쓰기
+YOU ANSWERED,TA RÉPONSE,你的回答,ТВОЙ ОТВЕТ,TU RESPUESTA,SUA RESPOSTA,DEINE ANTWORT,あなたの答え,TWOJA ODPOWIEDŹ,내 답
+Your answers,Tes réponses,你的答案,Твои ответы,Tus respuestas,Suas respostas,Deine Antworten,あなたの答え,Twoje odpowiedzi,내 답
+Your channel,Ta chaîne,你的频道,Твой канал,Tu canal,Seu canal,Dein Kanal,あなたのチャンネル,Twój kanał,내 채널
+"Your channel is read and shared with the room, and the chat votes too.","Ta chaîne est lue et partagée avec la salle, et le chat vote aussi.",你的频道会被读取并与房间共享，聊天也能投票。,"Твой канал читается и делится с залом, и чат тоже голосует.","Tu canal se lee y se comparte con la sala, y el chat también vota.","Seu canal é lido e compartilhado com a sala, e o chat também vota.","Dein Kanal wird gelesen und mit dem Raum geteilt, und der Chat stimmt mit ab.",あなたのチャンネルを読み取って部屋と共有し、チャットも投票します。,"Twój kanał jest czytany i udostępniany sali, a czat też głosuje.","내 채널을 읽어 방과 공유하고, 채팅도 투표해요."
+Your look,Ton look,你的外观,Твой облик,Tu aspecto,Seu visual,Dein Look,あなたの見た目,Twój wygląd,내 모습
+is ready,est prêt,已准备,готов,está listo,está pronto,ist bereit,準備OK,jest gotowy,준비 완료
+joined the meeting,a rejoint la réunion,加入了会议,присоединился к встрече,se unió a la reunión,entrou na reunião,ist dem Meeting beigetreten,が会議に参加しました,dołączył do spotkania,님이 회의에 참가했어요
+lobby with %d players,salon de %d joueurs,%d 名玩家的大厅,лобби на %d игроков,sala con %d jugadores,sala com %d jogadores,Lobby mit %d Spielern,%d 人のロビー,lobby z %d graczami,플레이어 %d명 로비
+pick a larper,désigne un larpeur,指认一个冒牌货,выбери ларпера,elige un larper,escolha um larper,wähle einen Larper,ニセモノを選ぶ,wskaż larpera,가짜를 지목하기
+said “%s”,a dit « %s »,说了“%s”,сказал «%s»,dijo «%s»,disse “%s”,sagte „%s“,「%s」と回答,powiedział „%s”,“%s”라고 답함
+used by Expert Mode,utilisés par le mode Expert,专家模式使用,для режима эксперта,usados por el modo experto,usados pelo modo especialista,für den Expertenmodus,エキスパートモードで使用,używane w trybie eksperta,전문가 모드에서 사용
+will give a talk on,va faire un exposé sur,将要演讲的主题是,выступит с темой,dará una charla sobre,vai dar uma palestra sobre,hält einen Vortrag über,の発表テーマは,wygłosi wystąpienie o,발표 주제는
+· they may have to answer it,· ils devront peut-être y répondre,· 他们可能要回答,"· возможно, им придётся ответить",· quizá tengan que responderla,· talvez precisem responder,· sie müssen sie vielleicht beantworten,· 答えることになるかも,· być może będą musieli odpowiedzieć,· 답해야 할 수도 있어요
+· they research it and give the talk,· il fait les recherches et l'exposé,· 由他查资料并演讲,· он изучит тему и выступит,· lo investiga y da la charla,· ele pesquisa e faz a palestra,· recherchiert es und hält den Vortrag,· その人が調べて発表します,· zbada temat i wygłosi wystąpienie,· 그 사람이 조사하고 발표해요
+Messages from viewers come out of the crowd in the room.,Les messages des spectateurs sortent de la foule dans la salle.,观众的消息会从房间里的人群中冒出来。,Сообщения зрителей звучат из толпы в зале.,Los mensajes de los espectadores salen del público en la sala.,As mensagens dos espectadores saem da plateia na sala.,Nachrichten der Zuschauer kommen aus der Menge im Raum.,視聴者のメッセージが部屋の観客から飛び出します。,Wiadomości widzów wychodzą z tłumu na sali.,시청자 메시지가 방 안 관중에게서 나와요.
+Local network (LAN),Réseau local (LAN),局域网 (LAN),Локальная сеть (LAN),Red local (LAN),Rede local (LAN),Lokales Netzwerk (LAN),ローカルネットワーク (LAN),Sieć lokalna (LAN),로컬 네트워크 (LAN)
+%d colleagues on stage,%d collègues sur scène,%d 位同事在台上,Коллег на сцене: %d,%d colegas en escena,%d colegas no palco,%d Kollegen auf der Bühne,ステージに同僚 %d 人,Współpracownicy na scenie: %d,무대 위 동료 %d명
+%d colleagues typing,%d collègues écrivent,%d 位同事正在输入,Печатают коллег: %d,%d colegas escribiendo,%d colegas digitando,%d Kollegen tippen,同僚 %d 人が入力中,Piszący współpracownicy: %d,동료 %d명 입력 중
+%d talks today,%d exposés aujourd'hui,今天 %d 场演讲,Выступлений сегодня: %d,%d charlas hoy,%d palestras hoje,%d Vorträge heute,今日の発表 %d 件,Wystąpień dziś: %d,오늘 발표 %d개
+%d colleagues at their desks,%d collègues à leur bureau,%d 位同事在工位上,Коллег за столами: %d,%d colegas en sus mesas,%d colegas nas mesas,%d Kollegen am Schreibtisch,席にいる同僚 %d 人,Współpracownicy przy biurkach: %d,자리에 있는 동료 %d명
+HOST,HÔTE,房主,ХОСТ,ANFITRIÓN,ANFITRIÃO,HOST,ホスト,HOST,방장
+%d / %d online,%d / %d en ligne,%d / %d 在线,В сети: %d / %d,%d / %d en línea,%d / %d online,%d / %d online,%d / %d オンライン,Online: %d / %d,%d / %d 온라인
+changed the mode to %s,a passé le mode en %s,将模式改为 %s,сменил режим на %s,cambió el modo a %s,mudou o modo para %s,hat den Modus auf %s geändert,モードを%sに変更しました,zmienił tryb na %s,모드를 %s(으)로 변경했습니다
+set the rounds to %s,a réglé les manches sur %s,将回合数设为 %s,установил число раундов: %s,puso las rondas en %s,definiu as rodadas para %s,hat die Runden auf %s gesetzt,ラウンド数を%sに設定しました,ustawił liczbę rund na %s,라운드를 %s(으)로 설정했습니다
+changed the language to %s,a passé la langue en %s,将语言改为 %s,сменил язык на %s,cambió el idioma a %s,mudou o idioma para %s,hat die Sprache auf %s geändert,言語を%sに変更しました,zmienił język na %s,언어를 %s(으)로 변경했습니다

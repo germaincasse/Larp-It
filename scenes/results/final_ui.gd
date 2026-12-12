@@ -20,7 +20,7 @@ var _step_tween: Tween
 var _auto: Tween
 var _bonus_lines: Array[BonusLine] = []
 
-@onready var _card: Control = $Center/Card
+var _window: OfficeWindow
 @onready var _winner: Label = %WinnerLabel
 @onready var _larpers: HFlowContainer = %Larpers
 @onready var _bonus_box: VBoxContainer = %BonusBox
@@ -33,19 +33,51 @@ var _bonus_lines: Array[BonusLine] = []
 
 
 func _ready() -> void:
+	_build_window()
 	Game.phase_changed.connect(_on_phase_changed)
 	_lobby.pressed.connect(Game.host_continue)
 	_board.finished.connect(_crown_winner)
 	_on_phase_changed(Game.phase)
 
 
+## Fenetre Office "Final ranking" (maquette BC-Final) autour des tableaux de la scene (sur le
+## theme du jeu, os_theme) ; en pied, l'attente de l'hote et Back to lobby.
+func _build_window() -> void:
+	_window = OfficeWindow.new("Final ranking", Office.GREEN, false, preload("res://assets/icons/lucide/trophy.svg"))
+	_window.custom_minimum_size.x = 1350
+	_window.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_window.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_window.offset_top = 96
+	add_child(_window)
+	var pad := Office.margin(36, 24)
+	_window.body.add_child(pad)
+	var column := Office.vbox(18)
+	column.theme = theme
+	pad.add_child(column)
+	for node: Control in [_winner, _larpers, _bonus_box, _board, $Center/Card/VBox/RewardPanel as Control]:
+		node.reparent(column, false)
+	# Titre de chaque temps en Inter gras, comme les autres fenetres (plus le titre dessine du jeu).
+	_winner.theme_type_variation = &""
+	_winner.add_theme_font_override("font", Office.font(700))
+	_winner.add_theme_font_size_override("font_size", 66)
+	var foot := _window.footer()
+	_wait.reparent(foot, false)
+	_wait.theme = theme
+	_wait.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_lobby.reparent(foot, false)
+	_lobby.theme_type_variation = &"Primary"
+	_lobby.custom_minimum_size = Vector2(270, 66)
+	_lobby.add_theme_font_size_override("font_size", 22)
+	$Center.queue_free()  # l'ancienne carte, avec son titre (passe dans la barre de la fenetre)
+
+
 func _process(_delta: float) -> void:
 	if not is_visible_in_tree():
 		return
 	# 8 joueurs, plusieurs manches et la recompense : plus haut que l'ecran, on reduit la carte.
-	var fit := minf(1.0, (size.y - FIT_MARGIN) / maxf(_card.size.y, 1.0))
-	_card.pivot_offset = _card.size / 2.0
-	_card.scale = Vector2(fit, fit)
+	var fit := minf(1.0, (size.y - _window.offset_top - FIT_MARGIN) / maxf(_window.size.y, 1.0))
+	_window.pivot_offset = Vector2(_window.size.x / 2.0, 0.0)
+	_window.scale = Vector2(fit, fit)
 
 
 func _input(event: InputEvent) -> void:
@@ -85,7 +117,7 @@ func _go(step: Step) -> void:
 	_step = step
 	_bonus_box.visible = step == Step.STARS
 	_board.visible = step == Step.BOARD
-	_winner.remove_theme_color_override("font_color")
+	_winner.add_theme_color_override("font_color", Office.INK)
 	match step:
 		Step.LARPERS:
 			_winner.text = tr("Larpers")
@@ -162,7 +194,7 @@ func _crown_winner() -> void:
 	if _step != Step.BOARD or order.is_empty():
 		return
 	_winner.text = tr("%s wins!") % Net.player_name(order[0])
-	_winner.add_theme_color_override("font_color", Net.player_color(order[0]))
+	_winner.add_theme_color_override("font_color", Net.player_text_color(order[0]))
 	ScoreRow.pop(_winner, 1.2)
 	Sfx.play("win_fanfare")
 

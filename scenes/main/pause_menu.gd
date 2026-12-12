@@ -1,29 +1,166 @@
 extends CanvasLayer
-## Menu Echap pendant une session : reprendre, parametres, quitter le salon, quitter le jeu.
+## Menu Echap pendant une session, maquette B-Pause : la barre du haut passe en "Menu open",
+## un menu facon "demarrer" s'ouvre en haut a gauche (joueur, Back to the room, Settings,
+## Leave the lobby, Quit the game). Quitter se confirme dans le menu meme, en rouge.
 ## Place avant Screen dans main.tscn : il recoit Echap apres les ecrans (console de hack,
 ## liberation de la souris), qui passent donc en premier.
 
-const QUIT_ICON := preload("res://assets/icons/lucide/power.svg")
+const _ICONS := "res://assets/icons/lucide/%s.svg"
 
 @onready var _settings_window: SettingsWindow = %SettingsWindow
+@onready var _root: Control = $Root
+
+var _avatar: Panel
+var _name: Label
+var _role: Label
+var _items := {}  ## "leave" / "quit" -> Button
+var _confirm: PanelContainer
+var _confirm_text: Label
+var _confirm_button: Button
+var _asking := ""
 
 
 func _ready() -> void:
 	visible = false
-	%ResumeButton.pressed.connect(_close)
-	%SettingsButton.pressed.connect(func() -> void:
+	_root.theme = Office.theme()
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.5)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed:
+			_close())
+	_root.add_child(dim)
+	_root.move_child(dim, 0)
+
+	var bar := OfficeBar.new("Larp Messenger")
+	bar.set_chip_active(true)
+	bar.set_detail(tr("Menu open"))
+	_root.add_child(bar)
+
+	var menu := Office.panel(Office.floating())
+	menu.position = Vector2(12, 66)
+	menu.custom_minimum_size.x = 510
+	_root.add_child(menu)
+	var column := Office.vbox(0)
+	menu.add_child(column)
+
+	var head_style := Office.box(Office.WHITE, 0, Office.RULE, 0, Vector2(24, 21))
+	head_style.corner_radius_top_left = 16
+	head_style.corner_radius_top_right = 16
+	head_style.border_width_bottom = 2
+	var head := Office.panel(head_style)
+	column.add_child(head)
+	var who := Office.hbox(18)
+	head.add_child(who)
+	_avatar = Office.dot(Office.GREEN, 60)
+	who.add_child(_avatar)
+	var texts := Office.vbox(0)
+	_name = Office.label("", 24, 700)
+	_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	texts.add_child(_name)
+	_role = Office.label("", 18, 400, Office.MUTED)
+	_role.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	texts.add_child(_role)
+	who.add_child(texts)
+
+	var list_pad := Office.margin(12, 12)
+	column.add_child(list_pad)
+	var list := Office.vbox(3)
+	list_pad.add_child(list)
+	list.add_child(_item("Back to the room", Office.GREEN, "play", "Esc", _close))
+	list.add_child(_item("Settings", Office.SLATE, "settings", "", func() -> void:
 		Sfx.play("ui_click")
-		_settings_window.open())
-	# Quitter la partie ou le jeu se confirme (ConfirmDialog) : un clic de trop coupe la partie.
-	%LeaveButton.pressed.connect(func() -> void:
-		ConfirmDialog.ask(self, tr("Leave the game?"), tr("Leave"), func() -> void:
-			_close()
-			Net.leave()))
-	%QuitButton.pressed.connect(func() -> void:
-		ConfirmDialog.ask(self, tr("Quit the game?"), tr("Quit"), func() -> void:
-			Net.leave()
-			get_tree().quit(), QUIT_ICON))
+		_ask("")
+		_settings_window.open()))
+	_items["leave"] = _item("Leave the lobby", Office.AMBER, "log-out", "", _ask.bind("leave"))
+	list.add_child(_items["leave"])
+	_items["quit"] = _item("Quit the game", Office.RED, "power", "", _ask.bind("quit"))
+	_items["quit"].add_theme_color_override("font_color", Office.RED_TEXT)
+	_items["quit"].add_theme_color_override("font_hover_color", Office.RED_TEXT)
+	list.add_child(_items["quit"])
+
+	# Confirmation dans le menu (rose) : Stay / Leave ou Quit.
+	var confirm_pad := Office.margin(12, 0, 12, 12)
+	column.add_child(confirm_pad)
+	_confirm = Office.panel(Office.box(Office.RED_SOFT, 15, Office.RED_LINE, 2, Vector2(18, 18)))
+	confirm_pad.add_child(_confirm)
+	var confirm_column := Office.vbox(15)
+	_confirm.add_child(confirm_column)
+	_confirm_text = Office.label("", 21, 600)
+	confirm_column.add_child(_confirm_text)
+	var buttons := Office.hbox(12)
+	confirm_column.add_child(buttons)
+	var stay := Office.button("Stay")
+	stay.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stay.custom_minimum_size.y = 54
+	stay.pressed.connect(_ask.bind(""))
+	buttons.add_child(stay)
+	_confirm_button = Office.button("", "Danger")
+	_confirm_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_confirm_button.custom_minimum_size.y = 54
+	_confirm_button.pressed.connect(_on_confirmed)
+	buttons.add_child(_confirm_button)
+	confirm_pad.visible = false
+	_confirm.set_meta("pad", confirm_pad)
+
+	_root.move_child(_settings_window, -1)
 	Net.session_ended.connect(func(_reason: String) -> void: _close())
+
+
+## Ligne du menu : pastille d'icone, libelle, touche en option.
+func _item(text: String, color: Color, glyph: String, key_text: String, on_pressed: Callable) -> Button:
+	var button := Office.button(text, "Flat")
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.custom_minimum_size.y = 72
+	button.add_theme_font_size_override("font_size", 22)
+	button.icon = Office.square_icon(color, 33, load(_ICONS % glyph))
+	Office.keep_icon_colors(button)
+	button.add_theme_constant_override("h_separation", 18)
+	if key_text != "":
+		var key := Office.key(key_text, 16)
+		key.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+		key.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		key.grow_vertical = Control.GROW_DIRECTION_BOTH
+		key.offset_right = -18
+		button.add_child(key)
+	button.pressed.connect(on_pressed)
+	return button
+
+
+## Ouvre la confirmation de `what` ("leave" ou "quit"), ou la ferme ("").
+func _ask(what: String) -> void:
+	Sfx.play("ui_click")
+	_asking = what
+	for key in _items:
+		var style: StyleBoxFlat = Office.theme().get_stylebox(&"normal", &"Flat").duplicate()
+		if key == what:
+			style.bg_color = Office.RED_SOFT
+		(_items[key] as Button).add_theme_stylebox_override("normal", style)
+	(_confirm.get_meta("pad") as Control).visible = what != ""
+	if what == "leave":
+		_confirm_text.text = tr("Leave the lobby?")
+		_confirm_button.text = tr("Leave")
+	elif what == "quit":
+		_confirm_text.text = tr("Quit the game?")
+		_confirm_button.text = tr("Quit")
+
+
+func _on_confirmed() -> void:
+	Sfx.play("ui_click")
+	var what := _asking
+	_close()
+	Net.leave()
+	if what == "quit":
+		get_tree().quit()
+
+
+func _refresh_player() -> void:
+	var id := Net.local_id()
+	_name.text = Net.player_name(id)
+	_avatar.add_theme_stylebox_override("panel", Office.box(Net.player_color(id), 60))
+	PlayerPicture.put(_avatar, id)
+	_role.text = "%s · %s" % [tr("Host") if Net.is_host() else tr("Player"),
+		tr("lobby with %d players") % Net.player_ids().size()]
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -32,6 +169,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if visible:
 		_close()
 	else:
+		_refresh_player()
+		_ask("")
 		visible = true
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		Sfx.play("ui_click")

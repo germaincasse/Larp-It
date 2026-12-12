@@ -1,16 +1,14 @@
 class_name SettingsWindow
-extends OsWindow
-## Fenetre des parametres du joueur, rangee en pages (onglets a gauche) :
-##   - General : langue, balancement de la tete reduit ;
-##   - Display : plein ecran, synchro verticale, limite d'images, champ de vision, compteur de FPS ;
-##   - Audio : volumes, chat vocal (micro, gain, volume des voix) ;
-##   - Controls : vitesse de la souris, touches du clavier et boutons de la souris reattribuables ;
-##   - Twitch : mode Twitch, sa chaine, messages du public, chat en jeu.
-## Chaque reglage est applique et enregistre tout de suite (voir Profile) : pas de bouton
-## de validation. La scene peut etre posee dans n'importe quel ecran.
+extends Control
+## Parametres du joueur, maquette B-Settings : fenetre "Settings" a onglets a gauche
+## (General, Audio, Controls, Twitch), lignes blanches a interrupteurs, listes et curseurs,
+## pied "Changes are saved as you make them." + Done. Chaque reglage est applique et
+## enregistre tout de suite (Profile). La scene se pose dans n'importe quel ecran.
 
 ## Le joueur a choisi une autre langue : les textes ecrits par code sont a refaire.
 signal language_changed
+signal opened
+signal closed
 
 ## Nom de chaque langue, ecrit dans cette langue (jamais traduit).
 const LANGUAGE_NAMES: Dictionary = {
@@ -21,106 +19,137 @@ const LANGUAGE_NAMES: Dictionary = {
 ## Choix du menu "FPS limit", 0 = aucune limite.
 const FPS_LIMITS: PackedInt32Array = [0, 30, 60, 120, 144, 165, 240]
 
+## Actions reattribuables, dans l'ordre de la grille, et leur nom affiche.
+const KEYS := [
+	[&"move_forward", "Move forward"], [&"move_back", "Move back"], [&"move_left", "Move left"],
+	[&"move_right", "Move right"], [&"jump", "Jump"], [&"grab", "Interact"], [&"throw", "Throw"],
+	[&"aim", "Aim"], [&"talk_sit", "Sit down"], [&"radial_menu", "Item wheel"], [&"talk_phone", "Phone"],
+	[&"talk_question", "Raise hand"], [&"talk_clear", "Clear board"], [&"leaderboard", "Leaderboard"],
+]
+
+## Onglets : nom et couleur de la pastille.
+const TABS := [["General", Office.SLATE, "settings"], ["Audio", Office.BLUE, "volume-2"], ["Controls", Office.AMBER, "keyboard"], ["Twitch", Office.TWITCH, "video"]]
+
 ## Duree d'affichage du message "touche deja prise", en secondes.
 @export var conflict_message_time: float = 2.5
-## Couleur du message "touche deja prise".
-@export var conflict_color: Color = Color(1, 0.45, 0.45)
 
-@onready var _tabs: Array[Button] = [%GeneralTab, %DisplayTab, %AudioTab, %ControlsTab, %TwitchTab]
-@onready var _pages: Array[Control] = [%GeneralPage, %DisplayPage, %AudioPage, %ControlsPage, %TwitchPage]
-@onready var _language: OptionButton = %LanguageOption
-@onready var _master: HSlider = %MasterSlider
-@onready var _music: HSlider = %MusicSlider
-@onready var _sounds: HSlider = %SoundsSlider
-@onready var _mouse: HSlider = %MouseSlider
-@onready var _fullscreen: CheckButton = %FullscreenCheck
-@onready var _vsync: CheckButton = %VsyncCheck
-@onready var _max_fps: OptionButton = %MaxFpsOption
-@onready var _fov: HSlider = %FovSlider
-@onready var _show_fps: CheckButton = %ShowFpsCheck
-@onready var _voice: CheckButton = %VoiceCheck
-@onready var _mic_option: OptionButton = %MicOption
-@onready var _mic_gain: HSlider = %MicGainSlider
-@onready var _voice_volume: HSlider = %VoiceVolumeSlider
-@onready var _twitch_mode: CheckButton = %TwitchModeCheck
-@onready var _twitch_row: Control = %TwitchRow
-@onready var _twitch: LineEdit = %TwitchEdit
-@onready var _show_chat: CheckButton = %ShowChatCheck
-@onready var _shouts: CheckButton = %ShoutsCheck
-@onready var _key_grid: Container = %KeyGrid
-@onready var _key_message: Label = %KeyMessage
-@onready var _reset_keys: Button = %ResetKeysButton
+var _window: OfficeWindow
+var _tabs: Array[Button] = []
+var _pages: Array[Control] = []
+var _twitch_mode: CheckButton
+var _twitch_row: Control
+var _twitch: LineEdit
+var _show_fps: CheckButton
+var _key_buttons := {}  ## action -> Button
+var _key_message: Label
+var _reset_keys: Button
 
 ## Action dont on attend la nouvelle touche, &"" sinon.
 var _listening: StringName = &""
 var _message_timer: SceneTreeTimer
-## Message de conflit affiche, "" sinon.
 var _conflict_text := ""
 
 
 func _ready() -> void:
-	super()
-	for i in _tabs.size():
-		_tabs[i].pressed.connect(show_page.bind(i))
-	show_page(0)
-	for code in Profile.LANGUAGES:
-		_language.add_item(str(LANGUAGE_NAMES.get(code, code)))
-	_language.select(maxi(Profile.LANGUAGES.find(Profile.language), 0))
-	_language.item_selected.connect(_on_language_selected)
-	_bind_slider(_master, Profile.master_volume, Profile.set_master_volume, "%d%%", 100.0)
-	_bind_slider(_music, Profile.music_volume, Profile.set_music_volume, "%d%%", 100.0)
-	_bind_slider(_sounds, Profile.sfx_volume, Profile.set_sfx_volume, "%d%%", 100.0)
-	# Un petit son en relachant le curseur, pour entendre le volume choisi.
-	_sounds.drag_ended.connect(func(_changed: bool) -> void: Sfx.play("ui_click"))
-	_master.drag_ended.connect(func(_changed: bool) -> void: Sfx.play("ui_click"))
-	_bind_slider(_mouse, Profile.mouse_sensitivity, Profile.set_mouse_sensitivity, "%.2fx", 1.0)
-	_bind_slider(_fov, Profile.field_of_view, Profile.set_field_of_view, "%d°", 1.0)
-	_bind_slider(_mic_gain, Profile.mic_gain, Profile.set_mic_gain, "%d%%", 100.0)
-	_bind_slider(_voice_volume, Profile.voice_volume, Profile.set_voice_volume, "%d%%", 100.0)
-	_bind_toggle(_fullscreen, Profile.fullscreen, Profile.set_fullscreen)
-	_bind_toggle(_vsync, Profile.vsync, Profile.set_vsync)
-	_bind_toggle(_show_fps, Profile.show_fps, Profile.set_show_fps)
-	_bind_toggle(_voice, Profile.voice_enabled, Profile.set_voice_enabled)
-	_bind_toggle(_show_chat, Profile.show_chat, Profile.set_show_chat)
-	_bind_toggle(_shouts, Profile.crowd_shouts, Profile.set_crowd_shouts)
-	for limit in FPS_LIMITS:
-		_max_fps.add_item(tr("Unlimited") if limit == 0 else str(limit))
-	_max_fps.select(maxi(FPS_LIMITS.find(Profile.max_fps), 0))
-	_max_fps.item_selected.connect(func(index: int) -> void: Profile.set_max_fps(FPS_LIMITS[index]))
-	# F3 change aussi ce reglage : la case suit.
-	Profile.changed.connect(func() -> void: _show_fps.set_pressed_no_signal(Profile.show_fps))
-	var devices := AudioServer.get_input_device_list()
-	for device in devices:
-		_mic_option.add_item(tr("System default") if device == "Default" else device)
-	_mic_option.select(maxi(devices.find(Profile.mic_device), 0))
-	_mic_option.item_selected.connect(func(index: int) -> void: Profile.set_mic_device(devices[index]))
-	# Chaine Twitch : enregistree a la validation ou en quittant le champ (pas a chaque lettre,
-	# l'autoload Twitch se reconnecterait a chaque frappe).
-	_twitch.text = Profile.twitch_channel
-	# Mode Twitch : sans lui, le champ de la chaine est cache et la chaine n'est pas lue.
-	_twitch_mode.button_pressed = Profile.twitch_mode
-	_twitch_row.visible = Profile.twitch_mode
-	_twitch_mode.toggled.connect(func(enabled: bool) -> void:
-		Profile.set_twitch_mode(enabled)
-		_twitch_row.visible = enabled
-		Net.send_twitch_channel())
-	_twitch.text_submitted.connect(_on_twitch_entered)
-	_twitch.focus_exited.connect(func() -> void: _on_twitch_entered(_twitch.text))
-	for row in _key_grid.get_children():
-		var button := row.get_node("HBox/Key") as Button
-		button.pressed.connect(_start_listening.bind(StringName(row.name)))
-		# Un bouton de souris lie s'affiche en icone, centree comme le serait la lettre.
-		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_reset_keys.pressed.connect(func() -> void:
+	visible = false
+	theme = Office.theme()
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.35)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed:
+			close())
+	add_child(dim)
+
+	_window = OfficeWindow.new("Settings", Office.SLATE, true, preload("res://assets/icons/lucide/settings.svg"))
+	_window.set_anchors_preset(Control.PRESET_CENTER)
+	_window.custom_minimum_size = Vector2(1350, 840)
+	_window.offset_left = -675
+	_window.offset_right = 675
+	_window.offset_top = -420 + 15
+	_window.offset_bottom = 420 + 15
+	_window.close_requested.connect(close)
+	add_child(_window)
+
+	var split := Office.hbox(0)
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_window.body.add_child(split)
+	var nav_style := Office.box(Color.TRANSPARENT, 0, Office.RULE, 0, Vector2(15, 18))
+	nav_style.border_width_right = 2
+	var nav := Office.panel(nav_style)
+	nav.custom_minimum_size.x = 300
+	split.add_child(nav)
+	var tabs := Office.vbox(6)
+	nav.add_child(tabs)
+	var group := ButtonGroup.new()
+	for i in TABS.size():
+		var tab := Office.button(TABS[i][0], "Nav")
+		tab.toggle_mode = true
+		tab.button_group = group
+		tab.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		tab.custom_minimum_size.y = 60
+		tab.add_theme_font_size_override("font_size", 22)
+		tab.pressed.connect(show_page.bind(i))
+		tab.icon = Office.square_icon(TABS[i][1], 27, load("res://assets/icons/lucide/%s.svg" % TABS[i][2]))
+		Office.keep_icon_colors(tab)
+		tab.add_theme_constant_override("h_separation", 15)
+		tabs.add_child(tab)
+		_tabs.append(tab)
+
+	var pages := Office.margin(33, 24)
+	pages.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	split.add_child(pages)
+	for build in [_build_general, _build_audio, _build_controls, _build_twitch]:
+		var scroll := ScrollContainer.new()
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		var page := Office.vbox(12)
+		page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(page)
+		pages.add_child(scroll)
+		build.call(page)
+		_pages.append(scroll)
+
+	var foot := _window.footer()
+	var saved := Office.label("Changes are saved as you make them.", 20, 400, Office.MUTED)
+	saved.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	saved.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	foot.add_child(saved)
+	var done := Office.button("Done", "Primary")
+	done.custom_minimum_size = Vector2(150, 60)
+	done.pressed.connect(func() -> void:
 		Sfx.play("ui_click")
-		_stop_listening()
-		Profile.reset_key_bindings())
+		close())
+	foot.add_child(done)
+
 	Profile.bindings_changed.connect(_refresh_keys)
+	# F3 change aussi ce reglage : l'interrupteur suit.
+	Profile.changed.connect(func() -> void: _show_fps.set_pressed_no_signal(Profile.show_fps))
+	show_page(0)
 	_refresh_keys()
-	closed.connect(_stop_listening)
 
 
-## Montre une page (0 General, 1 Display, 2 Audio, 3 Controls, 4 Twitch).
+func open() -> void:
+	visible = true
+	opened.emit()
+
+
+func close() -> void:
+	if not visible:
+		return
+	_stop_listening()
+	visible = false
+	closed.emit()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed(&"ui_cancel"):
+		get_viewport().set_input_as_handled()
+		close()
+
+
+## Montre une page (0 General, 1 Audio, 2 Controls, 3 Twitch).
 func show_page(index: int) -> void:
 	_stop_listening()
 	for i in _pages.size():
@@ -135,28 +164,216 @@ func page_count() -> int:
 ## Allume le mode Twitch (carte du menu) et ouvre les parametres sur le champ de la chaine.
 func enable_twitch_mode() -> void:
 	_twitch_mode.button_pressed = true  # toggled : enregistre, montre le champ, partage la chaine
-	show_page(_pages.find(%TwitchPage))
+	show_page(3)
 	open()
 	_twitch.grab_focus.call_deferred()
 
 
-## Curseur : valeur du profil, enregistrement a chaque changement, valeur lisible a droite
-## (noeud "Value" voisin, `format` applique a la valeur multipliee par `factor`).
-func _bind_slider(slider: HSlider, value: float, setter: Callable, format: String, factor: float) -> void:
-	var label := slider.get_parent().get_node_or_null("Value") as Label
+func _heading(page: VBoxContainer, text: String) -> void:
+	page.add_child(Office.label(text, 27, 700))
+
+
+func _section(page: VBoxContainer, text: String) -> void:
+	var title := Office.caption(text, Office.MUTED, 20)
+	title.custom_minimum_size.y = 42
+	title.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	page.add_child(title)
+
+
+## Ajoute une carte de lignes a la page et la renvoie.
+func _group(page: VBoxContainer) -> VBoxContainer:
+	var rows := Office.group()
+	page.add_child(rows.get_meta("card"))
+	return rows
+
+
+func _build_general(page: VBoxContainer) -> void:
+	_heading(page, "General")
+	var rows := _group(page)
+	var language := _select(330)
+	for code in Profile.LANGUAGES:
+		language.add_item(str(LANGUAGE_NAMES.get(code, code)))
+	language.select(maxi(Profile.LANGUAGES.find(Profile.language), 0))
+	language.item_selected.connect(_on_language_selected)
+	rows.add_child(Office.setting_row("Language", language))
+	rows.add_child(Office.setting_row("Fullscreen", _switch(Profile.fullscreen, Profile.set_fullscreen)))
+	rows.add_child(Office.setting_row("V-Sync", _switch(Profile.vsync, Profile.set_vsync)))
+	_show_fps = _switch(Profile.show_fps, Profile.set_show_fps)
+	rows.add_child(Office.setting_row("Show FPS", _show_fps))
+	var fps := _select(330)
+	for limit in FPS_LIMITS:
+		fps.add_item(tr("Unlimited") if limit == 0 else str(limit))
+	fps.select(maxi(FPS_LIMITS.find(Profile.max_fps), 0))
+	fps.item_selected.connect(func(index: int) -> void: Profile.set_max_fps(FPS_LIMITS[index]))
+	rows.add_child(Office.setting_row("FPS limit", fps))
+	rows.add_child(Office.setting_row("Field of view",
+		_slider(50, 110, 1, Profile.field_of_view, Profile.set_field_of_view, "%d°", 1.0), "", true))
+
+
+func _build_audio(page: VBoxContainer) -> void:
+	_heading(page, "Audio")
+	var rows := _group(page)
+	var master := _slider(0, 1, 0.05, Profile.master_volume, Profile.set_master_volume, "%d%%", 100.0)
+	var sounds := _slider(0, 1, 0.05, Profile.sfx_volume, Profile.set_sfx_volume, "%d%%", 100.0)
+	# Un petit son en relachant le curseur, pour entendre le volume choisi.
+	for line in [master, sounds]:
+		(line.get_child(0) as HSlider).drag_ended.connect(func(_changed: bool) -> void: Sfx.play("ui_click"))
+	rows.add_child(Office.setting_row("Master volume", master))
+	rows.add_child(Office.setting_row("Music", _slider(0, 1, 0.05, Profile.music_volume, Profile.set_music_volume, "%d%%", 100.0)))
+	rows.add_child(Office.setting_row("Sounds", sounds))
+	rows.add_child(Office.setting_row("Voice volume",
+		_slider(0, 1, 0.05, Profile.voice_volume, Profile.set_voice_volume, "%d%%", 100.0), "", true))
+
+	_section(page, "Voice chat")
+	var voice_rows := _group(page)
+	var mic := _select(360)
+	var devices := AudioServer.get_input_device_list()
+	for device in devices:
+		mic.add_item(tr("System default") if device == "Default" else device)
+	mic.select(maxi(devices.find(Profile.mic_device), 0))
+	mic.item_selected.connect(func(index: int) -> void: Profile.set_mic_device(devices[index]))
+	var mic_row := Office.setting_row("Microphone", mic)
+	var gain_row := Office.setting_row("Mic gain", _slider(0, 4, 0.05, Profile.mic_gain, Profile.set_mic_gain, "%.1f×", 1.0), "", true)
+	# Sans chat vocal, le micro et son gain sont grises.
+	var dim_voice := func(enabled: bool) -> void:
+		for row: Control in [mic_row, gain_row]:
+			row.modulate.a = 1.0 if enabled else 0.4
+	var voice := _switch(Profile.voice_enabled, func(enabled: bool) -> void:
+		Profile.set_voice_enabled(enabled)
+		dim_voice.call(enabled))
+	dim_voice.call(Profile.voice_enabled)
+	voice_rows.add_child(Office.setting_row("Voice chat", voice))
+	voice_rows.add_child(mic_row)
+	voice_rows.add_child(gain_row)
+
+
+func _build_controls(page: VBoxContainer) -> void:
+	var head := Office.hbox(12)
+	var title := Office.label("Controls", 27, 700)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	_reset_keys = Office.button("Reset keys")
+	_reset_keys.add_theme_font_size_override("font_size", 20)
+	_reset_keys.pressed.connect(func() -> void:
+		Sfx.play("ui_click")
+		_stop_listening()
+		Profile.reset_key_bindings())
+	head.add_child(_reset_keys)
+	page.add_child(head)
+
+	var mouse := _group(page)
+	mouse.add_child(Office.setting_row("Mouse speed",
+		_slider(0.3, 2.5, 0.05, Profile.mouse_sensitivity, Profile.set_mouse_sensitivity, "%.1f×", 1.0), "", true))
+
+	_key_message = Office.label("", 20, 400, Office.MUTED)
+	_key_message.custom_minimum_size.y = 42
+	_key_message.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	page.add_child(_key_message)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 24)
+	grid.add_theme_constant_override("v_separation", 9)
+	page.add_child(grid)
+	for entry in KEYS:
+		var row := Office.panel(Office.box(Office.WHITE, 12, Office.RULE_LIGHT, 2, Vector2(18, 4)))
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.custom_minimum_size.y = 51
+		var line := Office.hbox(12)
+		row.add_child(line)
+		var name := Office.label(entry[1], 21, 500)
+		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(name)
+		var key := Office.button("")
+		key.toggle_mode = true
+		key.custom_minimum_size = Vector2(66, 39)
+		key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		key.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		key.add_theme_constant_override("icon_max_width", 24)  # icone de souris : a la taille d'une lettre
+		key.add_theme_font_size_override("font_size", 18)
+		var kbd := Office.box(Office.PANEL, 9, Office.BORDER, 2, Vector2(12, 2))
+		kbd.border_width_bottom = 5
+		var listening := Office.box(Office.GREEN_SOFT, 9, Office.GREEN, 2, Vector2(12, 2))
+		listening.border_width_bottom = 5
+		for state in ["normal", "hover"]:
+			key.add_theme_stylebox_override(state, kbd)
+		for state in ["pressed", "hover_pressed"]:
+			key.add_theme_stylebox_override(state, listening)
+		key.pressed.connect(_start_listening.bind(entry[0]))
+		line.add_child(key)
+		_key_buttons[entry[0]] = key
+		grid.add_child(row)
+
+
+func _build_twitch(page: VBoxContainer) -> void:
+	_heading(page, "Twitch")
+	var rows := _group(page)
+	_twitch_mode = _switch(Profile.twitch_mode, func(enabled: bool) -> void:
+		Profile.set_twitch_mode(enabled)
+		_twitch_row.visible = enabled
+		Net.send_twitch_channel())
+	rows.add_child(Office.setting_row("Twitch mode", _twitch_mode,
+		"Your channel is read and shared with the room, and the chat votes too."))
+	rows.add_child(Office.setting_row("Viewer shouts", _switch(Profile.crowd_shouts, Profile.set_crowd_shouts),
+		"Messages from viewers come out of the crowd in the room."))
+	rows.add_child(Office.setting_row("In-game chat", _switch(Profile.show_chat, Profile.set_show_chat),
+		"A chat column on screen during talks."))
+	# Chaine : enregistree a la validation ou en quittant le champ (pas a chaque lettre,
+	# l'autoload Twitch se reconnecterait a chaque frappe).
+	_twitch = LineEdit.new()
+	_twitch.placeholder_text = "Channel name"
+	_twitch.custom_minimum_size = Vector2(330, 54)
+	_twitch.text = Profile.twitch_channel
+	_twitch.text_submitted.connect(_on_twitch_entered)
+	_twitch.focus_exited.connect(func() -> void: _on_twitch_entered(_twitch.text))
+	_twitch_row = Office.setting_row("Your channel", _twitch, "", true)
+	_twitch_row.visible = Profile.twitch_mode
+	rows.add_child(_twitch_row)
+
+
+func _switch(pressed: bool, setter: Callable) -> CheckButton:
+	var toggle := CheckButton.new()
+	toggle.focus_mode = Control.FOCUS_NONE
+	toggle.button_pressed = pressed
+	toggle.toggled.connect(setter)
+	toggle.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	return toggle
+
+
+func _select(width: int) -> OptionButton:
+	var option := OptionButton.new()
+	option.custom_minimum_size = Vector2(width, 54)
+	option.focus_mode = Control.FOCUS_NONE
+	option.clip_text = true
+	option.fit_to_longest_item = false  # un long nom de micro elargissait toute la fenetre
+	option.get_popup().theme = Office.theme()
+	return option
+
+
+## Curseur + valeur lisible a droite (`format` applique a la valeur multipliee par `factor`),
+## enregistre a chaque changement. Renvoie la ligne ; le curseur est son premier enfant.
+func _slider(low: float, high: float, step: float, value: float, setter: Callable, format: String, factor: float) -> HBoxContainer:
+	var line := Office.hbox(18)
+	var slider := HSlider.new()
+	slider.min_value = low
+	slider.max_value = high
+	slider.step = step
 	slider.value = value
-	var show_value := func(new_value: float) -> void:
-		if label != null:
-			label.text = format % snappedf(new_value * factor, 0.01)
-	show_value.call(slider.value)
+	slider.custom_minimum_size = Vector2(360, 36)
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.focus_mode = Control.FOCUS_NONE
+	line.add_child(slider)
+	var label := Office.label("", 21, 600)
+	label.add_theme_font_override("font", Office.font(600, true))
+	label.custom_minimum_size.x = 72
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	line.add_child(label)
+	var show_value := func(new_value: float) -> void: label.text = format % snappedf(new_value * factor, 0.01)
+	show_value.call(value)
 	slider.value_changed.connect(func(new_value: float) -> void:
 		setter.call(new_value)
 		show_value.call(new_value))
-
-
-func _bind_toggle(toggle: CheckButton, pressed: bool, setter: Callable) -> void:
-	toggle.button_pressed = pressed
-	toggle.toggled.connect(setter)
+	return line
 
 
 ## Le bouton de la touche attend la prochaine touche du clavier ou le prochain bouton de la
@@ -177,7 +394,6 @@ func _stop_listening() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	super(event)
 	if _listening == &"" or not is_visible_in_tree():
 		return
 	# Un bouton de souris se lie aussi (prendre au clic gauche, lancer au clic droit) : seul
@@ -210,39 +426,34 @@ func _input(event: InputEvent) -> void:
 ## Ecrit la touche de chaque action sur son bouton ("..." pendant l'attente), ou l'icone du
 ## bouton de souris (clic gauche, droit, du milieu).
 func _refresh_keys() -> void:
-	if not is_node_ready():
+	if _reset_keys == null:
 		return
-	for row in _key_grid.get_children():
-		var action := StringName(row.name)
-		var button := row.get_node("HBox/Key") as Button
+	for action: StringName in _key_buttons:
+		var button: Button = _key_buttons[action]
 		var waiting := action == _listening
 		var code := Profile.bound_key(action)
 		var icon: Texture2D = null if waiting else TalkHud.mouse_icon(code)
 		button.set_pressed_no_signal(waiting)
 		button.icon = icon
-		if waiting:
-			button.text = "..."
-		else:
-			button.text = "" if icon != null else TalkHud.code_name(code)
+		button.text = "..." if waiting else ("" if icon != null else TalkHud.code_name(code))
 	_reset_keys.disabled = Profile.key_bindings.is_empty()
 	_update_key_message()
 
 
-## Message a cote du titre "Keyboard" : le conflit en rouge, sinon l'invite pendant l'attente.
+## Ligne d'aide au-dessus des touches : le conflit en rouge, l'invite pendant l'attente.
 func _update_key_message() -> void:
 	if _conflict_text != "":
 		_key_message.text = _conflict_text
-		_key_message.add_theme_color_override("font_color", conflict_color)
+		_key_message.add_theme_color_override("font_color", Office.RED_TEXT)
 	else:
-		_key_message.text = tr("Press a key") if _listening != &"" else ""
-		_key_message.remove_theme_color_override("font_color")
+		_key_message.text = tr("Press a key") if _listening != &"" else tr("Click a key, then press the new one.")
+		_key_message.add_theme_color_override("font_color", Office.MUTED)
 
 
-## Nom affiche d'une action : le texte de sa ligne, ou son identifiant hors de la liste.
 func _action_name(action: StringName) -> String:
-	var row := _key_grid.get_node_or_null(NodePath(String(action)))
-	if row != null:
-		return tr((row.get_node("HBox/Label") as Label).text)
+	for entry in KEYS:
+		if entry[0] == action:
+			return tr(entry[1])
 	return String(action)
 
 

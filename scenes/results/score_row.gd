@@ -5,10 +5,10 @@ extends HBoxContainer
 ## mesure que les cases se remplissent. Le tableau pilote l'animation, la ligne ne fait
 ## qu'afficher.
 
-const POSITIVE := Color(0.62, 0.96, 0.66)
-const NEGATIVE := Color(1.0, 0.47, 0.47)
+const POSITIVE := Color(0.075, 0.525, 0.235)
+const NEGATIVE := Color(0.761, 0.122, 0.173)
 ## Case a zero : un point discret plutot qu'un "+0", pour que l'oeil aille aux vrais points.
-const EMPTY := Color(1, 1, 1, 0.22)
+const EMPTY := Color(0.106, 0.118, 0.141, 0.22)
 
 var player_id := 0
 ## Score avant les points devoiles (debut de la manche ; 0 pour toute la partie).
@@ -32,9 +32,10 @@ func setup(id: int, start: int, parts: Dictionary) -> void:
 	_parts = parts
 	_landed = 0
 	_swatch.color = Net.player_color(id)
+	PlayerPicture.put(_swatch, id)
 	_emoji.texture = Emojis.texture(Net.player_emoji(id))
 	_name.text = Net.player_name(id)
-	_name.add_theme_color_override("font_color", Net.player_color(id).lightened(0.35))
+	_name.add_theme_color_override("font_color", Net.player_text_color(id))
 	_rank.text = ""
 	_rank.visible = false
 	for label: Label in _cells.get_children():

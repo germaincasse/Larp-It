@@ -1,105 +1,72 @@
 extends Control
-## Menu principal : le titre a gauche, une carte avec les facons de jouer a droite.
-## Trouver une partie publique, heberger par Steam, rejoindre un ami, ou lancer une partie
-## locale pour tester.
+## Menu principal, maquette B-Menu : barre du haut (bienvenue, etat Steam, horloge), logo et
+## accroche, carte profil (niveau, XP, chapeaux) et carte Twitch a gauche, fenetre "Play" a
+## droite (trouver une partie, heberger, rejoindre un ami, solo, reseau local replie), dock en
+## bas (parametres, regles, chapeaux, credits, quitter). Tout est construit en code (kit Office) ;
+## la scene garde le decor 3D et les fenetres (amis, salons, regles, credits, chapeaux, parametres).
 
-## Nombre de bots lances par le bouton "Essayer en solo".
+## Nombre de bots lances par le bouton "Solo with bots".
 @export_range(1, 7) var solo_bot_count: int = 3
 
-@onready var _matchmaking: Button = %MatchmakingButton
-@onready var _host_steam: Button = %HostSteamButton
-@onready var _join_friend: Button = %JoinFriendButton
-@onready var _host_local: Button = %HostLocalButton
-@onready var _join_local: Button = %JoinLocalButton
-@onready var _solo: Button = %SoloButton
-@onready var _address_edit: LineEdit = %AddressEdit
-@onready var _quit: Button = %QuitButton
-@onready var _settings: Button = %SettingsButton
+const _ICONS := "res://assets/icons/lucide/%s.svg"
+
 @onready var _settings_window: SettingsWindow = %SettingsWindow
-@onready var _status: Label = %StatusLabel
-@onready var _twitch_card: Control = %TwitchCard
 @onready var _match_window: LobbyBrowser = %MatchWindow
 @onready var _friends_window: OsWindow = %FriendsWindow
 @onready var _friends_list: FriendList = %FriendsList
-@onready var _friends_join: Button = %FriendsJoinButton
-@onready var _friends_refresh: Button = %FriendsRefreshButton
-@onready var _island_initial: Label = %IslandInitial
-@onready var _island_picture: TextureRect = %IslandPicture
-@onready var _island_dot: ColorRect = %IslandDot
-@onready var _island_name: Label = %IslandName
-@onready var _island_status: Label = %IslandStatus
-@onready var _island_level: Label = %IslandLevel
-@onready var _island_xp: ProgressBar = %IslandXp
 @onready var _hats_window: HatsWindow = %HatsWindow
-@onready var _help: Button = %HelpButton
 @onready var _tutorial_window: OsWindow = %TutorialWindow
 @onready var _tutorial_text: RichTextLabel = %TutorialText
 @onready var _tutorial_prev: Button = %TutorialPrev
 @onready var _tutorial_next: Button = %TutorialNext
 @onready var _tutorial_dots: HBoxContainer = %TutorialDots
-@onready var _credits: Button = %CreditsButton
 @onready var _credits_window: OsWindow = %CreditsWindow
 @onready var _credits_text: RichTextLabel = %CreditsText
 
-const _GREY := Color(0.55, 0.55, 0.62)
-## Etat Steam (SteamService.get_persona_state) -> texte et couleur de la pastille.
-const _PERSONA_STATES := {
-	1: ["Online", Color(0.3, 0.85, 0.45)],
-	2: ["Busy", Color(0.95, 0.3, 0.35)],
-	3: ["Away", Color(1, 0.72, 0.2)],
-	4: ["Away", Color(1, 0.72, 0.2)],
-	5: ["Online", Color(0.3, 0.85, 0.45)],
-	6: ["Online", Color(0.3, 0.85, 0.45)],
-	7: ["Invisible", _GREY],
-}
+var _bar: OfficeBar
+var _steam_dot: Panel
+var _steam_label: Label
+var _avatar: Panel
+var _avatar_initial: Label
+var _avatar_picture: TextureRect
+var _name: Label
+var _level: Label
+var _xp: ProgressBar
+var _twitch_card: Control
+var _matchmaking: Button
+var _host_steam: Button
+var _join_friend: Button
+var _solo: Button
+var _lan_box: Control
+var _lan_row: Control
+var _address_edit: LineEdit
+var _status: Label
+## La carte Twitch fermee (croix) reste cachee jusqu'au prochain lancement.
+var _twitch_dismissed := false
 
 
 func _ready() -> void:
+	_build()
+	# La fenetre des parametres passe au-dessus de tout ce qui vient d'etre construit.
+	move_child(_settings_window, -1)
 	SteamService.avatar_loaded.connect(_on_avatar_loaded)
 	SteamService.request_avatar(SteamService.steam_id)
-	_refresh_island()
-	_matchmaking.pressed.connect(_on_matchmaking)
-	# Carte "Twitch" : cachee une fois le mode Twitch allume (il se coupe dans les parametres).
-	_twitch_card.visible = not Profile.twitch_mode
-	%TwitchButton.pressed.connect(func() -> void:
-		Sfx.play("ui_click")
-		_settings_window.enable_twitch_mode()
-		_twitch_card.hide())
-	_settings_window.closed.connect(func() -> void: _twitch_card.visible = not Profile.twitch_mode)
-	_host_steam.pressed.connect(_on_host_steam)
-	_join_friend.pressed.connect(_open_friends)
-	_host_local.pressed.connect(_on_host_local)
-	_join_local.pressed.connect(_on_join_local)
-	_solo.pressed.connect(_on_solo)
-	_address_edit.text_submitted.connect(func(_text: String) -> void: _on_join_local())
-	# Partie locale et bots : visibles en debug ; en release, Ctrl+P (raccourci cache) les montre.
-	_show_local_play(OS.is_debug_build())
-	_quit.pressed.connect(get_tree().quit)
-	_settings.pressed.connect(func() -> void:
-		Sfx.play("ui_click")
-		_settings_window.open())
+	_refresh_profile()
+	Profile.changed.connect(_refresh_profile)
 	_settings_window.language_changed.connect(_on_language_changed)
-	_friends_join.pressed.connect(_on_friends_join)
-	_friends_refresh.pressed.connect(_fill_friends)
-	_help.pressed.connect(_open_tutorial)
-	_tutorial_prev.pressed.connect(_turn_tutorial_page.bind(-1))
-	_tutorial_next.pressed.connect(_turn_tutorial_page.bind(1))
-	# Parametres et "How to play" s'ouvrent au meme endroit : un seul a la fois. Superposes,
-	# un clic dans celui du dessus remontait aussi celui du dessous (OsWindow._input releve
-	# toute fenetre sous le clic) et les parametres disparaissaient derriere le tutoriel.
+	_settings_window.opened.connect(func() -> void: _bar.app_label.text = tr("Settings"))
+	_settings_window.closed.connect(func() -> void:
+		_refresh_profile()
+		_twitch_card.visible = not Profile.twitch_mode and not _twitch_dismissed)
+	# Parametres et "How to play" s'ouvrent au meme endroit : un seul a la fois.
 	_settings_window.opened.connect(_tutorial_window.close)
 	_tutorial_window.opened.connect(_settings_window.close)
-	_credits.pressed.connect(_open_credits)
-	%IslandButton.pressed.connect(func() -> void:
-		Sfx.play("ui_click")
-		_hats_window.open())
-	Profile.changed.connect(_refresh_island)
-	var dev_button: Button = %DevScenesButton
-	dev_button.visible = OS.is_debug_build()
-	dev_button.pressed.connect(DevScenes.toggle)
-	_matchmaking.disabled = not SteamService.has_lists()
-	_host_steam.disabled = not SteamService.available
-	_join_friend.disabled = not SteamService.has_lists()
+	%FriendsJoinButton.pressed.connect(_on_friends_join)
+	%FriendsRefreshButton.pressed.connect(_fill_friends)
+	_tutorial_prev.pressed.connect(_turn_tutorial_page.bind(-1))
+	_tutorial_next.pressed.connect(_turn_tutorial_page.bind(1))
+	# Partie locale et bots : visibles en debug ; en release, Ctrl+P (raccourci cache) les montre.
+	_show_local_play(OS.is_debug_build())
 	_set_status("")
 	# Jeu lance depuis une invitation Steam : on rejoint tout de suite.
 	if SteamService.pending_join_lobby != 0:
@@ -111,11 +78,305 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	if Net.connecting:
-		_status.text = tr("Connecting...")
+		_set_status(tr("Connecting..."))
+
+
+func _build() -> void:
+	var online := SteamService.available
+
+	_bar = OfficeBar.new()
+	add_child(_bar)
+	var steam := Office.panel(Office.box(Office.WHITE, 99, Office.RULE, 2, Vector2(15, 4)))
+	steam.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var steam_row := Office.hbox(9)
+	_steam_dot = Office.dot(Office.GREEN if online else Office.RED, 12)
+	steam_row.add_child(_steam_dot)
+	_steam_label = Office.label("Steam online" if online else "Steam offline", 18, 600)
+	steam_row.add_child(_steam_label)
+	steam.add_child(steam_row)
+	_bar.right.add_child(steam)
+	if OS.is_debug_build():
+		var dev := Office.button("Dev scenes", "Flat")
+		dev.add_theme_font_size_override("font_size", 18)
+		dev.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		dev.pressed.connect(DevScenes.toggle)
+		_bar.right.add_child(dev)
+
+	var logo := TextureRect.new()
+	logo.texture = preload("res://assets/ui/logo.svg")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+	logo.position = Vector2(72, 126)
+	logo.size = Vector2(780, 200)
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(logo)
+	var tagline := Office.label("Don't get caught larping.", 39, 700, Color.WHITE)
+	tagline.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+	tagline.add_theme_constant_override("shadow_offset_y", 3)
+	tagline.add_theme_constant_override("shadow_outline_size", 12)
+	tagline.position = Vector2(96, 339)
+	add_child(tagline)
+
+	var side := Office.vbox(30)
+	side.position = Vector2(84, 450)
+	side.custom_minimum_size.x = 570
+	side.theme = Office.theme()
+	add_child(side)
+	side.add_child(_build_profile_card())
+	_twitch_card = _build_twitch_card()
+	_twitch_card.visible = not Profile.twitch_mode
+	side.add_child(_twitch_card)
+
+	add_child(_build_play_window(online))
+	add_child(_build_dock())
+
+
+func _build_profile_card() -> Control:
+	var card := Office.panel(Office.floating(Color(Office.PANEL, 0.96)))
+	var pad := Office.margin(24, 21)
+	card.add_child(pad)
+	var row := Office.hbox(21)
+	pad.add_child(row)
+	_avatar = Office.dot(Office.GREEN, 78)
+	_avatar.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	_avatar_initial = Office.label("", 33, 700, Color.WHITE)
+	_avatar_initial.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_avatar_initial.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_avatar_initial.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_avatar_initial.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_avatar.add_child(_avatar_initial)
+	_avatar_picture = TextureRect.new()
+	_avatar_picture.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_avatar_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_avatar_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_avatar_picture.visible = false
+	_avatar.add_child(_avatar_picture)
+	row.add_child(_avatar)
+	var text := Office.vbox(3)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	_name = Office.label("", 27, 700)
+	_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	text.add_child(_name)
+	_level = Office.label("", 18, 400, Office.MUTED)
+	_level.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	text.add_child(_level)
+	_xp = ProgressBar.new()
+	_xp.show_percentage = false
+	_xp.custom_minimum_size.y = 9
+	text.add_child(_xp)
+	row.add_child(text)
+	var hats := Office.button("Hats")
+	hats.custom_minimum_size.y = 54
+	hats.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hats.pressed.connect(_open_hats)
+	row.add_child(hats)
+	return card
+
+
+func _build_twitch_card() -> Control:
+	var style := Office.floating(Color(Office.PANEL, 0.96), 15)
+	var card := Office.panel(style)
+	var pad := Office.margin(18, 15)
+	card.add_child(pad)
+	var row := Office.hbox(18)
+	pad.add_child(row)
+	row.add_child(Office.app_icon(Office.TWITCH, 48, load(_ICONS % "video")))
+	var text := Office.vbox(0)
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.add_child(Office.label("Streaming on Twitch?", 21, 700))
+	var body := Office.label("Your chat becomes the audience in game.", 18, 400, Office.MUTED)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.add_child(body)
+	row.add_child(text)
+	var turn_on := Office.button("Turn on", "Primary")
+	turn_on.add_theme_font_size_override("font_size", 20)
+	for state in ["normal", "hover", "pressed"]:
+		turn_on.add_theme_stylebox_override(state, Office.box(Office.TWITCH.lightened(0.12 if state == "hover" else 0.0), 9, Color.TRANSPARENT, 0, Vector2(18, 8)))
+	for state in ["font_color", "font_hover_color", "font_pressed_color"]:
+		turn_on.add_theme_color_override(state, Color.WHITE)
+	turn_on.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	turn_on.pressed.connect(func() -> void:
+		Sfx.play("ui_click")
+		_settings_window.enable_twitch_mode()
+		_twitch_card.hide())
+	row.add_child(turn_on)
+	var dismiss := Office.button("×", "Flat")
+	dismiss.add_theme_font_size_override("font_size", 27)
+	dismiss.add_theme_color_override("font_color", Office.GREY)
+	dismiss.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	dismiss.tooltip_text = "Dismiss"
+	dismiss.pressed.connect(func() -> void:
+		Sfx.play("ui_click")
+		_twitch_dismissed = true
+		_twitch_card.hide())
+	row.add_child(dismiss)
+	return card
+
+
+func _build_play_window(online: bool) -> Control:
+	var window := OfficeWindow.new("Play", Office.GREEN, false, load(_ICONS % "gamepad-2"))
+	window.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	window.offset_left = -84 - 660
+	window.offset_right = -84
+	window.offset_top = 144
+	window.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	var pad := Office.margin(24, 24)
+	window.body.add_child(pad)
+	var column := Office.vbox(15)
+	pad.add_child(column)
+
+	_matchmaking = Office.button("", "Primary")
+	_matchmaking.custom_minimum_size.y = 108
+	_matchmaking.disabled = not SteamService.has_lists()
+	var inside := Office.hbox(21)
+	inside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inside.set_anchors_preset(Control.PRESET_FULL_RECT)
+	inside.offset_left = 27
+	var color := Office.GREEN_INK if not _matchmaking.disabled else Office.SUBTLE
+	var globe := TextureRect.new()
+	globe.texture = load(_ICONS % "globe")
+	globe.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	globe.custom_minimum_size = Vector2(42, 42)
+	globe.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	globe.modulate = color
+	inside.add_child(globe)
+	var words := Office.vbox(0)
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.add_child(Office.label("Find a match", 30, 700, color))
+	var sub := Office.label("Join a public game, or open one", 20, 500, color)
+	sub.modulate.a = 0.8
+	words.add_child(sub)
+	inside.add_child(words)
+	_matchmaking.add_child(inside)
+	_matchmaking.pressed.connect(func() -> void:
+		Sfx.play("ui_click")
+		_match_window.open())
+	column.add_child(_matchmaking)
+
+	var pair := GridContainer.new()
+	pair.columns = 2
+	pair.add_theme_constant_override("h_separation", 15)
+	_host_steam = _big_button("Host", 78, 24)
+	_host_steam.disabled = not online
+	_host_steam.pressed.connect(_on_host_steam)
+	pair.add_child(_host_steam)
+	_join_friend = _big_button("Join a friend", 78, 24)
+	_join_friend.disabled = not SteamService.has_lists()
+	_join_friend.pressed.connect(_open_friends)
+	pair.add_child(_join_friend)
+	column.add_child(pair)
+
+	if not online:
+		var note := Office.label("Steam isn't running, so online play is off. Start Steam, or play solo below.", 20, 400, Color("6B4500"))
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		note.add_theme_stylebox_override("normal", Office.box(Office.AMBER_SOFT, 12, Office.AMBER_LINE, 2, Vector2(18, 12)))
+		column.add_child(note)
+
+	_solo = Office.button("Solo with bots", "Ghost")
+	_solo.custom_minimum_size.y = 72
+	_solo.add_theme_font_size_override("font_size", 22)
+	_solo.pressed.connect(_on_solo)
+	column.add_child(_solo)
+
+	_status = Office.label("", 20, 600, Office.MUTED)
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(_status)
+
+	# Reseau local, replie sous un filet (details/summary de la maquette).
+	var lan_style := Office.box(Office.WHITE, 0, Office.RULE, 0, Vector2(24, 6))
+	lan_style.border_width_top = 2
+	lan_style.corner_radius_bottom_left = 16
+	lan_style.corner_radius_bottom_right = 16
+	var lan := Office.panel(lan_style)
+	_lan_box = lan
+	window.body.add_child(lan)
+	var lan_column := Office.vbox(6)
+	lan.add_child(lan_column)
+	var toggle := Office.button("▸  " + tr("Local network (LAN)"), "Flat")
+	toggle.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	toggle.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	toggle.toggle_mode = true
+	toggle.add_theme_font_size_override("font_size", 20)
+	toggle.add_theme_color_override("font_color", Office.MUTED)
+	toggle.add_theme_color_override("font_pressed_color", Office.MUTED)
+	toggle.add_theme_stylebox_override("pressed", toggle.get_theme_stylebox("normal"))
+	lan_column.add_child(toggle)
+	var lan_pad := Office.margin(0, 0, 0, 15)
+	_lan_row = lan_pad
+	_lan_row.visible = false
+	var lan_line := Office.hbox(12)
+	lan_pad.add_child(lan_line)
+	var host_lan := _big_button("Host on LAN", 60, 21)
+	host_lan.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	host_lan.pressed.connect(_on_host_local)
+	lan_line.add_child(host_lan)
+	_address_edit = LineEdit.new()
+	_address_edit.placeholder_text = "127.0.0.1"
+	_address_edit.custom_minimum_size.y = 60
+	_address_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_address_edit.text_submitted.connect(func(_text: String) -> void: _on_join_local())
+	lan_line.add_child(_address_edit)
+	var join_lan := _big_button("Join", 60, 21)
+	join_lan.pressed.connect(_on_join_local)
+	lan_line.add_child(join_lan)
+	lan_column.add_child(lan_pad)
+	toggle.toggled.connect(func(open: bool) -> void:
+		Sfx.play("ui_click")
+		toggle.text = ("▾  " if open else "▸  ") + tr("Local network (LAN)")
+		_lan_row.visible = open)
+	return window
+
+
+func _big_button(text: String, height: int, size: int) -> Button:
+	var button := Office.button(text)
+	button.custom_minimum_size.y = height
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.add_theme_font_size_override("font_size", size)
+	button.add_theme_font_override("font", Office.font(700))
+	return button
+
+
+func _build_dock() -> Control:
+	var style := Office.floating(Office.BAR, 21)
+	style.content_margin_left = 9
+	style.content_margin_right = 9
+	style.content_margin_top = 9
+	style.content_margin_bottom = 9
+	var dock := Office.panel(style)
+	dock.theme = Office.theme()
+	dock.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	dock.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	dock.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	dock.offset_bottom = -21
+	var row := Office.hbox(6)
+	dock.add_child(row)
+	for entry in [["Settings", Office.SLATE, "settings", _open_settings], ["How to play", Office.BLUE, "circle-help", _open_tutorial],
+			["Hats", Office.AMBER, "crown", _open_hats], ["Credits", Office.PINK, "heart", _open_credits],
+			["Quit", Office.RED, "power", get_tree().quit]]:
+		var item := Office.button("", "Flat")
+		item.custom_minimum_size = Vector2(138, 90)
+		var column := Office.vbox(6)
+		column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		column.set_anchors_preset(Control.PRESET_FULL_RECT)
+		column.alignment = BoxContainer.ALIGNMENT_CENTER
+		var icon := Office.app_icon(entry[1], 39, load(_ICONS % entry[2]))
+		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		column.add_child(icon)
+		var label := Office.label(entry[0], 18, 600, Office.RED_TEXT if entry[0] == "Quit" else Office.INK)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		column.add_child(label)
+		item.add_child(column)
+		item.pressed.connect(entry[3])
+		row.add_child(item)
+	return dock
 
 
 func _set_status(text: String) -> void:
 	_status.text = text
+	_status.visible = not text.is_empty()
 
 
 ## Ctrl+P (cache, aussi en release) : montre ou cache la partie locale et les bots, pour
@@ -129,50 +390,54 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _show_local_play(shown: bool) -> void:
-	for node: Control in [_solo, _host_local, _join_local.get_parent() as Control]:
-		node.visible = shown
+	_solo.visible = shown
+	_lan_box.visible = shown
 
 
-## Ilot du bas : le compte Steam connecte, ou le pseudo local sans Steam.
-func _refresh_island() -> void:
+## Carte profil : le compte Steam connecte, ou le pseudo local sans Steam ; niveau et XP.
+func _refresh_profile() -> void:
 	var shown := SteamService.persona_name if SteamService.available else Profile.player_name
 	if shown.strip_edges().is_empty():
 		shown = tr("Player")
-	_island_name.text = shown
-	_island_initial.text = shown.strip_edges().left(1).to_upper()
-	if SteamService.available:
-		var state: Array = _PERSONA_STATES.get(SteamService.get_persona_state(), ["Offline", _GREY])
-		_island_status.text = "%s · Steam" % tr(state[0])
-		_island_dot.color = state[1]
-	else:
-		_island_status.text = tr("Steam unavailable")
-		_island_dot.color = _GREY
-	# Niveau et progression vers le suivant (barre pleine au niveau maximum).
+	_bar.app_label.text = tr("Welcome back, %s") % shown
+	_name.text = shown
+	_avatar_initial.text = shown.strip_edges().left(1).to_upper()
+	var color := Profile.color if Profile.color.a > 0.0 else Color("2ED3D3")
+	_avatar.add_theme_stylebox_override("panel", Office.box(color, 78))
 	var level := Profile.level()
 	var base: int = Cosmetics.LEVEL_XP[level - 1]
 	var next := Cosmetics.next_level_xp(level)
-	_island_level.text = tr("Level %d") % level
-	_island_xp.max_value = maxi(next - base, 1) if next >= 0 else 1
-	_island_xp.value = Profile.xp - base if next >= 0 else 1
+	if next >= 0:
+		_level.text = "%s · %d / %d XP" % [tr("Level %d") % level, Profile.xp - base, next - base]
+		_xp.max_value = maxi(next - base, 1)
+		_xp.value = Profile.xp - base
+	else:
+		_level.text = tr("Level %d") % level
+		_xp.max_value = 1
+		_xp.value = 1
 
 
 func _on_avatar_loaded(user_id: int, texture: Texture2D) -> void:
 	if user_id == SteamService.steam_id:
-		_island_picture.texture = texture
-		_island_picture.show()
+		_avatar_picture.texture = texture
+		_avatar_picture.show()
 
 
 ## La langue vient de changer (fenetre des parametres) : les textes ecrits par code sont refaits.
 func _on_language_changed() -> void:
 	_set_status("")
-	_refresh_island()
+	_refresh_profile()
+	_bar.app_label.text = tr("Settings")
 
 
-## "Trouver une partie" : la liste des salons publics (LobbyBrowser), avec la partie rapide.
-## Rejoindre ou chercher passe par Net : _process affiche "Connecting..." pendant ce temps.
-func _on_matchmaking() -> void:
+func _open_settings() -> void:
 	Sfx.play("ui_click")
-	_match_window.open()
+	_settings_window.open()
+
+
+func _open_hats() -> void:
+	Sfx.play("ui_click")
+	_hats_window.open()
 
 
 func _on_host_steam() -> void:
@@ -183,8 +448,7 @@ func _on_host_steam() -> void:
 
 func _on_host_local() -> void:
 	Sfx.play("ui_click")
-	var err := Net.host_enet()
-	if err != OK:
+	if Net.host_enet() != OK:
 		_set_status(tr("Port %d already in use") % Net.DEFAULT_PORT)
 
 
@@ -233,7 +497,7 @@ const TUTORIAL := """[center][img width=520]res://assets/ui/logo.svg[/img][/cent
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
 Larp It is an [b]improv social deduction game[/b]. Everyone gets a subject, researches it, then improvises a short talk about it on stage. But one player is the [b]larper[/b]: they get no subject, and spend the research time sabotaging everyone else. Nobody knows who the larper is, so watch, listen and talk it out (voice chat is always on) to unmask them at the vote.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Write (%d s)[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/pencil.svg[/img]  [b]1. Write (%d s)[/b]
 [center][img width=860]res://assets/images/tutorial/write.jpg[/img][/center]
 Each round starts with everyone writing a subject. It goes to another player at random, so make it fun to talk about. In Expert Mode (game settings), subjects come from the theme list instead.
 
@@ -245,19 +509,19 @@ Use the browser on your PC to learn about your subject. Wikipedia is blocked, so
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
 The larper watches everyone's screens and fires hacks at them: pop-ups, captchas, gravity... Hang in there. The larper never sees their subject before going on stage. On stage, they have to wing it.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/dices.svg[/img]  [b]4. The wheel[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/dices.svg[/img]  [b]4. The wheel[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
 Before the talks, a wheel picks the round's twist out of 50: alien voices, a deaf speaker, hidden notes, earthquakes, a food fight... Some are improv challenges that land mid-talk: a sponsor to plug, a forbidden word, a plot twist, a question from the audience, an accent, explaining it to 5-year-olds. After the talk, the audience votes on whether the speaker pulled it off: %d points, won or lost. On Larper's Choice, the larper secretly picks the twist.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Talks (%d s each)[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Talks (%d s each)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
 One by one, everyone takes the stage to present their subject. The speaker can draw on the big screen with markers (keys 1 to 8) and check their notes on their phone (F). The audience stands at their podiums and heckles: hold Q to pick a tomato, a rose, a paper ball or a banana, then right click to throw it. Had enough? Left click at your podium to buzz. When the whole audience has buzzed, the talk is over. The speaker earns %d per second for each listener who hasn't buzzed yet.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Vote[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Vote[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
 Rank the best talks (not your own) and point out who you think the larper was. The player you accuse also counts as your last place. Streaming? Turn on Twitch mode in the settings: your chat fills the empty seats and gets its own larper vote.
 
-[img width=44 height=44 color=#e8e6f5]res://assets/icons/lucide/trophy.svg[/img]  [b]Points[/b]
+[img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/trophy.svg[/img]  [b]Points[/b]
 [center][img width=860]res://assets/images/tutorial/scores.jpg[/img][/center]
 • Your talk ranked 1st / 2nd / 3rd by a voter: %d / %d / %d
 • Catching the larper: %d
@@ -314,14 +578,14 @@ func _show_tutorial_page(page: int) -> void:
 	_tutorial_prev.disabled = _tutorial_page == 0
 	var last := _tutorial_page == _tutorial_pages.size() - 1
 	_tutorial_next.text = tr("Got it!") if last else tr("Next")
-	# Barre d'etapes : passees et courante en clair, a venir en transparence.
+	# Barre d'etapes : courante en encre, passees et a venir en transparence.
 	for child in _tutorial_dots.get_children():
 		child.free()  # tout de suite : queue_free laisserait l'ancienne barre une image de plus
 	for i in _tutorial_pages.size():
 		var dot := ColorRect.new()
 		dot.custom_minimum_size = Vector2(44 if i == _tutorial_page else 28, 6)
 		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		dot.color = Color(1, 1, 1, 1.0 if i == _tutorial_page else 0.55 if i < _tutorial_page else 0.2)
+		dot.color = Color(Office.INK, 1.0 if i == _tutorial_page else 0.55 if i < _tutorial_page else 0.2)
 		_tutorial_dots.add_child(dot)
 
 
@@ -344,22 +608,32 @@ Kevin MacLeod (incompetech.com)
 Licensed under Creative Commons: By Attribution 4.0 License
 https://creativecommons.org/licenses/by/4.0/
 
+[hr]
+
 [b]Sound effects[/b] (CC0 / public domain)
 Kenney (kenney.nl) · Juhani Junkala (SubspaceAudio) · Drozerix
 Freesound: Bratok999, Eneasz, FunWithSound, I.fekry, Lumineve, RadioCounseling, Sadiquecat, WasabiWielder, deleted_user_6479820, dr_skitz, jimhancock, nebulasnails, nervousneal, plasterbrain, snakebarney, starnezio, xkeril
 Wikimedia Commons: Anonimski, United States Air Force Band, ezwa and natalie (pdsounds.org)
+
+[hr]
 
 [b]Emojis[/b]
 All emojis designed by OpenMoji (openmoji.org), the open-source emoji and icon project.
 Emily Jäger, Mariella Steeb, Antonia Wagner
 License: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
 
+[hr]
+
 [b]Images[/b] (Wikimedia Commons, CC0 / public domain)
 Daiima, Benoît Prieur, Romainbehar, Tangopaso, Pearson Scott Foresman, Snowmanradio, The Metropolitan Museum of Art, Marko Blažević, Mikhail Vasilyev, Stefan Ivanov, Cristian Grecu, Brian Holdsworth, Francisco de Goya
+
+[hr]
 
 [b]Icons[/b]
 Lucide (lucide.dev), ISC License, Copyright (c) 2026 Lucide Icons and Contributors
 Tango Desktop Project (tango.freedesktop.org), public domain
+
+[hr]
 
 [b]Fonts[/b] (SIL Open Font License 1.1)
 Archivo Black, Copyright 2017 The Archivo Black Project Authors
@@ -368,14 +642,20 @@ Noto Sans JP / KR / SC, Copyright 2014-2021 Adobe, with Reserved Font Name 'Sour
 Patrick Hand, Copyright (c) 2010-2012 Patrick Wagesreiter
 VT323, Copyright 2011 The VT323 Project Authors
 
+[hr]
+
 [b]Web[/b]
 The in-game browser shows live pages from the web; their content belongs to their authors.
 Search by DuckDuckGo and Brave Search. Encyclopedias: Wikipedia and Vikidia (CC BY-SA). Images via Bing and Wikipedia.
+
+[hr]
 
 [b]Profanity filter[/b]
 Steam text filtering when available. Word lists: "List of Dirty, Naughty, Obscene, and Otherwise Bad Words" (github.com/LDNOOBW), (c) 2012-2020 Shutterstock, Inc.
 Licensed under Creative Commons: By Attribution 4.0 License, some entries left out
 https://creativecommons.org/licenses/by/4.0/
+
+[hr]
 
 [b]Software[/b]
 GodotSteam, MIT License, Copyright (c) 2015-Current GP Garcia, Chris Ridenour, and Contributors
@@ -384,11 +664,17 @@ Portions of this software are copyright (c) The FreeType Project (www.freetype.o
 ENet, Copyright (c) 2002-2020 Lee Salzman
 Mbed TLS, Copyright The Mbed TLS Contributors, Apache License 2.0
 
+[hr]
+
 [b]Made with Godot Engine[/b] (godotengine.org)
+The license below is the Godot Engine's own license (MIT). It covers the engine only, not Larp It.
+
 """
 
 
 func _open_credits() -> void:
 	Sfx.play("ui_click")
-	_credits_text.text = CREDITS + Engine.get_license_text()
+	# Licence du moteur : obligatoire dans chaque copie du jeu (MIT), en gris sous sa section.
+	var godot_license := Engine.get_license_text().replace("[", "[lb]")
+	_credits_text.text = CREDITS + "[color=#6B7280]" + godot_license + "[/color]"
 	_credits_window.open()

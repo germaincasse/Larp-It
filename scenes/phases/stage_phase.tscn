@@ -10,11 +10,9 @@
 [ext_resource type="PackedScene" path="res://scenes/talk/stream_overlay.tscn" id="8_overlay"]
 [ext_resource type="PackedScene" path="res://scenes/talk/phone.tscn" id="9_phone"]
 [ext_resource type="Material" path="res://assets/ui/circle_material.tres" id="10_circle"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/timer.svg" id="11_timer"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/pencil.svg" id="13_pencil"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/eraser.svg" id="14_eraser"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/check.svg" id="15_check"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/log-out.svg" id="17_leave"]
 [ext_resource type="Script" path="res://scenes/talk/walker.gd" id="18_walker"]
 [ext_resource type="PackedScene" path="res://scenes/talk/projectile.tscn" id="19_projectile"]
 [ext_resource type="Texture2D" path="res://assets/icons/throw/splat.svg" id="20_splat"]
@@ -56,49 +54,21 @@ corner_radius_top_right = 7
 corner_radius_bottom_right = 7
 corner_radius_bottom_left = 7
 
-[sub_resource type="StyleBoxFlat" id="markers_chip"]
-content_margin_left = 14.0
-content_margin_top = 7.0
-content_margin_right = 16.0
-content_margin_bottom = 7.0
-bg_color = Color(0.04, 0.04, 0.07, 0.78)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-corner_detail = 8
-
-[sub_resource type="StyleBoxFlat" id="light_key"]
-content_margin_left = 11.0
-content_margin_top = 3.0
-content_margin_right = 11.0
-content_margin_bottom = 3.0
-bg_color = Color(1, 1, 1, 0.14)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 3
-border_color = Color(1, 1, 1, 0.3)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
 [sub_resource type="StyleBoxFlat" id="draw_cursor"]
 content_margin_left = 8.0
 content_margin_top = 8.0
 content_margin_right = 8.0
 content_margin_bottom = 8.0
-bg_color = Color(0.06, 0.06, 0.1, 0.74)
+bg_color = Color(0.961, 0.965, 0.973, 0.94)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(1, 1, 1, 0.12)
-corner_radius_top_left = 22
-corner_radius_top_right = 22
-corner_radius_bottom_right = 22
-corner_radius_bottom_left = 22
+border_color = Color(0.749, 0.769, 0.8, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 anti_aliasing_size = 1.2
 
 [node name="StagePhase" type="Node3D"]
@@ -201,70 +171,19 @@ mouse_filter = 2
 texture = SubResource("tex_shade_bottom")
 expand_mode = 1
 
-[node name="Topic" type="VBoxContainer" parent="UI/TalkHud/SpeakerHud"]
-layout_mode = 0
-offset_left = 36.0
-offset_top = 30.0
-offset_right = 380.0
-offset_bottom = 96.0
-mouse_filter = 2
-theme_override_constants/separation = 2
-alignment = 1
-
-[node name="HudSubject" type="Label" parent="UI/TalkHud/SpeakerHud/Topic"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"HudSmall"
-theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
-text = "Topic"
-text_overrun_behavior = 3
-
-[node name="HudSpeaker" type="Label" parent="UI/TalkHud/SpeakerHud/Topic"]
-layout_mode = 2
-theme_type_variation = &"HudLabel"
-text = "Your turn"
-
 [node name="Top" type="HBoxContainer" parent="UI/TalkHud/SpeakerHud"]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -96.0
-offset_top = 30.0
+offset_top = 196.0
 offset_right = 96.0
-offset_bottom = 96.0
+offset_bottom = 262.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 alignment = 1
-
-[node name="Timer" type="PanelContainer" parent="UI/TalkHud/SpeakerHud/Top"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"HudPill"
-
-[node name="HBox" type="HBoxContainer" parent="UI/TalkHud/SpeakerHud/Top/Timer"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 10
-alignment = 1
-
-[node name="Icon" type="TextureRect" parent="UI/TalkHud/SpeakerHud/Top/Timer/HBox"]
-custom_minimum_size = Vector2(36, 36)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("11_timer")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="HudTimer" type="Label" parent="UI/TalkHud/SpeakerHud/Top/Timer/HBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(96, 0)
-layout_mode = 2
-theme_type_variation = &"HudTitle"
-theme_override_font_sizes/font_size = 44
-text = "1:30"
 
 [node name="Crosshair" type="Panel" parent="UI/TalkHud/SpeakerHud"]
 layout_mode = 1
@@ -336,6 +255,7 @@ mouse_filter = 2
 theme_override_constants/separation = 8
 
 [node name="Mouse" type="TextureRect" parent="UI/TalkHud/SpeakerHud/Tools/Draw/HBox"]
+self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -361,7 +281,7 @@ text = "Draw"
 [node name="MarkersChip" type="PanelContainer" parent="UI/TalkHud/SpeakerHud/Tools"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("markers_chip")
+theme_type_variation = &"HudPill"
 
 [node name="HBox" type="HBoxContainer" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip"]
 layout_mode = 2
@@ -372,12 +292,11 @@ theme_override_constants/separation = 12
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-theme_override_styles/panel = SubResource("light_key")
+theme_type_variation = &"HudKey"
 
 [node name="Label" type="Label" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Key"]
 layout_mode = 2
-theme_type_variation = &"Heading2"
-theme_override_font_sizes/font_size = 20
+theme_type_variation = &"HudKeyLabel"
 text = "1-8"
 
 [node name="Markers" type="HBoxContainer" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox"]
@@ -471,6 +390,7 @@ theme_type_variation = &"HudKeyLabel"
 text = "C"
 
 [node name="Icon" type="TextureRect" parent="UI/TalkHud/SpeakerHud/Tools/Clear/HBox"]
+self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -506,6 +426,7 @@ theme_type_variation = &"HudKeyLabel"
 text = "Enter"
 
 [node name="Icon" type="TextureRect" parent="UI/TalkHud/SpeakerHud/Top/End/HBox"]
+self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -562,6 +483,7 @@ theme_type_variation = &"HudKeyLabel"
 text = "E"
 
 [node name="Mouse" type="TextureRect" parent="UI/TalkHud/Prompts/BuzzPill/HBox"]
+self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -571,6 +493,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Icon" type="TextureRect" parent="UI/TalkHud/Prompts/BuzzPill/HBox"]
+self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -609,6 +532,7 @@ theme_type_variation = &"HudKeyLabel"
 text = "E"
 
 [node name="Mouse" type="TextureRect" parent="UI/TalkHud/Prompts/GrabPill/HBox"]
+self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -618,6 +542,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Icon" type="TextureRect" parent="UI/TalkHud/Prompts/GrabPill/HBox"]
+self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -656,6 +581,7 @@ theme_type_variation = &"HudKeyLabel"
 text = "E"
 
 [node name="Mouse" type="TextureRect" parent="UI/TalkHud/Prompts/DropPill/HBox"]
+self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -665,6 +591,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Icon" type="TextureRect" parent="UI/TalkHud/Prompts/DropPill/HBox"]
+self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -703,6 +630,7 @@ theme_type_variation = &"HudKeyLabel"
 text = "M4"
 
 [node name="Mouse" type="TextureRect" parent="UI/TalkHud/Prompts/LogoThrowPill/HBox"]
+self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -712,6 +640,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Icon" type="TextureRect" parent="UI/TalkHud/Prompts/LogoThrowPill/HBox"]
+self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -758,6 +687,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Icon" type="TextureRect" parent="UI/TalkHud/Prompts/QuestionPill/HBox"]
+self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -775,56 +705,6 @@ text = "Ask the speaker"
 unique_name_in_owner = true
 layout_mode = 1
 
-[node name="TalkIntroCard" type="CenterContainer" parent="UI"]
-unique_name_in_owner = true
-visible = false
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-theme = ExtResource("3_theme")
-
-[node name="Panel" type="PanelContainer" parent="UI/TalkIntroCard"]
-custom_minimum_size = Vector2(1140, 0)
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"HudCard"
-
-[node name="VBox" type="VBoxContainer" parent="UI/TalkIntroCard/Panel"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 3
-
-[node name="IntroCountLabel" type="Label" parent="UI/TalkIntroCard/Panel/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"HudSmall"
-theme_override_font_sizes/font_size = 24
-text = "TALK 1 / 4"
-horizontal_alignment = 1
-
-[node name="IntroNameLabel" type="Label" parent="UI/TalkIntroCard/Panel/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"GameTitle"
-theme_override_constants/outline_size = 0
-theme_override_font_sizes/font_size = 96
-text = "Player"
-horizontal_alignment = 1
-
-[node name="IntroSubjectLabel" type="Label" parent="UI/TalkIntroCard/Panel/VBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(300, 0)
-layout_mode = 2
-theme_type_variation = &"BigWhite"
-theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
-theme_override_font_sizes/font_size = 64
-text = "Topic"
-horizontal_alignment = 1
-autowrap_mode = 3
-
 [node name="VoteUI" parent="UI" instance=ExtResource("5_vote")]
 unique_name_in_owner = true
 visible = false
@@ -837,44 +717,3 @@ visible = false
 unique_name_in_owner = true
 visible = false
 
-[node name="LeaveButton" type="Button" parent="UI"]
-unique_name_in_owner = true
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -226.0
-offset_top = 30.0
-offset_right = -36.0
-offset_bottom = 84.0
-grow_horizontal = 0
-focus_mode = 0
-theme = ExtResource("3_theme")
-theme_type_variation = &"HudButton"
-text = "Leave"
-icon = ExtResource("17_leave")
-expand_icon = true
-
-[node name="WaitCard" type="PanelContainer" parent="UI"]
-unique_name_in_owner = true
-visible = false
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -300.0
-offset_top = -128.0
-offset_right = 300.0
-offset_bottom = -48.0
-grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-theme = ExtResource("3_theme")
-theme_type_variation = &"HudCard"
-
-[node name="WaitLabel" type="Label" parent="UI/WaitCard"]
-layout_mode = 2
-theme_type_variation = &"HudTitle"
-text = "Back next round"
-horizontal_alignment = 1
-vertical_alignment = 1

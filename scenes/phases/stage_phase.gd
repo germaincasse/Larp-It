@@ -216,7 +216,23 @@ var _stand_center := Vector3(0.0, 1.0, 2.4)
 var _fx: ItemEffects
 ## Roue des evenements (TalkEvents) sur la carte d'annonce, et ce qu'elle a tire pour la manche.
 var _wheel: EventWheel
-var _event_label: Label
+var _event_name: Label
+var _event_text: Label
+
+## Habillage Office (maquettes B-Stage, BC-TalkIntro) : barre du haut, bandeau d'infos,
+## carte "Larp Live — up next", carte d'attente.
+var _bar: OfficeBar
+var _leave_button: Button
+var _band: OfficeBand
+var _band_clock: Label  ## case sombre du bandeau : temps restant de la phase (null : aucune)
+var _band_voted: Label  ## VOTE / JUDGE : votes recus
+var _intro_card: Control
+var _intro_queue: GridContainer
+var _intro_avatar: Panel
+var _intro_name: Label
+var _intro_subject: Label
+## Revenu en pleine manche (Game.is_spectating) : "Back next round" jusqu'a la suivante.
+var _wait_card: Control
 
 ## id du joueur -> vrai s'il a son telephone sorti.
 var _phones_up: Dictionary = {}
@@ -234,18 +250,11 @@ var _roaming: Dictionary = {}
 @onready var _walker: Walker = %Walker
 @onready var _projectile_root: Node3D = %Projectiles
 @onready var _hud: TalkHud = %TalkHud
-@onready var _intro_card: Control = %TalkIntroCard
-@onready var _intro_count: Label = %IntroCountLabel
-@onready var _intro_name: Label = %IntroNameLabel
-@onready var _intro_subject: Label = %IntroSubjectLabel
 @onready var _vote_ui: Control = %VoteUI
 @onready var _results_ui: Control = %ResultsUI
 @onready var _final_ui: Control = %FinalUI
-@onready var _leave_button: Button = %LeaveButton
 @onready var _phone: Phone = %Phone
 @onready var _overlay_crosshair: Control = %StreamOverlay.get_node("Crosshair")
-## Revenu en pleine manche (Game.is_spectating) : "Back next round" jusqu'a la suivante.
-@onready var _wait_card: Control = %WaitCard
 
 @onready var _screen_mesh: MeshInstance3D = _stage.get_node_or_null("BigScreen/ScreenMesh")
 @onready var _speaker_avatar: Avatar = _stage.get_node_or_null("SpeakerAvatar")
@@ -263,9 +272,8 @@ func _ready() -> void:
 		Sfx.play("buzzer", -4.0)
 		_refresh_stands())
 	Net.players_changed.connect(_refresh_stands)
-	_leave_button.pressed.connect(func() -> void: ConfirmDialog.ask(self, tr("Leave the game?"), tr("Leave"), Net.leave))
+	_build_office()
 	_build_item_fx()
-	_build_wheel()
 	_build_stands()
 	_build_logo()
 	_setup_crowd()
@@ -276,14 +284,14 @@ func _ready() -> void:
 	_sleep_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_sleep_shade.hide()
 	_hud.get_parent().add_child(_sleep_shade)
-	# Meme habillage que la carte d'annonce : carte de verre noir (HudCard, voir Glass) centree.
+	# Carte Office flottante, centree.
 	_gain_box = CenterContainer.new()
-	_gain_box.theme = _intro_card.theme
+	_gain_box.theme = Office.theme()
 	_gain_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_gain_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_gain_box.hide()
 	_gain_card = PanelContainer.new()
-	_gain_card.theme_type_variation = &"HudCard"
+	_gain_card.add_theme_stylebox_override("panel", Office.floating(Office.PANEL, 18))
 	_gain_card.custom_minimum_size = Vector2(560, 0)
 	_gain_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_gain_card.resized.connect(func() -> void: _gain_card.pivot_offset = _gain_card.size / 2.0)
@@ -291,20 +299,20 @@ func _ready() -> void:
 	var gain_rows := VBoxContainer.new()
 	_gain_card.add_child(gain_rows)
 	_gain_label = Label.new()
-	_gain_label.theme_type_variation = &"BigWhite"
+	_gain_label.add_theme_font_override("font", Office.font(700, true))
 	_gain_label.add_theme_font_size_override("font_size", 96)
 	_gain_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	gain_rows.add_child(_gain_label)
 	_gain_detail = Label.new()
-	_gain_detail.theme_type_variation = &"BigWhite"
+	_gain_detail.add_theme_font_override("font", Office.font(600))
 	_gain_detail.add_theme_font_size_override("font_size", 34)
-	_gain_detail.add_theme_color_override("font_color", Color(1, 0.85, 0.35))
+	_gain_detail.add_theme_color_override("font_color", Office.AMBER_TEXT)
 	_gain_detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	gain_rows.add_child(_gain_detail)
 	_hud.get_parent().add_child(_gain_box)
 	_build_judge_card()
 	_accomplice_hud = AccompliceHudScript.new() as Control
-	_accomplice_hud.theme = _intro_card.theme
+	_accomplice_hud.theme = Office.theme()
 	_hud.get_parent().add_child(_accomplice_hud)
 	for light in _stage.get_node("Lights").find_children("*", "Light3D", true, false):
 		_lights[light] = [light.visible, (light as Light3D).light_color]
@@ -364,6 +372,7 @@ func _apply_phase(phase: Game.Phase) -> void:
 	_vote_ui.visible = phase == Game.Phase.VOTE and not watching
 	_results_ui.visible = phase == Game.Phase.RESULTS
 	_final_ui.visible = phase == Game.Phase.FINAL
+	_refresh_office(phase)
 	_judge_box.visible = false
 	if phase == Game.Phase.JUDGE:
 		_fill_judge()
@@ -371,16 +380,15 @@ func _apply_phase(phase: Game.Phase) -> void:
 	_layout_stands()  # avant _enter_play : chacun commence derriere son pupitre
 	match phase:
 		Game.Phase.TALK_INTRO:
-			_intro_count.text = tr("TALK %d / %d") % [Game.talk_index + 1, Game.talk_count]
+			_fill_intro_queue()
 			_show_intro_name(Game.talk_index > 0 and TalkEvents.current() == TalkEvents.VPN)
 			_intro_subject.text = Game.speaker_subject
 			_show_overview()
 			# Sons doux (retour de Germain) : un petit pizzicato, les applaudissements loin derriere.
 			Sfx.play("talk_start", -8.0)
 			Sfx.play("applause", -18.0)
-			_event_label.text = ""
-			# La roue tourne une fois par manche, avant le premier expose ; ensuite seul l'effet s'affiche.
-			_wheel.visible = Game.talk_index == 0
+			_event_name.text = "…"
+			_event_text.text = ""
 			# Le larpeur sait deja ce que la roue va tirer : il choisit pendant qu'elle tourne.
 			_event_picker.visible = Game.talk_index == 0 and Game.is_larper \
 				and TalkEvents.id_at(Game.round_event) == TalkEvents.LARPER_CHOICE
@@ -1158,6 +1166,10 @@ func _pressed_slot(event: InputEvent) -> int:
 func _process(delta: float) -> void:
 	# Le bouton pour quitter n'apparait que quand la souris est libre.
 	_leave_button.visible = Input.mouse_mode == Input.MOUSE_MODE_VISIBLE
+	if _band_clock != null:
+		var seconds := ceili(Game.time_left)
+		_band_clock.text = "%d:%02d" % [seconds / 60, seconds % 60]
+		OfficeBand.warn(_band_clock, seconds <= 10)
 	if not _playing() or _view != View.PLAY:
 		return
 	# Souris liberee (Echap, retour sur la fenetre) : des qu'on veut bouger, on la reprend,
@@ -1526,41 +1538,263 @@ func _radial_entries() -> Array:
 	return entries
 
 
-## Roue et texte de l'evenement, sous le sujet de la carte d'annonce.
-func _build_wheel() -> void:
-	var box := _intro_card.get_node("Panel/VBox") as VBoxContainer
+# =============================================================================
+# Habillage Office (maquettes B-Stage, BC-TalkIntro)
+# =============================================================================
+
+## Barre du haut, bandeau d'infos, carte d'annonce, carte d'attente.
+func _build_office() -> void:
+	var ui := _hud.get_parent()
+	_bar = OfficeBar.new("Larp Live")
+	_leave_button = _bar.add_leave_button(tr("Leave"), func() -> void:
+		ConfirmDialog.ask(self, tr("Leave the game?"), tr("Leave"), Net.leave))
+	ui.add_child(_bar)
+	_band = OfficeBand.new()
+	ui.add_child(_band)
+	_build_intro_card()
+	ui.add_child(_intro_card)
+	_wait_card = Office.panel(_card_style(Vector2(36, 21)))
+	_wait_card.theme = Office.theme()
+	_wait_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_wait_card.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_wait_card.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_wait_card.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_wait_card.offset_bottom = -48
+	_wait_card.visible = false
+	var wait := Office.label("Back next round", 30, 600)
+	wait.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_wait_card.add_child(wait)
+	ui.add_child(_wait_card)
+	Game.vote_progress_changed.connect(func(done: int, total: int) -> void:
+		if _band_voted != null:
+			_band_voted.text = "%d / %d" % [done, total])
+	Voice.mute_changed.connect(func() -> void:
+		if Game.phase == Game.Phase.TALK:
+			_refresh_office(Game.phase))
+
+
+static func _card_style(pad: Vector2) -> StyleBoxFlat:
+	var style := Office.floating()
+	style.content_margin_left = pad.x
+	style.content_margin_right = pad.x
+	style.content_margin_top = pad.y
+	style.content_margin_bottom = pad.y
+	return style
+
+
+## Carte "Larp Live — up next" : ordre de passage, l'orateur et son sujet, la roue de la manche.
+func _build_intro_card() -> void:
+	var window := OfficeWindow.new("Larp Live — up next", Office.RED, false, preload("res://assets/icons/lucide/presentation.svg"))
+	window.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	window.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	window.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	window.offset_left = -600
+	window.offset_right = 600
+	window.offset_top = 198
+	window.visible = false
+	_intro_card = window
+
+	var queue_style := Office.box(Color.TRANSPARENT, 0, Office.RULE_LIGHT, 0, Vector2(30, 18))
+	queue_style.border_width_bottom = 2
+	var queue_band := Office.panel(queue_style)
+	window.body.add_child(queue_band)
+	_intro_queue = GridContainer.new()
+	_intro_queue.add_theme_constant_override("h_separation", 9)
+	queue_band.add_child(_intro_queue)
+
+	var pad := Office.margin(36, 30, 36, 36)
+	window.body.add_child(pad)
+	var column := Office.vbox(9)
+	pad.add_child(column)
+	column.add_child(Office.caption("Now speaking", Office.MUTED, 16))
+	var line := Office.hbox(21)
+	line.custom_minimum_size.y = 99
+	_intro_avatar = Office.dot(Office.GREEN, 66)
+	_intro_avatar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.add_child(_intro_avatar)
+	_intro_name = Office.label("", 84, 700)
+	_intro_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_intro_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_intro_name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_intro_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	line.add_child(_intro_name)
+	column.add_child(line)
+	var topic := Office.hbox(12)
+	var lead := Office.label("will give a talk on", 22, 400, Office.MUTED)
+	lead.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	topic.add_child(lead)
+	_intro_subject = Office.label("", 30, 700, Color("FACC15"))
+	_intro_subject.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_intro_subject.add_theme_stylebox_override("normal", Office.box(Office.INK, 9, Color.TRANSPARENT, 0, Vector2(18, 4)))
+	_intro_subject.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_intro_subject.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	topic.add_child(_intro_subject)
+	column.add_child(topic)
+
+	# La roue : tiree une fois par manche, avant le premier expose ; ensuite elle montre le tirage.
+	var wheel_box := Office.panel(Office.box(Office.WHITE, 15, Office.RULE, 2, Vector2(27, 21)))
+	wheel_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var spacer := Control.new()
+	spacer.custom_minimum_size.y = 18
+	column.add_child(spacer)
+	column.add_child(wheel_box)
+	var wheel_row := Office.hbox(27)
+	wheel_box.add_child(wheel_row)
 	_wheel = EventWheel.new()
-	box.add_child(_wheel)
-	_event_label = Label.new()
-	_event_label.theme_type_variation = &"BigWhite"
-	_event_label.add_theme_font_size_override("font_size", 40)
-	_event_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_event_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_event_label.custom_minimum_size = Vector2(0, 110)
-	box.add_child(_event_label)
+	_wheel.custom_minimum_size = Vector2(150, 150)
+	_wheel.show_labels = false
+	wheel_row.add_child(_wheel)
+	var says := Office.vbox(3)
+	says.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	says.alignment = BoxContainer.ALIGNMENT_CENTER
+	wheel_row.add_child(says)
+	says.add_child(Office.caption("The wheel says", Office.MUTED, 16))
+	_event_name = Office.label("", 36, 700)
+	_event_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	says.add_child(_event_name)
+	_event_text = Office.label("", 22, 400, Office.MUTED)
+	_event_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_event_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	says.add_child(_event_text)
 	_wheel.stopped.connect(func(index: int) -> void:
 		var event: Dictionary = TalkEvents.DEFS[index]
-		_event_label.text = "%s\n%s" % [tr(event["name"]), tr(event["text"])]
-		_event_label.add_theme_color_override("font_color", event["color"])
+		_event_name.text = tr(event["name"])
+		_event_text.text = tr(event["text"])
 		# VPN ON : le nom de l'orateur disparait des que la roue le revele.
 		if TalkEvents.id_at(index) == TalkEvents.VPN:
 			_show_intro_name(true)
 		Sfx.play("notify"))
 	# Larper's Choice : un bouton par evenement (sauf Larper's Choice, le dernier).
 	_event_picker = HFlowContainer.new()
-	_event_picker.alignment = FlowContainer.ALIGNMENT_CENTER
+	_event_picker.add_theme_constant_override("h_separation", 9)
+	_event_picker.add_theme_constant_override("v_separation", 9)
 	_event_picker.visible = false
 	var group := ButtonGroup.new()
 	for i in TalkEvents.DEFS.size() - 1:
-		var button := Button.new()
-		button.text = TalkEvents.DEFS[i]["name"]  # traduit par le bouton lui-meme
+		var button := Office.button(TalkEvents.DEFS[i]["name"], "Nav")  # traduit par le bouton lui-meme
 		button.toggle_mode = true
 		button.button_group = group
 		button.add_theme_font_size_override("font_size", 20)
-		button.add_theme_color_override("font_color", TalkEvents.DEFS[i]["color"])
 		button.pressed.connect(Game.pick_event.bind(i))
 		_event_picker.add_child(button)
-	box.add_child(_event_picker)
+	says.add_child(_event_picker)
+
+
+## Ordre de passage de la manche : passes en pale, l'orateur en vert.
+func _fill_intro_queue() -> void:
+	for chip in _intro_queue.get_children():
+		_intro_queue.remove_child(chip)
+		chip.queue_free()
+	# Jusqu'a 5 sur une ligne ; au-dela deux lignes, sinon les noms sont coupes (« Kevin (... »).
+	var count := maxi(Game.talk_order.size(), 1)
+	_intro_queue.columns = count if count <= 5 else ceili(count / 2.0)
+	for i in Game.talk_order.size():
+		var id := Game.talk_order[i]
+		var now := i == Game.talk_index
+		var chip := Office.panel(Office.box(Office.GREEN_SOFT if now else Office.WHITE, 12,
+			Office.GREEN if now else Office.RULE_LIGHT, 2, Vector2(12, 0)))
+		chip.custom_minimum_size.y = 45
+		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		chip.modulate.a = 0.5 if i < Game.talk_index else 1.0
+		var row := Office.hbox(9)
+		chip.add_child(row)
+		var dot := Office.dot(Net.player_color(id), 21)
+		PlayerPicture.put(dot, id)
+		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(dot)
+		var nick := Office.label(Net.player_name(id), 18, 600)
+		nick.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		nick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nick.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		nick.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		nick.custom_minimum_size.x = 30
+		row.add_child(nick)
+		_intro_queue.add_child(chip)
+	_intro_queue.get_parent().visible = not Game.talk_order.is_empty()
+
+
+## Barre du haut et bandeau : une appli du PC du bureau par etape de la manche (maquettes B,
+## BC) ; le bandeau donne la manche, l'etape et le temps restant (case sombre, _process).
+func _refresh_office(phase: Game.Phase) -> void:
+	var round_text := "%d / %d" % [Game.round_index + 1, Game.rounds_total]
+	var watching := tr("%d watching") % maxi(Net.players.size() - 1, 0)
+	var app := "Larp Live"
+	var detail := watching
+	_bar.set_status("")
+	_band.clear()
+	_band.visible = true
+	_band_clock = null
+	_band_voted = null
+	match phase:
+		Game.Phase.TALK_INTRO:
+			_band.add_cell("Round", round_text)
+			_band.add_cell("Talk", "%d / %d" % [Game.talk_index + 1, Game.talk_count])
+			_band_clock = _band.add_dark_cell("On stage in")
+		Game.Phase.TALK:
+			_bar.set_status("REC", Office.RED_TEXT, Office.RED)
+			# VPN ON : l'orateur est anonyme pour le public ; lui-meme se voit "You".
+			var me := Game.is_local_speaker()
+			var vpn := TalkEvents.active(TalkEvents.VPN) and not me
+			var presenter := _band.add_cell("Presenting", tr("You") if me else "???" if vpn else Net.player_name(Game.speaker_id))
+			presenter.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+			var cell := presenter.get_parent().get_parent() as Control
+			var column := presenter.get_parent()
+			cell.remove_child(column)
+			var row := Office.hbox(15)
+			var avatar := Office.dot(Office.SUBTLE if vpn else Net.player_color(Game.speaker_id), 51)
+			PlayerPicture.put(avatar, 0 if vpn else Game.speaker_id)
+			avatar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			row.add_child(avatar)
+			row.add_child(column)
+			# Orateur au micro coupe : le public sait que ce n'est pas son son qui manque.
+			if not vpn and Voice.is_muted(Game.speaker_id):
+				var muted := TextureRect.new()
+				muted.texture = preload("res://assets/icons/lucide/mic-off.svg")
+				muted.modulate = Office.RED_TEXT
+				muted.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				muted.custom_minimum_size = Vector2(27, 27)
+				muted.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				row.add_child(muted)
+			cell.add_child(row)
+			var topic := _band.add_cell("Topic", Game.speaker_subject)
+			topic.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+			topic.add_theme_font_size_override("font_size", 30)
+			_band_clock = _band.add_dark_cell("Left")
+		Game.Phase.JUDGE:
+			_band.add_cell("Round", round_text)
+			_band_voted = _band.add_cell("Voted", "0 / %d" % Game.audience().size())
+			_band_clock = _band.add_dark_cell("Left")
+		Game.Phase.DEBATE:
+			_bar.set_status("REC", Office.RED_TEXT, Office.RED)
+			_band.visible = false  # le debat a son propre bandeau (AccompliceHud)
+		Game.Phase.WRITE, Game.Phase.ANSWERS, Game.Phase.INTRO:
+			# Mode complice : chaque etape a sa carte et son bandeau (AccompliceHud).
+			app = "Larp Mail" if phase == Game.Phase.WRITE else "Larp Brainstorm" if phase == Game.Phase.ANSWERS else "Larp Live"
+			detail = tr("%d colleagues on stage") % Net.players.size() if phase == Game.Phase.WRITE \
+				else tr("%d colleagues typing") % Net.players.size() if phase == Game.Phase.ANSWERS else watching
+			_band.visible = false
+		Game.Phase.VOTE:
+			if Game.accomplice_round:
+				_bar.set_status("VOTE", Office.RED_TEXT, Office.RED)
+			else:
+				app = "Larp Poll"
+				detail = tr("%d talks today") % Game.talks.size()
+			_band.add_cell("Round", round_text)
+			_band_voted = _band.add_cell("Voted", "0 / %d" % Net.players.size())
+			_band_clock = _band.add_dark_cell("Left")
+		Game.Phase.RESULTS:
+			app = "Larp Poll" if Game.accomplice_round else "Larp Sheets"
+			detail = tr("Results") if Game.accomplice_round else "round%d_results" % (Game.round_index + 1)
+			_band.add_cell("Round", round_text)
+			_band_clock = _band.add_dark_cell("Next in")
+		Game.Phase.FINAL:
+			app = "Larp Sheets"
+			detail = "final_ranking"
+			_band.visible = false  # l'ecran final a son propre bandeau (FinalUI)
+		_:
+			_band.visible = false
+	_bar.app_label.text = tr(app)
+	_bar.set_detail(detail)
 
 
 ## Defi de la roue (TalkEvents.PROMPTS) : dans le chat de tout le monde, et sur le telephone
@@ -1592,7 +1826,7 @@ func _show_gain() -> void:
 	# VPN ON : l'annonce cache les noms jusqu'au vote, le gain aussi.
 	var hidden := Game.phase == Game.Phase.TALK_INTRO and TalkEvents.current() == TalkEvents.VPN
 	var player_name := "???" if hidden else Net.player_name(id)
-	_gain_label.add_theme_color_override("font_color", Color.WHITE if hidden else Net.player_color(id))
+	_gain_label.add_theme_color_override("font_color", Office.INK if hidden else Net.player_text_color(id))
 	var judged := Game.talk_gain.has("challenge")
 	_gain_detail.visible = judged
 	if judged:
@@ -1620,12 +1854,12 @@ func _show_gain() -> void:
 ## Carte du JUDGE, sur le modele de la carte d'annonce : le defi, la question, Oui / Non.
 func _build_judge_card() -> void:
 	_judge_box = CenterContainer.new()
-	_judge_box.theme = _intro_card.theme
+	_judge_box.theme = Office.theme()
 	_judge_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_judge_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_judge_box.hide()
 	var card := PanelContainer.new()
-	card.theme_type_variation = &"HudCard"
+	card.add_theme_stylebox_override("panel", _card_style(Vector2(48, 36)))
 	card.custom_minimum_size = Vector2(900, 0)
 	_judge_box.add_child(card)
 	var rows := VBoxContainer.new()
@@ -1633,22 +1867,22 @@ func _build_judge_card() -> void:
 	card.add_child(rows)
 	var label := func(size: int, color: Color) -> Label:
 		var made := Label.new()
-		made.theme_type_variation = &"BigWhite"
+		made.add_theme_font_override("font", Office.font(600))
 		made.add_theme_font_size_override("font_size", size)
 		made.add_theme_color_override("font_color", color)
 		made.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		made.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		rows.add_child(made)
 		return made
-	_judge_kind = label.call(26, Color(1, 1, 1, 0.6))
-	_judge_title = label.call(48, Color.WHITE)
-	_judge_line = label.call(34, Color(1, 0.85, 0.35))
+	_judge_kind = label.call(20, Office.MUTED)
+	_judge_title = label.call(42, Office.INK)
+	_judge_line = label.call(30, Office.AMBER_TEXT)
 	_judge_buttons = HBoxContainer.new()
 	_judge_buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	_judge_buttons.add_theme_constant_override("separation", 24)
 	rows.add_child(_judge_buttons)
 	for answer: bool in [true, false]:
-		var button := Button.new()
+		var button := Office.button("", "Primary" if answer else "Danger")
 		button.text = "Yes" if answer else "No"
 		button.custom_minimum_size = Vector2(240, 76)
 		button.add_theme_font_size_override("font_size", 34)
@@ -1657,7 +1891,7 @@ func _build_judge_card() -> void:
 			_judge_buttons.hide()
 			Sfx.play("vote_cast"))
 		_judge_buttons.add_child(button)
-	_judge_status = label.call(24, Color(1, 1, 1, 0.6))
+	_judge_status = label.call(21, Office.MUTED)
 	Game.vote_progress_changed.connect(func(done: int, total: int) -> void:
 		if Game.phase == Game.Phase.JUDGE:
 			_set_judge_status(done, total))
@@ -1686,8 +1920,14 @@ func _set_judge_status(done: int, total: int) -> void:
 
 
 func _show_intro_name(hidden: bool) -> void:
-	_intro_name.text = "???" if hidden else Net.player_name(Game.speaker_id)
-	_intro_name.add_theme_color_override("font_color", Color.WHITE if hidden else Net.player_color(Game.speaker_id))
+	var shown := "???" if hidden else Net.player_name(Game.speaker_id)
+	_intro_name.text = shown
+	# Ligne de hauteur fixe : le nom rapetisse avec sa longueur au lieu de deborder.
+	_intro_name.add_theme_font_size_override("font_size", 84 if shown.length() <= 10 else 69 if shown.length() <= 16 else 57)
+	_intro_avatar.add_theme_stylebox_override("panel", Office.box(Office.SUBTLE if hidden else Net.player_color(Game.speaker_id), 66))
+	PlayerPicture.put(_intro_avatar, 0 if hidden else Game.speaker_id)
+	# VPN ON : l'ordre de passage dirait qui parle.
+	_intro_queue.get_parent().visible = not hidden and not Game.talk_order.is_empty()
 
 
 ## Effets de l'evenement de la manche, appliques sur chaque machine pendant les exposes et

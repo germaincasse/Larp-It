@@ -25,7 +25,8 @@ var _step_tween: Tween  ## animation propre au temps en cours (hors tableaux)
 var _wobble: Tween  ## portrait mystere qui tremble pendant le roulement de tambour
 var _laughed := false
 
-@onready var _card: Control = $Center/Card
+var _window: OfficeWindow
+var _note: Label
 @onready var _title: Label = %ResultsTitle
 @onready var _talk_rows: VBoxContainer = %TalkRows
 @onready var _reveal: VBoxContainer = %Reveal
@@ -45,11 +46,11 @@ var _laughed := false
 @onready var _wrong_count: Label = %WrongCount
 @onready var _escaped: Control = %Escaped
 @onready var _board: ScoreBoard = %ScoreBoard
-@onready var _countdown: Label = %ResultsCountdown
 @onready var _continue: Button = %ContinueButton
 
 
 func _ready() -> void:
+	_build_window()
 	Game.phase_changed.connect(_on_phase_changed)
 	_continue.pressed.connect(Game.host_continue)
 	_accusations.verdict_shown.connect(_on_verdict_shown)
@@ -57,14 +58,47 @@ func _ready() -> void:
 	_on_phase_changed(Game.phase)
 
 
+## Fenetre Office (maquettes BC-Results, B-Reveal) autour des tableaux de la scene : titre de
+## la manche, contenu sur le theme du jeu (os_theme, pour les tableaux), pied avec le bareme
+## et Next. Le temps restant est dans le bandeau du haut (StagePhase).
+func _build_window() -> void:
+	_window = OfficeWindow.new("", Office.RED, false, preload("res://assets/icons/lucide/clipboard-list.svg"))
+	_window.custom_minimum_size.x = 1350
+	_window.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_window.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_window.offset_top = 180
+	add_child(_window)
+	var pad := Office.margin(36, 24)
+	_window.body.add_child(pad)
+	var column := Office.vbox(18)
+	column.theme = theme
+	pad.add_child(column)
+	# Nom du larpeur en Inter gras, comme les autres fenetres (plus le titre dessine du jeu).
+	_larper_name.theme_type_variation = &""
+	_larper_name.add_theme_font_override("font", Office.font(700))
+	for node: Control in [_title, _larper_tag, _talk_rows, _reveal, _board]:
+		node.reparent(column, false)
+	var foot := _window.footer()
+	_note = Office.label("", 20, 400, Office.MUTED)
+	_note.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_note.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	foot.add_child(_note)
+	_continue.reparent(foot, false)
+	_continue.theme_type_variation = &"Primary"
+	_continue.custom_minimum_size = Vector2(240, 66)
+	_continue.add_theme_font_size_override("font_size", 22)
+	$Center.queue_free()  # l'ancienne carte, vide (le compte a rebours part avec elle)
+
+
 func _process(_delta: float) -> void:
 	if Game.phase != Game.Phase.RESULTS:
 		return
-	_countdown.text = "%d s" % ceili(Game.time_left)
 	# Petit ecran ou huit accusations : la carte retrecit pour tenir, marge comprise.
-	var fit := minf(1.0, (size.y - 40.0) / maxf(_card.size.y, 1.0))
-	_card.pivot_offset = _card.size / 2.0
-	_card.scale = Vector2(fit, fit)
+	var fit := minf(1.0, (size.y - _window.offset_top - 40.0) / maxf(_window.size.y, 1.0))
+	_window.pivot_offset = Vector2(_window.size.x / 2.0, 0.0)
+	_window.scale = Vector2(fit, fit)
 
 
 ## Clic ou touche : finit l'animation en cours, sinon passe au temps suivant.
@@ -81,6 +115,8 @@ func _on_phase_changed(phase: Game.Phase) -> void:
 	if phase != Game.Phase.RESULTS or Game.results.is_empty():
 		return
 	_continue.visible = Net.is_host()
+	_window.title_label.text = tr("Larp Poll — results") if Game.results.has("accomplice") \
+		else tr("Round %d results") % (Game.round_index + 1)
 	_laughed = false
 	_fill_talks()
 	_fill_reveal()
@@ -147,6 +183,11 @@ func _stop_all() -> void:
 ## 0 : exposes, 1 : suspense, 2 : larpeur revele, 3 : points.
 func _show_step(step: Step) -> void:
 	_talk_rows.visible = step == Step.TALKS
+	if Game.results.has("accomplice"):
+		_note.text = tr("Scores come next.") if step < Step.SCORES else ""
+	else:
+		_note.text = tr("Caught +%d · Fooled +%d per player fooled · Escaped +%d when under half caught them") \
+			% [Game.rules.found_larper_points, Game.rules.larper_fooled_points, Game.rules.larper_survive_bonus]
 	_reveal.visible = step == Step.DRUMROLL or step == Step.REVEAL
 	_board.visible = step == Step.SCORES
 	_larper_tag.visible = step == Step.SCORES and Net.players.has(int(Game.results.get("larper", 0)))
@@ -273,7 +314,7 @@ func _fill_reveal() -> void:
 	var larper := int(Game.results.get("larper", 0))
 	var subjects: Dictionary = Game.results.get("subjects", {})
 	_larper_name.text = Net.player_name(larper)
-	_larper_name.add_theme_color_override("font_color", Net.player_color(larper))
+	_larper_name.add_theme_color_override("font_color", Net.player_text_color(larper))
 	_larper_tag_name.text = Net.player_name(larper)
 	_larper_tag_name.add_theme_color_override("font_color", Net.player_color(larper))
 	_larper_subject.text = str(subjects.get(larper, ""))

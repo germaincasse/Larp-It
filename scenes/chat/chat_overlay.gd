@@ -19,9 +19,21 @@ const SHOWN_PHASES: Array[Game.Phase] = [Game.Phase.LOBBY, Game.Phase.VOTE]
 @onready var _input: ChatInput = %ChatInput
 @onready var _hint: Control = %ChatHint
 @onready var _hint_key: Label = %ChatHintKey
+@onready var _column: Control = $Root/Column
+@onready var _mic_off: MicOffBadge = $Root/Column/MicOff
+## Lobby : ligne sous la fenetre "Your look" (LobbyUI, bas a 93 px du bord) pour les pastilles.
+var _lobby_row := HBoxContainer.new()
 
 
 func _ready() -> void:
+	_lobby_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lobby_row.add_theme_constant_override("separation", 10)
+	_lobby_row.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_lobby_row.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_lobby_row.offset_left = 24.0
+	_lobby_row.offset_top = -24.0
+	_lobby_row.offset_bottom = -24.0
+	_root.add_child(_lobby_row)
 	TextChat.message_received.connect(_on_message)
 	Game.phase_changed.connect(func(_phase: Game.Phase) -> void: _refresh())
 	Net.session_started.connect(_refresh)
@@ -50,7 +62,15 @@ func _refresh() -> void:
 		_input.close()
 	# Vide et sans saisie : seulement le rappel de la touche (une colonne vide ne sert a rien).
 	_panel.visible = _input.is_open() or _messages.get_child_count() > 0
+	# Lobby : la fenetre "Your look" tient le coin en bas a gauche ; les messages passent a sa
+	# droite, les pastilles (chat, micro coupe) en ligne juste en dessous.
+	var lobby := Game.phase == Game.Phase.LOBBY
 	_hint.visible = not _input.is_open()
+	_column.offset_left = 530.0 if lobby else 20.0
+	_column.offset_right = _column.offset_left + 256.0
+	for badge: Control in [_hint, _mic_off]:
+		if badge.get_parent() != (_lobby_row if lobby else _column):
+			badge.reparent(_lobby_row if lobby else _column, false)
 
 
 func _refresh_keys() -> void:

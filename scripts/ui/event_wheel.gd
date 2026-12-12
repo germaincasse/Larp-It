@@ -8,6 +8,8 @@ signal stopped(index: int)
 ## Tours complets avant de s'arreter.
 const TURNS := 5
 const FONT_SIZE := 19
+## Faux : parts sans leur nom (petite roue de la carte d annonce, le nom tire est a cote).
+var show_labels := true
 
 ## Rotation de la roue, en radians.
 var angle := 0.0:
@@ -72,6 +74,8 @@ func _draw() -> void:
 		draw_colored_polygon(points, TalkEvents.DEFS[slots[i]]["color"])
 		draw_line(center, center + Vector2.from_angle(from) * radius, Color.WHITE, 3.0, true)
 		# Texte le long du rayon ; retourne sur la moitie gauche pour ne jamais etre a l'envers.
+		if not show_labels:
+			continue
 		var mid := from + step / 2.0
 		var flip := cos(mid) < 0.0
 		draw_set_transform(center, mid + (PI if flip else 0.0))

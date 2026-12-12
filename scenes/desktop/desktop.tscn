@@ -54,40 +54,34 @@ content_margin_left = 16.0
 content_margin_top = 16.0
 content_margin_right = 16.0
 content_margin_bottom = 16.0
-bg_color = Color(0.08, 0.08, 0.12, 0.88)
+bg_color = Color(0.961, 0.965, 0.973, 0.96)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(1, 1, 1, 0.14)
+border_color = Color(0.749, 0.769, 0.8, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 corner_detail = 8
-shadow_color = Color(0, 0, 0, 0.3)
-shadow_size = 20
-shadow_offset = Vector2(0, 8)
 
 [sub_resource type="StyleBoxFlat" id="banner"]
 content_margin_left = 34.0
 content_margin_top = 18.0
 content_margin_right = 40.0
 content_margin_bottom = 18.0
-bg_color = Color(0.04, 0.04, 0.07, 0.86)
+bg_color = Color(0.961, 0.965, 0.973, 0.95)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(1, 1, 1, 0.18)
+border_color = Color(0.749, 0.769, 0.8, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
 corner_detail = 8
-shadow_color = Color(0, 0, 0, 0.35)
-shadow_size = 24
-shadow_offset = Vector2(0, 10)
 
 [sub_resource type="StyleBoxEmpty" id="tray_mic_off"]
 
@@ -272,7 +266,7 @@ custom_minimum_size = Vector2(2, 38)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-color = Color(1, 1, 1, 0.16)
+color = Color(0.106, 0.118, 0.141, 0.16)
 
 [node name="Tray" type="PanelContainer" parent="Screen/Taskbar/HBox"]
 layout_mode = 2
@@ -292,6 +286,7 @@ show_key = false
 show_word = false
 
 [node name="TimerIcon" type="TextureRect" parent="Screen/Taskbar/HBox/Tray/HBox"]
+self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
 size_flags_vertical = 4
@@ -334,6 +329,8 @@ layout_mode = 2
 theme_override_constants/separation = 12
 
 [node name="UserIcon" type="TextureRect" parent="Screen/StartMenu/VBox/Header"]
+unique_name_in_owner = true
+self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 mouse_filter = 2
@@ -402,6 +399,7 @@ mouse_filter = 2
 theme_override_constants/separation = 18
 
 [node name="Icon" type="TextureRect" parent="Screen/UnlockBanner/Panel/HBox"]
+self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 size_flags_vertical = 4

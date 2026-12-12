@@ -35,6 +35,18 @@ func _ready() -> void:
 	_mouse_before = Input.mouse_mode
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Sfx.play("ui_click")
+	# Habillage Office (comme la confirmation du menu Echap) : carte blanche, action en rouge.
+	($Root as Control).theme = Office.theme()
+	var style := Office.floating(Office.WHITE)
+	style.set_content_margin_all(30)
+	($Root/Center/Panel as PanelContainer).add_theme_stylebox_override("panel", style)
+	_question.theme_type_variation = &""
+	_question.add_theme_font_override("font", Office.font(700))
+	_question.add_theme_color_override("font_color", Office.INK)
+	_cancel.theme_type_variation = &""
+	_cancel.icon = null
+	_confirm.theme_type_variation = &"Danger"
+	_confirm.add_theme_constant_override("icon_max_width", 24)
 	_confirm.pressed.connect(func() -> void:
 		Sfx.play("ui_click")
 		queue_free()

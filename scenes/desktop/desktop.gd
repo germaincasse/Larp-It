@@ -81,6 +81,7 @@ func _ready() -> void:
 	_start_menu_name.text = Profile.player_name
 	_start_button.pressed.connect(func() -> void:
 		Sfx.play("ui_click")
+		PlayerPicture.put(%UserIcon, Net.local_id())
 		_start_menu.visible = not _start_menu.visible)
 	_start_close.pressed.connect(_start_menu.hide)
 	_start_leave.pressed.connect(func() -> void:
@@ -101,7 +102,7 @@ func _process(delta: float) -> void:
 	var seconds := ceili(left)
 	_clock.text = "%d:%02d" % [seconds / 60, seconds % 60]
 	var panic := Game.phase == Game.Phase.RESEARCH and seconds <= panic_seconds
-	_clock.modulate = Color(1.0, 0.35, 0.3) if panic else Color.WHITE
+	_clock.add_theme_color_override("font_color", Office.RED_TEXT if panic else Office.INK)
 	if panic and seconds != _last_beep_second and seconds > 0:
 		_last_beep_second = seconds
 		Sfx.play("countdown_final", -8.0)

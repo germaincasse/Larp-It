@@ -20,9 +20,6 @@ corner_radius_top_right = 58
 corner_radius_bottom_right = 58
 corner_radius_bottom_left = 58
 corner_detail = 12
-shadow_color = Color(0, 0, 0, 0.45)
-shadow_size = 36
-shadow_offset = Vector2(0, 14)
 
 [sub_resource type="StyleBoxFlat" id="screen"]
 content_margin_left = 0.0
@@ -113,6 +110,7 @@ theme_override_constants/separation = 7
 [node name="PhoneClock" type="Label" parent="Body/Screen/VBox/StatusBar/HBox"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.95, 0.97, 1)
 size_flags_horizontal = 3
 theme_type_variation = &"Heading2"
 theme_override_font_sizes/font_size = 20
@@ -171,6 +169,7 @@ stretch_mode = 5
 
 [node name="Title" type="Label" parent="Body/Screen/VBox/Header/HBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.95, 0.97, 1)
 theme_type_variation = &"Heading1"
 theme_override_font_sizes/font_size = 36
 text = "Notes"
@@ -195,6 +194,7 @@ theme_override_constants/margin_bottom = 20
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.95, 0.97, 1)
 theme_override_constants/line_spacing = 6
 theme_override_font_sizes/font_size = 23
 text = "(no notes)"
@@ -250,6 +250,7 @@ theme_type_variation = &"HudKeyLabel"
 text = "F"
 
 [node name="Icon" type="TextureRect" parent="Body/Hint/HBox"]
+self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4

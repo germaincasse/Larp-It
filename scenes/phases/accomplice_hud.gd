@@ -1,42 +1,51 @@
 extends Control
-## Affichage du mode "Larper + Accomplice" sur la scene TEDx (StagePhase), tout en code comme
-## les autres cartes de la scene (HudCard, BigWhite) :
-##   WRITE   une question a ecrire ;
-##   ANSWERS la question tiree (cachee au larpeur) : on tape ses reponses (pastilles) ;
-##   INTRO   son role et son sujet (une de ses reponses) ;
-##   DEBATE  on marche dans le cercle : bandeau du haut (qui vient d'etre elimine), chrono et
-##           sa vitesse, rappel de son sujet, viseur et consigne du buzzer.
-## Le cercle, les pupitres et la camera sont geres par StagePhase. Les labels ne se traduisent
-## pas seuls (tr() explicite) : ils affichent aussi des textes de joueurs.
+## Mode "Larper + Accomplice" sur la scene TEDx (StagePhase), maquettes B-Question, B-Answers,
+## B-YourAnswer, en code avec le kit Office. Un bandeau en haut a chaque etape, et :
+##   WRITE   fenetre "New question" : une question a ecrire ;
+##   ANSWERS fenetre "Brainstorm" : la question tiree (cachee au larpeur), ses reponses en pastilles ;
+##   INTRO   fenetre "Your answer" : son role et son sujet (une de ses reponses) ;
+##   DEBATE  on marche dans le cercle : qui vient d'etre elimine, rappels a gauche (la question,
+##           son role), consigne du buzzer et vitesse du chrono en bas.
+## Le cercle, les pupitres, la camera et la barre du haut sont geres par StagePhase. Les labels
+## ne se traduisent pas seuls (tr() explicite) : ils affichent aussi des textes de joueurs.
 
-const GOLD := Color(1, 0.85, 0.35)
-const DIM := Color(1, 1, 1, 0.6)
-const BANNER_ICON := preload("res://assets/icons/lucide/scan-eye.svg")
-const BELL_ICON := preload("res://assets/icons/lucide/bell.svg")
+const ICONS := "res://assets/icons/lucide/%s.svg"
 
-var _card_box: CenterContainer
-var _kicker: Label  ## petite ligne du haut de la carte (manche, role, question)
-var _title: Label
-var _subtitle: Label
-var _big: Label  ## sujet, en gros
-var _write_box: VBoxContainer
+var _band: OfficeBand
+var _clock: Label
+var _tally: Label  ## ANSWERS : nombre de reponses et points
+var _dock: OfficeDock
+var _mic_hint: PanelContainer
+
+var _write: OfficeWindow
+var _from: Label
 var _question_input: LineEdit
+var _question_count: Label
 var _send: Button
-var _answer_box: VBoxContainer
+
+var _answers: OfficeWindow
+var _answers_kicker: Label
+var _answers_title: Label
+var _answers_note: Label
+var _answer_row: Control
 var _answer_input: LineEdit
+var _chips_box: Control
 var _chips: HFlowContainer
 var _done: Button
-var _footer: Label
+
+var _role: OfficeWindow
+var _role_question: Label
+var _role_kicker: Label
+var _role_answer: Label
+var _role_note: Label
 
 var _debate_root: Control
 var _banner: Label
 var _speed: Label
-## Bulles de droite pendant le debat : la question, puis son role et sa reponse.
-var _question_kicker: Label
-var _question_text: Label
-var _role_kicker: Label
-var _role_answer: Label
-var _role_note: Label
+var _debate_question: Label
+var _debate_role_kicker: Label
+var _debate_answer: Label
+var _debate_note: Label
 var _buzz_hint: Label
 var _can_buzz := false
 
@@ -44,11 +53,19 @@ var _can_buzz := false
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_build_card()
+	_band = OfficeBand.new()
+	add_child(_band)
+	_build_write()
+	_build_answers()
+	_build_role()
 	_build_debate()
+	_dock = OfficeDock.new()
+	add_child(_dock)
 	Game.phase_changed.connect(_on_phase_changed)
 	Game.brief_changed.connect(func() -> void: _on_phase_changed(Game.phase))
 	Game.buzzers_changed.connect(_refresh_buzz)
+	Voice.mute_changed.connect(_refresh_mic)
+	Profile.bindings_changed.connect(func() -> void: _on_phase_changed(Game.phase))
 	_on_phase_changed(Game.phase)
 
 
@@ -61,83 +78,196 @@ func set_can_buzz(on: bool) -> void:
 
 # --- Construction ----------------------------------------------------------------
 
-func _label(parent: Control, size: int, color: Color, variation: StringName = &"BigWhite") -> Label:
-	var made := Label.new()
-	made.theme_type_variation = variation
-	made.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	made.add_theme_font_size_override("font_size", size)
-	made.add_theme_color_override("font_color", color)
-	made.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	made.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	made.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(made)
-	return made
+func _window(title: String, color: Color, width: int, glyph: String) -> OfficeWindow:
+	var window := OfficeWindow.new(title, color, false, load("res://assets/icons/lucide/%s.svg" % glyph))
+	window.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	window.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	window.offset_left = -width / 2
+	window.offset_right = width / 2
+	window.offset_top = 210
+	add_child(window)
+	return window
 
 
-func _field(parent: Control, placeholder: String) -> LineEdit:
+func _text(text: String, size: int, weight := 400, color := Office.INK) -> Label:
+	var label := Office.label(text, size, weight, color)
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+
+## Champ a liseré vert de la maquette.
+func _field(placeholder: String, height: int, font_size: int) -> LineEdit:
 	var field := LineEdit.new()
 	field.max_length = Game.MAX_TOPIC_LENGTH
-	field.custom_minimum_size = Vector2(0, 60)
-	field.add_theme_font_size_override("font_size", 28)
 	field.placeholder_text = placeholder
-	parent.add_child(field)
+	field.custom_minimum_size.y = height
+	field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	field.add_theme_font_size_override("font_size", font_size)
+	field.add_theme_font_override("font", Office.font(600))
+	var style := Office.box(Office.WHITE, 12, Office.GREEN, 3, Vector2(21, 0))
+	field.add_theme_stylebox_override("normal", style)
+	field.add_theme_stylebox_override("focus", style)
+	field.add_theme_stylebox_override("read_only", Office.box(Office.PANEL, 12, Office.RULE, 2, Vector2(21, 0)))
 	return field
 
 
-func _button(parent: Control, text: String, action: Callable) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.theme_type_variation = &"PrimaryButton"
-	button.custom_minimum_size = Vector2(320, 64)
-	button.add_theme_font_size_override("font_size", 28)
-	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	button.focus_mode = Control.FOCUS_NONE
-	button.pressed.connect(action)
-	parent.add_child(button)
-	return button
+## Ligne "From / To / Question" du message : libelle gris a gauche, contenu a droite.
+func _mail_row(parent: Control, caption: String, content: Control, height: int, last := false) -> HBoxContainer:
+	var style := Office.box(Color.TRANSPARENT)
+	if not last:
+		style.border_color = Office.RULE_LIGHT
+		style.border_width_bottom = 2
+	var row_panel := Office.panel(style)
+	row_panel.custom_minimum_size.y = height
+	parent.add_child(row_panel)
+	var row := Office.hbox(18)
+	row_panel.add_child(row)
+	var label := Office.label(caption, 21, 400, Office.MUTED)
+	label.custom_minimum_size.x = 120
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(label)
+	content.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(content)
+	return row
 
 
-func _build_card() -> void:
-	_card_box = CenterContainer.new()
-	_card_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_card_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_card_box)
-	var card := PanelContainer.new()
-	card.theme_type_variation = &"HudCard"
-	card.custom_minimum_size = Vector2(860, 0)
-	_card_box.add_child(card)
-	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 16)
-	card.add_child(rows)
-	_kicker = _label(rows, 22, DIM)
-	_title = _label(rows, 44, Color.WHITE)
-	_subtitle = _label(rows, 26, GOLD)
-	_big = _label(rows, 60, Color.WHITE)
-
-	_write_box = VBoxContainer.new()
-	_write_box.add_theme_constant_override("separation", 12)
-	rows.add_child(_write_box)
-	_question_input = _field(_write_box, "Question (e.g. Favorite Pokémon?)")
+func _build_write() -> void:
+	_write = _window("New question", Office.BLUE, 1050, "circle-help")
+	var sheet := Office.panel(Office.box(Office.WHITE, 0, Color.TRANSPARENT, 0, Vector2(30, 0)))
+	_write.body.add_child(sheet)
+	var rows := Office.vbox(0)
+	sheet.add_child(rows)
+	var from := _text(Net.player_name(Net.local_id()), 21, 600)
+	from.size_flags_horizontal = Control.SIZE_EXPAND_FILL  # texte a retour a la ligne : sans largeur, une lettre par ligne
+	_mail_row(rows, "From", from, 66)
+	var to := Office.label("Everyone but the larper", 21, 600)
+	to.add_theme_stylebox_override("normal", Office.box(Color("EEF0F3"), 30, Color.TRANSPARENT, 0, Vector2(18, 4)))
+	var to_row := _mail_row(rows, "To", to, 66)
+	var why := Office.label("· they may have to answer it", 21, 400, Office.MUTED)
+	why.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	to_row.add_child(why)
+	_question_input = _field("Favorite Pokémon?", 78, 33)
 	_question_input.text_submitted.connect(func(_text: String) -> void: _send_question())
-	_send = _button(_write_box, "Submit", _send_question)
+	_question_input.text_changed.connect(func(text: String) -> void: _refresh_write_count(text))
+	_mail_row(rows, "Question", _question_input, 114, true)
+	_from = from
 
-	_answer_box = VBoxContainer.new()
-	_answer_box.add_theme_constant_override("separation", 12)
-	rows.add_child(_answer_box)
-	_answer_input = _field(_answer_box, "Type an answer, then Enter")
+	var foot := _write.footer()
+	var hint := Office.label("Open questions with lots of possible answers work best.", 20, 400, Office.MUTED)
+	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	foot.add_child(hint)
+	_question_count = Office.label("", 18, 400, Office.MUTED)
+	_question_count.add_theme_font_override("font", Office.font(400, true))
+	_question_count.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	foot.add_child(_question_count)
+	_send = Office.button("Send question", "Primary")
+	_send.custom_minimum_size.y = 66
+	_send.add_theme_font_size_override("font_size", 22)
+	_send.pressed.connect(_send_question)
+	foot.add_child(_send)
+
+
+func _build_answers() -> void:
+	_answers = _window("Brainstorm", Office.AMBER, 1050, "lightbulb")
+	_answers.custom_minimum_size.y = 660
+	var pad := Office.margin(30, 24, 30, 21)
+	pad.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_answers.body.add_child(pad)
+	var column := Office.vbox(12)
+	pad.add_child(column)
+	_answers_kicker = Office.caption("", Office.MUTED, 16)
+	_answers_kicker.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	column.add_child(_answers_kicker)
+	_answers_title = _text("", 39, 700)
+	column.add_child(_answers_title)
+	_answers_note = _text("", 21, 400, Office.MUTED)
+	column.add_child(_answers_note)
+
+	_answer_row = Office.hbox(12)
+	column.add_child(_answer_row)
+	_answer_input = _field("Type an answer, then Enter", 72, 27)
 	_answer_input.text_submitted.connect(_add_answer)
+	_answer_row.add_child(_answer_input)
+	var add := Office.button("Add", "Primary")
+	add.custom_minimum_size = Vector2(120, 72)
+	add.add_theme_font_size_override("font_size", 22)
+	add.pressed.connect(func() -> void: _add_answer(_answer_input.text))
+	_answer_row.add_child(add)
+
+	_chips_box = Office.panel(Office.box(Office.WHITE, 15, Office.RULE, 2, Vector2(15, 15)))
+	_chips_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(_chips_box)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_chips_box.add_child(scroll)
 	_chips = HFlowContainer.new()
-	_chips.alignment = FlowContainer.ALIGNMENT_CENTER
-	_chips.add_theme_constant_override("h_separation", 8)
-	_chips.add_theme_constant_override("v_separation", 8)
-	_answer_box.add_child(_chips)
-	_done = _button(_answer_box, "Done", _finish_answers)
+	_chips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_chips.add_theme_constant_override("h_separation", 12)
+	_chips.add_theme_constant_override("v_separation", 12)
+	scroll.add_child(_chips)
 
-	_footer = _label(rows, 24, DIM)
+	var foot := _answers.footer()
+	var hint := Office.label("Ends early when everyone presses Done.", 20, 400, Office.MUTED)
+	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	foot.add_child(hint)
+	_done = Office.button("Done")
+	_done.custom_minimum_size = Vector2(180, 66)
+	_done.add_theme_font_size_override("font_size", 22)
+	_done.pressed.connect(_finish_answers)
+	foot.add_child(_done)
 
 
-## Pastille de verre (HudPill, comme les rappels de touches de l'expose) centree dans une
-## bande pleine largeur entre `top` et `bottom` (negatifs : depuis le bas), avec un texte.
+func _build_role() -> void:
+	_role = _window("Your answer", Office.GREEN, 1140, "notebook-pen")
+	var only := Office.label("Only you see this", 18, 600, Office.MUTED)
+	only.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_role.title_bar.add_child(only)
+	var pad := Office.margin(36, 27, 36, 33)
+	_role.body.add_child(pad)
+	var column := Office.vbox(21)
+	pad.add_child(column)
+	var question := Office.vbox(3)
+	question.add_child(Office.caption("The question", Office.MUTED, 16))
+	_role_question = _text("", 30, 600)
+	question.add_child(_role_question)
+	column.add_child(question)
+	# La reponse : boite de hauteur fixe, le texte rapetisse avec sa longueur (deux lignes au plus).
+	var answer_box := Office.panel(Office.box(Office.WHITE, 15, Office.GREEN, 3, Vector2(30, 24)))
+	answer_box.custom_minimum_size.y = 252
+	column.add_child(answer_box)
+	var answer := Office.vbox(6)
+	answer.alignment = BoxContainer.ALIGNMENT_CENTER
+	answer_box.add_child(answer)
+	_role_kicker = Office.caption("", Office.GREEN_TEXT, 16)
+	_role_kicker.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	answer.add_child(_role_kicker)
+	_role_answer = _text("", 66, 700)
+	_role_answer.max_lines_visible = 2
+	_role_answer.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	answer.add_child(_role_answer)
+	var strip := Office.panel(Office.box(Office.INK, 15, Color.TRANSPARENT, 0, Vector2(27, 21)))
+	column.add_child(strip)
+	var line := Office.hbox(18)
+	strip.add_child(line)
+	var icon := TextureRect.new()
+	icon.texture = load(ICONS % "search")
+	icon.modulate = Office.GREEN
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.custom_minimum_size = Vector2(33, 33)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	line.add_child(icon)
+	_role_note = _text("", 25, 600, Office.WHITE)
+	_role_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	line.add_child(_role_note)
+
+
+## Petite carte flottante centree dans une bande pleine largeur entre `top` et `bottom`
+## (negatifs : depuis le bas), avec une icone et un texte.
 func _pill(icon: Texture2D, top: float, bottom: float) -> Label:
 	var strip := CenterContainer.new()
 	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -145,98 +275,76 @@ func _pill(icon: Texture2D, top: float, bottom: float) -> Label:
 	strip.offset_top = top
 	strip.offset_bottom = bottom
 	_debate_root.add_child(strip)
-	var pill := PanelContainer.new()
-	pill.theme_type_variation = &"HudPill"
+	var pill := Office.panel(_card_style(Vector2(24, 9), 15))
 	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	strip.add_child(pill)
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 10)
+	var row := Office.hbox(12)
 	pill.add_child(row)
-	var picture := TextureRect.new()
-	picture.texture = icon
-	picture.custom_minimum_size = Vector2(34, 34)
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	picture.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(picture)
-	var text := _label(row, 24, Color.WHITE, &"HudLabel")
-	text.autowrap_mode = TextServer.AUTOWRAP_OFF  # pastille a la taille du texte
+	if icon != null:
+		var picture := TextureRect.new()
+		picture.texture = icon
+		picture.modulate = Office.INK
+		picture.custom_minimum_size = Vector2(30, 30)
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row.add_child(picture)
+	var text := _text("", 22, 600)
+	text.autowrap_mode = TextServer.AUTOWRAP_OFF  # carte a la taille du texte
+	row.add_child(text)
 	return text
 
 
-## Meme habillage que le public d'un expose (TalkHud : direct, chat, viseur, rappels de touches,
+static func _card_style(pad: Vector2, radius := 18) -> StyleBoxFlat:
+	var style := Office.floating(Office.PANEL, radius)
+	style.content_margin_left = pad.x
+	style.content_margin_right = pad.x
+	style.content_margin_top = pad.y
+	style.content_margin_bottom = pad.y
+	return style
+
+
+## Meme habillage que le public d'un expose (TalkHud : chat, viseur, rappels de touches,
 ## affiche aussi pendant le debat par StagePhase) ; ici seulement ce qui est propre au debat.
 func _build_debate() -> void:
 	_debate_root = Control.new()
 	_debate_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_debate_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_debate_root)
-	# Sous la barre du direct (LIVE, spectateurs, chrono).
-	_banner = _pill(BANNER_ICON, 100.0, 160.0)
+	# Sous le bandeau du haut.
+	_banner = _pill(load(ICONS % "scan-eye"), 186.0, 246.0)
 
-	# A droite (la colonne du chat est a gauche), sous le bouton Quitter et la pastille du
-	# micro coupe (StreamOverlay/MicOff, jusqu'a 162 px) : le rappel de la question et du sujet.
-	var right := VBoxContainer.new()
-	right.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	right.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	right.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	right.offset_right = -36.0
-	right.offset_top = 180.0
-	right.add_theme_constant_override("separation", 12)
-	_debate_root.add_child(right)
-	# Deux bulles : la question de la manche, puis ce que le joueur doit savoir (son role, sa
-	# reponse, la consigne ; pour le complice, qui couvrir).
-	var question_rows := _reminder_card(right)
-	_question_kicker = _label(question_rows, 13, DIM, &"HudLabel")
-	_question_text = _label(question_rows, 18, Color.WHITE, &"HudLabel")
-	var role_rows := _reminder_card(right)
-	_role_kicker = _label(role_rows, 13, DIM, &"HudLabel")
-	_role_answer = _label(role_rows, 21, GOLD, &"HudLabel")
-	_role_note = _label(role_rows, 15, Color.WHITE, &"HudLabel")
-	for label: Label in [_question_kicker, _question_text, _role_kicker, _role_answer, _role_note]:
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# A gauche (le chat est a droite), sous la pastille du micro coupe (StreamOverlay/MicOff) :
+	# la question de la manche, puis son role et sa reponse (pour le complice, qui couvrir).
+	var left := Office.vbox(12)
+	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	left.position = Vector2(24, 150)
+	left.custom_minimum_size.x = 405
+	_debate_root.add_child(left)
+	var question_card := Office.panel(_card_style(Vector2(24, 15)))
+	left.add_child(question_card)
+	var question_rows := Office.vbox(3)
+	question_card.add_child(question_rows)
+	question_rows.add_child(Office.caption("The question", Office.MUTED, 15))
+	_debate_question = _text("", 22, 600)
+	question_rows.add_child(_debate_question)
+	var role_card := Office.panel(_card_style(Vector2(24, 15)))
+	left.add_child(role_card)
+	var role_rows := Office.vbox(3)
+	role_card.add_child(role_rows)
+	_debate_role_kicker = Office.caption("", Office.GREEN_TEXT, 15)
+	_debate_role_kicker.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	role_rows.add_child(_debate_role_kicker)
+	_debate_answer = _text("", 27, 700)
+	role_rows.add_child(_debate_answer)
+	_debate_note = _text("", 19, 400, Office.MUTED)
+	role_rows.add_child(_debate_note)
 
 	# Consigne du buzzer a la place des rappels de l'expose (TalkHud Prompts) : quand le
 	# buzzer est vise, c'est la pastille Buzz de TalkHud qui s'affiche a cette place.
-	_buzz_hint = _pill(BELL_ICON, -172.0, -112.0)
-
+	_buzz_hint = _pill(load(ICONS % "bell"), -172.0, -112.0)
 	# Juste au-dessus, au centre : vitesse du chrono quand le public a buzze.
-	var speed_strip := CenterContainer.new()
-	speed_strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	speed_strip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	speed_strip.offset_top = -232.0
-	speed_strip.offset_bottom = -180.0
-	_debate_root.add_child(speed_strip)
-	var speed_card := PanelContainer.new()
-	speed_card.theme_type_variation = &"HudPill"
-	speed_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	speed_strip.add_child(speed_card)
-	_speed = _label(speed_card, 24, GOLD, &"HudLabel")
-	_speed.autowrap_mode = TextServer.AUTOWRAP_OFF
-
-
-## Une bulle de rappel (HudCard) dans la colonne de droite ; rend la colonne de ses lignes.
-func _reminder_card(column: Control) -> VBoxContainer:
-	var card := PanelContainer.new()
-	card.theme_type_variation = &"HudCard"
-	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.custom_minimum_size = Vector2(270, 0)
-	column.add_child(card)
-	# Marges du HudCard trop larges pour une petite bulle : meme style, marges reduites.
-	var style := card.get_theme_stylebox(&"panel").duplicate() as StyleBox
-	style.content_margin_left = 24.0
-	style.content_margin_right = 24.0
-	style.content_margin_top = 14.0
-	style.content_margin_bottom = 14.0
-	card.add_theme_stylebox_override(&"panel", style)
-	var rows := VBoxContainer.new()
-	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rows.custom_minimum_size = Vector2(240, 0)  # les labels a retour a la ligne ont une largeur
-	rows.add_theme_constant_override("separation", 2)
-	card.add_child(rows)
-	return rows
+	_speed = _pill(null, -232.0, -180.0)
+	_speed.add_theme_color_override("font_color", Office.AMBER_TEXT)
 
 
 # --- Phases ----------------------------------------------------------------------
@@ -244,11 +352,12 @@ func _reminder_card(column: Control) -> VBoxContainer:
 func _process(_delta: float) -> void:
 	if not visible:
 		return
-	var seconds := ceili(Game.time_left)
-	var clock := "%d:%02d" % [seconds / 60, seconds % 60]
-	_footer.text = clock
+	if _clock != null:
+		var seconds := ceili(Game.time_left)
+		_clock.text = "%d:%02d" % [seconds / 60, seconds % 60]
+		OfficeBand.warn(_clock, seconds <= 10)
 	var speed := Game.debate_speed()
-	_speed.get_parent().visible = speed > 1.01  # sa pastille
+	_speed.get_parent().get_parent().visible = speed > 1.01  # sa carte
 	_speed.text = tr("Clock x%.1f") % speed
 
 
@@ -257,41 +366,65 @@ func _on_phase_changed(phase: Game.Phase) -> void:
 	visible = Game.accomplice_round and phase in shown and not Game.is_spectating()
 	if not visible:
 		return
-	_card_box.visible = phase != Game.Phase.DEBATE
+	_write.visible = phase == Game.Phase.WRITE
+	_answers.visible = phase == Game.Phase.ANSWERS
+	_role.visible = phase == Game.Phase.INTRO
 	_debate_root.visible = phase == Game.Phase.DEBATE
-	_write_box.visible = false
-	_answer_box.visible = false
-	_footer.visible = phase != Game.Phase.INTRO
-	_kicker.text = tr("ROUND %d / %d") % [Game.round_index + 1, Game.rounds_total]
-	_big.text = ""
+	_dock.visible = phase != Game.Phase.DEBATE  # au debat, les rappels de l'expose (TalkHud)
+	_band.clear()
+	_band.add_cell("Round", "%d / %d" % [Game.round_index + 1, Game.rounds_total])
+	_tally = null
+	_dock.clear()
 	match phase:
 		Game.Phase.WRITE:
+			_band.add_cell("Step", "Ask a question")
+			_clock = _band.add_dark_cell("Left")
+			_dock.add_hint("Enter", tr("Send"))
 			_fill_write()
 		Game.Phase.ANSWERS:
+			if not Game.is_larper:
+				_tally = _band.add_cell("Your answers")
+			_clock = _band.add_dark_cell("Left")
+			if not Game.is_larper:  # le larpeur ne tape rien
+				_dock.add_hint("Enter", tr("Add answer"))
 			_fill_answers()
 		Game.Phase.INTRO:
+			_band.add_cell("Next", "Debate")
+			_clock = _band.add_dark_cell("Starts in")
+			_dock.add_hint(TalkHud.key_label(&"chat_open"), tr("Chat"))
+			_dock.add_hint(TalkHud.key_label(&"talk_phone"), tr("Notes"))
 			_fill_role()
 		Game.Phase.DEBATE:
+			_clock = _band.add_dark_cell("Left")
 			_fill_debate()
-	for label: Label in [_kicker, _subtitle, _big]:
-		label.visible = not label.text.is_empty()
+	_mic_hint = _dock.add_hint(TalkHud.key_label(&"toggle_mute"), "")
+	_refresh_mic()
+
+
+func _refresh_mic() -> void:
+	if _mic_hint == null or not is_instance_valid(_mic_hint):
+		return
+	var muted := Voice.muted or not Profile.voice_enabled
+	OfficeDock.set_alert(_mic_hint, muted, tr("Mic muted") if muted else tr("Mic on"))
 
 
 func _fill_write() -> void:
-	_title.text = tr("Ask a question")
-	_subtitle.text = tr("Waiting for the others...") if Game.topic_sent \
-		else tr("Everyone but the larper may have to answer it")
-	_write_box.visible = true
+	_from.text = Net.player_name(Net.local_id())
 	_question_input.clear()
+	_refresh_write_count("")
 	_set_write_locked(Game.topic_sent)
 	if not Game.topic_sent:
 		_question_input.grab_focus()
 
 
+func _refresh_write_count(text: String) -> void:
+	_question_count.text = "%d / %d" % [text.length(), Game.MAX_TOPIC_LENGTH]
+
+
 func _set_write_locked(locked: bool) -> void:
 	_question_input.editable = not locked
 	_send.disabled = locked
-	_send.text = "Sent" if locked else "Submit"
+	_send.text = tr("Sent ✓") if locked else tr("Send question")
 
 
 func _send_question() -> void:
@@ -303,20 +436,24 @@ func _send_question() -> void:
 		return
 	Game.submit_question(question_text)
 	_set_write_locked(true)
-	_subtitle.text = tr("Waiting for the others...")
 	Sfx.play("ui_click")
 
 
 func _fill_answers() -> void:
-	if Game.is_larper:
-		_kicker.text = tr("YOU ARE THE LARPER")
-		_title.text = tr("The question is hidden from you")
-		_subtitle.text = tr("The others are answering. You'll get one of their answers!")
+	var larper := Game.is_larper
+	_answer_row.visible = not larper
+	_chips_box.visible = not larper
+	_done.get_parent().get_parent().visible = not larper  # le pied de la fenetre
+	_answers.custom_minimum_size.y = 0 if larper else 660  # sans saisie, la fenetre se resserre sur le texte
+	_answers.offset_bottom = _answers.offset_top  # la hauteur suit le contenu, la largeur (offsets) reste
+	if larper:
+		_answers_kicker.text = tr("YOU ARE THE LARPER")
+		_answers_title.text = tr("The question is hidden from you")
+		_answers_note.text = tr("The others are answering. You'll get one of their answers!")
 		return
-	_kicker.text = tr("THE QUESTION")
-	_title.text = Game.question
-	_subtitle.text = tr("Type as many answers as you can: +%d each") % Game.rules.answer_points
-	_answer_box.visible = true
+	_answers_kicker.text = tr("THE QUESTION")
+	_answers_title.text = Game.question
+	_answers_note.text = tr("Type as many answers as you can: +%d each") % Game.rules.answer_points
 	_answer_input.clear()
 	_refresh_answers()
 	_answer_input.grab_focus()
@@ -351,42 +488,48 @@ func _finish_answers() -> void:
 	_refresh_answers()
 
 
-## Une pastille par reponse (clic : la retirer), et l'etat du bouton Done.
+## Une pastille verte par reponse (clic : la retirer), le compte du bandeau, le bouton Done.
 func _refresh_answers() -> void:
 	for child in _chips.get_children():
 		_chips.remove_child(child)
 		child.queue_free()
+	var points: int = Game.rules.answer_points
 	for answer in Game.my_answers:
-		var chip := Button.new()
-		chip.text = answer if Game.answers_sent else answer + "  ×"
+		var chip := Office.button("", "Flat")
 		chip.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		chip.focus_mode = Control.FOCUS_NONE
-		chip.add_theme_font_size_override("font_size", 24)
+		chip.text = answer if Game.answers_sent else answer + "  ×"
+		chip.tooltip_text = "" if Game.answers_sent else tr("Remove")
+		chip.add_theme_font_size_override("font_size", 21)
+		var style := Office.box(Office.GREEN_SOFT, 30, Color("A7E8BD"), 2, Vector2(18, 6))
+		for state in ["normal", "hover", "pressed", "disabled"]:
+			chip.add_theme_stylebox_override(state, style)
+		chip.add_theme_color_override("font_disabled_color", Office.INK)
 		chip.disabled = Game.answers_sent
 		chip.pressed.connect(_remove_answer.bind(answer))
 		_chips.add_child(chip)
-	_chips.visible = not Game.my_answers.is_empty()
+	if _tally != null:
+		_tally.text = "%d · +%d" % [Game.my_answers.size(), Game.my_answers.size() * points]
 	_answer_input.editable = not Game.answers_sent
 	_done.disabled = Game.answers_sent or Game.my_answers.is_empty()
-	_done.text = "Waiting for the others..." if Game.answers_sent else "Done"
+	_done.text = tr("Done ✓") if Game.answers_sent else tr("Done")
 
 
 func _fill_role() -> void:
-	_big.text = Game.subject
+	_role_question.text = tr("The question is hidden from you") if Game.is_larper else Game.question
+	_role_answer.text = Game.subject
+	var length := Game.subject.length()
+	_role_answer.add_theme_font_size_override("font_size", 96 if length <= 16 else 66 if length <= 32 else 48)
 	if Game.is_larper:
-		_kicker.text = tr("The question is hidden from you")
-		_title.text = tr("YOU ARE THE LARPER")
-		_subtitle.text = tr("Guess the question from what the others say. Blend in!")
+		_role_kicker.text = tr("YOU ARE THE LARPER")
+		_role_note.text = tr("Guess the question from what the others say. Blend in!")
 	elif Game.accomplice_of != 0:
-		_kicker.text = Game.question
-		_title.text = tr("YOU ARE THE ACCOMPLICE")
-		_subtitle.text = _cover_line()
+		_role_kicker.text = tr("YOU ARE THE ACCOMPLICE")
+		_role_note.text = _cover_line()
 	else:
-		_kicker.text = Game.question
-		_title.text = tr("Your answer")
-		_subtitle.text = tr("Defend it, and find the larper!")
+		_role_kicker.text = tr("YOU ANSWERED")
+		_role_note.text = tr("Defend it, and find the larper!")
 	# Le telephone (F) le rappelle pendant le debat.
-	var lines := PackedStringArray([_kicker.text, Game.subject])
+	var lines := PackedStringArray([_role_question.text, Game.subject])
 	if Game.accomplice_of != 0:
 		lines.append(_cover_line())
 	if not Game.my_answers.is_empty():
@@ -401,18 +544,17 @@ func _cover_line() -> String:
 func _fill_debate() -> void:
 	_banner.text = tr("%s was voted out. Not the larper!") % Net.player_name(Game.voted_out) \
 		if Game.voted_out != 0 else tr("Debate! Who's the larper?")
-	_question_kicker.text = tr("THE QUESTION")
-	_question_text.text = tr("The question is hidden from you") if Game.is_larper else Game.question
-	_role_answer.text = Game.subject
+	_debate_question.text = tr("The question is hidden from you") if Game.is_larper else Game.question
+	_debate_answer.text = Game.subject
 	if Game.is_larper:
-		_role_kicker.text = tr("YOU ARE THE LARPER")
-		_role_note.text = tr("Guess the question from what the others say. Blend in!")
+		_debate_role_kicker.text = tr("YOU ARE THE LARPER")
+		_debate_note.text = tr("Guess the question from what the others say. Blend in!")
 	elif Game.accomplice_of != 0:
-		_role_kicker.text = tr("YOU ARE THE ACCOMPLICE")
-		_role_note.text = _cover_line()
+		_debate_role_kicker.text = tr("YOU ARE THE ACCOMPLICE")
+		_debate_note.text = _cover_line()
 	else:
-		_role_kicker.text = tr("Your answer").to_upper()
-		_role_note.text = tr("Defend it, and find the larper!")
+		_debate_role_kicker.text = tr("YOU ANSWERED")
+		_debate_note.text = tr("Defend it, and find the larper!")
 	_refresh_buzz()
 
 
@@ -421,6 +563,6 @@ func _refresh_buzz() -> void:
 		return
 	var buzzed := Net.local_id() in Game.buzzed
 	# Buzzer vise : la pastille Buzz de TalkHud (touche, cloche) prend la place de celle-ci.
-	_buzz_hint.get_parent().get_parent().visible = buzzed or not _can_buzz
+	_buzz_hint.get_parent().get_parent().get_parent().visible = buzzed or not _can_buzz
 	_buzz_hint.text = tr("Buzzed! The clock runs faster") if buzzed \
 		else tr("Buzz at your stand to speed up the clock")

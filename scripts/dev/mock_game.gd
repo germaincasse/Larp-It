@@ -41,13 +41,24 @@ static func start(target: Game.Phase, speaker: Speaker, bots: int, role: Game.Te
 		Game.set_rounds(1)  # une seule manche a traverser
 	Game.start_game()
 	while not _reached(target, speaker):
-		# WRITE et JUDGE sont en fin d'enum : WRITE ouvre la manche, JUDGE suit un expose.
-		var past := Game.phase > target and Game.phase != Game.Phase.WRITE and Game.phase != Game.Phase.JUDGE
-		if Game.phase == Game.Phase.LOBBY or past or not Net.is_active():
+		# L'ordre des phases depend du mode (WRITE, JUDGE, ANSWERS, DEBATE) : on avance jusqu'a la
+		# cible, au pire jusqu'a la fin de partie.
+		var over := Game.phase == Game.Phase.FINAL and target != Game.Phase.FINAL
+		if Game.phase == Game.Phase.LOBBY or over or not Net.is_active():
 			return "the game went past %s without matching" % Game.Phase.keys()[target]
 		skip_phase()
 		await Game.phase_changed
 	return ""
+
+
+## Comme start(), sans attendre : pour un appelant qui disparait au changement de scene (la
+## galerie d'interface). Le resultat part dans la console.
+static func run(target: Game.Phase, speaker: Speaker, bots: int, role: Game.TestRole) -> void:
+	var error: String = await start(target, speaker, bots, role)
+	if error.is_empty():
+		print("MockGame: at ", Game.Phase.keys()[Game.phase])
+	else:
+		push_warning("MockGame: " + error)
 
 
 static func _reached(target: Game.Phase, speaker: Speaker) -> bool:

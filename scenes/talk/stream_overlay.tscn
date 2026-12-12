@@ -3,9 +3,6 @@
 [ext_resource type="Script" path="res://scenes/talk/stream_overlay.gd" id="1_script"]
 [ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://scenes/talk/chat_message.tscn" id="3_message"]
-[ext_resource type="Material" path="res://assets/ui/circle_material.tres" id="4_circle"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/eye.svg" id="5_eye"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/timer.svg" id="6_timer"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/message-square.svg" id="7_chat"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse-right.svg" id="14_mouse_right"]
 [ext_resource type="Texture2D" path="res://assets/icons/throw/tomato.svg" id="16_tomato"]
@@ -15,7 +12,6 @@
 [ext_resource type="Script" path="res://scenes/talk/cooldown_ring.gd" id="20_cooldown"]
 [ext_resource type="PackedScene" path="res://scenes/chat/chat_input.tscn" id="21_chat_input"]
 [ext_resource type="PackedScene" path="res://scenes/chat/mic_off_badge.tscn" id="22_mic_off"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/mic-off.svg" id="23_mic_off_icon"]
 
 [sub_resource type="Gradient" id="grad_shade"]
 colors = PackedColorArray(0, 0, 0, 0.55, 0, 0, 0, 0)
@@ -80,184 +76,23 @@ mouse_filter = 2
 texture = SubResource("tex_shade_bottom")
 expand_mode = 1
 
-[node name="TopLeft" type="HBoxContainer" parent="."]
-layout_mode = 0
-offset_left = 36.0
-offset_top = 30.0
-offset_right = 520.0
-offset_bottom = 76.0
-mouse_filter = 2
-theme_override_constants/separation = 16
-
-[node name="Live" type="PanelContainer" parent="TopLeft"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"LiveBadge"
-
-[node name="HBox" type="HBoxContainer" parent="TopLeft/Live"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 9
-
-[node name="LiveDot" type="ColorRect" parent="TopLeft/Live/HBox"]
-unique_name_in_owner = true
-material = ExtResource("4_circle")
-custom_minimum_size = Vector2(14, 14)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-
-[node name="LiveLabel" type="Label" parent="TopLeft/Live/HBox"]
-layout_mode = 2
-theme_type_variation = &"HudKeyLabel"
-theme_override_font_sizes/font_size = 22
-text = "LIVE"
-
-[node name="Viewers" type="PanelContainer" parent="TopLeft"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"HudPill"
-
-[node name="HBox" type="HBoxContainer" parent="TopLeft/Viewers"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 8
-
-[node name="Icon" type="TextureRect" parent="TopLeft/Viewers/HBox"]
-custom_minimum_size = Vector2(26, 26)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("5_eye")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="ViewerCount" type="Label" parent="TopLeft/Viewers/HBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"HudLabel"
-text = "3"
-
-[node name="Timer" type="PanelContainer" parent="TopLeft"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"HudPill"
-
-[node name="HBox" type="HBoxContainer" parent="TopLeft/Timer"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 8
-
-[node name="Icon" type="TextureRect" parent="TopLeft/Timer/HBox"]
-custom_minimum_size = Vector2(26, 26)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("6_timer")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="StreamTimer" type="Label" parent="TopLeft/Timer/HBox"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(58, 0)
-layout_mode = 2
-theme_type_variation = &"HudLabel"
-text = "1:30"
-
-[node name="Speaker" type="VBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 36.0
-offset_top = -110.0
-offset_right = 380.0
-offset_bottom = -32.0
-grow_vertical = 0
-mouse_filter = 2
-theme_override_constants/separation = 2
-alignment = 2
-
-[node name="SpeakerSubject" type="Label" parent="Speaker"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"HudSmall"
-theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
-text = "Topic"
-text_overrun_behavior = 3
-
-[node name="Line" type="HBoxContainer" parent="Speaker"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 8
-
-[node name="NowSpeaking" type="Label" parent="Speaker/Line"]
-layout_mode = 2
-theme_type_variation = &"HudLabel"
-text = "Now Speaking :"
-
-[node name="SpeakerMuted" type="TextureRect" parent="Speaker/Line"]
-unique_name_in_owner = true
-visible = false
-self_modulate = Color(1, 0.36, 0.34, 1)
-custom_minimum_size = Vector2(26, 26)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("23_mic_off_icon")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="SpeakerName" type="Label" parent="Speaker/Line"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"HudLabel"
-auto_translate_mode = 2
-text = "Player"
-text_overrun_behavior = 3
-
 [node name="Chat" type="PanelContainer" parent="."]
 layout_mode = 1
-anchors_preset = 9
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 36.0
-offset_top = 112.0
-offset_right = 376.0
+offset_left = -459.0
+offset_top = 78.0
+offset_right = -24.0
 offset_bottom = -146.0
+grow_horizontal = 0
 mouse_filter = 2
-theme_type_variation = &"HudPanel"
 
 [node name="VBox" type="VBoxContainer" parent="Chat"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
-
-[node name="Header" type="HBoxContainer" parent="Chat/VBox"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 10
-
-[node name="Icon" type="TextureRect" parent="Chat/VBox/Header"]
-modulate = Color(1, 1, 1, 0.62)
-custom_minimum_size = Vector2(24, 24)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("7_chat")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Title" type="Label" parent="Chat/VBox/Header"]
-layout_mode = 2
-theme_type_variation = &"HudSmall"
-text = "CHAT"
-
-[node name="Line" type="ColorRect" parent="Chat/VBox"]
-custom_minimum_size = Vector2(0, 1)
-layout_mode = 2
-mouse_filter = 2
-color = Color(1, 1, 1, 0.14)
 
 [node name="MessagesClip" type="Control" parent="Chat/VBox"]
 clip_contents = true
@@ -337,6 +172,7 @@ theme_type_variation = &"HudKeyLabel"
 text = "M4"
 
 [node name="Mouse" type="TextureRect" parent="Actions/Throw/HBox"]
+self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -522,6 +358,7 @@ theme_type_variation = &"HudKeyLabel"
 text = "T"
 
 [node name="Icon" type="TextureRect" parent="Actions/Chat/HBox"]
+self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
 size_flags_vertical = 4
@@ -537,11 +374,11 @@ text = "Chat"
 
 [node name="MicOff" parent="." instance=ExtResource("22_mic_off")]
 layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -226.0
-offset_top = 104.0
-offset_right = -36.0
-offset_bottom = 162.0
-grow_horizontal = 0
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -82.0
+offset_right = 214.0
+offset_bottom = -24.0
+grow_vertical = 0

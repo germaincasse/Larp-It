@@ -17,6 +17,10 @@ uniform float saturation = 1.4;
 uniform float refraction = 10.0;
 // Force du reflet et du liseret.
 uniform float rim = 0.5;
+// Lueur claire le long du bord (0 : verre plat facon Office, juste le liseret).
+uniform float glow = 0.35;
+// Couleur du liseret (gris sur le verre clair, sinon il disparait).
+uniform vec3 rim_color : source_color = vec3(1.0);
 uniform float shadow_size = 18.0;
 // Ombre seulement pour les styles qui en ont une (Glass : shadow_size) ; sinon les coins
 // de la boite autour d'une forme arrondie feraient un halo.
@@ -50,9 +54,9 @@ void fragment() {
 		bg = mix(vec3(luma), bg, saturation);
 		vec3 col = mix(bg, tint.rgb, tint.a);
 		float top = clamp(1.0 - local.y / max(rect_size.y, 1.0), 0.0, 1.0);
-		col += vec3(edge * edge * rim * (0.25 + 0.75 * top) * 0.35);
+		col += vec3(edge * edge * rim * (0.25 + 0.75 * top) * glow);
 		float hairline = 1.0 - smoothstep(0.0, 1.5, abs(d + 0.75));
-		col = mix(col, vec3(1.0), hairline * rim * (0.35 + 0.45 * top));
+		col = mix(col, rim_color, hairline * rim * (0.35 + 0.45 * top));
 		COLOR = vec4(col, inside);
 	}
 }

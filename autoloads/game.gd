@@ -137,6 +137,8 @@ var rounds_total := 3
 var scores: Dictionary = {}  ## id -> points
 var talk_index := 0
 var talk_count := 0
+## Ordre de passage des orateurs de la manche (recu avec TALK_INTRO), pour la carte d annonce.
+var talk_order: Array[int] = []
 var speaker_id := 0
 var speaker_subject := ""
 var speaker_image: Texture2D
@@ -306,6 +308,8 @@ func _ready() -> void:
 		_apply_fast_rules()
 	if Args.has("accomplice"):  # tests : mode complice sans toucher aux reglages enregistres
 		rules.accomplice_mode = true
+	elif Args.has("classic"):  # tests : mode classique sans toucher aux reglages enregistres
+		rules.accomplice_mode = false
 	if Args.has("rounds"):
 		rules.rounds = clampi(Args.get_int("rounds", rules.rounds), 1, 10)
 	rounds_total = rules.rounds
@@ -818,7 +822,7 @@ func _public_state() -> Dictionary:
 		"phase": phase, "time_left": time_left, "duration": phase_duration,
 		"round": round_index, "rounds": rounds_total, "scores": scores, "lang": content_lang,
 		"event": round_event, "wheel": wheel_events, "chosen": chosen_event,
-		"talk_index": talk_index, "talk_count": talk_count, "speaker": speaker_id, "subject": speaker_subject,
+		"talk_index": talk_index, "talk_count": talk_count, "talk_order": talk_order, "speaker": speaker_id, "subject": speaker_subject,
 		"image": _images.get(speaker_id, PackedByteArray()), "talks": talks, "picks": vote_picks,
 		"results": results, "buzzed": buzzed, "phone_notes": rules.phone_notes,
 		"accomplice": accomplice_round, "debate": debate, "out": voted_out,
@@ -1307,6 +1311,7 @@ func _start_next_talk() -> void:
 	_set_phase(Phase.TALK_INTRO, rules.talk_intro_time, {
 		"index": next_index,
 		"count": _talk_order.size(),
+		"order": _talk_order,
 		"speaker": next_speaker,
 		"subject": str(_assignments[next_speaker]["name"]),
 		"image": _images.get(next_speaker, PackedByteArray()),
@@ -1735,6 +1740,7 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 		Phase.TALK_INTRO:
 			talk_index = int(data["index"])
 			talk_count = int(data["count"])
+			talk_order.assign(data.get("order", []))
 			speaker_id = int(data["speaker"])
 			speaker_subject = clean_text(str(data["subject"]))
 			speaker_image = _decode_image(data["image"])
@@ -1807,6 +1813,7 @@ func _rpc_rejoin(state: Dictionary) -> void:
 	voted_out = int(state.get("out", 0))
 	talk_index = int(state.get("talk_index", 0))
 	talk_count = int(state.get("talk_count", 0))
+	talk_order.assign(state.get("talk_order", []))
 	speaker_id = int(state.get("speaker", 0))
 	speaker_subject = clean_text(str(state.get("subject", "")))
 	speaker_image = _decode_image(state.get("image", PackedByteArray()))

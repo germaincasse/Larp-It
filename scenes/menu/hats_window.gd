@@ -25,6 +25,8 @@ var _spin := 0.0
 
 func _ready() -> void:
 	super()
+	# Pastille d'appli Office : couronne blanche sur carre ambre, comme le bouton Hats du menu.
+	icon = Office.square_icon(Office.AMBER, 30, preload("res://assets/icons/lucide/crown.svg"))
 	_list.item_selected.connect(_show_hat)
 	_wear.pressed.connect(_on_wear)
 	opened.connect(refresh)
@@ -79,7 +81,7 @@ func refresh() -> void:
 			owned += 1
 		else:
 			_list.set_item_text(row, "%s  ·  %s" % [tr(Cosmetics.hat_name(hat_id)), tr("Level %d") % Cosmetics.hat_level(hat_id)])
-			_list.set_item_custom_fg_color(row, Color(1, 1, 1, 0.35))
+			_list.set_item_custom_fg_color(row, Office.GREY)  # verrouille : gris, plus clair que les chapeaux obtenus
 	_count.text = tr("%d / %d hats") % [owned, Cosmetics.HATS.size()]
 	var current := maxi(_ids.find(Profile.hat), 0)
 	_list.select(current)

@@ -27,7 +27,7 @@ func setup(voter: int, suspect: int, larper: int) -> void:
 	if suspect != 0 and Net.players.has(suspect):
 		_target.set_player(suspect)
 		_target_name.text = Net.player_name(suspect)
-		_target_name.add_theme_color_override("font_color", Net.player_color(suspect).lightened(0.35))
+		_target_name.add_theme_color_override("font_color", Net.player_text_color(suspect))
 	else:
 		_target.set_unknown()
 		_target_name.text = "?"
