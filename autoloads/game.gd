@@ -197,6 +197,8 @@ var content_lang := "en"
 var results: Dictionary = {}
 ## Etoiles bonus de fin de partie (BonusStars), recues avec FINAL : [{ "id", "winners" }].
 var bonuses: Array = []
+## Recu avec FINAL : les stats montrees sous le podium (BonusStars.highlights).
+var highlights: Array = []
 ## Recu avec FINAL : points de toute la partie par source, id -> { SCORE_PARTS -> points }.
 ## Les etoiles bonus y sont deja ("stars").
 var game_parts: Dictionary = {}
@@ -983,6 +985,8 @@ func transfer_player(old_id: int, new_id: int) -> void:
 func _rename_public(old_id: int, new_id: int) -> void:
 	_rename_key(scores, old_id, new_id)
 	_rename_key(question_left, old_id, new_id)
+	for drawings in Whiteboard.album:
+		_rename_key(drawings, old_id, new_id)
 	talks = talks.map(func(talk: Dictionary) -> Dictionary:
 		return {"id": new_id if int(talk["id"]) == old_id else int(talk["id"]), "subject": talk["subject"]})
 	for key: String in ["larper", "accomplice"]:
@@ -1827,7 +1831,7 @@ func _after_results() -> void:
 		_grant_final_achievements()
 		Net.end_spectating()  # plus de manche a attendre : le classement final est pour tous
 		_set_phase(Phase.FINAL, 0.0, {"scores": scores, "bonuses": awarded, "game": _game_id,
-			"parts": _game_parts, "larpers": _larper_history})
+			"highlights": BonusStars.highlights(_stats, Net.player_ids(), awarded), "parts": _game_parts, "larpers": _larper_history})
 
 
 func _return_to_lobby() -> void:
@@ -2000,6 +2004,7 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 		Phase.FINAL:
 			scores = data["scores"]
 			bonuses = data.get("bonuses", [])
+			highlights = data.get("highlights", [])
 			game_parts = data.get("parts", {})
 			larper_history = data.get("larpers", [])
 			for entry: Variant in larper_history:
@@ -2815,6 +2820,7 @@ func _reset_round_state() -> void:
 	talks = []
 	results = {}
 	round_index = 0
+	Whiteboard.album.clear()
 	_reset_wifi()
 
 

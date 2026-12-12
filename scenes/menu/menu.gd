@@ -529,7 +529,7 @@ Rank the best talks (not your own) and point out who you think the larper was. T
 • Your talk ranked 1st / 2nd / 3rd by a voter: %d / %d / %d
 • Catching the larper: %d
 • Larper: %d for each player fooled, +%d if fewer than half caught them
-• Bonus stars at the end of the game: 3 random awards for what you did (most 1st places, most hacks, most headshots...), +%d each, ties all win
+• Bonus awards at the end of the game: 3 random ones for what you did (most 1st places, most hacks, most headshots...), +%d each, ties all win
 Hold Tab to see the live leaderboard.
 
 %d rounds, %d to %d players. Highest score wins. Your score turns into XP: level up to unlock hats (click Customise in the main menu)."""

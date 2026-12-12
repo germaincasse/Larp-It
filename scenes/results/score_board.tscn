@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/scan-eye.svg" id="6_caught"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/venetian-mask.svg" id="7_fooled"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/ghost.svg" id="8_escaped"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/star.svg" id="9_stars"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/award.svg" id="9_stars"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/zap.svg" id="10_zap"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/pencil.svg" id="11_answers"]
 
@@ -219,7 +219,7 @@ stretch_mode = 5
 [node name="Label" type="Label" parent="Header/Cells/Stars"]
 layout_mode = 2
 theme_type_variation = &"SmallLabel"
-text = "Stars"
+text = "Awards"
 horizontal_alignment = 1
 
 [node name="TotalHead" type="Label" parent="Header"]

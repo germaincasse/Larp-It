@@ -38,7 +38,7 @@ Done,Terminé,完成,Готово,Listo,Pronto,Fertig,完了,Gotowe,완료
 Enter,Entrée,进入,Войти,Entrar,Entrar,Betreten,入る,Wejdź,입장
 Error %d,Erreur %d,错误 %d,Ошибка %d,Error %d,Erro %d,Fehler %d,エラー %d,Błąd %d,오류 %d
 EXIT,SORTIE,出口,ВЫХОД,SALIDA,SAÍDA,AUSGANG,出口,WYJŚCIE,출구
-Final ranking,Classement,最终排名,Итоговый рейтинг,Clasificación final,Classificação final,Endstand,最終順位,Ranking końcowy,최종 순위
+Performance review,Entretien annuel,绩效评估,Аттестация,Evaluación de desempeño,Avaliação de desempenho,Leistungsbeurteilung,人事評価,Ocena pracownicza,인사 평가
 Friends in game,Amis en jeu,游戏中的好友,Друзья в игре,Amigos en partida,Amigos no jogo,Freunde im Spiel,ゲーム中のフレンド,Znajomi w grze,게임 중인 친구
 Game already started,Partie déjà commencée,游戏已开始,Игра уже началась,La partida ya ha empezado,A partida já começou,Spiel läuft bereits,ゲームはすでに開始しています,Gra już się zaczęła,게임이 이미 시작됨
 Game is full,Partie complète,游戏已满,Игра заполнена,La partida está llena,A partida está cheia,Spiel ist voll,満員です,Gra jest pełna,게임이 꽉 참
@@ -210,7 +210,7 @@ Rank the best talks (not your own) and point out who you think the larper was. T
 • Your talk ranked 1st / 2nd / 3rd by a voter: %d / %d / %d
 • Catching the larper: %d
 • Larper: %d for each player fooled, +%d if fewer than half caught them
-• Bonus stars at the end of the game: 3 random awards for what you did (most 1st places, most hacks, most headshots...), +%d each, ties all win
+• Bonus awards at the end of the game: 3 random ones for what you did (most 1st places, most hacks, most headshots...), +%d each, ties all win
 Hold Tab to see the live leaderboard.
 
 %d rounds, %d to %d players. Highest score wins. Your score turns into XP: level up to unlock hats (click Customise in the main menu).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
@@ -247,7 +247,7 @@ Classe les meilleurs exposés (pas le tien) et désigne celui que tu penses êtr
 • Ton exposé classé 1er / 2e / 3e par un votant : %d / %d / %d
 • Démasquer le larpeur : %d
 • Larpeur : %d par joueur dupé, +%d si moins de la moitié l'a démasqué
-• Étoiles bonus en fin de partie : 3 récompenses tirées au hasard selon ce que tu as fait (le plus de 1res places, de hacks, de tirs à la tête...), +%d chacune, les ex aequo gagnent tous
+• Prix bonus en fin de partie : 3 récompenses tirées au hasard selon ce que tu as fait (le plus de 1res places, de hacks, de tirs à la tête...), +%d chacune, les ex aequo gagnent tous
 Maintiens Tab pour voir le classement en direct.
 
 %d manches, de %d à %d joueurs. Le plus gros score gagne. Ton score devient de l'XP : monte de niveau pour débloquer des chapeaux (clique sur Personnaliser dans le menu principal).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
@@ -284,7 +284,7 @@ Larp It 是一款[b]即兴社交推理游戏[/b]。每个人拿到一个题目�
 • 你的演讲被投票者排在第 1 / 2 / 3 名：%d / %d / %d
 • 揪出冒牌货：%d
 • 冒牌货：每骗过一名玩家得 %d，若不到一半的人揪出他，额外 +%d
-• 终局奖励星：根据你的表现随机颁发 3 个奖项（第一名票最多、黑客攻击最多、爆头最多……），每个 +%d，并列者都能获得
+• 终局额外奖项：根据你的表现随机颁发 3 个奖项（第一名票最多、黑客攻击最多、爆头最多……），每个 +%d，并列者都能获得
 按住 Tab 查看实时排行榜。
 
 共 %d 轮，%d 到 %d 名玩家。得分最高者获胜。你的得分会变成经验值：升级可以解锁帽子（在主菜单点击“自定义”）。","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
@@ -321,7 +321,7 @@ Larp It — это [b]импровизационная игра на социа�
 • Твой доклад на 1-м / 2-м / 3-м месте у голосующего: %d / %d / %d
 • Разоблачить ларпера: %d
 • Ларпер: %d за каждого обманутого игрока, +%d если его разоблачили меньше половины
-• Бонусные звёзды в конце игры: 3 случайные награды за то, что вы делали (больше всего 1-х мест, взломов, попаданий в голову...), по +%d, при ничьей получают все
+• Бонусные награды в конце игры: 3 случайные за то, что вы делали (больше всего 1-х мест, взломов, попаданий в голову...), по +%d, при ничьей получают все
 Зажми Tab, чтобы увидеть таблицу лидеров.
 
 Раундов: %d, игроков: от %d до %d. Побеждает набравший больше всех очков. Очки превращаются в опыт: повышай уровень и открывай шляпы (нажми «Облик» в главном меню).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
@@ -358,7 +358,7 @@ Ordena las mejores charlas (no la tuya) y señala quién crees que era el larper
 • Tu charla en 1.º / 2.º / 3.er puesto para un votante: %d / %d / %d
 • Desenmascarar al larper: %d
 • Larper: %d por cada jugador engañado, +%d si menos de la mitad lo descubrió
-• Estrellas extra al final de la partida: 3 premios al azar según lo que hiciste (más primeros puestos, más hackeos, más tiros a la cabeza...), +%d cada uno, en caso de empate ganan todos
+• Premios extra al final de la partida: 3 al azar según lo que hiciste (más primeros puestos, más hackeos, más tiros a la cabeza...), +%d cada uno, en caso de empate ganan todos
 Mantén Tab para ver la clasificación en directo.
 
 %d rondas, de %d a %d jugadores. Gana la puntuación más alta. Tu puntuación se convierte en XP: sube de nivel para desbloquear sombreros (haz clic en Personalizar en el menú principal).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
@@ -395,7 +395,7 @@ Classifique as melhores apresentações (menos a sua) e aponte quem você acha q
 • Sua apresentação em 1º / 2º / 3º para um eleitor: %d / %d / %d
 • Desmascarar o larper: %d
 • Larper: %d por jogador enganado, +%d se menos da metade o desmascarou
-• Estrelas bônus no fim da partida: 3 prêmios sorteados pelo que você fez (mais primeiros lugares, mais hacks, mais tiros na cabeça...), +%d cada, empates ganham todos
+• Prêmios bônus no fim da partida: 3 sorteados pelo que você fez (mais primeiros lugares, mais hacks, mais tiros na cabeça...), +%d cada, empates ganham todos
 Segure Tab para ver a classificação ao vivo.
 
 %d rodadas, de %d a %d jogadores. Vence a maior pontuação. Sua pontuação vira XP: suba de nível para desbloquear chapéus (clique em Personalizar no menu principal).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
@@ -432,7 +432,7 @@ Ordne die besten Vorträge (nicht deinen eigenen) und tippe, wer der Larper war.
 • Dein Vortrag auf Platz 1 / 2 / 3 bei einem Wähler: %d / %d / %d
 • Den Larper entlarven: %d
 • Larper: %d pro getäuschtem Spieler, +%d wenn weniger als die Hälfte ihn entlarvt hat
-• Bonussterne am Spielende: 3 zufällige Auszeichnungen für das, was du getan hast (meiste 1. Plätze, meiste Hacks, meiste Kopftreffer...), je +%d, bei Gleichstand gewinnen alle
+• Bonuspreise am Spielende: 3 zufällige Auszeichnungen für das, was du getan hast (meiste 1. Plätze, meiste Hacks, meiste Kopftreffer...), je +%d, bei Gleichstand gewinnen alle
 Halte Tab für die Live-Rangliste.
 
 %d Runden, %d bis %d Spieler. Die höchste Punktzahl gewinnt. Deine Punkte werden zu XP: Steig im Level auf, um Hüte freizuschalten (klick im Hauptmenü auf „Anpassen“).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
@@ -469,7 +469,7 @@ PCのブラウザで自分の題材を調べよう。ウィキペディアはブ
 • 投票者による発表の1位／2位／3位：%d / %d / %d
 • ニセモノを見破る：%d
 • ニセモノ：だました人1人につき %d、見破った人が半分未満なら +%d
-• ゲーム終了時のボーナススター：プレイ内容からランダムに3つの賞（1位票最多、ハック最多、ヘッドショット最多…）、各 +%d、同点なら全員獲得
+• ゲーム終了時のボーナス賞：プレイ内容からランダムに3つの賞（1位票最多、ハック最多、ヘッドショット最多…）、各 +%d、同点なら全員獲得
 Tab 長押しでリアルタイムのランキングを表示。
 
 %d ラウンド、%d〜%d 人。最高得点の人の勝ち。得点は経験値になります。レベルを上げて帽子を解放しよう（メインメニューの「カスタマイズ」をクリック）。","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
@@ -506,7 +506,7 @@ Uszereguj najlepsze wystąpienia (nie swoje) i wskaż, kto twoim zdaniem był la
 • Twoje wystąpienie na 1. / 2. / 3. miejscu u głosującego: %d / %d / %d
 • Zdemaskowanie larpera: %d
 • Larper: %d za każdego oszukanego gracza, +%d jeśli zdemaskowała go mniej niż połowa
-• Gwiazdki bonusowe na koniec gry: 3 losowe nagrody za to, co robiłeś (najwięcej 1. miejsc, hacków, trafień w głowę...), po +%d, przy remisie wygrywają wszyscy
+• Nagrody bonusowe na koniec gry: 3 losowe za to, co robiłeś (najwięcej 1. miejsc, hacków, trafień w głowę...), po +%d, przy remisie wygrywają wszyscy
 Przytrzymaj Tab, żeby zobaczyć ranking na żywo.
 
 Rund: %d, graczy: od %d do %d. Wygrywa najwyższy wynik. Twój wynik zamienia się w XP: awansuj, żeby odblokować kapelusze (kliknij „Dostosuj” w menu głównym).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
@@ -543,7 +543,7 @@ PC의 브라우저로 주제를 알아보세요. 위키백과는 차단되어 �
 • 투표자가 내 발표를 1위 / 2위 / 3위로 뽑으면: %d / %d / %d
 • 가짜 찾아내기: %d
 • 가짜: 속인 플레이어 1명당 %d, 절반 미만이 찾아내면 +%d
-• 게임 종료 보너스 별: 플레이 내용에 따라 무작위 3개 상(1위 표 최다, 해킹 최다, 헤드샷 최다...), 각 +%d, 동점이면 모두 획득
+• 게임 종료 보너스 상: 플레이 내용에 따라 무작위 3개(1위 표 최다, 해킹 최다, 헤드샷 최다...), 각 +%d, 동점이면 모두 획득
 Tab을 누르고 있으면 실시간 순위표가 보입니다.
 
 %d라운드, %d~%d명. 최고 점수가 승리합니다. 점수는 경험치가 됩니다: 레벨을 올려 모자를 잠금 해제하세요(메인 메뉴에서 '꾸미기' 클릭)."
@@ -647,7 +647,7 @@ Talks are half as long,Les exposés durent deux fois moins longtemps,演讲时�
 No throw cooldown,Plus de délai entre les lancers,投掷没有冷却,Броски без перезарядки,Lanzamientos sin espera,Arremessos sem espera,Werfen ohne Abklingzeit,投げ放題,Rzuty bez odnowienia,투척 쿨다운 없음
 The screen wipes itself every 10 seconds,L'écran s'efface tout seul toutes les 10 secondes,屏幕每 10 秒自动清空,Экран сам стирается каждые 10 секунд,La pantalla se borra sola cada 10 segundos,A tela se apaga sozinha a cada 10 segundos,Die Leinwand löscht sich alle 10 Sekunden von selbst,画面は10秒ごとに勝手に消える,Ekran sam się czyści co 10 sekund,화면이 10초마다 저절로 지워집니다
 "Wobbly view, slurred voices","Vue qui tangue, voix pâteuses",视角摇晃、口齿不清,"Картинка плывёт, речь заплетается","Vista tambaleante, voces arrastradas","Visão balançando, vozes enroladas","Schwankende Sicht, lallende Stimmen",視界ふらふら、ろれつが回らない声,"Kołyszący się obraz, bełkotliwe głosy","흔들리는 시야, 꼬인 목소리"
-Bonus stars,Étoiles bonus,奖励星,Бонусные звёзды,Estrellas extra,Estrelas bônus,Bonussterne,ボーナススター,Gwiazdki bonusowe,보너스 별
+Bonus awards,Prix bonus,额外奖项,Бонусные награды,Premios extra,Prêmios bônus,Bonuspreise,ボーナス賞,Nagrody bonusowe,보너스 상
 Crowd Favorite,Chouchou du public,人气王,Любимец публики,Favorito del público,Queridinho do público,Publikumsliebling,観客のお気に入り,Ulubieniec publiczności,관객의 사랑
 Most 1st-place votes,Le plus de votes en 1re place,获得最多第一名票,Больше всего голосов за 1-е место,Más votos al primer puesto,Mais votos em 1º lugar,Die meisten Stimmen für Platz 1,1位票が最多,Najwięcej głosów na 1. miejsce,1위 표 최다
 Sherlock,Sherlock,福尔摩斯,Шерлок,Sherlock,Sherlock,Sherlock,シャーロック,Sherlock,셜록
@@ -929,7 +929,7 @@ Wheel,Roue,转盘,Колесо,Ruleta,Roleta,Rad,ルーレット,Koło,룰렛
 Caught,Démasqué,识破,Раскрыт,Pillado,Pegou,Ertappt,見破り,Zdemaskowany,간파
 Fooled,Dupés,骗过,Обмануты,Engañados,Enganados,Getäuscht,だました,Oszukani,속임
 Escaped,Évadé,脱身,Ускользнул,Escapó,Escapou,Entkommen,逃げ切り,Uciekł,탈출
-Stars,Étoiles,星星,Звёзды,Estrellas,Estrelas,Sterne,スター,Gwiazdki,별
+Awards,Prix,奖项,Награды,Premios,Prêmios,Preise,賞,Nagrody,상
 Total,Total,总计,Итого,Total,Total,Gesamt,合計,Suma,합계
 Larpers,Larpeurs,冒牌货,Ларперы,Larpers,Larpers,Larper,ニセモノ,Larperzy,가짜들
 Leave the game?,Quitter la partie ?,离开这局游戏？,Покинуть партию?,¿Salir de la partida?,Sair da partida?,Partie verlassen?,ゲームを抜けますか？,Opuścić rozgrywkę?,게임에서 나갈까요?
@@ -1120,3 +1120,5 @@ set the rounds to %s,a réglé les manches sur %s,将回合数设为 %s,уста
 changed the language to %s,a passé la langue en %s,将语言改为 %s,сменил язык на %s,cambió el idioma a %s,mudou o idioma para %s,hat die Sprache auf %s geändert,言語を%sに変更しました,zmienił język na %s,언어를 %s(으)로 변경했습니다
 Escaped!,Évadé !,成功脱身！,Ушёл от погони!,¡Escapó!,Escapou!,Entkommen!,逃げ切り！,Ucieczka!,탈출 성공!
 Caught! Click to throw tomatoes,Démasqué ! Clique pour lancer des tomates,被识破！点击扔番茄,Раскрыт! Кликай и кидай помидоры,¡Descubierto! Haz clic para lanzar tomates,Desmascarado! Clique para jogar tomates,"Entlarvt! Klicken, um Tomaten zu werfen",見破った！クリックでトマトを投げよう,"Zdemaskowany! Kliknij, by rzucać pomidorami",들켰다! 클릭해서 토마토를 던지세요
+Drawings,Dessins,画作,Рисунки,Dibujos,Desenhos,Zeichnungen,お絵かき,Rysunki,그림
+Stats,Stats,数据统计,Статистика,Estadísticas,Estatísticas,Statistik,統計,Statystyki,통계

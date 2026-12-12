@@ -2,9 +2,9 @@ extends Control
 ## Fin de partie, en trois temps :
 ##   0. le larpeur de chaque manche (LarperChip), et qui l'avait demasque ;
 ##   1. les etoiles bonus (BonusStars, Game.bonuses), une par une ;
-##   2. les points de toute la partie par source (ScoreBoard, etoiles comprises), puis le
-##      classement et le gagnant.
-## Un clic ou une touche termine l'animation en cours, ou passe au temps suivant.
+##   2. le podium, puis les dessins et les stats de la partie (EndingScreen). On y reste ; le
+##      bouton Scores montre les points de toute la partie par source (ScoreBoard, etoiles comprises).
+## Un clic ou une touche termine l'animation en cours, ou passe au temps suivant (sauf le podium).
 ## Le joueur local gagne Cosmetics.PLAY_XP plus son score : Game la donne a la reception
 ## de FINAL (Game.last_reward), cet ecran ne fait que l'afficher.
 
@@ -13,7 +13,7 @@ const BONUS_DELAY := 1.6
 ## Marge gardee autour de la carte quand elle doit retrecir pour tenir a l'ecran, en pixels.
 const FIT_MARGIN := 40.0
 
-enum Step { LARPERS, STARS, BOARD }
+enum Step { LARPERS, STARS, PODIUM }
 
 var _step := -1
 var _step_tween: Tween
@@ -21,10 +21,13 @@ var _auto: Tween
 var _bonus_lines: Array[BonusLine] = []
 
 var _window: OfficeWindow
+@onready var _ending := EndingScreen.new()
+@onready var _scores := Office.button("Scores")
 @onready var _winner: Label = %WinnerLabel
 @onready var _larpers: HFlowContainer = %Larpers
 @onready var _bonus_box: VBoxContainer = %BonusBox
 @onready var _board: ScoreBoard = %FinalBoard
+@onready var _reward: Control = $Center/Card/VBox/RewardPanel
 @onready var _reward_caption: Label = %RewardCaption
 @onready var _reward_name: Label = %RewardName
 @onready var _reward_hint: Label = %RewardHint
@@ -36,14 +39,15 @@ func _ready() -> void:
 	_build_window()
 	Game.phase_changed.connect(_on_phase_changed)
 	_lobby.pressed.connect(Game.host_continue)
-	_board.finished.connect(_crown_winner)
+	_scores.toggled.connect(_show_scores)
+	_ending.crowned.connect(_crown_winner)
 	_on_phase_changed(Game.phase)
 
 
-## Fenetre Office "Final ranking" (maquette BC-Final) autour des tableaux de la scene (sur le
+## Fenetre Office "Performance review" (maquette BC-Final) autour des tableaux de la scene (sur le
 ## theme du jeu, os_theme) ; en pied, l'attente de l'hote et Back to lobby.
 func _build_window() -> void:
-	_window = OfficeWindow.new("Final ranking", Office.GREEN, false, preload("res://assets/icons/lucide/trophy.svg"))
+	_window = OfficeWindow.new("Performance review", Office.GREEN, false, preload("res://assets/icons/lucide/trophy.svg"))
 	_window.custom_minimum_size.x = 1350
 	_window.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_window.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -54,8 +58,9 @@ func _build_window() -> void:
 	var column := Office.vbox(18)
 	column.theme = theme
 	pad.add_child(column)
-	for node: Control in [_winner, _larpers, _bonus_box, _board, $Center/Card/VBox/RewardPanel as Control]:
+	for node: Control in [_winner, _larpers, _bonus_box, _board, _reward]:
 		node.reparent(column, false)
+	column.add_child(_ending)
 	# Titre de chaque temps en Inter gras, comme les autres fenetres (plus le titre dessine du jeu).
 	_winner.theme_type_variation = &""
 	_winner.add_theme_font_override("font", Office.font(700))
@@ -64,6 +69,11 @@ func _build_window() -> void:
 	_wait.reparent(foot, false)
 	_wait.theme = theme
 	_wait.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scores.toggle_mode = true
+	_scores.visible = false
+	_scores.custom_minimum_size = Vector2(200, 66)
+	_scores.add_theme_font_size_override("font_size", 22)
+	foot.add_child(_scores)
 	_lobby.reparent(foot, false)
 	_lobby.theme_type_variation = &"Primary"
 	_lobby.custom_minimum_size = Vector2(270, 66)
@@ -83,7 +93,7 @@ func _process(_delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if Game.phase != Game.Phase.FINAL or _step < 0 or not is_visible_in_tree():
 		return
-	if ScoreBoard.is_skip_input(event, [_lobby]):
+	if ScoreBoard.is_skip_input(event, [_lobby, _scores]):
 		_skip()
 
 
@@ -92,6 +102,7 @@ func _on_phase_changed(phase: Game.Phase) -> void:
 		if tween != null:
 			tween.kill()
 	_board.stop()
+	_ending.stop()
 	_step = -1
 	if phase != Game.Phase.FINAL:
 		return
@@ -104,6 +115,7 @@ func _on_phase_changed(phase: Game.Phase) -> void:
 	_fill_larpers()
 	_fill_bonuses()
 	_fill_board()
+	_ending.setup(order, _ordinal)
 	_go(Step.LARPERS)
 
 
@@ -113,32 +125,35 @@ func _go(step: Step) -> void:
 	if _auto != null:
 		_auto.kill()
 	if step == Step.STARS and _bonus_lines.is_empty():
-		step = Step.BOARD
+		step = Step.PODIUM
 	_step = step
 	_bonus_box.visible = step == Step.STARS
-	_board.visible = step == Step.BOARD
+	_board.visible = false
+	_ending.visible = step == Step.PODIUM
 	_winner.add_theme_color_override("font_color", Office.INK)
 	match step:
 		Step.LARPERS:
 			_winner.text = tr("Larpers")
 			_play_larpers()
 		Step.STARS:
-			_winner.text = tr("Bonus stars")
+			_winner.text = tr("Bonus awards")
 			_play_bonuses()
-		Step.BOARD:
-			_winner.text = tr("Scores")
-			_board.play()
+		Step.PODIUM:
+			_winner.text = tr("Performance review")
+			_larpers.visible = false
+			_reward.reparent(_ending.left, false)
+			_ending.play()
 
 
 func _skip() -> void:
 	if _is_animating():
 		_finish_step()
-	elif _step < Step.BOARD:
+	elif _step < Step.PODIUM:
 		_go((_step + 1) as Step)
 
 
 func _is_animating() -> bool:
-	if _step == Step.BOARD:
+	if _step == Step.PODIUM:
 		return _board.is_playing()
 	return _step_tween != null and _step_tween.is_running()
 
@@ -172,7 +187,7 @@ func _play_larpers() -> void:
 	_auto.tween_callback(_go.bind(Step.STARS))
 
 
-## Une etoile toutes les BONUS_DELAY secondes, puis le tableau.
+## Une etoile toutes les BONUS_DELAY secondes, puis le podium.
 func _play_bonuses() -> void:
 	for line in _bonus_lines:
 		line.visible = false
@@ -185,18 +200,29 @@ func _play_bonuses() -> void:
 			Sfx.play("notify"))
 	_auto = create_tween()
 	_auto.tween_interval(BONUS_DELAY * (_bonus_lines.size() + 2))
-	_auto.tween_callback(_go.bind(Step.BOARD))
+	_auto.tween_callback(_go.bind(Step.PODIUM))
 
 
-## Le tableau est fini (ou passe) : le gagnant.
+## Le premier du podium est revele : son nom en grand, et le detail des points a portee de clic.
 func _crown_winner() -> void:
 	var order := Game.ranking()
-	if _step != Step.BOARD or order.is_empty():
+	if _step != Step.PODIUM or order.is_empty():
 		return
+	_scores.visible = true
 	_winner.text = tr("%s wins!") % Net.player_name(order[0])
 	_winner.add_theme_color_override("font_color", Net.player_text_color(order[0]))
 	ScoreRow.pop(_winner, 1.2)
 	Sfx.play("win_fanfare")
+
+
+## Bouton Scores : le tableau des points a la place du podium, et retour.
+func _show_scores(on: bool) -> void:
+	_ending.visible = not on
+	_board.visible = on
+	if on:
+		_board.play()
+	else:
+		_board.stop()
 
 
 func _fill_larpers() -> void:

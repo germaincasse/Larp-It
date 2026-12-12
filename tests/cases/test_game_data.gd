@@ -235,8 +235,20 @@ func test_bonus_stars() -> void:
 	for def in BonusStars.DEFS:
 		stats[1] = (stats.get(1, {}) as Dictionary).merged({def["stat"]: 10.0})
 		stats[2] = (stats.get(2, {}) as Dictionary).merged({def["stat"]: 1.0})
+	var awards := BonusStars.awards(stats, ids)
+	eq(awards.size(), BonusStars.DEFS.size(), "une stat sans gagnant")
+	eq(awards[0]["value"], 10.0, "valeur du gagnant")
+	eq(BonusStars.value_text(BonusStars.find("master_larper"), 3.0), "x3", "compte")
+	eq(BonusStars.value_text(BonusStars.find("filibuster"), 65.2), "1:05", "temps en secondes")
+	eq(BonusStars.value_text(BonusStars.find("chatterbox"), 3250.0), "1:05", "temps en paquets de 20 ms")
 	var drawn := BonusStars.draw(stats, ids)
 	eq(drawn.size(), BonusStars.PER_GAME, "nombre d'etoiles tirees")
+	var shown := BonusStars.highlights(stats, ids, drawn)
+	eq(shown.size(), BonusStars.PER_ENDING, "nombre de stats a l'ecran de fin")
+	eq(shown[0]["id"], "master_larper", "le meilleur larpeur n'est pas la premiere stat")
+	for award: Dictionary in shown.slice(1):
+		ok(drawn.all(func(star: Dictionary) -> bool: return star["id"] != award["id"]), "stat %s deja recompensee" % award["id"])
+		eq(shown.count(award), 1, "stat %s en double" % award["id"])
 	var drawn_ids := {}
 	for bonus: Dictionary in drawn:
 		ok(not drawn_ids.has(bonus["id"]), "etoile tiree deux fois")

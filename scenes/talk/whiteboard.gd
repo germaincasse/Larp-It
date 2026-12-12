@@ -18,21 +18,26 @@ const MARKER_COLORS: Array[Color] = [
 @export var halo_width: float = 3.0
 @export var halo_color: Color = Color(1, 1, 1, 0.9)
 
-## Dessin le plus fourni de chaque orateur de la manche (id -> _strokes), pour le vote et les
+## Dessin le plus fourni de chaque orateur de la manche (id -> { "strokes", "subject" }), pour les
 ## resultats : un tableau efface en plein expose (a la main, Quick Wipe...) n'y perd rien.
 static var drawings: Dictionary = {}
+## Les `drawings` de chaque manche de la partie, pour l'ecran de fin. Vide par Game au lobby.
+## shortcut: garde sur chaque machine, un joueur revenu en cours de partie ne revoit que la
+## suite ; a envoyer par l'hote si ca manque.
+static var album: Array[Dictionary] = []
 
 var _strokes: Array[Dictionary] = []  ## { "points": PackedVector2Array, "color": Color, "width": float }
 ## Epaisseur des traits de ce tableau. Vignette (thumbnail) si elle n'est pas de 1.
 var _ink := 1.0
 
 
-## Petite copie fixe du dessin d'un orateur de la manche, null s'il n'a rien dessine.
-static func thumbnail(player_id: int, height: float) -> Whiteboard:
-	if not drawings.has(player_id):
+## Petite copie fixe du dessin d'un orateur, null s'il n'a rien dessine. `from` : une manche de
+## l'album, sinon celle en cours.
+static func thumbnail(player_id: int, height: float, from: Dictionary = drawings) -> Whiteboard:
+	if not from.has(player_id):
 		return null
 	var copy := Whiteboard.new()
-	copy._strokes = drawings[player_id]
+	copy._strokes = from[player_id]["strokes"]
 	copy._ink = height / 840.0 * 2.0  # deux fois plus gras que l'ecran geant (840 px) : lisible en petit
 	copy.halo_width = 0.0
 	copy.custom_minimum_size = Vector2(height * 1920.0 / 840.0, height)
@@ -46,6 +51,7 @@ func _ready() -> void:
 	if _ink != 1.0:
 		return
 	drawings = {}  # une salle par manche
+	album.append(drawings)
 	Game.whiteboard_stroke.connect(add_points)
 	Game.whiteboard_cleared.connect(clear)
 
@@ -61,8 +67,8 @@ func add_points(points: PackedVector2Array, color_index: int, width: float, begi
 	var stroke_points: PackedVector2Array = stroke["points"]
 	stroke_points.append_array(points)
 	stroke["points"] = stroke_points
-	if _length(_strokes) >= _length(drawings.get(Game.speaker_id, [])):
-		drawings[Game.speaker_id] = _strokes.duplicate()
+	if _length(_strokes) >= _length(drawings.get(Game.speaker_id, {}).get("strokes", [])):
+		drawings[Game.speaker_id] = {"strokes": _strokes.duplicate(), "subject": Game.speaker_subject}
 	queue_redraw()
 
 

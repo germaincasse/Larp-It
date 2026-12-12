@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/results/bonus_line.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/star.svg" id="2_star"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/award.svg" id="2_star"]
 
 [node name="BonusLine" type="HBoxContainer"]
 offset_right = 1000.0

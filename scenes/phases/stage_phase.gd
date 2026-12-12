@@ -2097,7 +2097,7 @@ func _refresh_office(phase: Game.Phase) -> void:
 			_band_clock = _band.add_dark_cell("Next in")
 		Game.Phase.FINAL:
 			app = "Larp Sheets"
-			detail = "final_ranking"
+			detail = "performance_review"
 			_band.visible = false  # l'ecran final a son propre bandeau (FinalUI)
 		_:
 			_band.visible = false
