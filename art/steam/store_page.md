@@ -16,47 +16,55 @@ players look.
 
 ## Short description (300 characters max)
 
-An improv social deduction party game. Write a subject for a friend, research yours, then improvise a talk on stage while the crowd throws tomatoes and the wheel throws twists. But one of you is the larper: no subject, secretly hacking every PC. Bluff, buzz and unmask the fraud.
+Give a talk on a subject you learned about three minutes ago, while your friends throw tomatoes at you. One of you is the larper: no research, just a hack console and a lot of confidence. An improv social deduction game for 3 to 8 players.
 
 ## About This Game (Steam BBCode)
 
 ```
 [img]{STEAM_APP_IMAGE}/extras/banner_intro.gif[/img]
-[h2]Everyone improvises a talk. One of you is faking all of it.[/h2]
-Larp It is an improv social deduction game for 2 to 8 players. Each round, everyone writes a subject for someone else: Mothman, the Emu War, your boss's fantasy football league, whatever you want to hear a colleague explain. Then you get three minutes to research yours on an office PC where Wikipedia is blocked, and you walk on stage to talk about it as if you'd studied it for years.
+[h2]Everyone gives a talk. One of you did zero research.[/h2]
+Larp It is an improv social deduction game for 3 to 8 players. You write a subject for a colleague: Mothman, the Emu War, why your boss is always "in a meeting". Someone else writes yours. You get three minutes to research it on an office PC where Wikipedia is blocked, then you walk on stage and present it like it's your life's work.
 
-[b]But one of you is the larper, and nobody knows who.[/b] They spend the research secretly hacking everyone else, then have to improvise a talk of their own without getting caught.
+[b]One of you is the larper.[/b] They get a subject too, but no PC to look it up. They spend those three minutes sabotaging everyone else, then go on stage and have to sound like they did the reading.
 
 [img]{STEAM_APP_IMAGE}/extras/banner_suspect.gif[/img]
-Every round is a whodunit. Was that pop-up a hack, or just the office PC? Who got up from their desk during research? Whose talk was a bit too vague, or suspiciously polished? Talk it out over voice chat: accuse, defend, lie. The larper is listening, and they're accusing someone too.
+Voice chat is always on, so start asking questions. Why was that talk so vague? Why did it have three jokes and no facts? Raise your hand and the clock stops while you grill the speaker. Just remember that bad research looks a lot like no research, and the larper is accusing people too.
 
 [img]{STEAM_APP_IMAGE}/extras/banner_sabotage.gif[/img]
-As the larper, you can see every screen. Bombard your colleagues with pop-ups, captchas and broken gravity while they try to learn about their topic. Just don't get caught looking too busy.
+While everyone else studies, the larper watches their screens and makes things worse. 14 hacks to send: pop-up avalanches, captchas, a 56K modem, a page whose text falls on the floor, a spinning cat. Each one lands a few seconds late, so nobody can tell who pressed the button.
 
 [img]{STEAM_APP_IMAGE}/extras/banner_wing_it.gif[/img]
-In the final seconds the larper gets their PC back and their own subject. Cram what you can, then take the stage and talk like you're an expert. Get too precise and someone will start asking questions. A good larper knows how vague to be.
+Then it's the larper's turn on stage. A subject they never got to look up, 90 seconds on the clock, and a room full of people looking for a fraud. Too vague and you're suspicious. Too precise and someone will check.
 
 [img]{STEAM_APP_IMAGE}/extras/banner_spin_it.gif[/img]
-Before the talks, a wheel picks the round's twist out of 50. Some mess with the room: alien voices, a deaf speaker, hidden notes, earthquakes, a disco, a food fight. Others are improv challenges that land mid-talk: plug a sponsor, dodge a forbidden word, follow a plot twist, answer a hostile question from the audience, do an accent, explain it like the room is five. When you're done, the audience votes on whether you pulled it off. And on Larper's Choice, the larper secretly picks the twist.
+Before the talks, the wheel picks a twist for the round. There are 49 of them. The lights go out. Everyone sounds like they swallowed helium. The speaker's notes are backwards. The speaker can't hear a thing. Six are improv challenges: plug a sponsor, avoid a forbidden word, survive a plot twist, put on an accent. The audience votes on whether you pulled it off, and points are on the line.
 
 [img]{STEAM_APP_IMAGE}/extras/banner_present.gif[/img]
-Step onto a stage in front of a 338-seat hall. Draw on the giant screen, read your notes off your phone, and keep talking while the audience throws tomatoes, roses, paper balls and bananas at you. Every listener has a big red buzzer: the longer they hold off, the more points you earn, and once the whole room has buzzed, you're off the stage.
+You have a microphone, a phone with your notes, and a giant screen to draw on. The audience has tomatoes, roses, bananas, paper balls and a buzzer each. You earn points for every second a listener doesn't buzz. When they all have, your talk is over.
 
 [img]{STEAM_APP_IMAGE}/extras/banner_vote.gif[/img]
-Then the room votes. Rank the best talks and name the larper. Catch the larper, give great talks and nail your challenges to score. As the larper, score for every colleague you fool, with a bonus if most of the room never figured you out. At the end, bonus stars go to the Sherlock who caught the larper most, the Most Wanted innocent, the colleague who kept barking up the Wrong Tree, and more.
+Rank the best talks, then name the larper. You score for good talks and for catching the fraud. The larper scores for everyone they fooled, with a bonus if most of the room got it wrong. Three rounds, highest score wins, and bonus stars at the end for the Sherlock, the Tomato Magnet, the innocent everyone kept accusing, and more.
 
 [img]{STEAM_APP_IMAGE}/extras/banner_level_up.gif[/img]
-Every game earns XP. Level up to unlock 30 hats, from a traffic cone to a halo, and show them off on stage.
+Every game earns XP, and every level unlocks a hat. There are 28, from a traffic cone to a crown. None of them will make you more credible.
+
+[img]{STEAM_APP_IMAGE}/extras/banner_twitch.gif[/img]
+Add your channel name and your chat takes the empty seats. Their messages pop up over the crowd, emotes included. They can throw things at the speaker by typing "tomato", and they get their own vote on who the larper is.
+
+[h2]Second mode: Larper + Accomplice[/h2]
+No PCs, no research. Everyone secretly answers the same question, except the larper, who never sees it. The larper gets someone else's answer, and that person becomes their accomplice: they know who the larper is and have to cover for them. Then you debate in a circle, vote someone out, and start again until the larper is caught or only two players are left.
 
 [h2]Features[/h2]
 [list]
-[*]Improv meets social deduction: the impostor has to give a talk too
-[*]2 to 8 players online through Steam: host, or join a friend's lobby from your friends list (best with 4 or more)
+[*]3 to 8 players online: find a public match, host your own, or join a friend on Steam
+[*]Two modes: Classic, and Larper + Accomplice
 [*]Subjects written by your friends, or drawn from themed lists in Expert Mode
-[*]50 twists on the wheel, including 6 improv challenges the audience judges
-[*]Built-in voice chat for accusations, alibis and lies
-[*]Twitch mode: your chat fills the empty seats, talks over the stage and gets its own vote on the larper
-[*]Custom games: set every timer, the hack cooldowns, and which themes and subjects get drawn, with a profanity filter on what players write
-[*]Fully playable in 10 languages, subjects included: English, French, German, Spanish, Brazilian Portuguese, Polish, Russian, Japanese, Korean and Simplified Chinese
+[*]49 twists, 14 hacks, 28 hats
+[*]Built-in voice chat
+[*]Twitch mode, where your chat is the audience
+[*]Custom games: change the timers, the hack cooldowns and the themes
+[*]Optional profanity filter for names, subjects, notes and chat
+[*]Solo mode with bots, to learn the ropes
+[*]In 10 languages, subjects included: English, French, German, Spanish, Brazilian Portuguese, Polish, Russian, Japanese, Korean and Simplified Chinese
 [/list]
 ```

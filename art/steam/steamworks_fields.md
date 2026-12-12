@@ -116,9 +116,8 @@ All uploaded in this order, marked suitable for all ages, category gameplay unle
 
 ## Differences between `store_page.md` and what is on Steam
 
-- "unlock 30 hats": the game has 28 (`scripts/cosmetics.gd`), so the Steam page says 28.
-- "2 to 8 players": the minimum is 3 since commit `52cc1ff` (`data/game_rules.gd`). The
-  Steam page still says 2 to 8: to settle.
+- The text was rewritten in all 10 languages on 2026-12-12 and is not on Steam yet: 3 to 8
+  players, 49 twists, the Larper + Accomplice mode, a ninth banner (`banner_twitch`).
 - The new Steam editor references images as `[img src="{STEAM_APP_IMAGE}/extras/<name>"][/img]`
   (no extension, `banner_wing` and `banner_spin` for the two files ending in `_it`, which
   Steam reads as the Italian language suffix).
