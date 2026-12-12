@@ -15,7 +15,7 @@ ambient_light_energy = 0.6
 offset_right = 900.0
 offset_bottom = 700.0
 script = ExtResource("2_script")
-title = "Hat collection"
+title = "Customise"
 resizable = false
 
 [node name="Rows" type="VBoxContainer" parent="VBox/Content" index="0"]

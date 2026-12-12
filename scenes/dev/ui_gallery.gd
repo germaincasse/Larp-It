@@ -291,7 +291,7 @@ func _build_windows(page: VBoxContainer) -> void:
 			menu.visible = true,
 		"Confirm dialog": func() -> void:
 			ConfirmDialog.ask(self, tr("Leave the game?"), tr("Leave"), func() -> void: _toasts.push("Gallery", "Confirmed")),
-		"Hats": func() -> void:
+		"Customise": func() -> void:
 			var window: Node = load("res://scenes/menu/hats_window.tscn").instantiate()
 			add_child(window)
 			window.call("open"),
@@ -389,7 +389,7 @@ static func _capture_all(folder: String) -> void:
 			step += 1
 	if only.is_empty() or "windows".contains(only):
 		gallery.call("_show_page", 1)
-		for title: String in ["Settings", "Game settings (host)", "Pause menu", "Confirm dialog", "Hats"]:
+		for title: String in ["Settings", "Game settings (host)", "Pause menu", "Confirm dialog", "Customise"]:
 			var before := gallery.get_children() + tree.root.get_children()
 			for button: Node in gallery.find_children("*", "Button", true, false):
 				if (button as Button).text == title:

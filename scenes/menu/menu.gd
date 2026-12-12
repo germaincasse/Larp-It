@@ -1,8 +1,8 @@
 extends Control
 ## Menu principal, maquette B-Menu : barre du haut (bienvenue, etat Steam, horloge), logo et
-## accroche, carte profil (niveau, XP, chapeaux) et carte Twitch a gauche, fenetre "Play" a
+## accroche, carte profil (niveau, XP, prochain chapeau) et carte Twitch a gauche, fenetre "Play" a
 ## droite (trouver une partie, heberger, rejoindre un ami, solo, reseau local replie), dock en
-## bas (parametres, regles, chapeaux, credits, quitter). Tout est construit en code (kit Office) ;
+## bas (parametres, regles, personnalisation, credits, quitter). Tout est construit en code (kit Office) ;
 ## la scene garde le decor 3D et les fenetres (amis, salons, regles, credits, chapeaux, parametres).
 
 ## Nombre de bots lances par le bouton "Solo with bots".
@@ -32,6 +32,7 @@ var _avatar_picture: TextureRect
 var _name: Label
 var _level: Label
 var _xp: ProgressBar
+var _next_hat: Label
 var _twitch_card: Control
 var _matchmaking: Button
 var _host_steam: Button
@@ -166,12 +167,10 @@ func _build_profile_card() -> Control:
 	_xp.show_percentage = false
 	_xp.custom_minimum_size.y = 9
 	text.add_child(_xp)
+	_next_hat = Office.label("", 18, 400, Office.MUTED)
+	_next_hat.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	text.add_child(_next_hat)
 	row.add_child(text)
-	var hats := Office.button("Hats")
-	hats.custom_minimum_size.y = 54
-	hats.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hats.pressed.connect(_open_hats)
-	row.add_child(hats)
 	return card
 
 
@@ -354,7 +353,7 @@ func _build_dock() -> Control:
 	var row := Office.hbox(6)
 	dock.add_child(row)
 	for entry in [["Settings", Office.SLATE, "settings", _open_settings], ["How to play", Office.BLUE, "circle-help", _open_tutorial],
-			["Hats", Office.AMBER, "crown", _open_hats], ["Credits", Office.PINK, "heart", _open_credits],
+			["Customise", Office.AMBER, "wand-sparkles", _open_hats], ["Credits", Office.PINK, "heart", _open_credits],
 			["Quit", Office.RED, "power", get_tree().quit]]:
 		var item := Office.button("", "Flat")
 		item.custom_minimum_size = Vector2(138, 90)
@@ -415,6 +414,10 @@ func _refresh_profile() -> void:
 		_level.text = tr("Level %d") % level
 		_xp.max_value = 1
 		_xp.value = 1
+	var locked := Cosmetics.hats_between(level, Cosmetics.LEVEL_XP.size())
+	_next_hat.visible = not locked.is_empty()  # niveau max : tout est debloque
+	if not locked.is_empty():
+		_next_hat.text = tr("Next hat: %s") % tr(Cosmetics.hat_name(locked[0]))
 
 
 func _on_avatar_loaded(user_id: int, texture: Texture2D) -> void:
@@ -529,7 +532,7 @@ Rank the best talks (not your own) and point out who you think the larper was. T
 • Bonus stars at the end of the game: 3 random awards for what you did (most 1st places, most hacks, most headshots...), +%d each, ties all win
 Hold Tab to see the live leaderboard.
 
-%d rounds, %d to %d players. Highest score wins. Your score turns into XP: level up to unlock hats (click your profile in the main menu)."""
+%d rounds, %d to %d players. Highest score wins. Your score turns into XP: level up to unlock hats (click Customise in the main menu)."""
 
 
 func _open_tutorial() -> void:

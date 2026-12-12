@@ -1,6 +1,6 @@
 class_name HatsWindow
 extends OsWindow
-## Collection de chapeaux, ouverte en cliquant sur l'ilot du profil (menu principal) :
+## Personnalisation du joueur, ouverte par le bouton Customise du dock (menu principal) :
 ## niveau et barre d'XP, tete (emoji) et couleur du joueur, liste des chapeaux (les
 ## verrouilles affichent leur niveau), apercu 3D de l'avatar coiffe du chapeau choisi, et
 ## bouton pour le porter.
@@ -25,8 +25,8 @@ var _spin := 0.0
 
 func _ready() -> void:
 	super()
-	# Pastille d'appli Office : couronne blanche sur carre ambre, comme le bouton Hats du menu.
-	icon = Office.square_icon(Office.AMBER, 30, preload("res://assets/icons/lucide/crown.svg"))
+	# Pastille d'appli Office : baguette blanche sur carre ambre, comme le bouton Customise du menu.
+	icon = Office.square_icon(Office.AMBER, 30, preload("res://assets/icons/lucide/wand-sparkles.svg"))
 	_list.item_selected.connect(_show_hat)
 	_wear.pressed.connect(_on_wear)
 	opened.connect(refresh)

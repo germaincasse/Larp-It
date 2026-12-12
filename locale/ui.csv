@@ -213,7 +213,7 @@ Rank the best talks (not your own) and point out who you think the larper was. T
 • Bonus stars at the end of the game: 3 random awards for what you did (most 1st places, most hacks, most headshots...), +%d each, ties all win
 Hold Tab to see the live leaderboard.
 
-%d rounds, %d to %d players. Highest score wins. Your score turns into XP: level up to unlock hats (click your profile in the main menu).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+%d rounds, %d to %d players. Highest score wins. Your score turns into XP: level up to unlock hats (click Customise in the main menu).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]Le jeu[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
 Larp It est un [b]jeu d'impro et de déduction sociale[/b]. Chacun reçoit un sujet, se renseigne, puis improvise un court exposé sur scène. Mais un joueur est le [b]larpeur[/b] : il n'a pas de sujet, et passe la recherche à saboter les autres. Personne ne sait qui est le larpeur, alors observe, écoute et discutes-en (le chat vocal est toujours ouvert) pour le démasquer au vote.
@@ -250,7 +250,7 @@ Classe les meilleurs exposés (pas le tien) et désigne celui que tu penses êtr
 • Étoiles bonus en fin de partie : 3 récompenses tirées au hasard selon ce que tu as fait (le plus de 1res places, de hacks, de tirs à la tête...), +%d chacune, les ex aequo gagnent tous
 Maintiens Tab pour voir le classement en direct.
 
-%d manches, de %d à %d joueurs. Le plus gros score gagne. Ton score devient de l'XP : monte de niveau pour débloquer des chapeaux (clique sur ton profil dans le menu principal).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+%d manches, de %d à %d joueurs. Le plus gros score gagne. Ton score devient de l'XP : monte de niveau pour débloquer des chapeaux (clique sur Personnaliser dans le menu principal).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]游戏规则[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
 Larp It 是一款[b]即兴社交推理游戏[/b]。每个人拿到一个题目，查资料，然后上台即兴做一个简短的演讲。但有一名玩家是[b]冒牌货[/b]：他没有题目，查资料的时间都用来破坏其他人。没人知道谁是冒牌货，所以要观察、倾听、一起讨论（语音聊天全程开启），在投票时把他揪出来。
@@ -287,7 +287,7 @@ Larp It 是一款[b]即兴社交推理游戏[/b]。每个人拿到一个题目�
 • 终局奖励星：根据你的表现随机颁发 3 个奖项（第一名票最多、黑客攻击最多、爆头最多……），每个 +%d，并列者都能获得
 按住 Tab 查看实时排行榜。
 
-共 %d 轮，%d 到 %d 名玩家。得分最高者获胜。你的得分会变成经验值：升级可以解锁帽子（在主菜单点击你的个人资料）。","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+共 %d 轮，%d 到 %d 名玩家。得分最高者获胜。你的得分会变成经验值：升级可以解锁帽子（在主菜单点击“自定义”）。","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]Игра[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
 Larp It — это [b]импровизационная игра на социальную дедукцию[/b]. Каждый получает предмет, изучает его, а потом импровизирует короткий доклад на сцене. Но один игрок — [b]ларпер[/b]: у него нет предмета, и всё время поиска он саботирует остальных. Никто не знает, кто ларпер, так что наблюдай, слушай и обсуждай (голосовой чат включён всегда), чтобы разоблачить его на голосовании.
@@ -324,7 +324,7 @@ Larp It — это [b]импровизационная игра на социа�
 • Бонусные звёзды в конце игры: 3 случайные награды за то, что вы делали (больше всего 1-х мест, взломов, попаданий в голову...), по +%d, при ничьей получают все
 Зажми Tab, чтобы увидеть таблицу лидеров.
 
-Раундов: %d, игроков: от %d до %d. Побеждает набравший больше всех очков. Очки превращаются в опыт: повышай уровень и открывай шляпы (нажми на свой профиль в главном меню).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+Раундов: %d, игроков: от %d до %d. Побеждает набравший больше всех очков. Очки превращаются в опыт: повышай уровень и открывай шляпы (нажми «Облик» в главном меню).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]El juego[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
 Larp It es un [b]juego de improvisación y deducción social[/b]. Todos reciben un tema, lo investigan y luego improvisan una charla corta en el escenario. Pero un jugador es el [b]larper[/b]: no tiene tema y pasa la investigación saboteando a los demás. Nadie sabe quién es el larper, así que observa, escucha y debatidlo (el chat de voz está siempre activo) para desenmascararlo en la votación.
@@ -361,7 +361,7 @@ Ordena las mejores charlas (no la tuya) y señala quién crees que era el larper
 • Estrellas extra al final de la partida: 3 premios al azar según lo que hiciste (más primeros puestos, más hackeos, más tiros a la cabeza...), +%d cada uno, en caso de empate ganan todos
 Mantén Tab para ver la clasificación en directo.
 
-%d rondas, de %d a %d jugadores. Gana la puntuación más alta. Tu puntuación se convierte en XP: sube de nivel para desbloquear sombreros (haz clic en tu perfil en el menú principal).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+%d rondas, de %d a %d jugadores. Gana la puntuación más alta. Tu puntuación se convierte en XP: sube de nivel para desbloquear sombreros (haz clic en Personalizar en el menú principal).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]O jogo[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
 Larp It é um [b]jogo de improviso e dedução social[/b]. Todo mundo recebe um assunto, pesquisa e depois improvisa uma apresentação curta no palco. Mas um jogador é o [b]larper[/b]: ele não recebe assunto e passa a pesquisa sabotando os outros. Ninguém sabe quem é o larper, então observe, escute e discuta (o chat de voz fica sempre ligado) para desmascará-lo na votação.
@@ -398,7 +398,7 @@ Classifique as melhores apresentações (menos a sua) e aponte quem você acha q
 • Estrelas bônus no fim da partida: 3 prêmios sorteados pelo que você fez (mais primeiros lugares, mais hacks, mais tiros na cabeça...), +%d cada, empates ganham todos
 Segure Tab para ver a classificação ao vivo.
 
-%d rodadas, de %d a %d jogadores. Vence a maior pontuação. Sua pontuação vira XP: suba de nível para desbloquear chapéus (clique no seu perfil no menu principal).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+%d rodadas, de %d a %d jogadores. Vence a maior pontuação. Sua pontuação vira XP: suba de nível para desbloquear chapéus (clique em Personalizar no menu principal).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]Das Spiel[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
 Larp It ist ein [b]Impro-Social-Deduction-Spiel[/b]. Alle bekommen ein Stichwort, recherchieren dazu und improvisieren dann einen kurzen Vortrag auf der Bühne. Aber ein Spieler ist der [b]Larper[/b]: Er bekommt kein Stichwort und sabotiert während der Recherche alle anderen. Niemand weiß, wer der Larper ist, also beobachte, hör zu und diskutiere (der Sprachchat ist immer an), um ihn bei der Abstimmung zu entlarven.
@@ -435,7 +435,7 @@ Ordne die besten Vorträge (nicht deinen eigenen) und tippe, wer der Larper war.
 • Bonussterne am Spielende: 3 zufällige Auszeichnungen für das, was du getan hast (meiste 1. Plätze, meiste Hacks, meiste Kopftreffer...), je +%d, bei Gleichstand gewinnen alle
 Halte Tab für die Live-Rangliste.
 
-%d Runden, %d bis %d Spieler. Die höchste Punktzahl gewinnt. Deine Punkte werden zu XP: Steig im Level auf, um Hüte freizuschalten (klick im Hauptmenü auf dein Profil).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+%d Runden, %d bis %d Spieler. Die höchste Punktzahl gewinnt. Deine Punkte werden zu XP: Steig im Level auf, um Hüte freizuschalten (klick im Hauptmenü auf „Anpassen“).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]ゲームの流れ[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
 Larp It は[b]即興×正体隠匿の推理ゲーム[/b]。全員が題材をもらって調べ、ステージで短い発表を即興でこなします。ただし1人は[b]ニセモノ[/b]：題材をもらえず、調べる時間に他のみんなを妨害します。誰がニセモノかは誰にもわかりません。よく見て、よく聞いて、話し合おう（ボイスチャットは常にオン）。投票で正体を暴こう。
@@ -472,7 +472,7 @@ PCのブラウザで自分の題材を調べよう。ウィキペディアはブ
 • ゲーム終了時のボーナススター：プレイ内容からランダムに3つの賞（1位票最多、ハック最多、ヘッドショット最多…）、各 +%d、同点なら全員獲得
 Tab 長押しでリアルタイムのランキングを表示。
 
-%d ラウンド、%d〜%d 人。最高得点の人の勝ち。得点は経験値になります。レベルを上げて帽子を解放しよう（メインメニューで自分のプロフィールをクリック）。","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+%d ラウンド、%d〜%d 人。最高得点の人の勝ち。得点は経験値になります。レベルを上げて帽子を解放しよう（メインメニューの「カスタマイズ」をクリック）。","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]Gra[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
 Larp It to [b]improwizowana gra z dedukcją społeczną[/b]. Każdy dostaje hasło, szuka o nim informacji, a potem improwizuje krótkie wystąpienie na scenie. Ale jeden gracz jest [b]larperem[/b]: nie dostaje hasła i cały czas na szukanie spędza na sabotowaniu innych. Nikt nie wie, kto jest larperem, więc obserwuj, słuchaj i dyskutuj (czat głosowy jest zawsze włączony), żeby zdemaskować go w głosowaniu.
@@ -509,7 +509,7 @@ Uszereguj najlepsze wystąpienia (nie swoje) i wskaż, kto twoim zdaniem był la
 • Gwiazdki bonusowe na koniec gry: 3 losowe nagrody za to, co robiłeś (najwięcej 1. miejsc, hacków, trafień w głowę...), po +%d, przy remisie wygrywają wszyscy
 Przytrzymaj Tab, żeby zobaczyć ranking na żywo.
 
-Rund: %d, graczy: od %d do %d. Wygrywa najwyższy wynik. Twój wynik zamienia się w XP: awansuj, żeby odblokować kapelusze (kliknij swój profil w menu głównym).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
+Rund: %d, graczy: od %d do %d. Wygrywa najwyższy wynik. Twój wynik zamienia się w XP: awansuj, żeby odblokować kapelusze (kliknij „Dostosuj” w menu głównym).","[center][img width=520]res://assets/ui/logo.svg[/img][/center]
 [img width=44 height=44]res://assets/icons/apps/brief.svg[/img]  [b]게임 소개[/b]
 [center][img width=860]res://assets/images/tutorial/intro.jpg[/img][/center]
 Larp It은 [b]즉흥 소셜 추리 게임[/b]입니다. 모두가 주제를 받아 조사한 뒤 무대에서 짧은 발표를 즉흥으로 해냅니다. 하지만 한 명은 [b]가짜[/b]입니다. 가짜는 주제를 받지 못하고, 조사 시간 동안 다른 사람들을 방해합니다. 누가 가짜인지 아무도 모르니, 잘 보고 잘 듣고 이야기를 나눠(음성 채팅은 항상 켜져 있음) 투표에서 정체를 밝혀내세요.
@@ -546,7 +546,7 @@ PC의 브라우저로 주제를 알아보세요. 위키백과는 차단되어 �
 • 게임 종료 보너스 별: 플레이 내용에 따라 무작위 3개 상(1위 표 최다, 해킹 최다, 헤드샷 최다...), 각 +%d, 동점이면 모두 획득
 Tab을 누르고 있으면 실시간 순위표가 보입니다.
 
-%d라운드, %d~%d명. 최고 점수가 승리합니다. 점수는 경험치가 됩니다: 레벨을 올려 모자를 잠금 해제하세요(메인 메뉴에서 내 프로필 클릭)."
+%d라운드, %d~%d명. 최고 점수가 승리합니다. 점수는 경험치가 됩니다: 레벨을 올려 모자를 잠금 해제하세요(메인 메뉴에서 '꾸미기' 클릭)."
 Settings,Paramètres,设置,Настройки,Ajustes,Configurações,Einstellungen,設定,Ustawienia,설정
 Language,Langue,语言,Язык,Idioma,Idioma,Sprache,言語,Język,언어
 Music,Musique,音乐,Музыка,Música,Música,Musik,音楽,Muzyka,음악
@@ -620,7 +620,7 @@ Unicorn horn,Corne de licorne,独角兽角,Рог единорога,Cuerno de u
 Devil horns,Cornes de diable,恶魔角,Рожки дьявола,Cuernos de diablo,Chifres de diabo,Teufelshörner,悪魔の角,Diabelskie rogi,악마 뿔
 Mushroom,Champignon,蘑菇,Гриб,Seta,Cogumelo,Pilz,キノコ,Grzyb,버섯
 Rubber duck,Canard en plastique,橡皮鸭,Резиновая уточка,Patito de goma,Patinho de borracha,Quietscheente,ラバーダック,Gumowa kaczuszka,고무 오리
-Hat collection,Collection de chapeaux,帽子收藏,Коллекция шляп,Colección de sombreros,Coleção de chapéus,Hutsammlung,帽子コレクション,Kolekcja kapeluszy,모자 컬렉션
+Next hat: %s,Prochain chapeau : %s,下一顶帽子：%s,Следующая шляпа: %s,Próximo sombrero: %s,Próximo chapéu: %s,Nächster Hut: %s,次の帽子：%s,Następny kapelusz: %s,다음 모자: %s
 Wear,Porter,戴上,Надеть,Ponerse,Usar,Aufsetzen,かぶる,Załóż,착용
 Wearing,Porté,已戴上,Надето,Puesto,Usando,Aufgesetzt,着用中,Założony,착용 중
 Unlocks at level %d,Débloqué au niveau %d,%d 级解锁,Открывается на уровне %d,Se desbloquea en el nivel %d,Desbloqueia no nível %d,Ab Level %d,レベル %d で解放,Odblokowanie na poziomie %d,레벨 %d에서 해금
@@ -1040,7 +1040,7 @@ Dismiss,Masquer,关闭,Скрыть,Descartar,Dispensar,Ausblenden,閉じる,Ukr
 Done ✓,Fini ✓,完成 ✓,Готово ✓,Listo ✓,Pronto ✓,Fertig ✓,完了 ✓,Gotowe ✓,완료 ✓
 Favorite Pokémon?,Pokémon préféré ?,最喜欢的宝可梦？,Любимый покемон?,¿Pokémon favorito?,Pokémon favorito?,Lieblings-Pokémon?,好きなポケモンは？,Ulubiony Pokémon?,가장 좋아하는 포켓몬?
 Hack cooldowns,Recharges des hacks,黑客冷却时间,Перезарядка взломов,Recarga de hackeos,Recarga dos hacks,Hack-Abklingzeiten,ハックのクールダウン,Odnowienie hacków,해킹 쿨타임
-Hats,Chapeaux,帽子,Шляпы,Sombreros,Chapéus,Hüte,帽子,Kapelusze,모자
+Customise,Personnaliser,自定义,Облик,Personalizar,Personalizar,Anpassen,カスタマイズ,Dostosuj,꾸미기
 Host on LAN,Héberger en local,在局域网创建,Создать в локальной сети,Crear en red local,Criar na rede local,Im LAN hosten,LANでホストする,Hostuj w LAN,LAN에서 방 만들기
 Ideas,Idées,灵感,Идеи,Ideas,Ideias,Ideen,アイデア,Pomysły,아이디어
 "Join a public game, or open one","Rejoins une partie publique, ou ouvres-en une",加入公开游戏，或开一局,Войди в открытую игру или создай свою,Únete a una partida pública o abre una,Entre em uma partida pública ou abra uma,Tritt einem öffentlichen Spiel bei oder eröffne eins,公開ゲームに参加するか、自分で開こう,Dołącz do publicznej gry albo otwórz własną,공개 게임에 참가하거나 새로 열기
