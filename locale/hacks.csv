@@ -14,7 +14,7 @@ keys,fr,zh_CN,ru,es,pt_BR,de,ja,pl,ko
 56K: %s KB/s,56K : %s ko/s,56K：%s KB/s,56K: %s КБ/с,56K: %s KB/s,56K: %s KB/s,56K: %s KB/s,56K：%s KB/s,56K: %s KB/s,56K: %s KB/s
 56K: 2.1 KB/s,"56K : 2,1 ko/s",56K：2.1 KB/s,"56K: 2,1 КБ/с","56K: 2,1 KB/s","56K: 2,1 KB/s","56K: 2,1 KB/s",56K：2.1 KB/s,"56K: 2,1 KB/s",56K: 2.1 KB/s
 999 years,999 ans,999 年,999 лет,999 años,999 anos,999 Jahre,999 年,999 lat,999년
-A brick wall hides their page.,Un casse-briques cache sa page.,一面砖墙挡住了他的页面。,Его страницу закрывает кирпичная стена.,Un muro de ladrillos tapa su página.,Um muro de tijolos esconde a página dele.,Eine Ziegelwand verdeckt seine Seite.,ブロック崩しがページを隠す。,Mur z cegieł zasłania jego stronę.,벽돌 벽이 페이지를 가린다.
+Random bricks hide bits of their page.,Des briques au hasard cachent des bouts de sa page.,随机出现的砖块挡住他页面的一部分。,Случайные кирпичи закрывают части его страницы.,Ladrillos al azar tapan partes de su página.,Tijolos aleatórios escondem partes da página dele.,Zufällige Ziegel verdecken Teile seiner Seite.,ランダムなブロックがページの一部を隠す。,Losowe cegły zasłaniają fragmenty jego strony.,무작위 벽돌이 페이지 일부를 가린다.
 A spinning cat bounces around.,Un chat qui tourne et rebondit.,一只旋转的猫到处弹跳。,Крутящийся кот скачет по экрану.,Un gato giratorio rebota por todas partes.,Um gato girando quica pela tela.,Eine sich drehende Katze hüpft herum.,回転する猫が跳ね回る。,Wirujący kot odbija się po ekranie.,빙글빙글 도는 고양이가 튀어 다닌다.
 ACTIVATE,ACTIVER,激活,АКТИВИРОВАТЬ,ACTIVAR,ATIVAR,AKTIVIEREN,有効化,AKTYWUJ,활성화
 ADOPT,ADOPTER,领养,ВЗЯТЬ,ADOPTAR,ADOTAR,ADOPTIEREN,里親になる,ADOPTUJ,입양
@@ -136,6 +136,6 @@ You won an MP3 player!,Tu as gagné un baladeur !,你赢了一台 MP3！,Ты в
 You wouldn't download a car.,Il télécharge une voiture. Bloqué.,他在下载一辆车。卡住了。,Он качает машину. Всё встало.,Está descargando un coche. Bloqueado.,Ele está baixando um carro. Travado.,Er lädt ein Auto herunter. Blockiert.,車をダウンロード中。動けない。,Ściąga samochód. Zablokowany.,자동차를 다운로드 중. 막혔다.
 Unplugged,Débranché,断网,Отключка,Desenchufado,Desconectado,Ausgesteckt,ネット切断,Odłączony,랜선 뽑기
 Cuts their internet. Only while they're standing.,Coupe son internet. Seulement s'il est debout.,切断他的网络。仅限他站着时。,Отключает ему интернет. Только пока он стоит.,Le corta internet. Solo si está de pie.,Corta a internet dele. Só se estiver de pé.,Kappt sein Internet. Nur wenn er steht.,ネットを切断する。立っているときだけ。,Odcina mu internet. Tylko gdy stoi.,인터넷을 끊는다. 서 있을 때만.
-Code on the router,Code sur le routeur,代码在路由器上,Код на роутере,Código en el router,Código no roteador,Code am Router,コードはルーターに,Kod na routerze,코드는 공유기에
+Server room: find the code in your color,Salle des serveurs : trouve le code à ta couleur,去服务器机房，找到你颜色的代码,Серверная: найди код своего цвета,Sala de servidores: busca el código de tu color,Sala de servidores: ache o código da sua cor,Serverraum: Finde den Code in deiner Farbe,サーバー室で自分の色のコードを探せ,Serwerownia: znajdź kod w swoim kolorze,서버실에서 내 색깔 코드를 찾으세요
 Code,Code,代码,Код,Código,Código,Code,コード,Kod,코드
 Connect,Se connecter,连接,Подключиться,Conectar,Conectar,Verbinden,接続,Połącz,연결

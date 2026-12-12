@@ -51,6 +51,9 @@ const _LOBBY_DISTANCE_WORLDWIDE := 3
 const _CHAT_ROOM_ENTER_SUCCESS := 1
 const _FRIEND_FLAG_IMMEDIATE := 0x04
 const _AVATAR_LARGE := 3
+const _VOICE_OK := 0
+## Son decompresse lu au plus en une fois (secondes) : au-dela du plus long gel d'image.
+const _VOICE_MAX_SECONDS := 2.0
 const _FAKE := preload("res://scripts/dev/fake_steam.gd")
 const _TEXT_FILTER := preload("res://scripts/text_filter.gd")
 
@@ -82,6 +85,7 @@ var _quick_search := false
 var _search_langs: PackedStringArray = []
 ## Avatars deja recus : compte Steam -> Texture2D (les listes d'amis se rouvrent souvent).
 var _avatars: Dictionary = {}
+var _voice_recording := false
 ## Donnees inventees (--fake-steam, version de dev) a la place de Steam.
 var _fake := false
 
@@ -164,6 +168,47 @@ func _read_launch_arguments() -> void:
 	for i in args.size() - 1:
 		if args[i] == "+connect_lobby" and args[i + 1].is_valid_int():
 			pending_join_lobby = int(args[i + 1])
+
+
+# --- Micro --------------------------------------------------------------------
+
+## Enregistrement du micro par Steam : secours de Voice pour les micros que Godot ne lit pas.
+## Steam choisit l'appareil (ses Parametres > Voix) et ne rend du son que quand on parle.
+func set_voice_recording(on: bool) -> void:
+	if not available or on == _voice_recording:
+		return
+	_voice_recording = on
+	if on:
+		_steam.startVoiceRecording()
+	else:
+		_steam.stopVoiceRecording()
+
+
+## Son enregistre depuis le dernier appel, a `rate` Hz ; vide si on se tait.
+func read_voice(rate: int) -> PackedVector2Array:
+	if not available:
+		return PackedVector2Array()
+	var waiting: Dictionary = _steam.getAvailableVoice()
+	if int(waiting.get("result", -1)) != _VOICE_OK or int(waiting.get("size", 0)) <= 0:
+		return PackedVector2Array()
+	var packed: Dictionary = _steam.getVoice(int(waiting["size"]))
+	if int(packed.get("result", -1)) != _VOICE_OK:
+		return PackedVector2Array()
+	var sound: Dictionary = _steam.decompressVoice(packed["buffer"], rate, int(rate * 2 * _VOICE_MAX_SECONDS))
+	if int(sound.get("result", -1)) != _VOICE_OK:
+		return PackedVector2Array()
+	return pcm16_to_frames(sound["uncompressed"], int(sound["size"]))
+
+
+## PCM 16 bits mono -> images stereo (entree de VoiceDsp). `size` : octets utiles, le tampon
+## rendu par GodotSteam garde sa taille d'origine et finit par du vide.
+static func pcm16_to_frames(data: PackedByteArray, size: int) -> PackedVector2Array:
+	var frames := PackedVector2Array()
+	frames.resize(mini(size, data.size()) / 2)
+	for i in frames.size():
+		var s := data.decode_s16(i * 2) / 32768.0
+		frames[i] = Vector2(s, s)
+	return frames
 
 
 # --- Lobby ------------------------------------------------------------------

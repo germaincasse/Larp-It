@@ -1,6 +1,6 @@
 extends Control
 ## Ecran de vote, fenetre "Larp Poll" (maquettes BC-Vote, B-Vote). Chaque joueur classe les
-## autres exposes (pas le sien) : 1er, 2e, 3e..., et designe le larpeur, qui compte comme la
+## autres exposes (pas le sien) : 1er, 2e, 3e, et designe le larpeur, qui compte comme la
 ## derniere place (Game.vote_picks places selon le nombre de joueurs). Le larpeur ne designe
 ## personne. Un expose n'a qu'une place. Vote du mode complice (Game.debate) : une carte par
 ## joueur et un bouton Accuse, sans classement.
@@ -9,7 +9,7 @@ extends Control
 ## personne, ceux qui etaient la se decalent d'un cran (voir _assign). Le vote part quand
 ## le joueur valide, ou tout seul a la fin du chrono avec ce qui est coche.
 
-const ORDINALS: Array[String] = ["1st", "2nd", "3rd", "4th", "5th", "6th"]
+const ORDINALS: Array[String] = ["1st", "2nd", "3rd"]
 
 ## Places attribuees, dans l'ordre 1er, 2e..., la derniere etant celle du larpeur.
 ## 0 = place libre, sinon l'id du joueur.
@@ -387,7 +387,7 @@ func _on_suspect_pressed(player_id: int) -> void:
 	_refresh()
 
 
-## La place du larpeur est la derniere de la file (hors file pour le larpeur lui-meme).
+## La place du larpeur, apres celles du classement (hors de _slots pour le larpeur lui-meme).
 func _suspect_slot() -> int:
 	return _slots.size() - 1 if _has_suspect else _slots.size()
 
@@ -396,7 +396,8 @@ func _suspect_slot() -> int:
 ## decale d'un cran, et pousse a son tour le suivant, jusqu'a la premiere place libre.
 ## Le decalage va vers la place que le joueur vient de quitter (s'il montait, les autres
 ## descendent, et inversement) ; s'il n'avait pas de place, tout le monde descend, et
-## seul celui qui etait en bout de file perd la sienne.
+## seul celui qui etait en bout de file perd la sienne. L'accusation est hors de la file :
+## un decalage du classement n'accuse personne, et changer d'accuse ne reclasse personne.
 func _assign(player_id: int, slot: int) -> void:
 	if slot < 0 or slot >= _slots.size():
 		return
@@ -405,10 +406,13 @@ func _assign(player_id: int, slot: int) -> void:
 		return
 	if from >= 0:
 		_slots[from] = 0
+	if slot == _suspect_slot():
+		_slots[slot] = player_id
+		return
 	var step := -1 if (from >= 0 and from < slot) else 1
 	var carried := player_id
 	var index := slot
-	while carried != 0 and index >= 0 and index < _slots.size():
+	while carried != 0 and index >= 0 and index < _suspect_slot():
 		var occupant := _slots[index]
 		_slots[index] = carried
 		carried = occupant

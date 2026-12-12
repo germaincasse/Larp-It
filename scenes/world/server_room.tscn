@@ -1,0 +1,316 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/world/server_room.gd" id="script"]
+[ext_resource type="PackedScene" path="res://assets/models/server_room_shell.glb" id="room_shell"]
+[ext_resource type="PackedScene" path="res://assets/models/server_rack.glb" id="rack"]
+[ext_resource type="PackedScene" path="res://assets/models/server_rack_gap.glb" id="rack_gap"]
+[ext_resource type="PackedScene" path="res://assets/models/server_rack_low.glb" id="rack_low"]
+[ext_resource type="PackedScene" path="res://assets/models/server_cooler.glb" id="cooler"]
+[ext_resource type="PackedScene" path="res://assets/models/server_box.glb" id="box"]
+[ext_resource type="PackedScene" path="res://assets/models/server_monitor.glb" id="monitor"]
+[ext_resource type="PackedScene" path="res://assets/models/server_crate.glb" id="crate"]
+[ext_resource type="PackedScene" path="res://assets/models/server_bench.glb" id="bench"]
+[ext_resource type="PackedScene" path="res://assets/models/server_pile.glb" id="pile"]
+[ext_resource type="PackedScene" path="res://assets/models/server_spool.glb" id="spool"]
+[ext_resource type="PackedScene" path="res://assets/models/server_cables.glb" id="cables"]
+[ext_resource type="PackedScene" path="res://scenes/world/wifi_router.tscn" id="router"]
+[ext_resource type="FontFile" path="res://assets/fonts/ArchivoBlack-Regular.ttf" id="font"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/router.svg" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/chevron-down.svg" id="arrow"]
+
+[sub_resource type="BoxShape3D" id="box_Floor"]
+size = Vector3(10.4, 0.2, 10.2)
+
+[node name="ServerRoom" type="Node3D"]
+script = ExtResource("script")
+
+[node name="Models" type="Node3D" parent="."]
+
+[node name="Shell" parent="Models" instance=ExtResource("room_shell")]
+
+[node name="RackA0" parent="Models" instance=ExtResource("rack")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3.4, 0, -3.3)
+
+[node name="RackA1" parent="Models" instance=ExtResource("rack_low")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.6, 0, -3.3)
+
+[node name="RackA2" parent="Models" instance=ExtResource("rack")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.8, 0, -3.3)
+
+[node name="RackA3" parent="Models" instance=ExtResource("rack_gap")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.2, 0, -3.3)
+
+[node name="RackA4" parent="Models" instance=ExtResource("rack")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.6, 0, -3.3)
+
+[node name="RackA5" parent="Models" instance=ExtResource("rack_low")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.4, 0, -3.3)
+
+[node name="RackB0" parent="Models" instance=ExtResource("rack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0, -0.9)
+
+[node name="RackB1" parent="Models" instance=ExtResource("rack_gap")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0, -0.9)
+
+[node name="RackB2" parent="Models" instance=ExtResource("rack_low")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, -0.9)
+
+[node name="RackB3" parent="Models" instance=ExtResource("rack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0, -0.9)
+
+[node name="RackB4" parent="Models" instance=ExtResource("rack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 0, -0.9)
+
+[node name="RackB5" parent="Models" instance=ExtResource("rack_gap")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0, -0.9)
+
+[node name="RackC0" parent="Models" instance=ExtResource("rack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 3.9)
+
+[node name="RackC1" parent="Models" instance=ExtResource("rack_low")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0, 3.9)
+
+[node name="RackC2" parent="Models" instance=ExtResource("rack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, 3.9)
+
+[node name="RackC3" parent="Models" instance=ExtResource("rack_gap")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, 3.9)
+
+[node name="RackC4" parent="Models" instance=ExtResource("rack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, 3.9)
+
+[node name="RackC5" parent="Models" instance=ExtResource("rack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0, 3.9)
+
+[node name="RackC6" parent="Models" instance=ExtResource("rack")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, 3.9)
+
+[node name="RackD0" parent="Models" instance=ExtResource("rack")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.6, 0, 0.9)
+
+[node name="RackD1" parent="Models" instance=ExtResource("rack_gap")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.6, 0, 1.7)
+
+[node name="RackLeaning" parent="Models" instance=ExtResource("rack")]
+transform = Transform3D(0.939693, -0.34202, 0, 0.34202, 0.939693, 0, 0, 0, 1, -3.88, 0.137, 0.9)
+
+[node name="RackFallen" parent="Models" instance=ExtResource("rack_gap")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 4.2, 0.4, -2.6)
+
+[node name="Cooler" parent="Models" instance=ExtResource("cooler")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.6, 0, -3.95)
+
+[node name="Crate" parent="Models" instance=ExtResource("crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 0, 2.4)
+
+[node name="Bench" parent="Models" instance=ExtResource("bench")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.64, 0, 3.9)
+
+[node name="Pile0" parent="Models" instance=ExtResource("pile")]
+transform = Transform3D(0.906308, 0, 0.422618, 0, 1, 0, -0.422618, 0, 0.906308, 3.9, 0, 0.5)
+
+[node name="Pile1" parent="Models" instance=ExtResource("pile")]
+transform = Transform3D(0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, 0.34202, -4.4, 0, -1.7)
+
+[node name="Spool0" parent="Models" instance=ExtResource("spool")]
+transform = Transform3D(0.819152, 0, 0.573576, 0, 1, 0, -0.573576, 0, 0.819152, 0.9, 0, 2.8)
+
+[node name="Spool1" parent="Models" instance=ExtResource("spool")]
+transform = Transform3D(0.173648, 0, 0.984808, 0, 1, 0, -0.984808, 0, 0.173648, 2.5, 0, -4.4)
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="Cables" parent="Decor" instance=ExtResource("cables")]
+
+[node name="Loose" type="Node3D" parent="."]
+
+[node name="Grab_Box0" parent="Loose" instance=ExtResource("box")]
+transform = Transform3D(0.990268, 0, 0.139173, 0, 1, 0, -0.139173, 0, 0.990268, 1.35, 0, -2.6)
+
+[node name="Grab_Box1" parent="Loose" instance=ExtResource("box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.98, -1.05)
+
+[node name="Grab_Box2" parent="Loose" instance=ExtResource("box")]
+transform = Transform3D(0.994522, 0, -0.104528, 0, 1, 0, 0.104528, 0, 0.994522, -2.2, 0, 3.2)
+
+[node name="Grab_Box3" parent="Loose" instance=ExtResource("box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 0.18, 2.4)
+
+[node name="Grab_Box4" parent="Loose" instance=ExtResource("box")]
+transform = Transform3D(0.104528, 0, 0.994522, 0, 1, 0, -0.994522, 0, 0.104528, 4.35, 0, 3.65)
+
+[node name="Grab_Box5" parent="Loose" instance=ExtResource("box")]
+transform = Transform3D(-0.0871557, 0, 0.996195, 0, 1, 0, -0.996195, 0, -0.0871557, 4.35, 0, 4.2)
+
+[node name="Grab_Box6" parent="Loose" instance=ExtResource("box")]
+transform = Transform3D(0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, -4.5, 0.13, -4.45)
+
+[node name="Grab_Box7" parent="Loose" instance=ExtResource("box")]
+transform = Transform3D(0.997564, 0, 0.0697565, 0, 1, 0, -0.0697565, 0, 0.997564, 0.65, 0, -4.6)
+
+[node name="Grab_Box8" parent="Loose" instance=ExtResource("box")]
+transform = Transform3D(0.996195, 0, -0.0871557, 0, 1, 0, 0.0871557, 0, 0.996195, 1.2, 0, -4.6)
+
+[node name="Grab_Box9" parent="Loose" instance=ExtResource("box")]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, 0.9, 0.41, -4.6)
+
+[node name="Grab_Box10" parent="Loose" instance=ExtResource("box")]
+transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, 0.6, 2.11, -3.3)
+
+[node name="Grab_Box11" parent="Loose" instance=ExtResource("box")]
+transform = Transform3D(0.978148, 0, -0.207912, 0, 1, 0, 0.207912, 0, 0.978148, -2.6, 2.11, -0.9)
+
+[node name="Grab_Box12" parent="Loose" instance=ExtResource("box")]
+transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, -3.95, 0, -4.6)
+
+[node name="Grab_Box13" parent="Loose" instance=ExtResource("box")]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 4.5, 0, 1)
+
+[node name="Grab_Box14" parent="Loose" instance=ExtResource("box")]
+transform = Transform3D(0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, 0.766044, -2.9, 0, 2.6)
+
+[node name="Grab_Box15" parent="Loose" instance=ExtResource("box")]
+transform = Transform3D(0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906308, 1.5, 0, 0.2)
+
+[node name="Grab_Box16" parent="Loose" instance=ExtResource("box")]
+transform = Transform3D(0.978148, 0, 0.207912, 0, 1, 0, -0.207912, 0, 0.978148, 1.45, 0.41, 0.2)
+
+[node name="Grab_Monitor0" parent="Loose" instance=ExtResource("monitor")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.62, 0.855, 4.4)
+
+[node name="Grab_Monitor1" parent="Loose" instance=ExtResource("monitor")]
+transform = Transform3D(0.207912, 0, 0.978148, 0, 1, 0, -0.978148, 0, 0.207912, 4.62, 0.855, 3.8)
+
+[node name="Grab_Monitor2" parent="Loose" instance=ExtResource("monitor")]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, 2.9, 0, 2.9)
+
+[node name="Grab_Monitor3" parent="Loose" instance=ExtResource("monitor")]
+transform = Transform3D(0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, 0.5, -1.7, 0, 2.7)
+
+[node name="Collision" type="StaticBody3D" parent="."]
+
+[node name="Floor" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.1, 0)
+shape = SubResource("box_Floor")
+
+[node name="Lights" type="Node3D" parent="."]
+
+[node name="Neon0" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 2.7, -2.1)
+light_color = Color(0.45, 0.8, 1, 1)
+light_energy = 0.9
+omni_range = 4.5
+
+[node name="Neon1" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6, 2.7, -2.1)
+light_color = Color(0.45, 0.8, 1, 1)
+light_energy = 0.9
+omni_range = 4.5
+
+[node name="Neon2" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.7, 1.4)
+light_color = Color(0.45, 0.8, 1, 1)
+light_energy = 0.9
+omni_range = 4.5
+
+[node name="Neon3" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 2.7, 1.6)
+light_color = Color(0.45, 0.8, 1, 1)
+light_energy = 0.9
+omni_range = 4.5
+
+[node name="Routers" type="Node3D" parent="."]
+
+[node name="RowEnd" parent="Routers" instance=ExtResource("router")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.82, 1.4, -0.9)
+
+[node name="LowBack" parent="Routers" instance=ExtResource("router")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.25, -3.58)
+
+[node name="LowBehindBox" parent="Routers" instance=ExtResource("router")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.4, 0.25, -3.02)
+
+[node name="LowCables" parent="Routers" instance=ExtResource("router")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1, 0.25, -0.62)
+
+[node name="GapBehindBox" parent="Routers" instance=ExtResource("router")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 1.1, -0.6)
+
+[node name="ColumnGap" parent="Routers" instance=ExtResource("router")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.55, 1.1, 1.7)
+
+[node name="RackTopBack" parent="Routers" instance=ExtResource("router")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.4, 2.24, 4.1)
+
+[node name="WallNarrow" parent="Routers" instance=ExtResource("router")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 1.3, 4.98)
+
+[node name="LowRowC" parent="Routers" instance=ExtResource("router")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.25, 3.65)
+
+[node name="CoolerBack" parent="Routers" instance=ExtResource("router")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 1.3, -4.21)
+
+[node name="UnderLeaningRack" parent="Routers" instance=ExtResource("router")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.72, 0.2, 1)
+
+[node name="FallenRack" parent="Routers" instance=ExtResource("router")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 4.2, 0.35, -1.5)
+
+[node name="Crate" parent="Routers" instance=ExtResource("router")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -4.3, 0.07, 2.3)
+
+[node name="UnderBench" parent="Routers" instance=ExtResource("router")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.75, 0.3, 3.9)
+
+[node name="BehindMonitor" parent="Routers" instance=ExtResource("router")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.97, 0.99, 4.4)
+
+[node name="UnderBox" parent="Routers" instance=ExtResource("router")]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -4.5, 0.02, -4.5)
+
+[node name="BehindBoxes" parent="Routers" instance=ExtResource("router")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.9, 0.35, -4.98)
+
+[node name="RackSlit" parent="Routers" instance=ExtResource("router")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.38, 0.9, -3.3)
+
+[node name="Ceiling" parent="Routers" instance=ExtResource("router")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -3, 3.19, -4.3)
+
+[node name="CableTray" parent="Routers" instance=ExtResource("router")]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 3.4, 2.76, 0.3)
+
+[node name="Spot" type="Marker3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.6, 0, 2)
+
+[node name="Sign" type="Label3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.235, 2.25, 2)
+pixel_size = 0.002
+double_sided = false
+text = "SERVER ROOM"
+font = ExtResource("font")
+font_size = 60
+outline_size = 0
+auto_translate_mode = 2
+
+[node name="Beacon" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3, 1.7, 2)
+visible = false
+
+[node name="Icon" type="Sprite3D" parent="Beacon"]
+pixel_size = 0.0007
+billboard = 1
+no_depth_test = true
+fixed_size = true
+render_priority = 10
+texture = ExtResource("icon")
+
+[node name="Arrow" type="Sprite3D" parent="Beacon"]
+offset = Vector2(0, -80)
+pixel_size = 0.0007
+billboard = 1
+no_depth_test = true
+fixed_size = true
+render_priority = 10
+texture = ExtResource("arrow")

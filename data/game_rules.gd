@@ -57,10 +57,10 @@ extends Resource
 @export var results_time: float = 40.0
 
 @export_group("Bareme")
-## Points donnes a un expose classe 1er, 2e, 3e... par un votant (une place par autre expose,
-## moins celui de l'accuse : 6 places a 8 joueurs). La derniere valeur n'est pas
+## Points donnes a un expose classe 1er, 2e, 3e par un votant (moins de places a moins de
+## 5 joueurs ; un expose non classe ne recoit rien). La derniere valeur n'est pas
 ## un bouton du vote : c'est celle du joueur que le votant designe comme larpeur.
-@export var rank_points: Array[int] = [300, 200, 150, 100, 75, 50, 25]
+@export var rank_points: Array[int] = [300, 200, 150, 25]
 ## Buzzers : l'orateur gagne ces points par seconde d'expose, pour chaque spectateur qui
 ## n'a pas encore buzze (en plus du vote).
 @export var buzz_points_per_second: float = 1.0
@@ -93,3 +93,5 @@ extends Resource
 @export var wifi_drop_chance_max: float = 0.6
 @export var wifi_drop_delay_min: float = 4.0
 @export var wifi_drop_delay_max: float = 12.0
+## Temps entre deux melanges des codes entre les routeurs de la salle des serveurs (leur chrono).
+@export_range(5.0, 120.0) var wifi_shuffle_time: float = 30.0

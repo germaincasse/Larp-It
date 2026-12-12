@@ -25,14 +25,17 @@ fait foi, pas le code de sortie du processus si le resume est absent.
 | `test_translations` | `ui.csv` / `hacks.csv` : 10 colonnes, cellules pleines, formats, cles en conflit, `.translation` a jour |
 | `test_tutorial` | `menu.gd` : 8 pages dans les 10 langues, formatage `%` |
 | `test_voice_dsp` | `VoiceDsp` : 1 kHz, 14 kHz, limiteur, nombre d'echantillons |
+| `test_voice_playback` | `Voice` : matelas et retard borne a la lecture, micro illisible par Godot |
 | `test_scoring` | `Game._finish_vote`, `ranking`, `score_of` |
+| `test_vote_slots` | places du vote (`vote_ui._assign`) : classement et accusation independants |
 | `test_args`, `test_profile` | `Args`, `Profile` (codes de touches, valeurs par defaut, XP) |
 | `test_game_data` | reglages, themes, hacks, objets, chapeaux, succes, etoiles, evenements |
 | `test_text_filter` | `Profanity`, `TextFilter` |
 | `test_load_all` | chaque `.gd` et `.tscn` (hors `addons/`, `roblox/`) se charge |
 | `test_existing_checks` | rejoue `tools/check_*` |
 | `test_rejoin` | retour d'un joueur deconnecte : role, tour de parole, votes, points |
-| `test_router` | perte du Wi-Fi : risque selon les hacks recus, code du routeur, larpeur jamais coupe |
+| `test_breakout` | hack casse-briques : 6 a 12 briques, places au hasard, les memes avec la meme graine |
+| `test_router` | perte du Wi-Fi : risque selon les hacks recus, un code par joueur, melange et affichage des routeurs, larpeur jamais coupe |
 | `slow_local_game` | parties locales hote + 2 bots jusqu'a FINAL, mode classique et mode complice (seulement avec `--integration`) |
 | `slow_rejoin_game` | le larpeur coupe puis relance en pleine manche (seulement avec `--integration`) |
 

@@ -404,7 +404,7 @@ func _on_phase_changed(phase: Game.Phase) -> void:
 func _refresh_mic() -> void:
 	if _mic_hint == null or not is_instance_valid(_mic_hint):
 		return
-	var muted := Voice.muted or not Profile.voice_enabled
+	var muted := Voice.is_mic_off()
 	OfficeDock.set_alert(_mic_hint, muted, tr("Mic muted") if muted else tr("Mic on"))
 
 

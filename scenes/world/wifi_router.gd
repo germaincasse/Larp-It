@@ -1,74 +1,86 @@
 class_name WifiRouter
 extends Node3D
-## Routeur Wi-Fi accroche au mur de la salle des PC. Son ecran affiche le code du Wi-Fi
-## (Game.wifi_password, tenu par l'hote). Un joueur qui a perdu le Wi-Fi (scenes/hacks/wifi_drop)
-## vient le lire : chez lui seul, le routeur clignote, bipe, prend un contour et porte une balise
-## visible a travers les murs. cdi_phase.gd ajoute une fleche au bord de l'ecran s'il est hors champ.
+## Un des routeurs caches dans la salle des serveurs (ServerRoom). Son ecran affiche toujours le
+## temps avant le prochain melange (Game.wifi_shuffle_left). Un appui sur son bouton (cdi_phase.gd)
+## montre quelques secondes, chez soi seulement, le code du Wi-Fi d'un joueur, dans la couleur de
+## ce joueur. Au melange, chaque routeur passe a un autre joueur et l'ecran se cache.
 
-@export var online_color := Color(0.25, 1.0, 0.45)
-@export var alert_color := Color(1.0, 0.55, 0.12)
-## Secondes d'un clignotement des voyants (et d'un bip) pour le joueur qui cherche le code.
-@export var blink_time: float = 1.2
-## Volume des bips, en dB : on l'entend de son bureau, pour savoir ou aller.
-@export var beep_volume_db: float = -6.0
-## Amplitude (m) et vitesse (1/s) du flottement de la balise.
-@export var beacon_bob: float = 0.05
-@export var beacon_bob_speed: float = 3.0
+@export var idle_color := Color(0.25, 1.0, 0.45)
+## Secondes pendant lesquelles le code reste affiche apres un appui.
+@export var reveal_time: float = 6.0
+## Enfoncement du bouton, en metres (repere du modele).
+@export var button_travel: float = 0.016
 
-var _blink := 0.0
-var _time := 0.0
-var _alert := false
+## Rang dans Game.wifi_routers, donne par ServerRoom.
+var index := -1
+var _owner_id := 0
+var _reveal_left := 0.0
+var _press: Tween
 
-@onready var body: StaticBody3D = $Body
-## Ou se tenir pour lire l'ecran (bots).
-@onready var spot: Marker3D = $Spot
-## Balise au-dessus du routeur (cdi_phase.gd vise sa position pour la fleche hors champ).
-@onready var beacon: Node3D = $Beacon
 @onready var _model: Node3D = $Model
-@onready var _screen: Label3D = $Screen
+@onready var _code: Label3D = $Code
+@onready var _timer: Label3D = $Timer
 @onready var _light: OmniLight3D = $Light
 @onready var _leds: MeshInstance3D = $Model/WifiRouter/Leds
-@onready var _beacon_rest: Vector3 = beacon.position
+@onready var _button: Node3D = $Model/WifiRouter/Button
+@onready var _button_rest: Vector3 = _button.position
 
 
 func _ready() -> void:
 	# Le materiau des voyants change de couleur : chaque routeur a le sien.
 	_leds.material_override = _leds.material_override.duplicate()
 	Game.wifi_changed.connect(_refresh)
-	Game.phase_changed.connect(func(_phase: Game.Phase) -> void: _refresh())
+	Net.players_changed.connect(_refresh)
 	_refresh()
 
 
-## Vrai si le joueur local a perdu le Wi-Fi et doit venir lire le code.
-static func is_needed() -> bool:
-	return not Game.wifi_connected and Game.phase == Game.Phase.RESEARCH
-
-
 func _process(delta: float) -> void:
-	if not _alert:
-		return
-	_time += delta
-	beacon.position = _beacon_rest + Vector3.UP * sin(_time * beacon_bob_speed) * beacon_bob
-	var before := _blink
-	_blink = fmod(_blink + delta, blink_time)
-	var lit := _blink < blink_time * 0.5
-	_leds.visible = lit
-	_light.visible = lit
-	if _blink < before:
-		Sfx.play_at("countdown_tick", global_position, beep_volume_db, 1.5)
+	var seconds := ceili(Game.wifi_shuffle_left())
+	_timer.text = "%d:%02d" % [seconds / 60, seconds % 60]
+	if _reveal_left > 0.0:
+		_reveal_left -= delta
+		if _reveal_left <= 0.0:
+			_refresh()
+
+
+## Joueur a qui appartient le code de ce routeur (0 : aucun, ou parti).
+func get_owner_id() -> int:
+	var id: int = Game.wifi_routers[index] if index >= 0 and index < Game.wifi_routers.size() else 0
+	return id if Net.players.has(id) else 0
+
+
+## Le joueur local appuie sur le bouton : le code s'affiche.
+func press() -> void:
+	_owner_id = get_owner_id()
+	_reveal_left = reveal_time
+	_refresh()
+	Sfx.play_at("ui_click", global_position)
+	if _press != null:
+		_press.kill()
+	_press = create_tween()
+	_press.tween_property(_button, "position", _button_rest + Vector3.BACK * button_travel, 0.05)
+	_press.tween_property(_button, "position", _button_rest, 0.15)
+
+
+func is_revealed() -> bool:
+	return _reveal_left > 0.0 and _owner_id != 0
+
+
+func set_aimed(aimed: bool) -> void:
+	GrabOutline.set_aimed(_model, aimed)
 
 
 func _refresh() -> void:
-	_alert = is_needed()
-	var color := alert_color if _alert else online_color
-	var code := Game.wifi_password
-	_screen.text = "%s %s" % [code.left(3), code.substr(3)] if not code.is_empty() else "- - -"
-	_screen.modulate = color
+	var id := get_owner_id()
+	if id != _owner_id:  # melange : il faut appuyer de nouveau
+		_owner_id = id
+		_reveal_left = 0.0
+	var color := Net.player_color(id) if is_revealed() else idle_color
+	var code := str(Game.wifi_codes.get(id, "")).left(Game.WIFI_PASSWORD_LENGTH)
+	_code.text = "%s %s" % [code.left(3), code.substr(3)] if is_revealed() else "- - -"
+	_code.modulate = color
 	_light.light_color = color
+	_light.visible = is_revealed()
 	var material := _leds.material_override as StandardMaterial3D
 	material.albedo_color = color
 	material.emission = color
-	_leds.visible = true
-	_light.visible = true
-	beacon.visible = _alert
-	GrabOutline.set_aimed(_model, _alert)

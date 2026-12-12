@@ -35,6 +35,10 @@ WIN_BOTTOM, WIN_TOP, WIN_HALF = 0.5, 2.8, 1.0
 # Porte du mur avant (x de son centre) et hauteur de l'ouverture.
 DOOR_X = -5.0
 DOOR_H = 2.05
+# Passage du mur de gauche vers la salle des serveurs (build_server_room.py) : z de son centre,
+# demi-largeur ; meme hauteur que la porte.
+PASSAGE_Z = 3.0
+PASSAGE_HALF = 0.6
 
 WOOD_LO = (0.62, 0.38, 0.22)
 WOOD_HI = (0.88, 0.6, 0.38)
@@ -136,11 +140,16 @@ def build_shell():
                       "Matte", bevel=0.0)
             b.box((0.03, 0.1, ROOM_Z * 2), (ROOM_X - 0.02, 0.05, 0), plinth, None, "Satin", bevel=0.0)
             continue
+        if axis == "x":
+            # Mur de gauche : ouvert vers la salle des serveurs, entre ses deux montants
+            top = ROOM_H + 0.1 - DOOR_H
+            for (a, c) in ((-ROOM_Z, PASSAGE_Z - PASSAGE_HALF), (PASSAGE_Z + PASSAGE_HALF, ROOM_Z)):
+                b.box((0.2, size[1], c - a), (pos[0], pos[1], (a + c) / 2), lo, hi, "Matte", bevel=0.0)
+                b.box((0.03, 0.1, c - a), (-ROOM_X + 0.02, 0.05, (a + c) / 2), plinth, None, "Satin", bevel=0.0)
+            b.box((0.2, top, PASSAGE_HALF * 2), (pos[0], DOOR_H + top / 2, PASSAGE_Z), lo, hi, "Matte", bevel=0.0)
+            continue
         b.box(size, pos, lo, hi, "Matte", bevel=0.0)
-        if axis == "z":
-            b.box((ROOM_X * 2, 0.1, 0.03), (0, 0.05, sign * (ROOM_Z - 0.02)), plinth, None, "Satin", bevel=0.0)
-        else:
-            b.box((0.03, 0.1, ROOM_Z * 2), (sign * (ROOM_X - 0.02), 0.05, 0), plinth, None, "Satin", bevel=0.0)
+        b.box((ROOM_X * 2, 0.1, 0.03), (0, 0.05, sign * (ROOM_Z - 0.02)), plinth, None, "Satin", bevel=0.0)
     b.to_object("Walls", root)
 
     # Grandes baies (mur de droite) sur la ville : vitrage transparent, chassis alu

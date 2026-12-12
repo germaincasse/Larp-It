@@ -3,8 +3,6 @@
 [ext_resource type="Script" path="res://scenes/world/wifi_router.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://assets/models/wifi_router.glb" id="2_model"]
 [ext_resource type="FontFile" path="res://assets/fonts/ArchivoBlack-Regular.ttf" id="3_font"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/router.svg" id="4_icon"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/chevron-down.svg" id="5_arrow"]
 
 [sub_resource type="StandardMaterial3D" id="leds"]
 albedo_color = Color(0.25, 1, 0.45, 1)
@@ -13,19 +11,20 @@ emission = Color(0.25, 1, 0.45, 1)
 emission_energy_multiplier = 2.5
 
 [sub_resource type="BoxShape3D" id="box"]
-size = Vector3(0.66, 0.4, 0.14)
+size = Vector3(0.46, 0.5, 0.1)
 
 [node name="WifiRouter" type="Node3D"]
 script = ExtResource("1_script")
 
 [node name="Model" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(0.7, 0, 0, 0, 0.7, 0, 0, 0, 0.7, 0, 0, 0)
 
 [node name="Leds" parent="Model/WifiRouter" index="2"]
 material_override = SubResource("leds")
 
-[node name="Screen" type="Label3D" parent="."]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.07, 0.055, -0.126)
-pixel_size = 0.001
+[node name="Code" type="Label3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.049, 0.052, -0.088)
+pixel_size = 0.0007
 shaded = false
 modulate = Color(0.25, 1, 0.45, 1)
 text = "- - -"
@@ -34,43 +33,29 @@ font_size = 84
 outline_size = 0
 auto_translate_mode = 2
 
+[node name="Timer" type="Label3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.049, -0.006, -0.088)
+pixel_size = 0.0007
+shaded = false
+modulate = Color(0.85, 0.9, 1, 1)
+text = "0:00"
+font = ExtResource("3_font")
+font_size = 48
+outline_size = 0
+auto_translate_mode = 2
+
 [node name="Light" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.3)
+visible = false
 light_color = Color(0.25, 1, 0.45, 1)
-light_energy = 0.6
+light_energy = 1.2
 light_specular = 0.0
 omni_range = 1.8
 
 [node name="Body" type="StaticBody3D" parent="."]
 
 [node name="Shape" type="CollisionShape3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.07)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, -0.05)
 shape = SubResource("box")
-
-[node name="Spot" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, -0.9)
-
-[node name="Beacon" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, -0.12)
-visible = false
-
-[node name="Icon" type="Sprite3D" parent="Beacon"]
-modulate = Color(1, 0.55, 0.12, 1)
-pixel_size = 0.0007
-billboard = 1
-no_depth_test = true
-fixed_size = true
-render_priority = 10
-texture = ExtResource("4_icon")
-
-[node name="Arrow" type="Sprite3D" parent="Beacon"]
-modulate = Color(1, 0.55, 0.12, 1)
-offset = Vector2(0, -80)
-pixel_size = 0.0007
-billboard = 1
-no_depth_test = true
-fixed_size = true
-render_priority = 10
-texture = ExtResource("5_arrow")
 
 [editable path="Model"]

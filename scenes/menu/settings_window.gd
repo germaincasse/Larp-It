@@ -230,7 +230,13 @@ func _build_audio(page: VBoxContainer) -> void:
 	var devices := AudioServer.get_input_device_list()
 	for device in devices:
 		mic.add_item(tr("System default") if device == "Default" else device)
-	mic.select(maxi(devices.find(Profile.mic_device), 0))
+	# Le micro vraiment ouvert, et grises ceux qui ne servent a rien (Voice.is_mic_usable).
+	var refresh_mics := func() -> void:
+		for i in devices.size():
+			mic.set_item_disabled(i, not Voice.is_mic_usable(devices[i]))
+		mic.select(maxi(devices.find(AudioServer.input_device), 0))
+	refresh_mics.call()
+	mic.get_popup().about_to_popup.connect(refresh_mics)
 	mic.item_selected.connect(func(index: int) -> void: Profile.set_mic_device(devices[index]))
 	var mic_row := Office.setting_row("Microphone", mic)
 	var gain_row := Office.setting_row("Mic gain", _slider(0, 4, 0.05, Profile.mic_gain, Profile.set_mic_gain, "%.1f×", 1.0), "", true)

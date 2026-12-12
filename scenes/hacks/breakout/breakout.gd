@@ -1,13 +1,16 @@
 extends HackEffect
-## Hack "Casse-briques" (hack de page) : un mur de briques cache la page web. Pour lire,
-## la victime doit jouer au casse-briques : la raquette suit la souris, chaque brique
-## cassee degage un morceau de page. Une balle perdue revient toute seule sur la
+## Hack "Casse-briques" (hack de page) : quelques briques, a des places au hasard, cachent des
+## bouts de la page web. La victime doit jouer au casse-briques : la raquette suit la souris,
+## chaque brique cassee degage un morceau de page. Une balle perdue revient toute seule sur la
 ## raquette. Le hack se termine quand toutes les briques sont cassees.
-## La molette fait toujours defiler la page derriere le mur.
+## La molette fait toujours defiler la page derriere les briques.
 
-## Scene d'une brique, instanciee autant de fois que necessaire pour remplir le mur.
+## Scene d'une brique.
 @export var brick_scene: PackedScene
-## Nombre de colonnes de briques.
+## Nombre de briques : tire entre ces deux bornes.
+@export var min_bricks: int = 6
+@export var max_bricks: int = 12
+## Nombre de colonnes de la grille ou les places sont tirees.
 @export var columns: int = 8
 ## Hauteur (pixels) d'une brique.
 @export var brick_height: float = 60.0
@@ -59,14 +62,16 @@ func _build_wall() -> void:
 	var wall_height := maxf(size.y - paddle_zone, brick_height)
 	var rows := maxi(int(wall_height / (brick_height + brick_gap)), 1)
 	var brick_width := (size.x - brick_gap * (columns + 1)) / columns
-	for row in rows:
-		for column in columns:
-			var brick := brick_scene.instantiate() as Control
-			_wall.add_child(brick)
-			brick.position = Vector2(brick_gap + column * (brick_width + brick_gap), brick_gap + row * (brick_height + brick_gap))
-			brick.size = Vector2(brick_width, brick_height)
-			brick.self_modulate = row_colors[row % row_colors.size()] if not row_colors.is_empty() else Color.WHITE
-			_bricks.append(brick)
+	var free_cells := range(rows * columns)
+	for i in mini(rng.randi_range(min_bricks, max_bricks), free_cells.size()):
+		var cell: int = free_cells.pop_at(rng.randi_range(0, free_cells.size() - 1))  # rng : les memes places si on revient sur la page
+		var row := cell / columns
+		var brick := brick_scene.instantiate() as Control
+		_wall.add_child(brick)
+		brick.position = Vector2(brick_gap + cell % columns * (brick_width + brick_gap), brick_gap + row * (brick_height + brick_gap))
+		brick.size = Vector2(brick_width, brick_height)
+		brick.self_modulate = row_colors[row % row_colors.size()] if not row_colors.is_empty() else Color.WHITE
+		_bricks.append(brick)
 	_total = _bricks.size()
 
 

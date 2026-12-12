@@ -7,6 +7,8 @@ extends Node
 ## en mu-law (8 bits par echantillon, 24 Ko/s), par paquets de 20 ms, seulement quand le
 ## joueur parle (seuil de volume, avec un temps de maintien pour ne pas couper les fins de
 ## mots, et les PREROLL_FRAMES paquets d'avant pour ne pas couper les debuts).
+## Micro que Godot ne sait pas lire (MicErrorWatch) et aucun autre : Steam enregistre a sa place
+## (SteamService.read_voice), le reste du chemin est le meme.
 ## Lecture : un AudioStreamPlayer par joueur distant, sur son propre bus "Voice <id>" ; le
 ## premier effet de ce bus est un AudioEffectPitchShift, que set_effect regle (voix
 ## d'extraterrestre du VPN, roue des evenements), avec un tremolo applique a la lecture.
@@ -37,7 +39,9 @@ const VAD_THRESHOLD := 0.012
 const VAD_HANG := 0.35
 ## Retard de lecture absorbant les a-coups du reseau, en secondes.
 const PLAYBACK_BUFFER := 0.4
-## Taille du tampon de lecture d'une voix, et retard au-dela duquel on le vide (secondes).
+## Taille du tampon de lecture d'une voix, et retard au-dela duquel on jette les paquets
+## recus (secondes) : le tampon ne peut pas etre vide pendant la lecture (clear_buffer echoue),
+## et le retard se resorbe au silence suivant.
 const GENERATOR_LENGTH := 1.0
 const MAX_LATENCY := 0.8
 const VOICE_CHANNEL := 4
@@ -50,15 +54,46 @@ const LOUD_RMS := 0.15
 const LEVEL_HISTORY_MS := 1000
 ## --fake-voice : duree (s) d'un tour de parole simule, silence compris.
 const FAKE_CYCLE := 4.0
+## Delai (s) entre l'arret d'un micro illisible et l'essai du suivant : le thread audio finit
+## le paquet en cours, dont les erreurs seraient mises sur le compte du nouveau.
+const MIC_RETRY_DELAY := 0.3
+
+
+## Godot (WASAPI) ne lit que les micros a 1 ou 2 canaux. Sur un autre (reseau de 4 micros des
+## portables Intel), il ecrit une erreur par echantillon depuis le thread audio : tout le son
+## du jeu craque et prend du retard. Rien ne l'annonce a l'avance : on guette cette erreur.
+class MicErrorWatch extends Logger:
+	var on_error: Callable
+	var tripped := false
+
+	# Appele depuis le thread audio, qui tient son verrou : ecrire les erreurs suivantes gelerait
+	# le jeu plusieurs secondes. On les fait taire tout de suite, _on_mic_unreadable les retablit.
+	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String,
+			_editor_notify: bool, _error_type: int, _backtraces: Array[ScriptBacktrace]) -> void:
+		if not tripped and (code + rationale).contains("unsupported channel count in microphone"):
+			tripped = true
+			Engine.print_error_messages = false
+			on_error.call_deferred()
+
 
 var _capture: AudioEffectCapture
 var _mic: AudioStreamPlayer
+var _mic_errors: MicErrorWatch
+## Micro demande a AudioServer (AudioServer.input_device ne suit qu'un instant plus tard).
+var _mic_device := "Default"
+## Micros que Godot ne sait pas lire (MicErrorWatch), par nom d'appareil -> true.
+var _unreadable_mics: Dictionary = {}
+## Aucun micro lisible par Godot : c'est Steam qui enregistre, ou personne si Steam est absent.
+var _steam_mic := false
+var _no_mic := false
+## Temps ecoule (s) depuis le dernier son rendu par Steam, qui se tait avec le joueur.
+var _steam_idle := 0.0
 var _dsp: VoiceDsp
 var _pending := PackedFloat32Array()
 ## Derniers paquets codes pendant le silence (PREROLL_FRAMES), du plus ancien au plus recent.
 var _preroll: Array[PackedByteArray] = []
 var _hang := 0.0
-## id du joueur distant -> { "player": AudioStreamPlayer, "playback", "bus": StringName }
+## id du joueur distant -> { "player": AudioStreamPlayer, "playback", "capacity", "bus": StringName }
 var _remote: Dictionary = {}
 var _enabled := false
 ## Volume du dernier paquet capture chez soi (0..1, voir _normalized_level).
@@ -107,26 +142,79 @@ func _ready() -> void:
 	_mic.stream = AudioStreamMicrophone.new()
 	_mic.bus = MIC_BUS
 	add_child(_mic)
+	_mic_errors = MicErrorWatch.new()
+	_mic_errors.on_error = _on_mic_unreadable
+	OS.add_logger(_mic_errors)
 	Net.players_changed.connect(_sync_players)
 	Net.session_ended.connect(func(_reason: String) -> void: _sync_players())
 	Profile.changed.connect(_apply_enabled)
 	_apply_enabled()
 
 
+func _exit_tree() -> void:
+	if _mic_errors != null:
+		OS.remove_logger(_mic_errors)
+
+
 ## Reglages de voix des Parametres : micro (actif, appareil) et volume des voix recues.
 ## Le gain est lu a chaque paquet (_process).
 func _apply_enabled() -> void:
-	if Profile.mic_device in AudioServer.get_input_device_list() and AudioServer.input_device != Profile.mic_device:
-		AudioServer.input_device = Profile.mic_device
+	var device := _usable_mic()
+	if device != "" and _mic_device != device:
+		_mic_device = device
+		AudioServer.input_device = device
 	for entry: Dictionary in _remote.values():
 		(entry["player"] as AudioStreamPlayer).volume_db = _voice_db()
-	_enabled = Profile.voice_enabled
-	if _enabled and not _mic.playing:
+	var steam_mic: bool = device == "" and SteamService.available
+	if steam_mic != _steam_mic:
+		_steam_mic = steam_mic
+		_dsp = VoiceDsp.new(RATE if steam_mic else AudioServer.get_mix_rate(), RATE)
+		if not steam_mic:
+			SteamService.set_voice_recording(false)
+	_no_mic = device == "" and not steam_mic
+	_enabled = Profile.voice_enabled and not _no_mic
+	if _enabled and device != "" and not _mic.playing:
+		AudioServer.set_input_device_active(true)
 		_mic.play()
 	elif not _enabled and _mic.playing:
-		_mic.stop()
-		_capture.clear_buffer()
+		_close_mic()
 	_on_mic_off_changed()
+
+
+## Micro que Godot doit ouvrir : celui des Parametres, sinon celui du systeme, sinon aucun (""),
+## et Steam prend le relais. Jamais un autre de la liste : ce serait ouvrir un appareil que le joueur n'a pas choisi (Mixage stereo).
+func _usable_mic() -> String:
+	if Profile.mic_device in AudioServer.get_input_device_list() and is_mic_readable(Profile.mic_device):
+		return Profile.mic_device
+	return "Default" if is_mic_readable("Default") else ""
+
+
+## Faux si Godot n'a pas su lire ce micro depuis le lancement.
+func is_mic_readable(device: String) -> bool:
+	return not _unreadable_mics.has(device)
+
+
+## Faux si choisir ce micro ne servirait a rien (les Parametres le grisent). Celui du systeme
+## passe par Steam quand Godot ne le lit pas.
+func is_mic_usable(device: String) -> bool:
+	return is_mic_readable(device) or (device == "Default" and SteamService.available)
+
+
+func _on_mic_unreadable() -> void:
+	_unreadable_mics[_mic_device] = true
+	_close_mic()
+	print("[voice] micro illisible par Godot, ignore : %s" % _mic_device)
+	await get_tree().create_timer(MIC_RETRY_DELAY).timeout
+	Engine.print_error_messages = true
+	_mic_errors.tripped = false
+	_apply_enabled()
+
+
+## Arreter le lecteur ne ferme pas l'appareil (Godot 4.7) : il faut le demander a AudioServer.
+func _close_mic() -> void:
+	_mic.stop()
+	AudioServer.set_input_device_active(false)
+	_capture.clear_buffer()
 
 
 ## Filtre la voix d'un joueur : hauteur (1 = normale), tremolo, coupee. set_effect(id) la
@@ -144,15 +232,28 @@ func set_effect(player_id: int, pitch: float = 1.0, tremolo: bool = false, muted
 	entry["tremolo"] = tremolo
 
 
-func _process(_delta: float) -> void:
-	if not _enabled or muted or not Net.is_active():
-		if _capture != null:
-			_capture.clear_buffer()
+func _process(delta: float) -> void:
+	var open := _enabled and not muted and Net.is_active()
+	var frames: PackedVector2Array
+	if _steam_mic:
+		SteamService.set_voice_recording(open)
+		# Lu meme ferme : Steam enregistre encore un instant, ce reste ne doit pas partir plus tard.
+		frames = SteamService.read_voice(RATE)
+	if not open:
+		_capture.clear_buffer()
 		return
-	var available := _capture.get_frames_available()
-	if available <= 0:
+	if _steam_mic:
+		_steam_idle = 0.0 if not frames.is_empty() else _steam_idle + delta
+		if _steam_idle >= VAD_HANG:
+			# Sans son, la boucle plus bas ne tourne plus : la fin de phrase se decide ici.
+			_hang = 0.0
+			_pending.clear()
+			_preroll.clear()
+	else:
+		frames = _capture.get_buffer(_capture.get_frames_available())
+	if frames.is_empty():
 		return
-	_pending.append_array(_dsp.process(_capture.get_buffer(available), Profile.mic_gain))
+	_pending.append_array(_dsp.process(frames, Profile.mic_gain))
 	while _pending.size() >= FRAME:
 		var chunk := _pending.slice(0, FRAME)
 		_pending = _pending.slice(FRAME)
@@ -265,9 +366,10 @@ func set_muted(value: bool) -> void:
 	_on_mic_off_changed()
 
 
-## Vrai si le micro du joueur local n'envoie rien : coupe (touche) ou desactive (Parametres).
+## Vrai si le micro du joueur local n'envoie rien : coupe (touche), desactive (Parametres) ou
+## aucun micro lisible.
 func is_mic_off() -> bool:
-	return muted or not Profile.voice_enabled
+	return muted or not Profile.voice_enabled or _no_mic
 
 
 ## Vrai si ce joueur a coupe son micro (icone micro barre a cote de son nom).
@@ -351,7 +453,9 @@ func _sync_players() -> void:
 		player.volume_db = _voice_db()
 		add_child(player)
 		player.play()
-		_remote[id] = {"player": player, "playback": player.get_stream_playback(), "bus": bus_name}
+		var playback := player.get_stream_playback() as AudioStreamGeneratorPlayback
+		# Godot arrondit le tampon a la puissance de 2 superieure : sa vraie taille se lit a vide.
+		_remote[id] = {"player": player, "playback": playback, "capacity": playback.get_frames_available(), "bus": bus_name}
 
 
 func _play(player_id: int, data: PackedByteArray) -> void:
@@ -362,14 +466,15 @@ func _play(player_id: int, data: PackedByteArray) -> void:
 	var samples := decode(data)
 	var now := Time.get_ticks_msec()
 	_remember_level(entry, now, samples)
-	# Paquets arrives en paquet apres un a-coup du reseau : le retard s'accumule jusqu'a
-	# deborder (gresillement). Au-dela de MAX_LATENCY, on repart d'un matelas neuf.
-	var queued := int(RATE * GENERATOR_LENGTH) - playback.get_frames_available()
+	entry["last"] = now
+	speaking.emit(player_id)
+	var queued: int = int(entry["capacity"]) - playback.get_frames_available()
+	# Paquets arrives en paquet apres un a-coup du reseau : le retard ne doit pas s'accumuler.
 	if queued > int(RATE * MAX_LATENCY):
-		playback.clear_buffer()
-		entry["last"] = 0
-	# Apres un silence, on laisse un petit matelas avant de jouer : le reseau a des a-coups.
-	if now - int(entry.get("last", 0)) > 250:
+		return
+	# Tampon a sec (silence, ou a-coup plus long que le matelas) : on refait le matelas, sinon
+	# chaque paquet jouerait des son arrivee, avec un trou (gresillement) entre deux.
+	if queued <= 0:
 		var silence := PackedVector2Array()
 		silence.resize(int(RATE * PLAYBACK_BUFFER))
 		playback.push_buffer(silence)
@@ -384,10 +489,7 @@ func _play(player_id: int, data: PackedByteArray) -> void:
 	frames.resize(samples.size())
 	for i in samples.size():
 		frames[i] = Vector2(samples[i], samples[i])
-	if playback.can_push_buffer(frames.size()):
-		playback.push_buffer(frames)
-	entry["last"] = now
-	speaking.emit(player_id)
+	playback.push_buffer(frames)
 
 
 ## Garde le volume de chaque paquet recu pendant LEVEL_HISTORY_MS (speaking_level le relit

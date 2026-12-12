@@ -25,7 +25,7 @@ var _bot_rng := RandomNumberGenerator.new()
 var _bot_timer := 0.0
 var _bot_hack_timer := 0.0
 var _bot_phone_up := false
-var _bot_at_router := false  ## debout devant le routeur, a lire le code (_bot_fix_wifi)
+var _bot_at_router := false  ## debout dans la salle des serveurs, a lire le code (_bot_fix_wifi)
 var _shot_wifi := true  ## (--shots) dernier etat du Wi-Fi capture
 var _bots_seen := 0
 var _fake_chat_timer := 0.0
@@ -230,7 +230,7 @@ func _bot_browse() -> void:
 	browser.search(Game.subject)
 
 
-## Wi-Fi perdu : un bot se leve, va lire le code sur le routeur, revient le taper.
+## Wi-Fi perdu : un bot se leve, va lire son code dans la salle des serveurs, revient le taper.
 func _bot_fix_wifi() -> void:
 	var room := get_tree().root.find_child("CdiPhase", true, false)
 	if room == null:
@@ -243,7 +243,7 @@ func _bot_fix_wifi() -> void:
 		room.call(&"go_back_to_seat")
 		var panel := get_tree().root.find_child("WifiDrop", true, false)
 		if panel != null:
-			(panel.get_node(^"%Password") as LineEdit).text = Game.wifi_password
+			(panel.get_node(^"%Password") as LineEdit).text = str(Game.wifi_codes.get(Net.local_id(), ""))
 			(panel.get_node(^"%ConnectButton") as Button).pressed.emit()
 
 

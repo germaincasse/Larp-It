@@ -54,7 +54,7 @@ extends Node3D
 ## Distance (depuis les yeux) a laquelle on attrape un objet ou clique sur l'enceinte (clic
 ## gauche), en metres.
 @export var pick_reach: float = 2.4
-## Distance (px) entre la fleche vers le routeur et le bord de l'ecran.
+## Distance (px) entre la fleche vers la salle des serveurs et le bord de l'ecran.
 @export var router_arrow_margin: float = 90.0
 ## Distance de l'objet tenu en main devant les yeux, en metres (plus sa demi-taille).
 @export var hold_distance: float = 0.55
@@ -71,6 +71,7 @@ const MOVE_SEND_INTERVAL := 0.08
 const GRAB_ICON := preload("res://assets/icons/lucide/hand.svg")
 const MUSIC_ICON := preload("res://assets/icons/lucide/volume-2.svg")
 const SIT_ICON := preload("res://assets/icons/lucide/armchair.svg")
+const ROUTER_ICON := preload("res://assets/icons/lucide/router.svg")
 const THROW_ICON := preload("res://assets/icons/lucide/send.svg")
 ## Parties de son poste (noeuds du modele pc_station.glb) sur lesquelles un clic fait s'asseoir.
 const SEAT_PARTS: Array[StringName] = [&"Chair", &"Laptop", &"LaptopLid"]
@@ -104,6 +105,8 @@ var _held: MovableProp
 var _held_basis := Basis.IDENTITY
 ## Objet dont le contour est allume (vise, a portee), null si aucun.
 var _lit_prop: MovableProp
+## Routeur dont le contour est allume, de meme.
+var _lit_router: WifiRouter
 ## Maillages de son poste qui font s'asseoir (SEAT_PARTS), et le poste auquel ils appartiennent.
 var _seat_meshes: Array[MeshInstance3D] = []
 var _seat_meshes_slot := -1
@@ -131,7 +134,10 @@ var _mp3_picker := FileDialog.new()
 @onready var _throw_icon: TextureRect = _throw_pill.get_node("HBox/Icon")
 @onready var _throw_text: Label = %ThrowText
 @onready var _seat_hud: Control = %SeatHud
-## Fleche vers le routeur, au bord de l'ecran (_update_router_arrow) ; seule sa fleche tourne.
+## Temps restant de la recherche, quand la barre des taches du PC ne le montre pas.
+@onready var _timer_pill: Control = %TimerPill
+@onready var _timer_text: Label = %TimerText
+## Fleche vers la salle des serveurs, au bord de l'ecran (_update_router_arrow) ; seule sa fleche tourne.
 @onready var _router_arrow: Control = %RouterArrow
 @onready var _router_arrow_icon: Control = %RouterArrow.get_node("Arrow")
 ## Revenu en pleine manche (Game.is_spectating) : "Back next round" jusqu'a la suivante.
@@ -518,6 +524,8 @@ func _set_walking(walking: bool) -> void:
 	if not walking:
 		_light_prop(null)
 		_light_seat(false)
+		_light_router(null)
+		_room.server_room.show_beacon(false)
 		_router_arrow.hide()
 		_drop(Vector3.ZERO)
 		_link_dialog.hide()
@@ -621,14 +629,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"grab"):
 		# Clic gauche : lacher ce qu'on tient (le geste qui l'a pris le repose, comme l'ancienne
 		# touche E ; sans lui, rien ne permettrait de poser un objet sans le lancer). Mains
-		# vides, dans l'ordre des pastilles (_update_pills) : prendre l'objet vise, ou se
-		# rasseoir en visant son fauteuil ou son laptop.
+		# vides, dans l'ordre des pastilles (_update_pills) : appuyer sur le bouton du routeur
+		# vise, prendre l'objet vise, ou se rasseoir en visant son fauteuil ou son laptop.
 		get_viewport().set_input_as_handled()
 		if _held != null:
 			_drop(_walker.velocity)
 			return
 		var aimed := _aimed_prop()
-		if aimed != null and aimed.pickable:
+		var router := _aimed_router()
+		if router != null:
+			router.press()
+		elif aimed != null and aimed.pickable:
 			_grab(aimed)
 		elif _aims_own_seat():
 			_sit_down()
@@ -671,6 +682,7 @@ func _process(delta: float) -> void:
 		var seconds := ceili(Game.time_left)
 		_band_clock.text = "%d:%02d" % [seconds / 60, seconds % 60]
 		OfficeBand.warn(_band_clock, seconds <= 10)
+	_update_timer_pill()
 	if not _walking:
 		return
 	# Un champ de texte a le clavier (lobby, reglages) : les lettres ne font pas marcher.
@@ -696,18 +708,30 @@ func _process(delta: float) -> void:
 		_send_move()
 
 
+## Le temps restant ne quitte jamais l'ecran pendant la recherche : debout, spectateur, ou quand un
+## effet (Wi-Fi perdu, hack) peut couvrir la barre des taches. Meme texte que son horloge.
+func _update_timer_pill() -> void:
+	_timer_pill.visible = Game.phase == Game.Phase.RESEARCH \
+			and (not _desktop.visible or _desktop.hack_layer.get_child_count() > 0)
+	var clock := _desktop.get_node("%Clock") as Label
+	_timer_text.text = clock.text
+	_timer_text.add_theme_color_override("font_color", clock.get_theme_color("font_color"))
+
+
 ## Pastilles d'aide et contours, d'apres ce que le joueur peut faire la ou il vise. Clic
-## gauche : prendre, lacher ou se rasseoir ; clic droit : lancer, ou regler l'enceinte mains
+## gauche : prendre, lacher, appuyer (routeur) ou se rasseoir ; clic droit : lancer, ou regler l'enceinte mains
 ## vides ; C : se rasseoir pres de son poste.
 func _update_pills() -> void:
 	_sit_pill.visible = _can_sit()
 	var aimed := _aimed_prop() if _held == null else null
 	var grabbable := aimed if aimed != null and aimed.pickable else null
 	var speaker := aimed != null and aimed == _room.speaker and _speaker_usable()
-	var on_seat := grabbable == null and _aims_own_seat()
+	var router := _aimed_router() if _held == null else null
+	var on_seat := grabbable == null and router == null and _aims_own_seat()
 	_light_prop(grabbable)
+	_light_router(router)
 	_light_seat(on_seat)
-	_grab_pill.visible = _held != null or grabbable != null or on_seat
+	_grab_pill.visible = _held != null or grabbable != null or router != null or on_seat
 	_throw_pill.visible = _held != null or speaker
 	_throw_icon.texture = MUSIC_ICON if speaker else THROW_ICON
 	_throw_text.text = tr("Music") if speaker else tr("Throw")
@@ -717,6 +741,9 @@ func _update_pills() -> void:
 	elif grabbable != null:
 		_grab_icon.texture = GRAB_ICON
 		_grab_text.text = tr("Grab")
+	elif router != null:
+		_grab_icon.texture = ROUTER_ICON
+		_grab_text.text = tr("Press")
 	else:
 		_grab_icon.texture = SIT_ICON
 		_grab_text.text = tr("Sit")
@@ -947,13 +974,23 @@ func _move_camera(target: Transform3D) -> void:
 
 ## Objet mobile vise au centre de l'ecran, a portee de main (null si rien, ou un mur devant).
 func _aimed_prop() -> MovableProp:
+	return _aimed_body() as MovableProp
+
+
+## Routeur de la salle des serveurs vise, a portee de main.
+func _aimed_router() -> WifiRouter:
+	var body := _aimed_body()
+	return body.get_parent() as WifiRouter if body != null else null
+
+
+func _aimed_body() -> Node:
 	var from := _camera.global_position
 	var skip: Array[RID] = [_walker.get_rid()]
 	if _held != null:
 		skip.append(_held.get_rid())
 	var query := PhysicsRayQueryParameters3D.create(from, from - _camera.global_basis.z * pick_reach,
 			1 | MovableProp.LAYER, skip)
-	return get_world_3d().direct_space_state.intersect_ray(query).get("collider") as MovableProp
+	return get_world_3d().direct_space_state.intersect_ray(query).get("collider") as Node
 
 
 ## Allume le contour de l'objet vise (null : aucun), eteint celui d'avant.
@@ -965,6 +1002,16 @@ func _light_prop(prop: MovableProp) -> void:
 	_lit_prop = prop
 	if prop != null:
 		GrabOutline.set_aimed(prop, true)
+
+
+func _light_router(router: WifiRouter) -> void:
+	if router == _lit_router:
+		return
+	if _lit_router != null:
+		_lit_router.set_aimed(false)
+	_lit_router = router
+	if router != null:
+		router.set_aimed(true)
 
 
 ## Contour de son fauteuil et de son laptop, seulement quand on les vise (set_aimed sans
@@ -1036,15 +1083,20 @@ static func _shape_encloses(hit: Dictionary, point: Vector3) -> bool:
 	return AABB(-size / 2.0, size).grow(0.05).has_point(local)
 
 
-# --- Routeur Wi-Fi (perte du Wi-Fi, scenes/hacks/wifi_drop) ------------------------
+# --- Salle des serveurs (perte du Wi-Fi, scenes/hacks/wifi_drop) ------------------------
 
-## Debout sans Wi-Fi, routeur hors champ : une fleche au bord de l'ecran montre la direction de
-## sa balise (WifiRouter.beacon). Dans le champ, la balise suffit.
+## Debout sans Wi-Fi : une balise marque l'entree de la salle des serveurs (ServerRoom.beacon), et
+## une fleche au bord de l'ecran sa direction quand elle est hors champ. Une fois dedans, plus
+## rien : a lui de trouver sa couleur.
 func _update_router_arrow() -> void:
-	if not _walking or not WifiRouter.is_needed():
+	var server_room := _room.server_room
+	var guided := _walking and ServerRoom.is_needed() and not server_room.is_inside(_walker.global_position)
+	server_room.show_beacon(guided)
+	if not guided:
 		_router_arrow.hide()
 		return
-	var target := _room.router.beacon.global_position
+	_router_arrow.modulate = Net.player_color(Net.local_id())
+	var target := server_room.beacon.global_position
 	var screen := get_viewport().get_visible_rect().size
 	var center := screen / 2.0
 	var behind := _camera.is_position_behind(target)
@@ -1065,13 +1117,17 @@ func _update_router_arrow() -> void:
 	_router_arrow.show()
 
 
-## (bots, captures) Va directement devant le routeur, debout et face a lui.
+## (bots, captures) Va directement dans la salle des serveurs et appuie sur un routeur a sa couleur.
 func go_to_router() -> void:
 	if not _walking:
 		_set_walking(true)
-	var spot := _room.router.spot
+	var spot := _room.server_room.spot
 	_pitch = 0.0
-	_walker.set_active(true, spot.global_position, spot.global_rotation.y + PI)
+	_walker.set_active(true, spot.global_position, spot.global_rotation.y)
+	for router in _room.server_room.routers:
+		if router.get_owner_id() == Net.local_id():
+			router.press()
+			return
 
 
 ## (bots) Retourne s'asseoir.

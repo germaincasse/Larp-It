@@ -1,17 +1,17 @@
 extends HackEffect
 ## Perte du Wi-Fi (idee de Lou, retravaillee) : pas un hack du larpeur. Plus un joueur se fait
 ## hacker, plus il risque de perdre le Wi-Fi, lui seul (Game._roll_wifi_drop). Il doit se lever,
-## aller lire le code sur le routeur de la salle des PC (WifiRouter, qui le guide), puis revenir
-## le taper ici.
+## trouver son code, a sa couleur, sur un routeur de la salle des serveurs (ServerRoom), puis
+## revenir le taper ici.
 ##
-## Comme pour "Unplugged", la page deja affichee reste lisible et les notes utilisables : seul ce
-## qui doit encore arriver echoue (Browser.set_offline).
+## Il couvre tout l'ecran du PC : ni page ni notes tant que le code n'est pas tape. Derriere, rien
+## n'arrive plus non plus (Browser.set_offline).
 
 ## Code du banc d'essai des hacks, ou il n'y a ni hote ni routeur.
 const SANDBOX_CODE := "123456"
 const OFFLINE_REASON := &"wifi"
 
-@onready var _panel: Control = %Panel
+@onready var _box: Control = %Box
 @onready var _password: LineEdit = %Password
 @onready var _connect: Button = %ConnectButton
 
@@ -22,12 +22,16 @@ func _start() -> void:
 	# Pas un hack du larpeur : il peut toujours en lancer sur ce PC (Game compte les hacks actifs).
 	remove_from_group(&"active_hacks")
 	if not Net.is_active():
-		Game.wifi_password = SANDBOX_CODE
+		Game.wifi_codes = {multiplayer.get_unique_id(): SANDBOX_CODE}
+	(%Icon as TextureRect).self_modulate = Net.player_color(Net.local_id())  # la couleur a chercher
 	browser.set_offline(true, OFFLINE_REASON)
 	Game.wifi_changed.connect(_on_wifi_changed)
 	_password.text_submitted.connect(func(_text: String) -> void: _try_connect())
 	_connect.pressed.connect(_try_connect)
-	# De retour a son PC : le champ est pret a taper.
+	# Plus rien ne doit s'ecrire dans les fenetres cachees. Le champ ne prend pas le clavier tout de
+	# suite : les fleches font ainsi se lever. De retour a son PC, il est pret a taper.
+	if _focus_is_ours():
+		get_viewport().gui_release_focus()
 	visibility_changed.connect(_focus_password)
 	Sfx.play("notify", -8.0)
 
@@ -38,10 +42,15 @@ func _on_wifi_changed() -> void:
 		finish()
 
 
-## Seulement si rien d'autre n'a le clavier : on ne coupe pas quelqu'un qui prend des notes.
 func _focus_password() -> void:
-	if is_visible_in_tree() and get_viewport().gui_get_focus_owner() == null:
+	if is_visible_in_tree() and _focus_is_ours():
 		_password.grab_focus()
+
+
+## Le clavier est libre ou au bureau, pas au chat ni au menu Echap.
+func _focus_is_ours() -> bool:
+	var focus := get_viewport().gui_get_focus_owner()
+	return focus == null or desktop.is_ancestor_of(focus)
 
 
 func _try_connect() -> void:
@@ -56,7 +65,7 @@ func _try_connect() -> void:
 		_shake.kill()
 	_shake = create_tween()
 	for x: float in [-12.0, 12.0, -7.0, 7.0, 0.0]:
-		_shake.tween_property(_panel, "offset_transform_position:x", x, 0.05)
+		_shake.tween_property(_box, "offset_transform_position:x", x, 0.05)
 
 
 func _cleanup() -> void:

@@ -63,7 +63,7 @@ signal phone_updated(player_id: int, raised: bool)
 signal buzzers_changed
 ## Un spectateur leve ou baisse la main pour poser une question (voir asker).
 signal question_changed
-## (RESEARCH) Le routeur affiche un nouveau code (wifi_password), ou le joueur local a perdu
+## (RESEARCH) Codes ou routeurs changes (wifi_codes, wifi_routers), ou le joueur local a perdu
 ## ou retrouve le Wi-Fi (wifi_connected).
 signal wifi_changed
 ## Un joueur deconnecte est revenu dans la partie sous un nouvel id de pair.
@@ -132,6 +132,8 @@ const WIFI_DROP := &"wifi_drop"
 const WIFI_DROP_PATH := "res://data/wifi_drop.tres"
 ## Chiffres du code du Wi-Fi : des chiffres seulement, faciles a taper sur tous les claviers.
 const WIFI_PASSWORD_LENGTH := 6
+## Routeurs caches dans la salle des serveurs (scenes/world/server_room.tscn) : au moins un par joueur.
+const WIFI_ROUTERS := 20
 ## Sources de points, dans l'ordre ou les ecrans de resultats les devoilent (results["parts"],
 ## game_parts) : reponses tapees (mode complice), classement des votants, secondes d'expose sans buzz, defis de la roue,
 ## larpeur demasque, joueurs dupes et bonus du larpeur, etoiles bonus de fin de partie.
@@ -177,9 +179,11 @@ var wheel_events: Array[int] = []
 var chosen_event := -1
 ## Duree totale de la phase en cours, en secondes (time_left part de la).
 var phase_duration := 0.0
-## (RESEARCH) Code du Wi-Fi, affiche par le routeur de la salle des PC. Il change quand un
-## joueur perd le Wi-Fi et que personne d'autre n'est deja en train de le chercher.
-var wifi_password := ""
+## (RESEARCH) Code du Wi-Fi de chaque joueur (id -> chiffres). Le sien change quand il perd le Wi-Fi.
+var wifi_codes: Dictionary = {}
+## (RESEARCH) Joueur dont chaque routeur montre le code, dans sa couleur. Melange par l'hote toutes
+## les rules.wifi_shuffle_time secondes (_shuffle_wifi).
+var wifi_routers: Array[int] = []
 var talks: Array = []  ## pour le vote : [{ "id": int, "subject": String }]
 var vote_picks := 0
 ## La manche en cours est du mode rules.accomplice_mode (recu avec WRITE et INTRO).
@@ -207,7 +211,7 @@ var start_countdown := 0.0
 
 # --- Etat prive du joueur local ---
 var is_larper := false
-## (RESEARCH) faux apres une perte du Wi-Fi, jusqu'a ce que le joueur retape le code du routeur.
+## (RESEARCH) faux apres une perte du Wi-Fi, jusqu'a ce que le joueur retape son code.
 var wifi_connected := true
 ## (expert) le larpeur regarde notre ecran en grand : on l'envoie plus souvent.
 var watched := false
@@ -379,6 +383,7 @@ func _process(delta: float) -> void:
 		if Net.is_host() and question_left[asker] <= 0.0:
 			_rpc_question.rpc(0, time_left, question_left)
 		return
+	var shuffle_left := wifi_shuffle_left()
 	time_left = maxf(time_left - delta * debate_speed(), 0.0)
 	if not Net.is_host():
 		return
@@ -391,6 +396,8 @@ func _process(delta: float) -> void:
 			if now >= int(_srv_drop_at[id]):
 				_srv_drop_at.erase(id)
 				_drop_wifi(id)
+		if wifi_shuffle_left() > shuffle_left:  # le compte a rebours est reparti
+			_shuffle_wifi()
 		# PC rendu a l'instant tire au hasard, repris larper_window s apres que le larpeur s'est assis.
 		if rules.larper_window > 0.0 and not _larper_unlock_sent and larper_pc_end < 0.0 and time_left <= larper_pc_at:
 			_set_larper_pc(true)
@@ -591,14 +598,20 @@ func submit_answers(answers: PackedStringArray, done: bool) -> void:
 	_req_answers.rpc_id(1, answers, done)
 
 
-## Tape le code du Wi-Fi (lu sur le routeur). Vrai s'il est bon : le joueur a de nouveau internet.
+## Tape son code du Wi-Fi (lu sur un routeur). Vrai s'il est bon : le joueur a de nouveau internet.
 func join_wifi(code: String) -> bool:
-	if wifi_password.is_empty() or code.replace(" ", "") != wifi_password:
+	var mine := str(wifi_codes.get(multiplayer.get_unique_id(), ""))
+	if mine.is_empty() or code.replace(" ", "") != mine:
 		return false
 	wifi_connected = true
 	wifi_changed.emit()
 	_req_wifi_back.rpc_id(1)
 	return true
+
+
+## (RESEARCH) Secondes avant que les codes changent de routeur : le meme chrono chez tous.
+func wifi_shuffle_left() -> float:
+	return rules.wifi_shuffle_time - fmod(phase_duration - time_left, rules.wifi_shuffle_time)
 
 
 ## Chance de perdre le Wi-Fi apres son hits-ieme hack de la recherche (0 a 1).
@@ -1024,7 +1037,7 @@ func _public_state() -> Dictionary:
 		"results": results, "buzzed": buzzed, "phone_notes": rules.phone_notes,
 		"accomplice": accomplice_round, "debate": debate, "out": voted_out,
 		"asker": asker, "question_left": question_left,
-		"wifi": wifi_password,
+		"wifi": wifi_codes, "routers": wifi_routers,
 		"larper_at": larper_pc_at, "larper_end": larper_pc_end, "larper_window": rules.larper_window,
 	}
 
@@ -1470,7 +1483,7 @@ func _on_phase_timeout() -> void:
 				_start_debate()
 			else:
 				_set_phase(Phase.RESEARCH, rules.research_time)
-			_new_wifi_code()
+				_shuffle_wifi()
 		Phase.ANSWERS:
 			_finish_answers()
 		Phase.DEBATE:
@@ -2098,7 +2111,8 @@ func _rpc_rejoin(state: Dictionary) -> void:
 	larper_pc_at = float(state.get("larper_at", 0.0))
 	larper_pc_end = float(state.get("larper_end", -1.0))
 	rules.larper_window = float(state.get("larper_window", rules.larper_window))
-	wifi_password = str(state.get("wifi", "")).left(WIFI_PASSWORD_LENGTH)
+	wifi_codes = state.get("wifi", {})
+	wifi_routers.assign(state.get("routers", []))
 	wifi_connected = true  # l'hote l'a retire des joueurs sans Wi-Fi a son depart
 	if state.has("me"):
 		_restore_private(state["me"])
@@ -2121,8 +2135,8 @@ func _rpc_hack(hack_id: String, hack_seed: int) -> void:
 # --- Wi-Fi de la salle des PC ------------------------------------------------------
 
 ## (hote) Plus un joueur se fait hacker pendant la recherche, plus il risque de perdre le Wi-Fi,
-## pour lui seul et quelques secondes apres le hack : il doit se lever et aller lire le code sur
-## le routeur. Le larpeur n'y est pour rien et n'y peut rien : c'est le hasard.
+## pour lui seul et quelques secondes apres le hack : il doit se lever et trouver, dans la salle
+## des serveurs, un routeur qui montre son code. Le larpeur n'y est pour rien et n'y peut rien : c'est le hasard.
 func _roll_wifi_drop(id: int) -> void:
 	var hits := int(_srv_hits.get(id, 0)) + 1
 	_srv_hits[id] = hits
@@ -2135,25 +2149,42 @@ func _roll_wifi_drop(id: int) -> void:
 func _drop_wifi(id: int) -> void:
 	if phase != Phase.RESEARCH or not Net.players.has(id) or id == _larper_id or is_spectator(id) or _srv_offline.has(id):
 		return
-	if _srv_offline.is_empty():
-		_new_wifi_code()  # personne ne cherche le code en ce moment : il n'a pas pu le retenir
 	_srv_offline[id] = true
+	wifi_codes[id] = _new_wifi_code()  # l'ancien, il a pu le lire et le retenir
+	if id in wifi_routers:
+		_rpc_wifi.rpc(wifi_codes, wifi_routers)
+	else:  # revenu en cours de manche, depuis le dernier melange
+		_shuffle_wifi()
 	if Args.has("quit-after"):  # tests automatiques
 		print("[wifi] perdu : %s" % Net.player_name(id))
 	_rpc_wifi_drop.rpc_id(id)
 
 
-## (hote) Nouveau code du Wi-Fi, pour tous (le routeur l'affiche).
-func _new_wifi_code() -> void:
+func _new_wifi_code() -> String:
 	var code := ""
 	for i in WIFI_PASSWORD_LENGTH:
 		code += str(randi_range(0, 9))
-	_rpc_wifi_code.rpc(code)
+	return code
+
+
+## (hote) Donne a chaque routeur un joueur au hasard, chacun au moins une fois. Les codes, eux, ne
+## changent pas : un code deja lu reste bon. Le larpeur en a un aussi : sa couleur absente le trahirait.
+func _shuffle_wifi() -> void:
+	var ids := Net.player_ids().filter(func(id: int) -> bool: return not is_spectator(id))
+	var codes := {}
+	for id: int in ids:
+		codes[id] = wifi_codes.get(id, _new_wifi_code())
+	var owners: Array[int] = ids.duplicate()
+	for i in WIFI_ROUTERS - ids.size():
+		owners.append(ids.pick_random())
+	owners.shuffle()
+	_rpc_wifi.rpc(codes, owners)
 
 
 @rpc("authority", "call_local", "reliable")
-func _rpc_wifi_code(code: String) -> void:
-	wifi_password = code.left(WIFI_PASSWORD_LENGTH)
+func _rpc_wifi(codes: Dictionary, owners: Array) -> void:
+	wifi_codes = codes
+	wifi_routers.assign(owners)
 	wifi_changed.emit()
 
 
@@ -2177,7 +2208,8 @@ func _req_wifi_back() -> void:
 
 
 func _reset_wifi() -> void:
-	wifi_password = ""
+	wifi_codes = {}
+	wifi_routers.clear()
 	wifi_connected = true
 	wifi_changed.emit()
 
