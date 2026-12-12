@@ -87,16 +87,21 @@ The `cast_*.png` files are transparent source layers, not for upload.
 
 ## Screenshots (`screenshots/`, 1920x1080, at least 5 required)
 
-1. `01_lobby.png` (category: in-game menu)
-2. `02_office_topic.png`
+1. `01_stage_blobfish.png`
+2. `02_popup_hack.png`
 3. `03_larper_hack_console.png`
-4. `04_twist_wheel.png`
-5. `05_stage_blobfish.png`
-6. `06_stage_tomato_hit.png`
-7. `07_vote.png`
-8. `08_best_talks.png`
+4. `04_speaker_view.png`
+5. `05_vote.png`
+6. `06_larper_reveal.png`
+7. `07_twist_wheel.png`
+8. `08_lobby.png` (category: in-game menu)
+9. `09_router_code.png`
+10. `10_server_room.png`
+11. `11_glowing_routers.png`
+12. `12_router_closeup.png`
 
-All uploaded in this order, marked suitable for all ages, category gameplay unless noted.
+Upload in this order, marked suitable for all ages, category gameplay unless noted. Not uploaded
+yet: the page still shows the previous set, with the old dark interface.
 
 ## Content survey (proposal, the answers are a legal declaration)
 
