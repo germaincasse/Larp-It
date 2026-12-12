@@ -27,7 +27,7 @@ const FRAME_TIMEOUT_MS := 1000
 ## Taille maximale d'une image recue, en pixels (Desktop.hack_frame_width en envoie 480).
 const MAX_FRAME_SIDE := 1024
 ## Pointe de la fleche dans res://assets/ui/cursors/arrow.svg (voir cursor_theme.tres).
-const CURSOR_HOTSPOT := Vector2(5, 3)
+const CURSOR_HOTSPOT := Vector2(6, 3)
 var _frame_at := 0
 
 var _browser: Browser
@@ -153,6 +153,11 @@ func clear_hack() -> void:
 	_hack = null
 	_hack_overlay.visible = false
 	_hack_frame.visible = false
+
+
+## Sa souris porte sa couleur, comme chez lui.
+func set_cursor_color(color: Color) -> void:
+	_hack_cursor.texture = CursorTheme.tinted(_hack_cursor.texture as DPITexture, color)
 
 
 ## Image du hack en direct, recue du joueur regarde en grand (Game.hack_frame_received), et sa

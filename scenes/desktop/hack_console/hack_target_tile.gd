@@ -57,6 +57,7 @@ func ensure_mirror() -> bool:
 		return false
 	mirror = mirror_scene.instantiate() as ScreenMirror
 	_holder.add_child(mirror)
+	mirror.set_cursor_color(Net.player_color(player_id))
 	if is_bot():
 		_bot_sim = BotScreenSim.new()
 		_bot_sim.mirror = mirror

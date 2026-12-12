@@ -192,6 +192,9 @@ func test_emojis() -> void:
 	ok(Emojis.FACES.has(Emojis.DEFAULT), "l'emoji par defaut existe")
 	for id: String in Emojis.FACES:
 		ok(ResourceLoader.exists("res://assets/emojis/%s.png" % Emojis.FACES[id]["code"]), "image de l'emoji %s manquante" % id)
+		# Un emoji entier ici dessinerait sa peau et son cercle sur les tetes 3D.
+		var face := Image.load_from_file(ProjectSettings.globalize_path("res://assets/emojis/faces/%s.png" % id))
+		ok(face != null and face.get_pixel(309, 112).a == 0.0, "visage 3D de l'emoji %s manquant ou pas detoure" % id)
 		ok(_ui_keys().has(Emojis.emoji_name(id)), "nom d'emoji \"%s\" absent de ui.csv" % Emojis.emoji_name(id))
 	ok(Emojis.random() in Emojis.FACES, "emoji aleatoire valide")
 
@@ -257,3 +260,23 @@ func test_talk_events() -> void:
 			ok(_ui_keys().has(line), "defi %s : ligne \"%s\" absente de ui.csv" % [id, line.left(40)])
 		var first: String = events.prompt_line(id, 0, 0)
 		ok(first in prompt["lines"], "prompt_line(%s) hors de la liste" % id)
+
+
+# --- Curseurs -----------------------------------------------------------------
+
+func test_cursor_theme() -> void:
+	var theme := load("res://assets/ui/cursor_theme.tres") as CursorTheme
+	var seen := {}
+	for entry: CursorShape in theme.shapes:
+		ok(not seen.has(entry.shape), "forme de curseur %d en double" % entry.shape)
+		seen[entry.shape] = entry
+		# Point chaud sur du vide : un des dessins a bouge sans lui (tools/build_cursors.py).
+		var alpha := entry.texture.get_image().get_pixelv(entry.hotspot).a
+		ok(alpha > 0.5, "%s : point chaud hors du dessin" % entry.texture.resource_path)
+		# Bleu du SVG different de CursorTheme.BLUE : la couleur du joueur ne prendrait pas.
+		var tinted := CursorTheme.tinted(entry.texture, Color.MAGENTA).get_image()
+		ok(entry.shape == Input.CURSOR_FORBIDDEN or tinted.get_data() != entry.texture.get_image().get_data(),
+			"%s : ne prend pas la couleur du joueur" % entry.texture.resource_path)
+	eq(seen.size(), Input.CURSOR_HELP + 1, "formes de curseur sans dessin")
+	var mirror := preload("res://scenes/desktop/hack_console/screen_mirror.gd")
+	eq(mirror.CURSOR_HOTSPOT, Vector2(seen[Input.CURSOR_ARROW].hotspot), "fleche du miroir du larpeur decalee")

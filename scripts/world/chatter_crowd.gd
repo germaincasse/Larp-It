@@ -176,12 +176,10 @@ func cheer(count: int) -> void:
 
 ## Couleur du corps et de la tete, et emoji (index dans Emojis.FACES) du siege `index`.
 func _dress(index: int, color: Color, emoji_index: int) -> void:
-	var emoji: String = Emojis.FACES.keys()[emoji_index]
-	var skin := Emojis.skin(emoji).srgb_to_linear()
 	# Les couleurs d'instance arrivent telles quelles au shader : en lineaire, comme source_color.
 	_body.set_instance_color(index, color.srgb_to_linear())
 	_head.set_instance_color(index, color.srgb_to_linear())
-	_head.set_instance_custom_data(index, Color(emoji_index, skin.r, skin.g, skin.b))
+	_head.set_instance_custom_data(index, Color(emoji_index, 0.0, 0.0))
 
 
 func clear_name(index: int) -> void:
@@ -408,16 +406,36 @@ func _bake_template() -> void:
 	# ne s'enregistre pas et le figeage echouait ("The source mesh must have its skin
 	# registered..." dans les journaux des bots). Rien ne s'y dessine : le maillage au repos suffit.
 	if DisplayServer.get_name() != "headless":
-		_body_mesh = body.bake_mesh_from_current_skeleton_pose()
+		_body_mesh = _simplified(body.bake_mesh_from_current_skeleton_pose())
 	if _body_mesh == null:
 		_body_mesh = body.mesh
 	_body_place = inverse * body.global_transform
-	_head_mesh = head.mesh
+	_head_mesh = head.mesh.duplicate()
+	if _head_mesh is SphereMesh:
+		(_head_mesh as SphereMesh).radial_segments = 24
+		(_head_mesh as SphereMesh).rings = 12
 	_head_place = inverse * head.global_transform
 	var radius := (head.mesh as SphereMesh).radius if head.mesh is SphereMesh else 0.25
 	_head_radius = radius * _head_place.basis.get_scale().y
 	_head_top = _head_place.origin.y + _head_radius
 	avatar.queue_free()
+
+
+## `mesh` avec deux fois moins de triangles (6 mm d'ecart) : un MultiMesh n'a pas de LOD par
+## spectateur, la salle pleine dessinait des millions de triangles.
+static func _simplified(mesh: Mesh) -> Mesh:
+	if mesh == null:
+		return null
+	var arrays := mesh.surface_get_arrays(0)
+	var importer := ImporterMesh.new()
+	importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	importer.generate_lods(60.0, 25.0, [])
+	if importer.get_surface_lod_count(0) == 0:
+		return mesh
+	arrays[Mesh.ARRAY_INDEX] = importer.get_surface_lod_indices(0, 0)
+	var light := ArrayMesh.new()
+	light.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return light
 
 
 ## Tous les emojis des tetes dans une image (ATLAS_COLUMNS colonnes), dans l'ordre de Emojis.FACES.
@@ -426,7 +444,7 @@ static func _emoji_atlas() -> Texture2D:
 	var rows := ceili(ids.size() / float(ATLAS_COLUMNS))
 	var atlas := Image.create_empty(ATLAS_CELL * ATLAS_COLUMNS, ATLAS_CELL * rows, false, Image.FORMAT_RGBA8)
 	for i in ids.size():
-		var image := Emojis.texture(ids[i]).get_image()
+		var image := Emojis.face_texture(ids[i]).get_image()
 		if image == null:
 			continue
 		if image.is_compressed():

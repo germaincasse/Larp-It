@@ -29,6 +29,7 @@ fait foi, pas le code de sortie du processus si le resume est absent.
 | `test_scoring` | `Game._finish_vote`, `ranking`, `score_of` |
 | `test_vote_slots` | places du vote (`vote_ui._assign`) : classement et accusation independants |
 | `test_args`, `test_profile` | `Args`, `Profile` (codes de touches, valeurs par defaut, XP) |
+| `test_graphics` | `Graphics` : effets coupes en Low et Medium, rendus a l'identique en High ; Auto descend cran par cran |
 | `test_game_data` | reglages, themes, hacks, objets, chapeaux, succes, etoiles, evenements |
 | `test_text_filter` | `Profanity`, `TextFilter` |
 | `test_load_all` | chaque `.gd` et `.tscn` (hors `addons/`, `roblox/`) se charge |

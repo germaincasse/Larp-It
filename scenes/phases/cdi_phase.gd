@@ -220,6 +220,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_viewport().disable_3d = false
 
 
 ## Rappels de touches du HUD de marche, d'apres les touches du joueur (Profile), et le mot
@@ -520,6 +521,7 @@ func _set_walking(walking: bool) -> void:
 	_desktop.visible = researching and not walking
 	_seat_hud.visible = researching and not walking
 	_room.visible = walking or not researching
+	get_viewport().disable_3d = _desktop.visible  # sinon ciel, SSAO et MSAA tournent derriere
 	_walk_hud.visible = walking
 	if not walking:
 		_light_prop(null)

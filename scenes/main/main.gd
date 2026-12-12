@@ -8,7 +8,7 @@ extends Node
 @export var menu_scene: PackedScene
 @export var cdi_scene: PackedScene
 @export var stage_scene: PackedScene
-## Curseurs du jeu (fleche, main, redimensionnement...), appliques au lancement.
+## Curseurs du jeu (fleche, main, redimensionnement...), a la couleur du joueur.
 @export var cursor_theme: CursorTheme
 ## Duree du fondu au noir entre deux ecrans, en secondes.
 @export var fade_time: float = 0.25
@@ -28,6 +28,7 @@ const TALK_MUSIC: PackedStringArray = ["talk_music"]
 const SEARCH_MUSIC: PackedStringArray = ["search_music_1", "search_music_2", "search_music_3"]
 const LARPER_MUSIC: PackedStringArray = ["larper_music_1", "larper_music_2", "larper_music_3"]
 
+var _cursor_color := Color.TRANSPARENT  ## couleur des curseurs en place
 var _current_scene: PackedScene
 var _switching := false
 var _music := ""  ## piste en cours, "" si aucune
@@ -40,8 +41,9 @@ var _music := ""  ## piste en cours, "" si aucune
 
 
 func _ready() -> void:
-	if cursor_theme != null:
-		cursor_theme.apply()
+	_update_cursors()
+	Net.players_changed.connect(_update_cursors)
+	Profile.changed.connect(_update_cursors)
 	_toast.visible = false
 	_fade.color.a = 0.0
 	Net.session_started.connect(_refresh_screen)
@@ -74,6 +76,20 @@ func _exit_tree() -> void:
 	# sinon chaque image declenche une erreur a la fermeture.
 	if cursor_theme != null:
 		cursor_theme.clear()
+
+
+## La couleur portee dans la partie, sinon celle choisie dans le profil, sinon le bleu des SVG.
+func _update_cursors() -> void:
+	if cursor_theme == null:
+		return
+	var color := CursorTheme.BLUE
+	if Net.players.has(Net.local_id()):
+		color = Net.player_color(Net.local_id())
+	elif Profile.color.a > 0.0:
+		color = Profile.color
+	if color != _cursor_color:  # players_changed part aussi pour les chapeaux, les arrivees...
+		_cursor_color = color
+		cursor_theme.apply(color)
 
 
 func _wanted_scene() -> PackedScene:
@@ -117,6 +133,7 @@ func _update_music() -> void:
 
 
 func _on_session_ended(reason: String) -> void:
+	_update_cursors()
 	_refresh_screen()
 	if not reason.is_empty():
 		show_toast(reason)

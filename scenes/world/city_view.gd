@@ -22,6 +22,8 @@ const BLOCKS_Z := 30
 ## Centre du quartier d'affaires (tours), dans l'axe des baies.
 const DOWNTOWN := Vector2(700.0, -250.0)
 const LAYER := 2
+## Cote des morceaux de ville (metres) : seuls ceux dans le champ sont dessines.
+const CHUNK := PITCH * 8.0
 
 const BUILDING_SHADER := preload("res://assets/shaders/city_building.gdshader")
 const CAR_SHADER := preload("res://assets/shaders/city_car.gdshader")
@@ -66,16 +68,16 @@ func _ready() -> void:
 	add_child(ground)
 
 	var box := BoxMesh.new()
-	_multimesh(box, _boxes, BUILDING_SHADER, true)
+	_chunks(box, _boxes)
 	var sphere := SphereMesh.new()
 	sphere.radius = 0.5
 	sphere.height = 1.0
-	sphere.radial_segments = 8
-	sphere.rings = 4
-	_multimesh(sphere, _trees, BUILDING_SHADER, true)
+	sphere.radial_segments = 6
+	sphere.rings = 3
+	_chunks(sphere, _trees)
 	var car := BoxMesh.new()
 	car.size = Vector3(4.4, 1.4, 1.85)
-	var cars := _multimesh(car, _cars, CAR_SHADER, false)
+	var cars := _multimesh(car, _cars, _shader(CAR_SHADER), false)
 	# Les voitures sont deplacees dans le shader : boite englobante de toute la ville.
 	cars.custom_aabb = AABB(Vector3(span_x.x, 0.0, span_z.x), Vector3(span_x.y - span_x.x, 2.0, span_z.y - span_z.x))
 	_boxes.clear()
@@ -180,7 +182,18 @@ func _street(line: float, along_x: bool, span: Vector2) -> void:
 			_cars.append([Transform3D(basis, pos), _pick(PAINT), Color(speed, length, phase, 0.0)])
 
 
-func _multimesh(mesh: Mesh, items: Array, shader: Shader, shadows: bool) -> MultiMeshInstance3D:
+## Un MultiMesh par carre de CHUNK metres : la carte graphique saute ceux hors du champ.
+func _chunks(mesh: Mesh, items: Array) -> void:
+	var chunks := {}
+	for item: Array in items:
+		var at: Vector3 = (item[0] as Transform3D).origin
+		chunks.get_or_add(Vector2i(floori(at.x / CHUNK), floori(at.z / CHUNK)), []).append(item)
+	var material := _shader(BUILDING_SHADER)
+	for chunk: Array in chunks.values():
+		_multimesh(mesh, chunk, material, true)
+
+
+func _multimesh(mesh: Mesh, items: Array, material: Material, shadows: bool) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
@@ -193,7 +206,7 @@ func _multimesh(mesh: Mesh, items: Array, shader: Shader, shadows: bool) -> Mult
 		mm.set_instance_custom_data(k, items[k][2])
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
-	mmi.material_override = _shader(shader)
+	mmi.material_override = material
 	mmi.layers = LAYER
 	if not shadows:
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

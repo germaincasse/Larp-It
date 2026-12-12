@@ -1,4 +1,5 @@
-"""Dessine les curseurs de souris du jeu : formes epaisses, contour encre, ombre portee indigo.
+"""Dessine les curseurs de souris du jeu : ceux des visuels Steam (art/steam/boards/), bleu plat,
+gros contour blanc, ombre douce. La fleche est le meme trace que sur la banniere Vote.
 
 Usage (depuis la racine du depot) : py tools/build_cursors.py
 Chaque curseur est un SVG autonome de 64 x 64 dans assets/ui/cursors/, retouchable dans Inkscape.
@@ -7,7 +8,7 @@ Les points chauds sont reportes a la main dans assets/ui/cursor_theme.tres : HOT
 sert de reference, garder les deux d'accord si une forme bouge.
 
 Principe de dessin : chaque piece est tracee trois fois. D'abord l'ombre (decalee, translucide),
-puis le contour (la meme piece epaissie en encre), puis le remplissage. Comme tous les contours
+puis le contour (la meme piece epaissie en blanc), puis le remplissage. Comme tous les contours
 passent avant tous les remplissages, les pieces qui se touchent fusionnent en une seule silhouette
 sans trait parasite a la jonction (main, curseurs avec badge).
 """
@@ -16,14 +17,12 @@ import sys
 
 root = sys.argv[1] if len(sys.argv) > 1 else "."
 
-# Meme reglages que les icones d'applications (sans compression VRAM, sinon
-# Input.set_custom_mouse_cursor refuse la texture), sauf : svg/scale a 1 pour que
-# 1 unite SVG = 1 pixel du curseur (points chauds exacts), et pas de mipmaps (inutiles
-# pour un curseur materiel, toujours affiche a sa taille native).
+# Importes en DPITexture (et pas en image) : le jeu remplace BLUE par la couleur du joueur
+# (CursorTheme.tinted). base_scale a 1 : 1 unite SVG = 1 pixel du curseur (points chauds exacts).
 IMPORT = """[remap]
 
-importer="texture"
-type="CompressedTexture2D"
+importer="svg"
+type="DPITexture"
 
 [deps]
 
@@ -31,55 +30,26 @@ source_file="res://%s"
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
-compress/lossy_quality=0.7
-compress/uastc_level=0
-compress/rdo_quality_loss=0.0
-compress/hdr_compression=1
-compress/normal_map=0
-compress/channel_pack=0
-mipmaps/generate=false
-mipmaps/limit=-1
-roughness/mode=0
-roughness/src_normal=""
-process/channel_remap/red=0
-process/channel_remap/green=1
-process/channel_remap/blue=2
-process/channel_remap/alpha=3
-process/fix_alpha_border=true
-process/premult_alpha=false
-process/normal_map_invert_y=false
-process/hdr_as_srgb=false
-process/hdr_clamp_exposure=false
-process/size_limit=0
-detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false
+base_scale=1.0
+saturation=1.0
+color_map={}
+fix_alpha_border=false
+premult_alpha=false
+compress=true
 """
 
 SIZE = 64
-INK = "#171A21"  # encre de l'interface (0.09, 0.10, 0.13)
+# Couleurs et reglages releves dans art/steam/boards/Banner-Vote.html.
+BLUE = "#4D9DFF"  # remplace en jeu par la couleur du joueur : garder CursorTheme.BLUE d'accord
+RED = "#E5333F"
+GREEN = "#1FCB5A"
 WHITE = "#FFFFFF"
-SHADOW = "#1E1250"  # meme ombre indigo profond que le logo
+SHADOW = "#0F193C"
 SHADOW_OPACITY = 0.45
-SHADOW_OFFSET = (2, 3)
-OUTLINE = 3.5  # epaisseur du contour encre, de chaque cote de la piece
+SHADOW_OFFSET = (0, 3)
+SHADOW_BLUR = 3
+OUTLINE = 3  # epaisseur du contour blanc, de chaque cote de la piece
 C = 30.5  # centre des formes symetriques : decale vers le haut a gauche pour laisser la place a l'ombre
-
-DEFS = """  <defs>
-    <linearGradient id="acc" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#8B85FF"/><stop offset="1" stop-color="#5B43F0"/>
-    </linearGradient>
-    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FF6B6B"/><stop offset="1" stop-color="#D91A2A"/>
-    </linearGradient>
-    <linearGradient id="sand" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#DC42A8"/><stop offset="1" stop-color="#FF855C"/>
-    </linearGradient>
-  </defs>
-"""
 
 
 def fill(el, color):
@@ -94,17 +64,14 @@ def stroke(el, color, width):
 
 def render_piece(piece, layer, scale=1.0):
     kind, el, color, width = piece
-    # Le contour garde la meme epaisseur a l'ecran meme dans un groupe reduit (badges).
-    out = 2.0 * OUTLINE / scale
     if layer == "fill":
         if kind == "fill":
             return '%s fill="%s"/>' % (el, color)
         return '%s fill="none" stroke="%s" stroke-width="%g" stroke-linecap="round"/>' % (el, color, width)
-    paint = INK if layer == "outline" else SHADOW
-    if kind == "fill":
-        return '%s fill="%s" stroke="%s" stroke-width="%g" stroke-linejoin="round"/>' % (el, paint, paint, out)
-    return '%s fill="none" stroke="%s" stroke-width="%g" stroke-linecap="round" stroke-linejoin="round"/>' % (
-        el, paint, width + out)
+    # Le contour garde la meme epaisseur a l'ecran meme dans un groupe reduit (badges).
+    # Sa couleur (blanc, ou celle de l'ombre) vient du calque qui contient la piece.
+    out = width + 2.0 * OUTLINE / scale
+    return '%s%s stroke-width="%g"/>' % (el, ' fill="none"' if kind == "stroke" else "", out)
 
 
 def group(pieces, transform="", details="", scale=1.0):
@@ -117,21 +84,26 @@ def transform_attr(g):
 
 
 def svg(groups):
-    lines = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">' % (SIZE, SIZE, SIZE, SIZE), DEFS]
+    lines = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">' % (SIZE, SIZE, SIZE, SIZE)]
+    lines.append('  <defs><filter id="blur" x="-50%%" y="-50%%" width="200%%" height="200%%"><feGaussianBlur stdDeviation="%g"/></filter></defs>' % SHADOW_BLUR)
+    joined = 'fill="%s" stroke="%s" stroke-linecap="round" stroke-linejoin="round"'
     # Ombre de tous les groupes en premier, dans un seul calque translucide : l'opacite
     # de groupe evite que les recouvrements de pieces s'assombrissent.
-    lines.append('  <g opacity="%g" transform="translate(%g %g)">' % (SHADOW_OPACITY, SHADOW_OFFSET[0], SHADOW_OFFSET[1]))
+    lines.append('  <g opacity="%g" filter="url(#blur)" transform="translate(%g %g)" %s>' % (
+        SHADOW_OPACITY, SHADOW_OFFSET[0], SHADOW_OFFSET[1], joined % (SHADOW, SHADOW)))
     for g in groups:
         lines.append("    <g%s>" % transform_attr(g))
-        lines += ["      " + render_piece(p, "shadow", g["scale"]) for p in g["pieces"]]
+        lines += ["      " + render_piece(p, "outline", g["scale"]) for p in g["pieces"]]
         lines.append("    </g>")
     lines.append("  </g>")
     # Ensuite chaque groupe complet (contour puis remplissage puis details) : un badge
     # dessine apres la fleche passe devant elle, son contour la decoupe proprement.
     for g in groups:
         lines.append("  <g%s>" % transform_attr(g))
-        lines += ["    " + render_piece(p, "outline", g["scale"]) for p in g["pieces"]]
-        lines += ["    " + render_piece(p, "fill", g["scale"]) for p in g["pieces"]]
+        lines.append("    <g %s>" % (joined % (WHITE, WHITE)))
+        lines += ["      " + render_piece(p, "outline", g["scale"]) for p in g["pieces"]]
+        lines.append("    </g>")
+        lines += ["    " + render_piece(p, "fill") for p in g["pieces"]]
         if g["details"]:
             lines.append("    " + g["details"])
         lines.append("  </g>")
@@ -143,137 +115,132 @@ def at_center(extra=""):
     return ("translate(%g %g) %s" % (C, C, extra)).strip()
 
 
+def lines_in_white(d, width=2.2):
+    """Details par-dessus le bleu : plis des doigts, signes des badges."""
+    return '<path d="%s" fill="none" stroke="%s" stroke-width="%g" stroke-linecap="round" stroke-linejoin="round"/>' % (d, WHITE, width)
+
+
 # --- Fleche -------------------------------------------------------------------
-# Pointe en (7, 6) : le contour arrondi la repousse vers (5.6, 2.8), le premier pixel opaque
-# de la pointe est donc (5, 3), c'est le point chaud.
-ARROW_D = "M7 6 L7 46 L17 37 L24 53 L31 50 L24.5 35.5 L37 35.5 Z"
-# Queue de la fleche, coloree en accent : la touche fun, sans toucher a la lisibilite de la pointe.
-ARROW_TAIL = '<path d="M17 37 L24 53 L31 50 L24.5 35.5 Z" fill="url(#acc)"/>'
-
-
+# Trace, inclinaison (14 degres) et taille (54 px pour 24 unites) de la banniere Vote.
+# La pointe bleue tombe en (7, 4.5) et son contour blanc commence en (5.6, 1.9) : le point
+# chaud (6, 3) est entre les deux.
 def arrow_group():
-    return group([fill('<path d="%s"' % ARROW_D, WHITE)], details=ARROW_TAIL)
+    return group([fill('<path d="M1 1 L7.2 21.5 L11.3 12.6 L20.6 9.2 Z"', BLUE)],
+                 transform="translate(7 4.5) rotate(14) scale(2.25) translate(-1 -1)", scale=2.25)
 
 
-# --- Main qui pointe ----------------------------------------------------------
+# --- Mains --------------------------------------------------------------------
 def hand_group():
     pieces = [
-        fill('<rect x="19" y="5" width="10" height="32" rx="5"', WHITE),  # index tendu
-        fill('<rect x="13" y="26" width="35" height="23" rx="9"', WHITE),  # paume
-        fill('<rect x="28" y="22" width="8" height="14" rx="4"', WHITE),  # majeur replie
-        fill('<rect x="35.5" y="24" width="8" height="13" rx="4"', WHITE),  # annulaire
-        fill('<rect x="42" y="26.5" width="7" height="12" rx="3.5"', WHITE),  # auriculaire
-        fill('<ellipse cx="14" cy="36" rx="7.5" ry="5" transform="rotate(-35 14 36)"', WHITE),  # pouce
-        fill('<rect x="16" y="47" width="29" height="10" rx="3"', "url(#acc)"),  # manchette
+        fill('<rect x="19" y="5" width="10" height="34" rx="5"', BLUE),  # index tendu
+        fill('<rect x="27" y="22" width="9" height="16" rx="4.5"', BLUE),  # majeur replie
+        fill('<rect x="34.5" y="24" width="9" height="16" rx="4.5"', BLUE),  # annulaire
+        fill('<rect x="41.5" y="27" width="8" height="16" rx="4"', BLUE),  # auriculaire
+        fill('<path d="M19 30 H49.5 V40 C49.5 50 43 55 34 55 C26 55 22 52 18.5 47 L10.5 36.5 C7.5 32.5 12.5 28 16 31.5 L19 34.5 Z"', BLUE),  # paume et pouce
     ]
-    # Plis des doigts : quelques traits encre pour lire la main, sans charger le dessin.
-    details = ('<g fill="none" stroke="%s" stroke-width="2" stroke-linecap="round">'
-               '<path d="M29 29 L29 35"/><path d="M36 28 L36 34"/><path d="M43 30 L43 34.5"/>'
-               '<path d="M19.5 39 Q23 41.5 26 39"/></g>' % INK)
     # Decalage d'un demi-pixel : l'axe de l'index (x = 24) tombe au milieu du pixel 24,
     # le point chaud vise donc exactement le bout du doigt au lieu d'une frontiere de pixels.
-    return group(pieces, transform="translate(0.5 0)", details=details)
+    return group(pieces, transform="translate(0.5 0)",
+                 details=lines_in_white("M28.2 28 V36 M35.4 29 V36 M42.4 31 V36.5"))
+
+
+def grab_group():
+    pieces = [
+        fill('<rect x="-17" y="-15" width="9" height="20" rx="4.5"', BLUE),
+        fill('<rect x="-9" y="-18" width="9.5" height="20" rx="4.7"', BLUE),
+        fill('<rect x="-0.5" y="-17" width="9.5" height="20" rx="4.7"', BLUE),
+        fill('<rect x="8" y="-13" width="9" height="20" rx="4.5"', BLUE),
+        fill('<path d="M-17 -6 H17 V4 C17 14 10 19 1 19 C-8 19 -13 16 -16 10 L-21 2 C-23.5 -2.5 -19 -5.5 -17 -4 Z"', BLUE),
+    ]
+    return group(pieces, transform=at_center(), details=lines_in_white("M-8.5 -10 V-3 M0 -12 V-3 M8.5 -10 V-3"))
 
 
 # --- Barre de texte -----------------------------------------------------------
 def ibeam_group():
-    pieces = [
-        fill('<rect x="-3" y="-19" width="6" height="38" rx="2"', WHITE),
-        fill('<rect x="-10" y="-23" width="20" height="6" rx="3"', "url(#acc)"),
-        fill('<rect x="-10" y="17" width="20" height="6" rx="3"', "url(#acc)"),
-    ]
+    pieces = [stroke('<path d="M-8 -20 C-3 -20 0 -18.5 0 -15 C0 -18.5 3 -20 8 -20 M0 -15 V15 M-8 20 C-3 20 0 18.5 0 15 C0 18.5 3 20 8 20"', BLUE, 5)]
     return group(pieces, transform=at_center())
 
 
-# --- Doubles fleches de redimensionnement ------------------------------------
-CENTER_DOT = '<circle cx="0" cy="0" r="3" fill="url(#acc)"/>'
-
-
+# --- Fleches de redimensionnement, de separation, de deplacement --------------
 def double_d(half):
-    """Double fleche horizontale de demi-longueur `half`, tetes de 12 de long et 22 de large."""
-    b = half - 12
-    return "M%g 0 L%g -11 L%g -4 L%g -4 L%g -11 L%g 0 L%g 11 L%g 4 L%g 4 L%g 11 Z" % (
-        -half, -b, -b, b, b, half, b, b, -b, -b)
+    """Double fleche horizontale de demi-longueur `half`, pointes a encoche comme la fleche."""
+    wing, notch = half - 14, half - 11
+    return "M%g 0 L%g -11 L%g -3.5 L%g -3.5 L%g -11 L%g 0 L%g 11 L%g 3.5 L%g 3.5 L%g 11 Z" % (
+        -half, -wing, -notch, notch, wing, half, wing, notch, -notch, -wing)
 
 
 def double_group(angle):
     # En diagonale la fleche n'occupe que la diagonale du carre : on l'allonge pour
     # qu'elle paraisse aussi grosse que les versions horizontale et verticale.
-    half = 25 if angle % 90 == 0 else 31
-    return group([fill('<path d="%s"' % double_d(half), WHITE)], transform=at_center("rotate(%g)" % angle), details=CENTER_DOT)
+    half = 24 if angle % 90 == 0 else 28
+    return group([fill('<path d="%s"' % double_d(half), BLUE)], transform=at_center("rotate(%g)" % angle))
 
 
-# --- Deplacement --------------------------------------------------------------
-MOVE_D = ("M0 -25 L9 -15 L4 -15 L4 -4 L15 -4 L15 -9 L25 0 L15 9 L15 4 L4 4 L4 15 L9 15 "
-          "L0 25 L-9 15 L-4 15 L-4 4 L-15 4 L-15 9 L-25 0 L-15 -9 L-15 -4 L-4 -4 L-4 -15 L-9 -15 Z")
+def split_group(angle):
+    pieces = [
+        fill('<rect x="-3" y="-19" width="6" height="38" rx="3"', BLUE),
+        fill('<path d="M25 0 L11 -10 L14 0 L11 10 Z"', BLUE),
+        fill('<path d="M-25 0 L-11 -10 L-14 0 L-11 10 Z"', BLUE),
+    ]
+    return group(pieces, transform=at_center("rotate(%g)" % angle))
 
 
 def move_group():
-    details = '<circle cx="0" cy="0" r="6" fill="url(#acc)" stroke="%s" stroke-width="2"/>' % INK
-    return group([fill('<path d="%s"' % MOVE_D, WHITE)], transform=at_center(), details=details)
+    d = "M-24 0 L-14 -8 L-16 -3 L16 -3 L14 -8 L24 0 L14 8 L16 3 L-16 3 L-14 8 Z"
+    pieces = [
+        fill('<circle cx="0" cy="0" r="8"', WHITE),  # bouche les jours entre les branches
+        fill('<path d="%s"' % d, BLUE),
+        fill('<path transform="rotate(90)" d="%s"' % d, BLUE),
+    ]
+    return group(pieces, transform=at_center())
 
 
 # --- Interdit -----------------------------------------------------------------
 def forbidden_group():
     pieces = [
-        fill('<circle cx="0" cy="0" r="20"', WHITE),
-        stroke('<circle cx="0" cy="0" r="20"', "url(#red)", 7),
+        fill('<circle cx="0" cy="0" r="18"', WHITE),
+        stroke('<circle cx="0" cy="0" r="18"', RED, 7),
+        stroke('<path d="M-12 -12 L12 12"', RED, 7),
     ]
-    # La barre reste a l'interieur de l'anneau : pas besoin de contour, elle se detache sur le blanc.
-    details = '<path d="M-13 -13 L13 13" stroke="#E5202B" stroke-width="7" stroke-linecap="round"/>'
-    return group(pieces, transform=at_center(), details=details)
+    return group(pieces, transform=at_center())
 
 
 # --- Sablier (attente) --------------------------------------------------------
-GLASS_D = ("M-12 -20 L12 -20 C12 -7 3 -4 3 0 C3 4 12 7 12 20 L-12 20 "
-           "C-12 7 -3 4 -3 0 C-3 -4 -12 -7 -12 -20 Z")
-SAND = ('<path d="M-7.5 -12 L7.5 -12 C6 -6 2 -4 0 -1.5 C-2 -4 -6 -6 -7.5 -12 Z" fill="url(#sand)"/>'
-        '<path d="M0 -1.5 L0 9" stroke="#E8559A" stroke-width="1.6" stroke-linecap="round"/>'
-        '<path d="M-9.5 17 C-8 11 -3 8.5 0 8.5 C3 8.5 8 11 9.5 17 Z" fill="url(#sand)"/>')
-
-
 def hourglass_pieces():
     return [
-        fill('<path d="%s"' % GLASS_D, WHITE),
-        fill('<rect x="-16" y="-26" width="32" height="7" rx="3.5"', "url(#acc)"),
-        fill('<rect x="-16" y="19" width="32" height="7" rx="3.5"', "url(#acc)"),
+        fill('<path d="M-12 -19 H12 C12 -7 4 -4 4 0 C4 4 12 7 12 19 H-12 C-12 7 -4 4 -4 0 C-4 -4 -12 -7 -12 -19 Z"', BLUE),
+        fill('<rect x="-16" y="-23" width="32" height="7" rx="3.5"', BLUE),
+        fill('<rect x="-16" y="16" width="32" height="7" rx="3.5"', BLUE),
     ]
+
+
+SAND = ('<path d="M-6.5 -10.5 H6.5 C5 -6.5 1.5 -4.5 0 -2 C-1.5 -4.5 -5 -6.5 -6.5 -10.5 Z M-8 13 C-7 8 -3 6.5 0 6.5 C3 6.5 7 8 8 13 Z" '
+        'fill="%s" stroke="%s" stroke-width="1.5" stroke-linejoin="round"/>' % (WHITE, WHITE))
 
 
 def wait_group():
     return group(hourglass_pieces(), transform=at_center(), details=SAND)
 
 
-# --- Badges poses sur la fleche (occupe, aide) -------------------------------
-BADGE_SCALE = 0.5
-BADGE_AT = (47, 45)
+# --- Badges poses sur la fleche (occupe, aide, depot possible) ----------------
+BADGE_AT = (46, 44.5)
 
 
 def busy_badge():
-    t = "translate(%g %g) scale(%g)" % (BADGE_AT[0], BADGE_AT[1], BADGE_SCALE)
-    return group(hourglass_pieces(), transform=t, details=SAND, scale=BADGE_SCALE)
+    return group(hourglass_pieces(), transform="translate(%g %g) scale(0.55)" % BADGE_AT, details=SAND, scale=0.55)
 
 
-def help_badge():
-    t = "translate(%g %g)" % BADGE_AT
-    details = ('<g fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'
-               '<path d="M-3.6 -3.8 C-3.6 -8.6 3.6 -8.6 3.6 -3.8 C3.6 -0.6 0 -0.4 0 2.6"/></g>'
-               '<circle cx="0" cy="7" r="1.9" fill="#FFFFFF"/>')
-    return group([fill('<circle cx="0" cy="0" r="12"', "url(#acc)")], transform=t, details=details)
+def round_badge(color, details):
+    return group([fill('<circle cx="0" cy="0" r="11"', color)], transform="translate(%g %g)" % BADGE_AT, details=details)
 
 
 # --- Croix de visee -----------------------------------------------------------
 def cross_group():
-    # Les branches restent hors de l'anneau : si elles le traversaient, leurs contours
-    # dessineraient un X encre parasite a l'interieur. Le contour de l'anneau et celui du
-    # point se rejoignent et forment une pastille sombre qui fait ressortir le point rouge.
+    # L'anneau reste a jour autour du point : on voit ce qu'on vise.
     pieces = [
-        stroke('<circle cx="0" cy="0" r="12"', WHITE, 3.5),
-        fill('<rect x="-3" y="-26" width="6" height="10" rx="3"', WHITE),
-        fill('<rect x="-3" y="16" width="6" height="10" rx="3"', WHITE),
-        fill('<rect x="-26" y="-3" width="10" height="6" rx="3"', WHITE),
-        fill('<rect x="16" y="-3" width="10" height="6" rx="3"', WHITE),
-        fill('<circle cx="0" cy="0" r="3.5"', "url(#red)"),
+        stroke('<circle cx="0" cy="0" r="15"', BLUE, 4),
+        stroke('<path d="M0 -24 V-15 M0 24 V15 M-24 0 H-15 M24 0 H15"', BLUE, 4),
+        fill('<circle cx="0" cy="0" r="2.5"', BLUE),
     ]
     return group(pieces, transform=at_center())
 
@@ -283,21 +250,25 @@ CURSORS = {
     "arrow": [arrow_group()],
     "pointing_hand": [hand_group()],
     "ibeam": [ibeam_group()],
+    "drag": [grab_group()],
+    "can_drop": [arrow_group(), round_badge(GREEN, lines_in_white("M0 -5 V5 M-5 0 H5", 3.2))],
     "move": [move_group()],
     "hsize": [double_group(0)],
     "vsize": [double_group(90)],
     "fdiagsize": [double_group(45)],  # haut-gauche vers bas-droite
     "bdiagsize": [double_group(-45)],  # bas-gauche vers haut-droite
+    "hsplit": [split_group(0)],
+    "vsplit": [split_group(90)],
     "forbidden": [forbidden_group()],
     "wait": [wait_group()],
     "busy": [arrow_group(), busy_badge()],
-    "help": [arrow_group(), help_badge()],
+    "help": [arrow_group(), round_badge(BLUE, lines_in_white("M-3.4 -3 C-3.4 -7.4 3.4 -7.4 3.4 -3 C3.4 -0.2 0 0 0 2.2 M0 6.2 V6.3", 2.9))],
     "cross": [cross_group()],
 }
 
 # Point chaud de chaque curseur, en pixels de la texture (reference pour cursor_theme.tres).
 HOTSPOTS = {
-    "arrow": (5, 3), "busy": (5, 3), "help": (5, 3),
+    "arrow": (6, 3), "busy": (6, 3), "help": (6, 3), "can_drop": (6, 3),
     "pointing_hand": (24, 2),  # bout de l'index, premier rang opaque
 }
 

@@ -197,6 +197,12 @@ func _build_general(page: VBoxContainer) -> void:
 	language.item_selected.connect(_on_language_selected)
 	rows.add_child(Office.setting_row("Language", language))
 	rows.add_child(Office.setting_row("Fullscreen", _switch(Profile.fullscreen, Profile.set_fullscreen)))
+	var graphics := _select(330)
+	for quality in ["Auto", "Low", "Medium", "High"]:  # ordre de Profile.graphics, a partir de -1
+		graphics.add_item(tr(quality))
+	graphics.select(Profile.graphics + 1)
+	graphics.item_selected.connect(func(index: int) -> void: Profile.set_graphics(index - 1))
+	rows.add_child(Office.setting_row("Graphics", graphics))
 	rows.add_child(Office.setting_row("V-Sync", _switch(Profile.vsync, Profile.set_vsync)))
 	_show_fps = _switch(Profile.show_fps, Profile.set_show_fps)
 	rows.add_child(Office.setting_row("Show FPS", _show_fps))

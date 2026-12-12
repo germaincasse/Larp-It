@@ -77,6 +77,11 @@ var fullscreen: bool = false
 var vsync: bool = false
 ## Limite d'images par seconde, 0 = aucune (Engine.max_fps).
 var max_fps: int = 0
+## Qualite graphique (autoload Graphics) : GRAPHICS_AUTO, ou 0 Low, 1 Medium, 2 High.
+const GRAPHICS_AUTO := -1
+var graphics: int = GRAPHICS_AUTO
+## Niveau trouve par Auto sur ce PC : part de High, baisse quand le jeu rame.
+var auto_graphics: int = 2
 ## Champ de vision de la camera a la premiere personne, en degres.
 var field_of_view: float = 70.0
 ## Compteur d'images par seconde en haut a gauche (autoload FpsCounter, F3).
@@ -232,6 +237,22 @@ func set_max_fps(value: int) -> void:
 	max_fps = maxi(value, 0)
 	_apply_display()
 	save()
+
+
+## Applique par Graphics (signal changed, emis par save). Rechoisir Auto refait la mesure.
+func set_graphics(value: int) -> void:
+	graphics = clampi(value, GRAPHICS_AUTO, 2)
+	auto_graphics = 2
+	save()
+
+
+func lower_auto_graphics() -> void:
+	auto_graphics = maxi(auto_graphics - 1, 0)
+	save()
+
+
+func graphics_level() -> int:
+	return auto_graphics if graphics == GRAPHICS_AUTO else graphics
 
 
 ## Lu a chaque image par les cameras a la premiere personne (ItemEffects, CdiPhase).
@@ -533,6 +554,8 @@ func save() -> void:
 	cfg.set_value("settings", "fullscreen", fullscreen)
 	cfg.set_value("settings", "vsync", vsync)
 	cfg.set_value("settings", "max_fps", max_fps)
+	cfg.set_value("settings", "graphics", graphics)
+	cfg.set_value("settings", "auto_graphics", auto_graphics)
 	cfg.set_value("settings", "field_of_view", field_of_view)
 	cfg.set_value("settings", "show_fps", show_fps)
 	cfg.set_value("settings", "voice_enabled", voice_enabled)
@@ -582,6 +605,8 @@ func _load() -> void:
 	fullscreen = bool(cfg.get_value("settings", "fullscreen", fullscreen))
 	vsync = bool(cfg.get_value("settings", "vsync", vsync))
 	max_fps = maxi(int(cfg.get_value("settings", "max_fps", max_fps)), 0)
+	graphics = clampi(int(cfg.get_value("settings", "graphics", graphics)), GRAPHICS_AUTO, 2)
+	auto_graphics = clampi(int(cfg.get_value("settings", "auto_graphics", auto_graphics)), 0, 2)
 	field_of_view = clampf(float(cfg.get_value("settings", "field_of_view", field_of_view)), 50.0, 110.0)
 	show_fps = bool(cfg.get_value("settings", "show_fps", show_fps))
 	voice_enabled = bool(cfg.get_value("settings", "voice_enabled", voice_enabled))

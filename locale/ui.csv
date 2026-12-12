@@ -557,6 +557,11 @@ Master volume,Volume général,主音量,Общая громкость,Volumen g
 V-Sync,Synchro verticale,垂直同步,Вертикальная синхронизация,Sincronización vertical,Sincronização vertical,V-Sync,垂直同期,Synchronizacja pionowa,수직 동기화
 FPS limit,Limite d'images/s,帧率上限,Ограничение FPS,Límite de FPS,Limite de FPS,FPS-Limit,FPS上限,Limit FPS,FPS 제한
 Unlimited,Illimité,无限制,Без ограничений,Ilimitado,Ilimitado,Unbegrenzt,無制限,Bez limitu,제한 없음
+Graphics,Graphismes,画质,Графика,Gráficos,Gráficos,Grafik,グラフィック,Grafika,그래픽
+Auto,Auto,自动,Авто,Automático,Automático,Automatisch,自動,Automatyczna,자동
+Low,Basse,低,Низкая,Bajos,Baixo,Niedrig,低,Niska,낮음
+Medium,Moyenne,中,Средняя,Medios,Médio,Mittel,中,Średnia,보통
+High,Haute,高,Высокая,Altos,Alto,Hoch,高,Wysoka,높음
 Field of view,Champ de vision,视野,Поле зрения,Campo de visión,Campo de visão,Sichtfeld,視野角,Pole widzenia,시야각
 Show FPS,Afficher les FPS,显示帧率,Показывать FPS,Mostrar FPS,Mostrar FPS,FPS anzeigen,FPSを表示,Pokaż FPS,FPS 표시
 Credits,Crédits,制作人员,Титры,Créditos,Créditos,Credits,クレジット,Twórcy,크레딧

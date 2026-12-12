@@ -493,8 +493,7 @@ func _apply_color() -> void:
 	_emoji_head.set_instance_shader_parameter(&"tint", player_color)
 	# Materiau "local to scene" dans avatar.tscn : chaque avatar a le sien.
 	var head_material := _emoji_head.material_override as ShaderMaterial
-	head_material.set_shader_parameter(&"emoji", Emojis.texture(emoji))
-	head_material.set_shader_parameter(&"skin", Emojis.skin(emoji))
+	head_material.set_shader_parameter(&"emoji", Emojis.face_texture(emoji))
 	_name_label.outline_modulate = player_color.darkened(0.55)
 
 

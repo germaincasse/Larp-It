@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/stickman.fbx" id="3_ex0sk"]
 [ext_resource type="FontFile" path="res://assets/fonts/Inter-Variable.ttf" id="3_nnj6h"]
 [ext_resource type="Shader" path="res://assets/shaders/emoji_head.gdshader" id="4_1jp1v"]
-[ext_resource type="Texture2D" path="res://assets/emojis/1F600.png" id="5_egvv4"]
+[ext_resource type="Texture2D" path="res://assets/emojis/faces/grin.png" id="5_egvv4"]
 [ext_resource type="PackedScene" path="res://assets/models/microphone.glb" id="6_mic"]
 [ext_resource type="Texture2D" path="res://assets/icons/speaking_badge.svg" id="7_speaking"]
 

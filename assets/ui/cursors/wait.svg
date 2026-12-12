@@ -1,30 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="acc" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#8B85FF"/><stop offset="1" stop-color="#5B43F0"/>
-    </linearGradient>
-    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FF6B6B"/><stop offset="1" stop-color="#D91A2A"/>
-    </linearGradient>
-    <linearGradient id="sand" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#DC42A8"/><stop offset="1" stop-color="#FF855C"/>
-    </linearGradient>
-  </defs>
-
-  <g opacity="0.45" transform="translate(2 3)">
+  <defs><filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>
+  <g opacity="0.45" filter="url(#blur)" transform="translate(0 3)" fill="#0F193C" stroke="#0F193C" stroke-linecap="round" stroke-linejoin="round">
     <g transform="translate(30.5 30.5)">
-      <path d="M-12 -20 L12 -20 C12 -7 3 -4 3 0 C3 4 12 7 12 20 L-12 20 C-12 7 -3 4 -3 0 C-3 -4 -12 -7 -12 -20 Z" fill="#1E1250" stroke="#1E1250" stroke-width="7" stroke-linejoin="round"/>
-      <rect x="-16" y="-26" width="32" height="7" rx="3.5" fill="#1E1250" stroke="#1E1250" stroke-width="7" stroke-linejoin="round"/>
-      <rect x="-16" y="19" width="32" height="7" rx="3.5" fill="#1E1250" stroke="#1E1250" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M-12 -19 H12 C12 -7 4 -4 4 0 C4 4 12 7 12 19 H-12 C-12 7 -4 4 -4 0 C-4 -4 -12 -7 -12 -19 Z" stroke-width="6"/>
+      <rect x="-16" y="-23" width="32" height="7" rx="3.5" stroke-width="6"/>
+      <rect x="-16" y="16" width="32" height="7" rx="3.5" stroke-width="6"/>
     </g>
   </g>
   <g transform="translate(30.5 30.5)">
-    <path d="M-12 -20 L12 -20 C12 -7 3 -4 3 0 C3 4 12 7 12 20 L-12 20 C-12 7 -3 4 -3 0 C-3 -4 -12 -7 -12 -20 Z" fill="#171A21" stroke="#171A21" stroke-width="7" stroke-linejoin="round"/>
-    <rect x="-16" y="-26" width="32" height="7" rx="3.5" fill="#171A21" stroke="#171A21" stroke-width="7" stroke-linejoin="round"/>
-    <rect x="-16" y="19" width="32" height="7" rx="3.5" fill="#171A21" stroke="#171A21" stroke-width="7" stroke-linejoin="round"/>
-    <path d="M-12 -20 L12 -20 C12 -7 3 -4 3 0 C3 4 12 7 12 20 L-12 20 C-12 7 -3 4 -3 0 C-3 -4 -12 -7 -12 -20 Z" fill="#FFFFFF"/>
-    <rect x="-16" y="-26" width="32" height="7" rx="3.5" fill="url(#acc)"/>
-    <rect x="-16" y="19" width="32" height="7" rx="3.5" fill="url(#acc)"/>
-    <path d="M-7.5 -12 L7.5 -12 C6 -6 2 -4 0 -1.5 C-2 -4 -6 -6 -7.5 -12 Z" fill="url(#sand)"/><path d="M0 -1.5 L0 9" stroke="#E8559A" stroke-width="1.6" stroke-linecap="round"/><path d="M-9.5 17 C-8 11 -3 8.5 0 8.5 C3 8.5 8 11 9.5 17 Z" fill="url(#sand)"/>
+    <g fill="#FFFFFF" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-12 -19 H12 C12 -7 4 -4 4 0 C4 4 12 7 12 19 H-12 C-12 7 -4 4 -4 0 C-4 -4 -12 -7 -12 -19 Z" stroke-width="6"/>
+      <rect x="-16" y="-23" width="32" height="7" rx="3.5" stroke-width="6"/>
+      <rect x="-16" y="16" width="32" height="7" rx="3.5" stroke-width="6"/>
+    </g>
+    <path d="M-12 -19 H12 C12 -7 4 -4 4 0 C4 4 12 7 12 19 H-12 C-12 7 -4 4 -4 0 C-4 -4 -12 -7 -12 -19 Z" fill="#4D9DFF"/>
+    <rect x="-16" y="-23" width="32" height="7" rx="3.5" fill="#4D9DFF"/>
+    <rect x="-16" y="16" width="32" height="7" rx="3.5" fill="#4D9DFF"/>
+    <path d="M-6.5 -10.5 H6.5 C5 -6.5 1.5 -4.5 0 -2 C-1.5 -4.5 -5 -6.5 -6.5 -10.5 Z M-8 13 C-7 8 -3 6.5 0 6.5 C3 6.5 7 8 8 13 Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>
   </g>
 </svg>

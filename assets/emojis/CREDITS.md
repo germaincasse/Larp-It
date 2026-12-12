@@ -21,3 +21,6 @@ fichier est le code Unicode de l'emoji. Catalogue en jeu : scripts/emojis.gd.
 | 1F976.png | cold face | Antonia Wagner |
 | 1F922.png | nauseated face | Emily Jäger |
 | 1F921.png | clown face | Emily Jäger |
+
+faces/<nom>.png (tetes 3D) : versions modifiees (yeux, sourcils et bouche seuls, fond transparent) des
+memes emojis, meme licence CC BY-SA 4.0.

@@ -160,6 +160,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 2.85, -2.5)
 light_color = Color(1, 0.97, 0.92, 1)
 light_energy = 1.3
 shadow_enabled = true
+shadow_caster_mask = 1
 omni_range = 6.5
 
 [node name="Neon1" type="OmniLight3D" parent="Lights" unique_id=1121506757]
@@ -167,6 +168,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 2.85, 2.5)
 light_color = Color(1, 0.97, 0.92, 1)
 light_energy = 1.3
 shadow_enabled = true
+shadow_caster_mask = 1
 omni_range = 6.5
 
 [node name="Neon2" type="OmniLight3D" parent="Lights" unique_id=174313955]
@@ -174,6 +176,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, -2.5)
 light_color = Color(1, 0.97, 0.92, 1)
 light_energy = 1.3
 shadow_enabled = true
+shadow_caster_mask = 1
 omni_range = 6.5
 
 [node name="Neon3" type="OmniLight3D" parent="Lights" unique_id=1674169854]
@@ -181,6 +184,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.85, 2.5)
 light_color = Color(1, 0.97, 0.92, 1)
 light_energy = 1.3
 shadow_enabled = true
+shadow_caster_mask = 1
 omni_range = 6.5
 
 [node name="Neon4" type="OmniLight3D" parent="Lights" unique_id=980762574]
@@ -188,6 +192,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 2.85, -2.5)
 light_color = Color(1, 0.97, 0.92, 1)
 light_energy = 1.3
 shadow_enabled = true
+shadow_caster_mask = 1
 omni_range = 6.5
 
 [node name="Neon5" type="OmniLight3D" parent="Lights" unique_id=426848128]
@@ -195,6 +200,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 2.85, 2.5)
 light_color = Color(1, 0.97, 0.92, 1)
 light_energy = 1.3
 shadow_enabled = true
+shadow_caster_mask = 1
 omni_range = 6.5
 
 [node name="WindowLight0" type="OmniLight3D" parent="Lights" unique_id=1112323742]

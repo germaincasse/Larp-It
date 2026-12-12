@@ -1,9 +1,9 @@
 class_name Emojis
 extends RefCounted
-## Tetes emoji des avatars (OpenMoji, assets/emojis/<code>.png, voir CREDITS.md).
-## "skin" est la couleur du fond du visage dans l'image : l'avatar la remplace par la
-## couleur du joueur (assets/shaders/emoji_head.gdshader). Les noms sont en anglais
-## (langue source) : les afficher avec tr().
+## Emojis des joueurs (OpenMoji, voir assets/emojis/CREDITS.md). Interface 2D : l'emoji
+## entier, assets/emojis/<code>.png. Tetes 3D : yeux, sourcils et bouche seuls, sur fond
+## transparent, assets/emojis/faces/<id>.png. "skin" est la couleur du visage dans l'emoji
+## entier. Les noms sont en anglais (langue source) : les afficher avec tr().
 
 const DEFAULT: String = "grin"
 
@@ -30,6 +30,11 @@ static func valid(emoji_id: String) -> String:
 
 static func texture(emoji_id: String) -> Texture2D:
 	return load("res://assets/emojis/%s.png" % FACES[valid(emoji_id)]["code"])
+
+
+## Traits du visage pour les tetes 3D (assets/shaders/emoji_head.gdshader).
+static func face_texture(emoji_id: String) -> Texture2D:
+	return load("res://assets/emojis/faces/%s.png" % valid(emoji_id))
 
 
 static func skin(emoji_id: String) -> Color:

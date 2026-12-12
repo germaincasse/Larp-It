@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs><filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>
+  <g opacity="0.45" filter="url(#blur)" transform="translate(0 3)" fill="#0F193C" stroke="#0F193C" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(7 4.5) rotate(14) scale(2.25) translate(-1 -1)">
+      <path d="M1 1 L7.2 21.5 L11.3 12.6 L20.6 9.2 Z" stroke-width="2.66667"/>
+    </g>
+    <g transform="translate(46 44.5)">
+      <circle cx="0" cy="0" r="11" stroke-width="6"/>
+    </g>
+  </g>
+  <g transform="translate(7 4.5) rotate(14) scale(2.25) translate(-1 -1)">
+    <g fill="#FFFFFF" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1 1 L7.2 21.5 L11.3 12.6 L20.6 9.2 Z" stroke-width="2.66667"/>
+    </g>
+    <path d="M1 1 L7.2 21.5 L11.3 12.6 L20.6 9.2 Z" fill="#4D9DFF"/>
+  </g>
+  <g transform="translate(46 44.5)">
+    <g fill="#FFFFFF" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="0" cy="0" r="11" stroke-width="6"/>
+    </g>
+    <circle cx="0" cy="0" r="11" fill="#1FCB5A"/>
+    <path d="M0 -5 V5 M-5 0 H5" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

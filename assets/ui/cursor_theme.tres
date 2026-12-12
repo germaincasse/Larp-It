@@ -15,11 +15,15 @@
 [ext_resource type="Texture2D" uid="uid://dja3vmvwp1rlj" path="res://assets/ui/cursors/bdiagsize.svg" id="13_bdiagsize"]
 [ext_resource type="Texture2D" uid="uid://81xpsq01yoeb" path="res://assets/ui/cursors/fdiagsize.svg" id="14_fdiagsize"]
 [ext_resource type="Texture2D" uid="uid://chnch4dvt5g80" path="res://assets/ui/cursors/help.svg" id="15_help"]
+[ext_resource type="Texture2D" uid="uid://iiidv33j2ymj" path="res://assets/ui/cursors/drag.svg" id="16_drag"]
+[ext_resource type="Texture2D" uid="uid://dtpncnbik08ys" path="res://assets/ui/cursors/can_drop.svg" id="17_can_drop"]
+[ext_resource type="Texture2D" uid="uid://bdrbmjmneehb" path="res://assets/ui/cursors/vsplit.svg" id="18_vsplit"]
+[ext_resource type="Texture2D" uid="uid://cvb21c440hpku" path="res://assets/ui/cursors/hsplit.svg" id="19_hsplit"]
 
 [sub_resource type="Resource" id="Resource_arrow"]
 script = ExtResource("2_shape")
 texture = ExtResource("3_arrow")
-hotspot = Vector2i(5, 3)
+hotspot = Vector2i(6, 3)
 
 [sub_resource type="Resource" id="Resource_ibeam"]
 script = ExtResource("2_shape")
@@ -49,19 +53,19 @@ hotspot = Vector2i(30, 30)
 script = ExtResource("2_shape")
 shape = 5
 texture = ExtResource("8_busy")
-hotspot = Vector2i(5, 3)
+hotspot = Vector2i(6, 3)
 
 [sub_resource type="Resource" id="Resource_drag"]
 script = ExtResource("2_shape")
 shape = 6
-texture = ExtResource("9_move")
+texture = ExtResource("16_drag")
 hotspot = Vector2i(30, 30)
 
 [sub_resource type="Resource" id="Resource_can_drop"]
 script = ExtResource("2_shape")
 shape = 7
-texture = ExtResource("9_move")
-hotspot = Vector2i(30, 30)
+texture = ExtResource("17_can_drop")
+hotspot = Vector2i(6, 3)
 
 [sub_resource type="Resource" id="Resource_forbidden"]
 script = ExtResource("2_shape")
@@ -102,20 +106,20 @@ hotspot = Vector2i(30, 30)
 [sub_resource type="Resource" id="Resource_vsplit"]
 script = ExtResource("2_shape")
 shape = 14
-texture = ExtResource("11_vsize")
+texture = ExtResource("18_vsplit")
 hotspot = Vector2i(30, 30)
 
 [sub_resource type="Resource" id="Resource_hsplit"]
 script = ExtResource("2_shape")
 shape = 15
-texture = ExtResource("12_hsize")
+texture = ExtResource("19_hsplit")
 hotspot = Vector2i(30, 30)
 
 [sub_resource type="Resource" id="Resource_help"]
 script = ExtResource("2_shape")
 shape = 16
 texture = ExtResource("15_help")
-hotspot = Vector2i(5, 3)
+hotspot = Vector2i(6, 3)
 
 [resource]
 script = ExtResource("1_theme")
