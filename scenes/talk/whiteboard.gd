@@ -18,10 +18,34 @@ const MARKER_COLORS: Array[Color] = [
 @export var halo_width: float = 3.0
 @export var halo_color: Color = Color(1, 1, 1, 0.9)
 
+## Dessin le plus fourni de chaque orateur de la manche (id -> _strokes), pour le vote et les
+## resultats : un tableau efface en plein expose (a la main, Quick Wipe...) n'y perd rien.
+static var drawings: Dictionary = {}
+
 var _strokes: Array[Dictionary] = []  ## { "points": PackedVector2Array, "color": Color, "width": float }
+## Epaisseur des traits de ce tableau. Vignette (thumbnail) si elle n'est pas de 1.
+var _ink := 1.0
+
+
+## Petite copie fixe du dessin d'un orateur de la manche, null s'il n'a rien dessine.
+static func thumbnail(player_id: int, height: float) -> Whiteboard:
+	if not drawings.has(player_id):
+		return null
+	var copy := Whiteboard.new()
+	copy._strokes = drawings[player_id]
+	copy._ink = height / 840.0 * 2.0  # deux fois plus gras que l'ecran geant (840 px) : lisible en petit
+	copy.halo_width = 0.0
+	copy.custom_minimum_size = Vector2(height * 1920.0 / 840.0, height)
+	copy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	copy.clip_contents = true
+	copy.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return copy
 
 
 func _ready() -> void:
+	if _ink != 1.0:
+		return
+	drawings = {}  # une salle par manche
 	Game.whiteboard_stroke.connect(add_points)
 	Game.whiteboard_cleared.connect(clear)
 
@@ -37,7 +61,13 @@ func add_points(points: PackedVector2Array, color_index: int, width: float, begi
 	var stroke_points: PackedVector2Array = stroke["points"]
 	stroke_points.append_array(points)
 	stroke["points"] = stroke_points
+	if _length(_strokes) >= _length(drawings.get(Game.speaker_id, [])):
+		drawings[Game.speaker_id] = _strokes.duplicate()
 	queue_redraw()
+
+
+static func _length(strokes: Array) -> int:
+	return strokes.reduce(func(sum: int, stroke: Dictionary) -> int: return sum + (stroke["points"] as PackedVector2Array).size(), 0)
 
 
 func clear() -> void:
@@ -48,6 +78,9 @@ func clear() -> void:
 ## Tous les liseres d'abord, puis tous les traits : un nouveau trait ne vient pas mordre
 ## dans ceux qu'il croise.
 func _draw() -> void:
+	if _ink != 1.0:
+		draw_rect(Rect2(Vector2.ZERO, size), Color.WHITE)
+		draw_rect(Rect2(Vector2.ZERO, size), Office.RULE_LIGHT, false, 2.0)
 	var drawn: Array[PackedVector2Array] = []
 	for stroke in _strokes:
 		var points: PackedVector2Array = stroke["points"]
@@ -60,7 +93,7 @@ func _draw() -> void:
 		for i in _strokes.size():
 			_draw_line(drawn[i], halo_color, float(_strokes[i]["width"]) + halo_width * 2.0)
 	for i in _strokes.size():
-		_draw_line(drawn[i], _strokes[i]["color"], float(_strokes[i]["width"]))
+		_draw_line(drawn[i], _strokes[i]["color"], maxf(float(_strokes[i]["width"]) * _ink, 1.0))
 
 
 func _draw_line(pixels: PackedVector2Array, color: Color, width: float) -> void:

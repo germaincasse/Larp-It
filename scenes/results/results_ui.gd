@@ -1,38 +1,46 @@
 extends Control
-## Revelation de fin de manche, en quatre temps :
-##   0. les exposes preferes du public, avec les points du vote ;
-##   1. roulement de tambour, portrait mystere ;
-##   2. le larpeur (portrait, nom, sujet), puis qui l'a accuse (AccusationBoard) : il rit
-##      des mauvaises accusations, tremble a chaque bonne ;
-##   3. les points de la manche, source par source (ScoreBoard), puis le classement.
+## Revelation de fin de manche, en cinq temps :
+##   0. les exposes preferes du public, avec leur dessin et les points du vote ;
+##   1. roulement de tambour : fenetre cachee, un projecteur cherche le larpeur sur scene ;
+##   2. le larpeur sous le projecteur : tomates s'il est demasque, confettis sinon. Ces deux
+##      temps sont joues par la salle (StagePhase._on_results_step) ;
+##   3. qui l'a accuse (AccusationBoard) : il rit des mauvaises accusations, tremble a chaque bonne ;
+##   4. les points de la manche, source par source (ScoreBoard), puis le classement.
 ## Un clic ou une touche termine l'animation en cours, ou passe au temps suivant.
 ## L'hote peut passer a la manche suivante avec "Continuer", sinon ca avance tout seul.
+
+## Un temps commence, pour `seconds` secondes (0 : le dernier, jusqu'a la fin de la phase).
+signal step_shown(step: Step, seconds: float)
+## Clic pendant que le larpeur demasque est sous le projecteur.
+signal tomato_wanted
 
 ## Duree de chaque temps quand la phase dure au moins `full_pace_time` secondes.
 @export var talks_time: float = 6.0
 @export var drumroll_time: float = 2.6
+@export var show_time: float = 6.0
 @export var reveal_time: float = 9.0
 ## En dessous de cette duree de phase, la revelation est acceleree d'autant.
-@export var full_pace_time: float = 40.0
+@export var full_pace_time: float = 46.0
 
-enum Step { TALKS, DRUMROLL, REVEAL, SCORES }
+enum Step { TALKS, DRUMROLL, SHOW, REVEAL, SCORES }
 
 var _step := -1
 ## 1 a duree normale, moins quand la phase est courte (--fast, reglage results_time).
 var _pace := 1.0
 var _auto: Tween  ## passage automatique au temps suivant
 var _step_tween: Tween  ## animation propre au temps en cours (hors tableaux)
-var _wobble: Tween  ## portrait mystere qui tremble pendant le roulement de tambour
 var _laughed := false
 
 var _window: OfficeWindow
 var _note: Label
+## Legende par-dessus la salle (DRUMROLL, SHOW) : le suspense, puis le nom du larpeur et son sort.
+var _caption: Label
+var _caption_note: Label
 @onready var _title: Label = %ResultsTitle
 @onready var _talk_rows: VBoxContainer = %TalkRows
 @onready var _reveal: VBoxContainer = %Reveal
 @onready var _badge: Control = %BadgeFrame
 @onready var _portrait: AvatarDot = %Portrait
-@onready var _mystery: TextureRect = %Mystery
 @onready var _laugh: TextureRect = %Laugh
 @onready var _larper_name: Label = %LarperName
 @onready var _larper_subject: Label = %LarperSubject
@@ -51,6 +59,15 @@ var _note: Label
 
 func _ready() -> void:
 	_build_window()
+	_caption = TalkHud.outlined_label("", 92, Color.WHITE)
+	_caption_note = TalkHud.outlined_label("", 44, Color.WHITE)
+	var captions := Office.vbox(4)
+	captions.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	captions.offset_top = 170.0
+	captions.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	captions.add_child(_caption)
+	captions.add_child(_caption_note)
+	add_child(captions)
 	Game.phase_changed.connect(_on_phase_changed)
 	_continue.pressed.connect(Game.host_continue)
 	_accusations.verdict_shown.connect(_on_verdict_shown)
@@ -101,11 +118,16 @@ func _process(_delta: float) -> void:
 	_window.scale = Vector2(fit, fit)
 
 
-## Clic ou touche : finit l'animation en cours, sinon passe au temps suivant.
+## Clic ou touche : finit l'animation en cours, sinon passe au temps suivant. Larpeur demasque
+## sous le projecteur : le clic lance une tomate, une touche passe.
 func _input(event: InputEvent) -> void:
 	if Game.phase != Game.Phase.RESULTS or _step < 0 or not is_visible_in_tree():
 		return
-	if ScoreBoard.is_skip_input(event, [_continue]):
+	if not ScoreBoard.is_skip_input(event, [_continue]):
+		return
+	if _step == Step.SHOW and event is InputEventMouseButton and not bool(Game.results.get("survived", false)):
+		tomato_wanted.emit()
+	else:
 		_skip()
 
 
@@ -138,10 +160,13 @@ func _go(step: Step) -> void:
 		_auto.kill()
 	_step = step
 	_show_step(step)
-	var durations := [talks_time, drumroll_time, reveal_time]
+	var durations := [talks_time, drumroll_time, show_time, reveal_time, 0.0]
+	var seconds := float(durations[step]) * _pace
+	# Differe : au premier temps, la salle n'a pas encore installe la phase.
+	step_shown.emit.call_deferred(step, seconds)
 	if step < Step.SCORES:
 		_auto = create_tween()
-		_auto.tween_interval(float(durations[step]) * _pace)
+		_auto.tween_interval(seconds)
 		_auto.tween_callback(_go.bind(step + 1))
 
 
@@ -173,22 +198,26 @@ func _finish_step() -> void:
 
 
 func _stop_all() -> void:
-	for tween: Tween in [_auto, _step_tween, _wobble]:
+	for tween: Tween in [_auto, _step_tween]:
 		if tween != null:
 			tween.kill()
 	_accusations.stop()
 	_board.stop()
 
 
-## 0 : exposes, 1 : suspense, 2 : larpeur revele, 3 : points.
 func _show_step(step: Step) -> void:
+	var on_stage := step == Step.DRUMROLL or step == Step.SHOW
+	_window.visible = not on_stage
+	$Dim.visible = not on_stage
+	_caption.visible = on_stage
+	_caption_note.visible = step == Step.SHOW
 	_talk_rows.visible = step == Step.TALKS
 	if Game.results.has("accomplice"):
 		_note.text = tr("Scores come next.") if step < Step.SCORES else ""
 	else:
 		_note.text = tr("Caught +%d · Fooled +%d per player fooled · Escaped +%d when under half caught them") \
 			% [Game.rules.found_larper_points, Game.rules.larper_fooled_points, Game.rules.larper_survive_bonus]
-	_reveal.visible = step == Step.DRUMROLL or step == Step.REVEAL
+	_reveal.visible = step == Step.REVEAL
 	_board.visible = step == Step.SCORES
 	_larper_tag.visible = step == Step.SCORES and Net.players.has(int(Game.results.get("larper", 0)))
 	var revealed := step == Step.REVEAL
@@ -197,30 +226,33 @@ func _show_step(step: Step) -> void:
 	_accusations.visible = revealed
 	_tally.visible = false
 	_laugh.visible = false
-	_mystery.visible = step == Step.DRUMROLL
-	if _wobble != null:
-		_wobble.kill()
 	_badge.pivot_offset = _badge.custom_minimum_size / 2.0
-	_badge.rotation = 0.0
 	match step:
 		Step.TALKS:
 			_title.text = "Best talks"
 			_cascade(_talk_rows.get_children())
 		Step.DRUMROLL:
-			_title.text = "The larper was..."
+			_set_caption(tr("The larper was..."), Color.WHITE)
 			Sfx.play("drumroll")
-			_portrait.set_unknown()
-			# Le portrait mystere tremble de plus en plus vite pendant le roulement.
-			_wobble = _badge.create_tween().set_loops(0)
-			_wobble.tween_property(_badge, "rotation", 0.07, 0.07)
-			_wobble.tween_property(_badge, "rotation", -0.07, 0.14)
-			_wobble.tween_property(_badge, "rotation", 0.0, 0.07)
+		Step.SHOW:
+			var larper := int(Game.results.get("larper", 0))
+			_set_caption(Net.player_name(larper), Net.player_color(larper))
+			_caption_note.text = "Escaped!" if bool(Game.results.get("survived", false)) else "Caught! Click to throw tomatoes"
+			ScoreRow.pop(_caption, 1.4)
+			Sfx.play("reveal_sting")
 		Step.REVEAL:
 			_title.text = "The larper was..."
 			_reveal_larper()
 		Step.SCORES:
 			_title.text = "Scores"
 			_board.play(_speed())
+
+
+## Texte deja traduit (ou pseudo).
+func _set_caption(text: String, color: Color) -> void:
+	_caption.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_caption.text = text
+	_caption.add_theme_color_override("font_color", color)
 
 
 ## Lignes qui apparaissent l'une apres l'autre.
@@ -241,7 +273,6 @@ func _cascade(nodes: Array) -> void:
 
 ## Portrait qui jaillit, nom et sujet, puis la cascade des accusations.
 func _reveal_larper() -> void:
-	Sfx.play("reveal_sting")
 	var larper := int(Game.results.get("larper", 0))
 	_portrait.set_player(larper)
 	_accusations.conceal()
@@ -306,6 +337,10 @@ func _fill_talks() -> void:
 		var row := rows[i] as PlayerRow
 		if i < ids.size():
 			row.set_player(ids[i], str(subjects.get(ids[i], "")), "+%d" % int(votes.call(ids[i])))
+			var drawing := Whiteboard.thumbnail(ids[i], 72.0)
+			if drawing != null:
+				row.add_child(drawing)
+				row.move_child(drawing, -2)  # juste avant les points
 		else:
 			row.visible = false
 

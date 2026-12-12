@@ -18,13 +18,21 @@ uniform float specular : hint_range(0.0, 1.0) = 0.5;
 
 instance uniform vec4 tint : source_color = vec4(1.0);
 
+// Rien n'est dessine au-dessus de cette hauteur (repere global, metres) : Avatar.cut_above().
+instance uniform float cut_above = 1000.0;
+
 varying vec3 v_dir;
+varying float v_height;
 
 void vertex() {
+	v_height = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
 	v_dir = normalize(VERTEX);
 }
 
 void fragment() {
+	if (v_height > cut_above) {
+		discard;
+	}
 	vec3 dir = normalize(v_dir);
 	// Angle depuis l'avant (-Z) ; theta / sin(theta) evite la division par zero au centre.
 	float theta = acos(clamp(-dir.z, -1.0, 1.0));

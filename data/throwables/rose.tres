@@ -14,6 +14,7 @@ speed = 12.0
 gravity_scale = 0.8
 spin = 0.8
 loft = 9.0
+gift = true
 stay_time = 20.0
 face_splat_time = 0.0
 hit_sounds = PackedStringArray("thud_soft")

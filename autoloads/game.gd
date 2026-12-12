@@ -2670,7 +2670,10 @@ func _req_throw(item_id: String, origin: Vector3, velocity: Vector3) -> void:
 	if not multiplayer.is_server():
 		return
 	var sender := _sender()
-	if phase != Phase.TALK or not Net.players.has(sender) or sender == speaker_id or is_spectator(sender):
+	# Resultats : tout le monde (elimines compris) peut lancer des tomates au larpeur demasque.
+	var at_larper := phase == Phase.RESULTS and item_id == "tomato" and Net.players.has(sender) \
+		and sender != int(results.get("larper", 0)) and not bool(results.get("survived", false))
+	if not at_larper and (phase != Phase.TALK or not Net.players.has(sender) or sender == speaker_id or is_spectator(sender)):
 		return
 	if throwables == null or throwables.find(StringName(item_id)) == null or not TalkEvents.item_allowed(StringName(item_id)):
 		return
@@ -2719,6 +2722,12 @@ func add_stat(player_id: int, stat: String, amount: float = 1.0) -> void:
 	var api_name := AchievementsScript.for_stat(stat, float(entry[stat]), float(talk_entry[stat]))
 	if not api_name.is_empty():
 		_grant_achievement(player_id, api_name)
+
+
+## (hote) Une rose a touche l'orateur (StagePhase._on_gift) : rules.rose_points, avec ses points de buzzer.
+func add_gift_points() -> void:
+	if Net.is_host() and phase == Phase.TALK:
+		_buzz_points[speaker_id] = float(_buzz_points.get(speaker_id, 0.0)) + rules.rose_points
 
 
 ## (hote) Fait debloquer un succes Steam a `player_id`, sur sa machine et a lui seul : l'hote

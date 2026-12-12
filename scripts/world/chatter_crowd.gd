@@ -133,6 +133,14 @@ func throw_origin(index: int) -> Vector3:
 	return _seats[index] * Vector3(0.0, _head_top + 0.1, 0.0)
 
 
+## throw_origin d'un spectateur au hasard (figurant ou Twitch) a moins de `reach` metres de
+## `target`. Vector3.INF s'il n'y a personne.
+func random_origin(target: Vector3, reach: float) -> Vector3:
+	var near := range(_seats.size()).filter(func(index: int) -> bool:
+		return (is_seated(index) or _extras.has(index)) and _seats[index].origin.distance_to(target) < reach)
+	return throw_origin(near.pick_random()) if not near.is_empty() else Vector3.INF
+
+
 ## Figurant anonyme sur le siege `index` : ni nom, ni image de chaine. Un spectateur
 ## Twitch deja assis la garde ; le figurant reviendra quand il partira (clear_seat).
 func seat_extra(index: int, color: Color, emoji_index: int) -> void:

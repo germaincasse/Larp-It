@@ -54,7 +54,7 @@ extends Resource
 @export var judge_time: float = 12.0
 @export var challenge_vote_points: int = 100
 ## Affichage des resultats avant de passer automatiquement a la suite.
-@export var results_time: float = 40.0
+@export var results_time: float = 46.0
 
 @export_group("Bareme")
 ## Points donnes a un expose classe 1er, 2e, 3e par un votant (moins de places a moins de
@@ -64,8 +64,11 @@ extends Resource
 ## Buzzers : l'orateur gagne ces points par seconde d'expose, pour chaque spectateur qui
 ## n'a pas encore buzze (en plus du vote).
 @export var buzz_points_per_second: float = 1.0
-## Quand tout le public a buzze : lumieres rouges pendant ces secondes, puis expose suivant.
-@export var buzz_out_delay: float = 3.0
+## Quand tout le public a buzze : mort de l'orateur (SpeakerDeath) pendant ces secondes, puis
+## expose suivant.
+@export var buzz_out_delay: float = 4.4
+## Points de l'orateur pour la premiere rose de chaque spectateur qui le touche, par expose.
+@export var rose_points: int = 10
 ## Points pour avoir demasque le larpeur.
 @export var found_larper_points: int = 400
 ## Points du larpeur pour chaque joueur qui ne l'a pas demasque.

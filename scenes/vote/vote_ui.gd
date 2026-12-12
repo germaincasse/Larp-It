@@ -206,6 +206,9 @@ func _build_table(others: Array) -> void:
 		subject.custom_minimum_size.x = 40
 		subject.visible = not str(talk_data["subject"]).is_empty()
 		who.add_child(subject)
+		var drawing := Whiteboard.thumbnail(id, 72.0)
+		if drawing != null:
+			who.add_child(drawing)
 		row.add_child(who)
 		var ranks: Array[Button] = []
 		for rank in Game.vote_picks:

@@ -342,6 +342,22 @@ func set_walking(amount: float) -> void:
 	_apply_animation()
 
 
+## Joue un clip de la bibliotheque (ex. &"Dance") jusqu'au prochain changement de pose ou d'allure.
+func play_clip(clip: StringName) -> void:
+	_anim.play(clip, ANIM_BLEND)
+
+
+## Fige l'animation en cours (SpeakerDeath, ecran bleu).
+func set_frozen(frozen: bool) -> void:
+	_anim.speed_scale = 0.0 if frozen else 1.0
+
+
+## Ne dessine rien du bonhomme au-dessus de `height` metres (repere global). Le chapeau reste.
+func cut_above(height: float) -> void:
+	_mesh.set_instance_shader_parameter(&"cut_above", height)
+	_emoji_head.set_instance_shader_parameter(&"cut_above", height)
+
+
 ## Petit balancement regulier (frappe au clavier) tant que actif.
 func set_typing(active: bool) -> void:
 	if active == _typing:
@@ -616,6 +632,15 @@ func set_ragdoll(on: bool, push: Vector3 = Vector3.ZERO) -> void:
 	_ragdoll.physical_bones_start_simulation()
 	for bone: PhysicalBone3D in _ragdoll.get_children():
 		bone.apply_central_impulse(push * bone.mass)
+
+
+## Debout, et les os simules liberes (refaits a la prochaine chute) : le moteur physique refuse
+## qu'on les etire, et SpeakerDeath deforme l'avatar.
+func drop_ragdoll() -> void:
+	set_ragdoll(false)
+	if _ragdoll != null:
+		_ragdoll.queue_free()
+		_ragdoll = null
 
 
 func is_ragdoll() -> bool:

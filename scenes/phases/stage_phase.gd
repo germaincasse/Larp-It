@@ -99,6 +99,7 @@ enum View { OVERVIEW, PLAY }
 
 ## Cartes du mode "Larper + Accomplice" (ecrire, role, notes, debat).
 const AccompliceHudScript := preload("res://scenes/phases/accomplice_hud.gd")
+const ResultsScript := preload("res://scenes/results/results_ui.gd")
 ## Mode complice : phases jouees debout en cercle sur scene, chacun derriere son pupitre.
 const CIRCLE_PHASES: Array[Game.Phase] = [Game.Phase.WRITE, Game.Phase.INTRO, Game.Phase.ANSWERS,
 	Game.Phase.DEBATE, Game.Phase.VOTE]
@@ -171,6 +172,19 @@ const KO_RECOVER_TIME := 0.4
 ## Avatar -> heure (ms) jusqu'a laquelle il ne peut plus etre renverse.
 var _ko_immune_until: Dictionary = {}
 var _ko_recover := 0.0
+## Tout le public a buzze : la mort de l'orateur en cours (null sinon), et la vue qu'il en a, de face.
+var _death: SpeakerDeath
+var _death_view := Transform3D.IDENTITY
+var _red_left := 0.0
+## Secousse de la vue (0 : aucune), qui retombe toute seule.
+var _shake := 0.0
+## Spectateurs dont une rose a deja rapporte des points pendant l'expose en cours.
+var _gift_from: Array[int] = []
+## Resultats : projecteur qui cherche le larpeur parmi les joueurs, et sa mise en scene en cours.
+var _finder: SpotLight3D
+var _reveal_tween: Tween
+## Le larpeur demasque, tant que tout le monde peut lui lancer des tomates (null sinon).
+var _pilloried: Avatar
 ## Buzzer entoure (vise et a portee), pour retirer le contour quand on ne le vise plus.
 var _outlined_buzzer: MeshInstance3D
 var _logo_basis := Basis.IDENTITY
@@ -312,6 +326,16 @@ func _ready() -> void:
 	gain_rows.add_child(_gain_detail)
 	_hud.get_parent().add_child(_gain_box)
 	_build_judge_card()
+	_finder = SpotLight3D.new()
+	_finder.spot_angle = 9.0
+	_finder.spot_range = 16.0
+	_finder.light_energy = 14.0
+	_finder.light_color = Color(1.0, 0.97, 0.88)
+	_finder.position = Vector3(0.0, 9.0, -4.0)
+	_finder.visible = false
+	_stage.add_child(_finder)
+	_results_ui.connect(&"step_shown", _on_results_step)
+	_results_ui.connect(&"tomato_wanted", _throw_at_larper)
 	_accomplice_hud = AccompliceHudScript.new() as Control
 	_accomplice_hud.theme = Office.theme()
 	_hud.get_parent().add_child(_accomplice_hud)
@@ -356,7 +380,10 @@ func _apply_phase(phase: Game.Phase) -> void:
 	_prompt_shown = false
 	_phone.prompt = ""
 	_ammo_used = 0
+	_gift_from.clear()
 	_fx.reset()
+	_end_death()
+	_end_reveal()
 	_drop_logo(Vector3.ZERO)
 	_walker.set_active(false)
 	_seated = false
@@ -412,12 +439,12 @@ func _apply_phase(phase: Game.Phase) -> void:
 			_enter_circle()  # seulement en mode complice : sinon ces phases sont dans la salle des PC
 		Game.Phase.VOTE when Game.accomplice_round:
 			_enter_circle()
-		Game.Phase.VOTE:
+		# Resultats : le cercle du vote reste en place, le larpeur y sera revele (_on_results_step).
+		Game.Phase.VOTE, Game.Phase.RESULTS:
 			_form_vote_circle()
 			_view = View.OVERVIEW
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-			var vote_camera := _stage.get_node_or_null("VoteCamera") as Node3D
-			_move_camera(vote_camera.global_transform if vote_camera != null else _overview_transform(), camera_move_time)
+			_move_camera(_vote_view(), camera_move_time)
 		_:
 			_show_overview()
 	_refresh_avatars()
@@ -476,6 +503,11 @@ func _overview_transform() -> Transform3D:
 	return _marker_transform("OverviewCamera")
 
 
+## Vue plongeante sur le cercle des joueurs (vote, revelation).
+func _vote_view() -> Transform3D:
+	return _marker_transform("VoteCamera")
+
+
 func _marker_transform(path: String) -> Transform3D:
 	var marker := _stage.get_node_or_null(path) as Node3D
 	return marker.global_transform if marker != null else _camera.global_transform
@@ -522,7 +554,8 @@ func _refresh_avatars() -> void:
 			_dress(avatar, by_slot[slot])
 			avatar.set_body_visible(not (first_person and by_slot[slot] == Net.local_id()))
 		avatar.set_phone_visible(occupied and bool(_phones_up.get(by_slot.get(slot, 0), false)))
-	if _speaker_avatar != null:
+	# Pendant sa mort, l'orateur peut deja avoir disparu : il ne revient pas si un joueur part.
+	if _speaker_avatar != null and _death == null:
 		_speaker_avatar.visible = speaker != 0 and Net.players.has(speaker)
 		if _speaker_avatar.visible:
 			_dress(_speaker_avatar, speaker)
@@ -745,8 +778,7 @@ func _enter_circle() -> void:
 	var spot := _stage.get_node_or_null("SpeakerSpot") as Node3D
 	var own := _avatar_of(Net.local_id())
 	if stand == null or spot == null or own == null:
-		var vote_camera := _stage.get_node_or_null("VoteCamera") as Node3D
-		_move_camera(vote_camera.global_transform if vote_camera != null else _overview_transform(), camera_move_time)
+		_move_camera(_vote_view(), camera_move_time)
 		return
 	_circle_view = true
 	var center := spot.global_position + Vector3.UP * CIRCLE_LOOK_HEIGHT
@@ -792,7 +824,7 @@ func _update_remote_avatars(delta: float) -> void:
 	var weight := 1.0 - exp(-remote_smoothing * delta)
 	for id: int in _remote:
 		var avatar := _avatar_of(id)
-		if avatar == null or id == Net.local_id():
+		if avatar == null or id == Net.local_id() or (_death != null and avatar == _speaker_avatar):
 			continue
 		var state: Dictionary = _remote[id]
 		if bool(state["seated"]) and avatar != _speaker_avatar:
@@ -820,7 +852,7 @@ func _update_remote_avatars(delta: float) -> void:
 ## lui que les objets lances par les autres viennent s'ecraser.
 func _update_local_avatar() -> void:
 	var avatar := _avatar_of(Net.local_id())
-	if avatar == null:
+	if avatar == null or (_death != null and avatar == _speaker_avatar):
 		return
 	if _seated:
 		avatar.set_look(_yaw, _pitch)
@@ -1083,7 +1115,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _playing() or Game.is_spectating():
+	if not _playing() or Game.is_spectating() or (_death != null and Game.is_local_speaker()):
 		return
 	# Pendant la saisie du chat, un clic ne lance rien.
 	if TextChat.typing and event is InputEventMouseButton:
@@ -1193,6 +1225,15 @@ func _process(delta: float) -> void:
 		var seconds := ceili(Game.time_left)
 		_band_clock.text = "%d:%02d" % [seconds / 60, seconds % 60]
 		OfficeBand.warn(_band_clock, seconds <= 10)
+	if Game.is_buzzed_out():
+		if _death == null and _speaker_avatar != null and _speaker_avatar.visible:
+			_start_death()
+	elif _death != null:
+		# Un spectateur est revenu sans avoir buzze : l'expose continue, l'orateur ressuscite.
+		_end_death()
+		_send_home(_speaker_avatar)
+		_refresh_avatars()
+		_apply_round_event()
 	if not _playing() or _view != View.PLAY:
 		return
 	# Souris liberee (Echap, retour sur la fenetre) : des qu'on veut bouger, on la reprend,
@@ -1204,14 +1245,17 @@ func _process(delta: float) -> void:
 		Input.mouse_mode = _grab_mode()
 	var in_control := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or _grab_mode() != Input.MOUSE_MODE_CAPTURED
 	var me := _avatar_of(Net.local_id())
+	var dying := _death != null and Game.is_local_speaker()
 	var knocked_out := me != null and me.is_ragdoll()
-	_walker.controls_enabled = in_control and not typing and not TalkEvents.active(TalkEvents.GLUED) and not knocked_out
+	_walker.controls_enabled = in_control and not typing and not TalkEvents.active(TalkEvents.GLUED) and not knocked_out and not dying
 	# Glued Seats : on reste assis.
 	if _seated and in_control and not typing and _walker.wants_to_move() and not TalkEvents.active(TalkEvents.GLUED):
 		_stand_up()
 	# L'avatar d'abord : la camera suit sa tete.
 	_update_local_avatar()
-	if knocked_out:
+	if dying:
+		_camera.global_transform = _camera.global_transform.interpolate_with(_death_view, 1.0 - exp(-9.0 * delta))
+	elif knocked_out:
 		# Renverse : la vue tombe avec la tete du pantin (retour du test du 2026-12-06).
 		_camera.global_transform = _camera.global_transform.interpolate_with(me.ragdoll_view(), 1.0 - exp(-14.0 * delta))
 		_ko_recover = KO_RECOVER_TIME
@@ -1224,6 +1268,9 @@ func _process(delta: float) -> void:
 		_camera.global_transform = view
 		# Drunk View, Earthquake, Upside Down.
 		_camera.global_basis *= TalkEvents.camera_tilt(Time.get_ticks_msec() / 1000.0, Game.is_local_speaker(), 1.0)
+	if _shake > 0.0:
+		_shake = maxf(_shake - delta * 2.0, 0.0)
+		_camera.global_basis *= Basis.from_euler(Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * 0.03 * _shake)
 	_update_remote_avatars(delta)
 	_fx.update(_hand())
 	# Pendant la recharge (anneau sur l'objet de la barre), le point blanc du direct s'efface.
@@ -1260,12 +1307,13 @@ func _process(delta: float) -> void:
 		for light: Light3D in _lights:
 			light.light_color = Color.from_hsv(fposmod(now * 0.25 + i * 0.13, 1.0), 0.85, 1.0)
 			i += 1
-	# Tout le public a buzze : la salle passe au rouge (meme en Blackout ou Disco) jusqu'a l'expose
-	# suivant, ou _set_lighting remet les couleurs d'origine.
-	if Game.is_buzzed_out():
+	# Tout le public a buzze : la salle passe au rouge un instant, puis en pleine lumiere pour la
+	# mort de l'orateur (meme en Blackout ou Disco).
+	if _death != null:
+		_red_left -= delta
 		for light: Light3D in _lights:
 			light.visible = _lights[light][0]
-			light.light_color = Color(1.0, 0.08, 0.05)
+			light.light_color = Color(1.0, 0.08, 0.05) if _red_left > 0.0 else _lights[light][1]
 	if Game.is_local_speaker():
 		_update_drawing(delta)
 		# Etch-a-Sketch, Quick Wipe : l'orateur efface l'ecran pour tout le monde, par le chemin habituel.
@@ -1389,15 +1437,19 @@ func _launch_own(definition: ThrowableDef, origin: Vector3, velocity: Vector3) -
 
 func _on_item_thrown(player_id: int, item_id: StringName, origin: Vector3, velocity: Vector3) -> void:
 	var definition: ThrowableDef = Game.throwables.find(item_id) if Game.throwables != null else null
-	if definition != null and Game.phase == Game.Phase.TALK:
+	if definition != null and (Game.phase == Game.Phase.TALK or _pilloried != null):
 		_fx.spawn_projectile(player_id, definition, origin, velocity)
 
 
 ## Un objet vient de toucher quelqu'un ou le decor. Une tomate sur la tete du joueur
 ## local barbouille son ecran un moment.
 func _on_projectile_landed(projectile: Projectile, avatar: Avatar, on_head: bool) -> void:
+	if projectile.definition.gift:
+		if avatar != null:
+			_on_gift(projectile, avatar)
+		return
 	# L'hote fait voler tous les objets : il compte les coups pour les etoiles bonus.
-	if Net.is_host() and avatar != null and avatar.player_id != 0:
+	if Net.is_host() and Game.phase == Game.Phase.TALK and avatar != null and avatar.player_id != 0:
 		if on_head:
 			Game.add_stat(projectile.thrower_id, "head_hits")
 		if avatar.player_id == Game.speaker_id:
@@ -1409,20 +1461,21 @@ func _on_projectile_landed(projectile: Projectile, avatar: Avatar, on_head: bool
 		_crowd.cheer(extra_cheers)
 	# Qui est touche tombe un moment (chaque machine voit le meme objet le toucher). Une fois
 	# releve, il ne retombe pas avant KO_COOLDOWN s (retour du test : on restait au sol).
-	if avatar != null and not avatar.is_ragdoll() and Time.get_ticks_msec() >= int(_ko_immune_until.get(avatar, 0)):
+	if avatar != null and not avatar.is_ragdoll() and not (_death != null and avatar == _speaker_avatar) \
+			and Time.get_ticks_msec() >= int(_ko_immune_until.get(avatar, 0)):
 		var knock := (avatar.global_position - projectile.global_position).normalized() * 4.0
 		avatar.set_ragdoll(true, knock)
 		# Renverse, on lache ce qu'on porte : il part dans le sens du coup.
 		if avatar == _avatar_of(Net.local_id()):
 			_drop_logo(knock + Vector3.UP * 2.0)
 		get_tree().create_timer(TalkEvents.RAGDOLL_TIME).timeout.connect(func() -> void:
-			if is_instance_valid(avatar):
+			if is_instance_valid(avatar) and not (_death != null and avatar == _speaker_avatar):
 				avatar.set_ragdoll(false)
 				_ko_immune_until[avatar] = Time.get_ticks_msec() + int(KO_COOLDOWN * 1000.0))
 	var definition := projectile.definition
 	if avatar == null or definition.splat == null:
 		return
-	if avatar != _avatar_of(Net.local_id()):
+	if avatar != _avatar_of(Net.local_id()) or Game.phase != Game.Phase.TALK:
 		return
 	# La tache collee sur son propre bonhomme se verrait de l'interieur : on la cache au
 	# joueur touche (les autres la voient), il a celle de son ecran.
@@ -1430,6 +1483,238 @@ func _on_projectile_landed(projectile: Projectile, avatar: Avatar, on_head: bool
 	if on_head and definition.face_splat_time > 0.0:
 		_hud.show_face_splat(definition.face_splat_color,
 			definition.face_splat_time * (TalkEvents.STICKY_SCALE if TalkEvents.active(TalkEvents.STICKY) else 1.0))
+
+
+## Une rose ne renverse personne : des coeurs, et des points pour l'orateur a la premiere rose de
+## chaque spectateur pendant l'expose (l'hote les compte, tous voient le meme vol).
+func _on_gift(projectile: Projectile, avatar: Avatar) -> void:
+	var hearts: Array[Color] = [Color("#ff4d6d"), Color("#ff8fa3"), Color("#ff2e63")]
+	var burst := Burst.spawn(_projectile_root, projectile.global_position, hearts, 12, 2.2, 1.2, 0.2, 1.4,
+			preload("res://assets/icons/heart.svg"))
+	burst.spread = 60.0
+	if avatar != _speaker_avatar or Game.phase != Game.Phase.TALK or _death != null:
+		return
+	if _crowd != null:
+		_crowd.cheer(extra_cheers)
+	if projectile.thrower_id == 0 or projectile.thrower_id in _gift_from:
+		return
+	_gift_from.append(projectile.thrower_id)
+	Sfx.play("captcha_ok", -6.0)
+	if Net.is_host():
+		Game.add_gift_points()
+	var points := Label3D.new()
+	points.text = "+%d" % Game.rules.rose_points
+	points.font = Office.font(700, true)
+	points.font_size = 96
+	points.pixel_size = 0.004
+	points.outline_size = 24
+	points.modulate = hearts[0]
+	points.outline_modulate = Color.WHITE
+	points.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	points.no_depth_test = true
+	_projectile_root.add_child(points)
+	points.global_position = avatar.get_eye_position() + Vector3.UP * 0.6
+	var tween := points.create_tween()
+	tween.tween_property(points, "position:y", points.position.y + 0.8, 1.1).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tween.tween_callback(points.queue_free)
+
+
+# =============================================================================
+# Tout le public a buzze : la mort de l'orateur
+# =============================================================================
+
+func _start_death() -> void:
+	var index := SpeakerDeath.pick(Game.wheel_events, Game.round_index, Game.talk_index)
+	var def := SpeakerDeath.DEFS[index]
+	_speaker_avatar.set_phone_visible(false)
+	if Game.is_local_speaker():
+		_stop_drawing()
+		_drop_logo(Vector3.ZERO)
+		_phone.set_raised(false, false)
+		if _camera_tween != null:
+			_camera_tween.kill()
+	_red_left = SpeakerDeath.RED_TIME
+	_death = SpeakerDeath.new()
+	_death.impact.connect(func() -> void:
+		_shake = 1.0
+		if _crowd != null:
+			_crowd.cheer(extra_cheers * 4)
+		Sfx.play("laugh", -10.0))
+	_stage.add_child(_death)
+	_death.play(_speaker_avatar, index)
+	Sfx.play("crowd_gasp", -4.0)
+	# Sa voix glisse avec lui, sauf si la roue la transforme deja (VPN, Helium...).
+	if not Game.is_local_speaker() and TalkEvents.voice_effect(Game.speaker_id, Game.round_index) == [1.0, false, false]:
+		_death.create_tween().tween_method(_pitch_speaker, 1.0, float(def["voice"]), 2.0)
+	if Game.is_local_speaker():
+		# L'orateur se voit mourir, de face, depuis le public.
+		_speaker_avatar.set_body_visible(true)
+		_death_view = Transform3D(Basis.IDENTITY, _death.global_position + Vector3(1.0, 2.4, -5.2)) \
+				.looking_at(_death.global_position + Vector3.UP * 1.7, Vector3.UP)
+	elif _view == View.PLAY and not _seated:
+		# On vient de regarder son buzzer : le regard remonte vers l'orateur (la souris reste libre).
+		var to := (_death.global_position + Vector3.UP * 1.6 - _camera.global_position).normalized()
+		var turn := _death.create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		turn.tween_property(_walker, "yaw", _walker.yaw + angle_difference(_walker.yaw, atan2(-to.x, -to.z)), 0.45)
+		turn.tween_property(self, "_pitch", asin(to.y), 0.45)
+
+
+func _pitch_speaker(pitch: float) -> void:
+	Voice.set_effect(Game.speaker_id, pitch)
+
+
+## La phase change : plus de mort. _send_home, _refresh_avatars et _apply_round_event remettent
+## l'avatar et la voix de l'orateur comme avant.
+func _end_death() -> void:
+	_shake = 0.0
+	if _death != null:
+		# Hors de l'arbre tout de suite : sinon ses tweens bougent encore l'avatar une image de plus.
+		_stage.remove_child(_death)
+		_death.queue_free()
+		_death = null
+		_speaker_avatar.name_shown = true
+		_speaker_avatar.set_frozen(false)
+		_speaker_avatar.cut_above(1000.0)
+
+
+# =============================================================================
+# Resultats : le larpeur revele sur scene
+# =============================================================================
+
+## Temps de l'ecran de resultats (ResultsScript.Step), chacun a son rythme : rien ne passe par le
+## reseau, sauf les tomates des joueurs.
+func _on_results_step(step: int, seconds: float) -> void:
+	if Game.phase != Game.Phase.RESULTS:
+		return
+	if _reveal_tween != null:
+		_reveal_tween.kill()
+	_pilloried = null
+	match step:
+		ResultsScript.Step.DRUMROLL:
+			_sweep_finder(seconds)
+		ResultsScript.Step.SHOW:
+			_show_larper(seconds)
+		ResultsScript.Step.REVEAL:
+			_move_camera(_vote_view(), 0.8)
+		ResultsScript.Step.SCORES:
+			_end_reveal()
+
+
+## Salle eteinte : le projecteur saute de joueur en joueur, de plus en plus lentement.
+func _sweep_finder(seconds: float) -> void:
+	_set_lighting(true, false)
+	for light: Light3D in _lights:
+		light.visible = false
+	_finder.visible = true
+	_move_camera(_vote_view(), 0.5)
+	var ids := Net.player_ids()
+	var larper := int(Game.results.get("larper", 0))
+	const HOPS := 13
+	var weights := 0.0
+	for i in HOPS:
+		weights += 1.0 + 0.25 * i
+	_reveal_tween = create_tween()
+	var last := 0
+	for i in HOPS:
+		# Jamais deux fois de suite le meme ; le dernier n'est pas le larpeur : il a eu chaud.
+		var choices := ids.filter(func(id: int) -> bool: return id != last and (i < HOPS - 1 or id != larper))
+		if choices.is_empty():
+			break
+		last = choices.pick_random()
+		_reveal_tween.tween_callback(_point_finder.bind(last))
+		_reveal_tween.tween_interval(seconds * (1.0 + 0.25 * i) / weights)
+
+
+func _point_finder(player_id: int) -> void:
+	var avatar := _avatar_of(player_id)
+	if avatar == null:
+		return
+	_finder.look_at(avatar.global_position + Vector3.UP * 1.2, Vector3.UP)
+	Sfx.play("countdown_tick", -8.0)
+
+
+## Le projecteur s'arrete sur le larpeur, gros plan. Demasque : les tomates pleuvent (la salle, et
+## chaque joueur qui clique). Echappe : il danse sous les confettis, ceux qui se sont trompes tombent.
+func _show_larper(seconds: float) -> void:
+	var larper := int(Game.results.get("larper", 0))
+	var avatar := _avatar_of(larper)
+	if avatar == null:
+		return
+	_finder.visible = true
+	_point_finder(larper)
+	var head := avatar.global_position + Vector3.UP * 1.6
+	# Depuis le centre du cercle : il regarde vers nous.
+	var front := -avatar.global_basis.z
+	var eye := head + front * 2.6 + Vector3.UP * 0.5
+	_move_camera(Transform3D(Basis.IDENTITY, eye).looking_at(head - Vector3.UP * 0.25, Vector3.UP), 0.5)
+	_reveal_tween = create_tween()
+	if bool(Game.results.get("survived", false)):
+		avatar.play_clip(&"Dance")
+		for i in 3:
+			_reveal_tween.tween_callback(func() -> void:
+				Sfx.play("popup", -4.0, 1.0 + 0.15 * i)
+				for side: float in [-1.0, 1.0]:
+					Burst.spawn(_projectile_root, avatar.global_transform * Vector3(side * 1.1, 0.3, 0.2), Burst.CONFETTI, 45, 9.0))
+			_reveal_tween.tween_interval(seconds * 0.16)
+		_reveal_tween.tween_callback(func() -> void: _move_camera(_vote_view(), 0.5))
+		_reveal_tween.tween_interval(seconds * 0.1)
+		var votes: Dictionary = Game.results.get("suspect_votes", {})
+		for voter: int in votes:
+			var fooled := _avatar_of(voter)
+			if int(votes[voter]) == larper or voter == larper or fooled == null:
+				continue
+			_reveal_tween.tween_interval(0.15)
+			_reveal_tween.tween_callback(func() -> void:
+				fooled.set_ragdoll(true, fooled.global_basis.z * 2.5 + Vector3.UP)
+				Sfx.play("thud_soft", 0.0, randf_range(0.7, 1.1)))
+		return
+	_pilloried = avatar
+	var tomato := Game.throwables.find(&"tomato") if Game.throwables != null else null
+	if tomato == null or _crowd == null:
+		return
+	const CROWD_INTERVAL := 0.16
+	_reveal_tween.tween_interval(0.4)
+	for i in int((seconds - 1.0) / CROWD_INTERVAL):
+		_reveal_tween.tween_callback(func() -> void:
+			var origin := _crowd.random_origin(avatar.global_position, 13.0)
+			if origin.is_finite():
+				_fx.spawn_projectile(0, tomato, origin, ItemEffects.lob(origin, _scatter(avatar), tomato)))
+		_reveal_tween.tween_interval(CROWD_INTERVAL)
+
+
+func _scatter(avatar: Avatar) -> Vector3:
+	return avatar.global_position + Vector3(randf_range(-0.4, 0.4), randf_range(0.8, 2.0), randf_range(-0.4, 0.4))
+
+
+## Un clic pendant que le larpeur est au pilori : une tomate de plus, vue par tout le monde.
+func _throw_at_larper() -> void:
+	var me := _avatar_of(Net.local_id())
+	var tomato := Game.throwables.find(&"tomato") if Game.throwables != null else null
+	if _pilloried == null or me == null or me == _pilloried or tomato == null or Time.get_ticks_msec() < _throw_ready_at:
+		return
+	_throw_ready_at = Time.get_ticks_msec() + int(Game.MIN_THROW_INTERVAL * 1100.0)
+	var target := _scatter(_pilloried)
+	var origin := me.global_position + Vector3.UP * 2.0
+	origin += (target - origin).normalized() * 0.5
+	var velocity := ItemEffects.lob(origin, target, tomato)
+	_fx.spawn_projectile(Net.local_id(), tomato, origin, velocity)
+	Game.send_throw(tomato.id, origin, velocity)
+
+
+## Lumieres rallumees, tout le monde debout. Aussi a chaque changement de phase.
+func _end_reveal() -> void:
+	if _reveal_tween != null:
+		_reveal_tween.kill()
+	_pilloried = null
+	if not _finder.visible:
+		return
+	_finder.visible = false
+	_set_lighting(false, false)
+	if Game.phase == Game.Phase.RESULTS:
+		for id in Net.player_ids():
+			var avatar := _avatar_of(id)
+			if avatar != null:
+				avatar.set_ragdoll(false)
 
 
 # =============================================================================
