@@ -12,6 +12,8 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/send.svg" id="12_throw"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/log-out.svg" id="14_stand"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse-right.svg" id="15_mouse_right"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/router.svg" id="16_router"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/arrow-right.svg" id="17_arrow"]
 
 [sub_resource type="CapsuleShape3D" id="walker_capsule"]
 radius = 0.25
@@ -210,6 +212,38 @@ text = "Throw"
 [node name="Desktop" parent="UI" instance=ExtResource("4_desktop")]
 unique_name_in_owner = true
 visible = false
+
+[node name="RouterArrow" type="Control" parent="UI"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_right = 132.0
+offset_bottom = 132.0
+mouse_filter = 2
+
+[node name="Arrow" type="TextureRect" parent="UI/RouterArrow"]
+self_modulate = Color(1, 0.55, 0.12, 1)
+layout_mode = 0
+offset_right = 132.0
+offset_bottom = 132.0
+pivot_offset = Vector2(66, 66)
+mouse_filter = 2
+texture = ExtResource("17_arrow")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Icon" type="TextureRect" parent="UI/RouterArrow"]
+self_modulate = Color(1, 0.55, 0.12, 1)
+layout_mode = 0
+offset_left = 36.0
+offset_top = 136.0
+offset_right = 96.0
+offset_bottom = 196.0
+mouse_filter = 2
+texture = ExtResource("16_router")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="SeatHud" type="HBoxContainer" parent="UI"]
 unique_name_in_owner = true

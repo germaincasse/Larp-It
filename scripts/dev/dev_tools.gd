@@ -6,7 +6,8 @@ extends Node
 ##   bots    : godot --headless --path . -- --join=127.0.0.1 --bot --no-steam   (x2)
 ##
 ## --bot fait jouer l'instance toute seule : recherches, hacks, votes au hasard.
-## --shots=DOSSIER enregistre une capture a chaque changement de phase.
+## --shots=DOSSIER enregistre une capture a chaque changement de phase, et quand on perd ou
+## retrouve le Wi-Fi pendant la recherche (scenes/hacks/wifi_drop).
 
 ## Delai avant le premier hack d'un bot larpeur, en secondes (minimum, maximum).
 @export var bot_first_hack_delay: Vector2 = Vector2(12.0, 22.0)
@@ -24,6 +25,8 @@ var _bot_rng := RandomNumberGenerator.new()
 var _bot_timer := 0.0
 var _bot_hack_timer := 0.0
 var _bot_phone_up := false
+var _bot_at_router := false  ## debout devant le routeur, a lire le code (_bot_fix_wifi)
+var _shot_wifi := true  ## (--shots) dernier etat du Wi-Fi capture
 var _bots_seen := 0
 var _fake_chat_timer := 0.0
 ## Sujets deja ecrits par ce bot (mode player_topics) : il n'ecrit jamais deux fois le meme.
@@ -39,6 +42,10 @@ func _ready() -> void:
 	if Args.has("shots"):
 		_shot_dir = Args.get_str("shots")
 		DirAccess.make_dir_recursive_absolute(_shot_dir)
+		Game.wifi_changed.connect(func() -> void:
+			if Game.phase == Game.Phase.RESEARCH and Game.wifi_connected != _shot_wifi:
+				_shot_wifi = Game.wifi_connected
+				_capture_later("wifi_back" if _shot_wifi else "wifi_lost"))
 	if Args.has("quit-after"):
 		get_tree().create_timer(float(Args.get_int("quit-after", 60))).timeout.connect(get_tree().quit)
 	Game.phase_changed.connect(_on_phase_changed)
@@ -81,7 +88,9 @@ func _on_players_changed() -> void:
 func _on_phase_changed(phase: Game.Phase) -> void:
 	_bot_timer = _bot_rng.randf_range(2.0, 4.0)
 	_bot_phone_up = false
-	_bot_hack_timer = _bot_rng.randf_range(bot_first_hack_delay.x, bot_first_hack_delay.y)
+	_bot_at_router = false
+	# --bot-hack (tests) : des la premiere action, pour voir le hack en entier avant la fin.
+	_bot_hack_timer = 0.0 if Args.has("bot-hack") else _bot_rng.randf_range(bot_first_hack_delay.x, bot_first_hack_delay.y)
 	if Args.has("quit-after"):
 		print("[phase] ", Game.Phase.keys()[phase])  # tests automatiques : on voit jusqu'ou la partie est allee
 	if not _shot_dir.is_empty():
@@ -171,6 +180,8 @@ func _bot_research() -> void:
 			return hack != null and Game.hack_cooldown_left(hack.id) <= 0.0)
 		if not targets.is_empty() and not ready_hacks.is_empty():
 			var hack: HackDef = ready_hacks[_bot_rng.randi() % ready_hacks.size()]
+			if Args.has("bot-hack"):  # tests : toujours le meme hack
+				hack = Game.catalog.find(StringName(Args.get_str("bot-hack")))
 			Game.request_hack(targets[_bot_rng.randi() % targets.size()], hack.id)
 		return
 	_bot_browse()
@@ -179,6 +190,9 @@ func _bot_research() -> void:
 ## Un bot expert se sert vraiment de son bureau, pour que le larpeur le voie faire :
 ## il cherche son sujet, ouvre des resultats, fait defiler, prend des notes.
 func _bot_browse() -> void:
+	if not Game.wifi_connected:
+		_bot_fix_wifi()
+		return
 	var desktop := get_tree().root.find_child("Desktop", true, false) as Desktop
 	if desktop == null or not desktop.is_visible_in_tree():
 		return
@@ -214,6 +228,23 @@ func _bot_browse() -> void:
 		browser.go_home()  # page en erreur : on n'insiste pas
 		return
 	browser.search(Game.subject)
+
+
+## Wi-Fi perdu : un bot se leve, va lire le code sur le routeur, revient le taper.
+func _bot_fix_wifi() -> void:
+	var room := get_tree().root.find_child("CdiPhase", true, false)
+	if room == null:
+		return
+	if not _bot_at_router:
+		_bot_at_router = true
+		room.call(&"go_to_router")
+	else:
+		_bot_at_router = false
+		room.call(&"go_back_to_seat")
+		var panel := get_tree().root.find_child("WifiDrop", true, false)
+		if panel != null:
+			(panel.get_node(^"%Password") as LineEdit).text = Game.wifi_password
+			(panel.get_node(^"%ConnectButton") as Button).pressed.emit()
 
 
 func _bot_talk() -> void:

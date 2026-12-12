@@ -63,6 +63,11 @@ signal phone_updated(player_id: int, raised: bool)
 signal buzzers_changed
 ## Un spectateur leve ou baisse la main pour poser une question (voir asker).
 signal question_changed
+## (RESEARCH) Le routeur affiche un nouveau code (wifi_password), ou le joueur local a perdu
+## ou retrouve le Wi-Fi (wifi_connected).
+signal wifi_changed
+## Un joueur deconnecte est revenu dans la partie sous un nouvel id de pair.
+signal player_returned(old_id: int, new_id: int)
 
 ## JUDGE, ANSWERS et DEBATE sont en fin d'enum pour ne pas decaler les autres valeurs (comme WRITE).
 enum Phase { LOBBY, INTRO, RESEARCH, TALK_INTRO, TALK, VOTE, RESULTS, FINAL, WRITE, JUDGE, ANSWERS, DEBATE }
@@ -118,6 +123,15 @@ const SEAT_TIME := 3.0
 const START_COUNTDOWN := 5.0
 ## Temps de question de chaque spectateur par expose, en secondes (chrono de l'expose arrete).
 const QUESTION_TIME := 60.0
+## Secondes pendant lesquelles un joueur deconnecte compte encore dans la manche du mode complice :
+## sans lui (le larpeur surtout), elle finirait au vote et dirait a tous qui il etait.
+const RETURN_GRACE := 90.0
+## Perte du Wi-Fi d'un joueur (panneau scenes/hacks/wifi_drop). Pas dans le catalogue : le
+## larpeur ne la lance pas, l'hote la tire au sort apres chaque hack recu (_roll_wifi_drop).
+const WIFI_DROP := &"wifi_drop"
+const WIFI_DROP_PATH := "res://data/wifi_drop.tres"
+## Chiffres du code du Wi-Fi : des chiffres seulement, faciles a taper sur tous les claviers.
+const WIFI_PASSWORD_LENGTH := 6
 ## Sources de points, dans l'ordre ou les ecrans de resultats les devoilent (results["parts"],
 ## game_parts) : reponses tapees (mode complice), classement des votants, secondes d'expose sans buzz, defis de la roue,
 ## larpeur demasque, joueurs dupes et bonus du larpeur, etoiles bonus de fin de partie.
@@ -163,6 +177,9 @@ var wheel_events: Array[int] = []
 var chosen_event := -1
 ## Duree totale de la phase en cours, en secondes (time_left part de la).
 var phase_duration := 0.0
+## (RESEARCH) Code du Wi-Fi, affiche par le routeur de la salle des PC. Il change quand un
+## joueur perd le Wi-Fi et que personne d'autre n'est deja en train de le chercher.
+var wifi_password := ""
 var talks: Array = []  ## pour le vote : [{ "id": int, "subject": String }]
 var vote_picks := 0
 ## La manche en cours est du mode rules.accomplice_mode (recu avec WRITE et INTRO).
@@ -190,6 +207,8 @@ var start_countdown := 0.0
 
 # --- Etat prive du joueur local ---
 var is_larper := false
+## (RESEARCH) faux apres une perte du Wi-Fi, jusqu'a ce que le joueur retape le code du routeur.
+var wifi_connected := true
 ## (expert) le larpeur regarde notre ecran en grand : on l'envoie plus souvent.
 var watched := false
 var theme := ""
@@ -213,6 +232,8 @@ var larper_pc_end := -1.0
 var _pc_start_asked := false
 ## Notes prises dans le bloc-notes, relues pendant l'expose.
 var notes := ""
+## Notes gardees quand la connexion tombe, avec le sujet auquel elles se rapportent.
+var _lost_notes: Dictionary = {}
 var has_voted := false
 ## (JUDGE) le joueur local a deja dit si l'orateur a tenu son defi.
 var has_judged := false
@@ -266,6 +287,11 @@ var _srv_hack_global_ready := 0
 var _srv_hacked: Dictionary = {}  ## id des joueurs qui subissent un hack en ce moment
 ## id du joueur -> vrai s'il est assis a son PC (dernier _req_move). Absent : assis.
 var _srv_seated: Dictionary = {}
+## (RESEARCH) Wi-Fi : hacks recus pendant cette recherche, instant (ms) prevu d'une perte, et
+## joueurs qui n'ont pas encore retape le code (id -> valeur).
+var _srv_hits: Dictionary = {}
+var _srv_drop_at: Dictionary = {}
+var _srv_offline: Dictionary = {}
 var _srv_watched_id := 0  ## joueur dont le larpeur regarde l'ecran en grand
 var _srv_last_throw: Dictionary = {}  ## id du joueur -> instant (ms) de son dernier lancer
 var _srv_ammo: Dictionary = {}  ## (Ammo Limit) id du joueur -> lancers pendant l'expose en cours
@@ -291,6 +317,10 @@ var _larper_history: Array = []
 var _rewarded_game_id := 0
 var _mp3_upload := 0  ## numero de l'envoi de MP3 en cours (send_speaker_mp3) : un nouveau son l'interrompt
 var _mp3_parts: Dictionary = {}  ## id du joueur qui envoie -> debut de son MP3 recu (PackedByteArray)
+## (hote) Joueurs partis pendant la manche en cours et attendus : ancien id -> { "order" (rang dans
+## _talk_order, -1 sans expose), "spoken" (expose deja fait), "left_at" (ms) }. Revenus, ils
+## reprennent leur role et leur sujet : le larpeur comme les autres, rien ne le trahit.
+var _seats: Dictionary = {}
 var _srv_relay_counts: Dictionary = {}  ## (hote) "id:action" -> [debut de la seconde (ms), messages]
 
 @onready var _image_fetcher: SubjectImageFetcher = SubjectImageFetcher.new()
@@ -310,6 +340,9 @@ func _ready() -> void:
 		rules.accomplice_mode = true
 	elif Args.has("classic"):  # tests : mode classique sans toucher aux reglages enregistres
 		rules.accomplice_mode = false
+	if Args.has("wifi-drops"):  # tests : chaque hack fait perdre le Wi-Fi
+		rules.wifi_drop_chance_per_hack = 1.0
+		rules.wifi_drop_chance_max = 1.0
 	if Args.has("rounds"):
 		rules.rounds = clampi(Args.get_int("rounds", rules.rounds), 1, 10)
 	rounds_total = rules.rounds
@@ -353,6 +386,11 @@ func _process(delta: float) -> void:
 		_buzz_points[speaker_id] = float(_buzz_points.get(speaker_id, 0.0)) \
 			+ delta * rules.buzz_points_per_second * unbuzzed().size()
 	if phase == Phase.RESEARCH:
+		var now := Time.get_ticks_msec()
+		for id: int in _srv_drop_at.keys():
+			if now >= int(_srv_drop_at[id]):
+				_srv_drop_at.erase(id)
+				_drop_wifi(id)
 		# PC rendu a l'instant tire au hasard, repris larper_window s apres que le larpeur s'est assis.
 		if rules.larper_window > 0.0 and not _larper_unlock_sent and larper_pc_end < 0.0 and time_left <= larper_pc_at:
 			_set_larper_pc(true)
@@ -385,7 +423,8 @@ func accepts_new_players() -> bool:
 	return phase == Phase.LOBBY
 
 
-## Joueur revenu en pleine manche (Net._register) : il regarde jusqu'a la manche suivante,
+## Joueur revenu en pleine manche sans pouvoir la reprendre (can_resume), ou elimine du mode
+## complice : il regarde jusqu'a la manche suivante,
 ## sans role, sans sujet, sans vote ni buzzer. Drapeau tenu par l'hote dans Net.players.
 func is_spectator(id: int) -> bool:
 	return bool(Net.players.get(id, {}).get("spectator", false))
@@ -550,6 +589,28 @@ func submit_answers(answers: PackedStringArray, done: bool) -> void:
 	my_answers = answers
 	answers_sent = done
 	_req_answers.rpc_id(1, answers, done)
+
+
+## Tape le code du Wi-Fi (lu sur le routeur). Vrai s'il est bon : le joueur a de nouveau internet.
+func join_wifi(code: String) -> bool:
+	if wifi_password.is_empty() or code.replace(" ", "") != wifi_password:
+		return false
+	wifi_connected = true
+	wifi_changed.emit()
+	_req_wifi_back.rpc_id(1)
+	return true
+
+
+## Chance de perdre le Wi-Fi apres son hits-ieme hack de la recherche (0 a 1).
+func wifi_drop_chance(hits: int) -> float:
+	return clampf(rules.wifi_drop_chance_per_hack * hits, 0.0, rules.wifi_drop_chance_max)
+
+
+## Definition d'un hack : celles du catalogue, plus la perte du Wi-Fi (hors catalogue).
+func hack_def(hack_id: StringName) -> HackDef:
+	if hack_id == WIFI_DROP:
+		return load(WIFI_DROP_PATH) as HackDef
+	return catalog.find(hack_id)
 
 
 ## (mode player_topics) envoie le sujet ecrit par le joueur local.
@@ -755,10 +816,18 @@ func on_player_joined(id: int) -> void:
 	_rpc_config.rpc_id(id, rounds_total, rules.profanity_filter, is_lobby_public(), rules.accomplice_mode)
 
 
-func on_player_left(id: int) -> void:
+## `spectator` : il ne jouait pas la manche (elimine, ou revenu trop tard), il n'y a pas de place a garder.
+func on_player_left(id: int, spectator: bool = false) -> void:
 	if phase == Phase.LOBBY:
 		return
 	var order_index := _talk_order.find(id)
+	if not spectator:
+		# Coupe pendant l'annonce de son expose : il n'a pas encore parle, il repassera.
+		var spoken := phase in [Phase.TALK_INTRO, Phase.TALK, Phase.JUDGE, Phase.VOTE, Phase.RESULTS] \
+			and (order_index < talk_index or (order_index == talk_index and phase != Phase.TALK_INTRO))
+		_seats[id] = {"order": order_index, "spoken": spoken, "left_at": Time.get_ticks_msec()}
+	_srv_offline.erase(id)  # revenu, il a de nouveau le Wi-Fi
+	_srv_drop_at.erase(id)
 	_talk_order.erase(id)
 	if order_index >= 0 and order_index <= talk_index:
 		talk_index -= 1  # la liste se decale : l'orateur suivant garde son tour
@@ -785,34 +854,162 @@ func on_player_left(id: int) -> void:
 			_check_all_voted()
 		Phase.WRITE:
 			_check_all_written()
+		Phase.ANSWERS:
+			_check_all_answered()
+
+
+## (hote) Ce joueur, parti sous cet id, reprend la manche en cours s'il revient maintenant. En
+## WRITE la manche n'a pas commence : tout le monde peut la jouer.
+func can_resume(old_id: int) -> bool:
+	return phase == Phase.WRITE or _seats.has(old_id)
+
+
+## (hote) Joueurs partis depuis moins de RETURN_GRACE secondes et attendus dans la manche.
+func _expected_back() -> Array[int]:
+	var ids: Array[int] = []
+	for id: int in _seats:
+		if Time.get_ticks_msec() - int(_seats[id]["left_at"]) < RETURN_GRACE * 1000.0:
+			ids.append(id)
+	return ids
 
 
 ## (hote) Un joueur parti en route revient sous un nouvel id de pair (Net._register) : il
 ## retrouve ses points, ses stats et sa place dans l'historique, et recoit l'etat de la phase
-## en cours pour y arriver sans attendre la suivante. En FINAL, il arrive simplement au lobby.
+## en cours pour y arriver sans attendre la suivante. Parti pendant cette manche, il la reprend
+## (can_resume). En FINAL, il arrive simplement au lobby.
 func on_player_rejoined(id: int, old_id: int) -> void:
+	var seat: Dictionary = _seats.get(old_id, {})
+	_seats.erase(old_id)
 	transfer_player(old_id, id)
-	if phase not in [Phase.LOBBY, Phase.FINAL]:
-		_rpc_rejoin.rpc_id(id, _public_state())
+	if phase in [Phase.LOBBY, Phase.FINAL]:
+		return
+	# Vue en grand du larpeur : elle ne survit ni a son retour ni a celui du joueur regarde.
+	if id == _larper_id or _srv_watched_id == old_id:
+		if Net.players.has(_srv_watched_id):
+			_rpc_watched.rpc_id(_srv_watched_id, false)
+		_srv_watched_id = 0
+	if not seat.is_empty():
+		_restore_talk(id, seat)
+	var state := _public_state()
+	if not is_spectator(id):
+		state["me"] = _private_state(id)
+	_rpc_rejoin.rpc_id(id, state)
+	# Les autres le connaissent sous son ancien id (vote, resultats, larpeur a couvrir).
+	for other: int in Net.players:
+		if other != id:
+			_rpc_player_returned.rpc_id(other, old_id, id, talks)
+
+
+## (hote) Remet le joueur revenu dans l'ordre des exposes (sans toucher a l'orateur en cours) et
+## dans la liste du vote.
+func _restore_talk(id: int, seat: Dictionary) -> void:
+	var order := int(seat["order"])
+	if order >= 0 and id not in _talk_order:
+		if phase in [Phase.TALK_INTRO, Phase.TALK, Phase.JUDGE] and bool(seat["spoken"]):
+			_talk_order.push_front(id)
+			talk_index += 1  # la liste se decale : l'orateur suivant garde son tour
+		elif phase in [Phase.TALK_INTRO, Phase.TALK, Phase.JUDGE]:
+			_talk_order.insert(clampi(order, talk_index + 1, _talk_order.size()), id)
+		else:
+			_talk_order.insert(mini(order, _talk_order.size()), id)
+	if phase == Phase.VOTE and not talks.any(func(talk: Dictionary) -> bool: return int(talk["id"]) == id):
+		# Copie : sur l'hote, l'ecran de vote lit la meme liste.
+		talks = talks + [{"id": id, "subject": "" if debate else str((_assignments.get(id, {}) as Dictionary).get("name", ""))}]
+
+
+## (hote) Ce que seul ce joueur sait de la manche, pour la lui rendre a son retour (_rpc_rejoin).
+func _private_state(id: int) -> Dictionary:
+	var now := Time.get_ticks_msec()
+	var larper := id == _larper_id and phase != Phase.WRITE
+	var mine: Dictionary = _assignments.get(id, {}) if phase not in [Phase.WRITE, Phase.ANSWERS] else {}
+	var covers := accomplice_round and id == _accomplice_id and phase != Phase.ANSWERS
+	var state := {
+		"larper": larper,
+		"subject": str(mine.get("name", "")), "wiki": str(mine.get("wiki", "")),
+		"theme": "" if phase == Phase.WRITE or (accomplice_round and larper) else _round_theme,
+		"question": _round_question if accomplice_round and not larper and phase != Phase.WRITE else "",
+		"covers": _larper_id if covers else 0,
+		"larper_topic": str((_assignments.get(_larper_id, {}) as Dictionary).get("name", "")) if covers else "",
+		"topic_sent": phase == Phase.WRITE and _written.has(id),
+		"answers": PackedStringArray(_answers.get(id, [])) if accomplice_round else PackedStringArray(),
+		"answers_sent": _answers_done.has(id),
+		"judged": _judges.has(id),
+	}
+	if larper:
+		# Recharges en secondes restantes : l'horloge de chaque machine est differente.
+		var cooldowns := {}
+		for hack_id: String in _srv_hack_ready:
+			cooldowns[hack_id] = maxi(int(_srv_hack_ready[hack_id]) - now, 0)
+		state.merge({"unlocked": _larper_unlock_sent, "cooldowns": cooldowns,
+			"global_cooldown": maxi(_srv_hack_global_ready - now, 0), "hacked": _srv_hacked.keys()})
+	return state
 
 
 ## (hote) Tout ce qui est compte sous l'ancien id d'un joueur passe a `new_id`.
 func transfer_player(old_id: int, new_id: int) -> void:
 	if old_id == new_id or old_id == 0:
 		return
-	for table: Dictionary in [scores, _stats, _game_parts]:
-		if table.has(old_id):
-			table[new_id] = table[old_id]
-			table.erase(old_id)
-	var remap := func(value: Variant) -> Variant:
-		return new_id if value is int and int(value) == old_id else value
-	for entry: Dictionary in _larper_history:
-		entry["larper"] = remap.call(entry.get("larper", 0))
-		var votes: Dictionary = entry.get("suspect_votes", {})
-		var moved := {}
-		for voter: Variant in votes:
-			moved[remap.call(voter)] = remap.call(votes[voter])
-		entry["suspect_votes"] = moved
+	for table: Dictionary in [_stats, _game_parts, _assignments, _images, _buzz_points, _challenge_points,
+			_debate_parts, _answers, _answers_done, _written, _judges, _srv_ammo, _talk_stats, _srv_hits]:
+		_rename_key(table, old_id, new_id)
+	_srv_hacked.erase(old_id)  # son ecran repart de zero
+	_srv_seated.erase(old_id)
+	_debate_suspects = _renamed(_debate_suspects, old_id, new_id)
+	_votes = _renamed(_votes, old_id, new_id)
+	_larper_history = _renamed(_larper_history, old_id, new_id)
+	if _larper_id == old_id:
+		_larper_id = new_id
+	if _last_larper_id == old_id:
+		_last_larper_id = new_id
+	if _accomplice_id == old_id:
+		_accomplice_id = new_id
+	_rename_public(old_id, new_id)
+
+
+## Ce que tout le monde sait de la manche et qui designe un joueur par son id.
+func _rename_public(old_id: int, new_id: int) -> void:
+	_rename_key(scores, old_id, new_id)
+	_rename_key(question_left, old_id, new_id)
+	talks = talks.map(func(talk: Dictionary) -> Dictionary:
+		return {"id": new_id if int(talk["id"]) == old_id else int(talk["id"]), "subject": talk["subject"]})
+	for key: String in ["larper", "accomplice"]:
+		if int(results.get(key, 0)) == old_id:
+			results[key] = new_id
+	for key: String in ["subjects", "talk_points", "rank_votes", "suspect_votes", "finders", "gains", "parts"]:
+		if results.has(key):
+			results[key] = _renamed(results[key], old_id, new_id, key in ["rank_votes", "suspect_votes", "finders"])
+	var at := buzzed.find(old_id)
+	if at >= 0:
+		buzzed[at] = new_id
+	at = talk_order.find(old_id)  # carte d annonce des orateurs
+	if at >= 0:
+		talk_order[at] = new_id
+	if speaker_id == old_id:
+		speaker_id = new_id
+	if voted_out == old_id:
+		voted_out = new_id
+
+
+static func _rename_key(table: Dictionary, old_id: int, new_id: int) -> void:
+	if table.has(old_id):
+		table[new_id] = table[old_id]
+		table.erase(old_id)
+
+
+## Copie de `value` (dictionnaires et listes imbriques) ou l'id d'un joueur est remplace, dans les
+## cles, et dans les valeurs si `in_values` (a eviter pour des points, qui sont aussi des nombres).
+static func _renamed(value: Variant, old_id: int, new_id: int, in_values: bool = true) -> Variant:
+	if value is Dictionary:
+		var renamed := {}
+		for key: Variant in value:
+			renamed[new_id if key is int and int(key) == old_id else key] = _renamed(value[key], old_id, new_id, in_values)
+		return renamed
+	if value is Array:
+		var list: Array = (value as Array).duplicate()
+		for i in list.size():
+			list[i] = _renamed(list[i], old_id, new_id, in_values)
+		return list
+	return new_id if in_values and value is int and int(value) == old_id else value
 
 
 ## (hote) Etat public de la partie, celui que tout le monde a deja (voir _rpc_phase), pour
@@ -826,6 +1023,9 @@ func _public_state() -> Dictionary:
 		"image": _images.get(speaker_id, PackedByteArray()), "talks": talks, "picks": vote_picks,
 		"results": results, "buzzed": buzzed, "phone_notes": rules.phone_notes,
 		"accomplice": accomplice_round, "debate": debate, "out": voted_out,
+		"asker": asker, "question_left": question_left,
+		"wifi": wifi_password,
+		"larper_at": larper_pc_at, "larper_end": larper_pc_end, "larper_window": rules.larper_window,
 	}
 
 
@@ -1036,6 +1236,7 @@ func _begin_round(index: int) -> void:
 		_start_round(index)
 		return
 	Net.end_spectating()  # les joueurs revenus ecrivent eux aussi
+	_seats.clear()
 	_written.clear()
 	_pending_round = index
 	_set_phase(Phase.WRITE, SEAT_TIME + rules.write_time, {"round": index, "rounds": rules.rounds,
@@ -1050,6 +1251,7 @@ func _check_all_written() -> void:
 func _start_round(index: int) -> void:
 	# Les joueurs revenus pendant la manche d'avant (ou pendant WRITE) jouent celle-ci.
 	Net.end_spectating()
+	_seats.clear()
 	var ids := Net.player_ids()
 	if Args.has("quit-after"):  # tests automatiques : qui joue chaque manche
 		print("[round] %d : %s" % [index, ", ".join(PackedStringArray(ids.map(func(id: int) -> String:
@@ -1067,6 +1269,9 @@ func _start_round(index: int) -> void:
 	_srv_seated.clear()
 	_larper_unlock_sent = false
 	_srv_watched_id = 0
+	_srv_hits.clear()
+	_srv_drop_at.clear()
+	_srv_offline.clear()
 
 	# Theme : jamais deux fois le meme dans une partie tant qu'il en reste.
 	var candidates := _themes.filter(func(t: Dictionary) -> bool: return str(t["id"]) not in _used_themes)
@@ -1150,6 +1355,7 @@ func _after_write() -> void:
 ## data/accomplice_questions.json), puis ANSWERS. Le larpeur n'apprend que le theme.
 func _start_accomplice_round(index: int) -> void:
 	Net.end_spectating()
+	_seats.clear()
 	var ids := Net.player_ids()
 	if Args.has("quit-after"):  # tests automatiques : qui joue chaque manche
 		print("[round] %d : %s" % [index, ", ".join(PackedStringArray(ids.map(func(id: int) -> String:
@@ -1188,7 +1394,9 @@ static func fallback_question(lang: String) -> String:
 ## une autre de ses reponses, ou celle de quelqu'un d'autre). Sans reponse du tout : la question.
 ## Chaque reponse tapee rapporte rules.answer_points.
 func _finish_answers() -> void:
+	# Les absents attendus ont un sujet eux aussi (le larpeur compris) : ils le trouvent en revenant.
 	var ids := active_ids()
+	ids.append_array(_expected_back())
 	var pool: Array = []  # [auteur, reponse]
 	for author: int in _answers:
 		if author in ids and author != _larper_id:
@@ -1211,8 +1419,9 @@ func _finish_answers() -> void:
 		_assignments[id] = {"name": subject_name, "wiki": subject_name}
 		var accomplice := id == _accomplice_id
 		var shown := "" if id == _larper_id else _round_question  # le larpeur ne la voit jamais
-		_rpc_brief.rpc_id(id, id == _larper_id, shown, subject_name, subject_name,
-			_larper_id if accomplice else 0, fake if accomplice else "", shown)
+		if Net.players.has(id):
+			_rpc_brief.rpc_id(id, id == _larper_id, shown, subject_name, subject_name,
+				_larper_id if accomplice else 0, fake if accomplice else "", shown)
 	_set_phase(Phase.INTRO, rules.intro_time, {
 		"round": round_index, "rounds": rules.rounds, "scores": scores, "larper_window": rules.larper_window, "lang": content_lang,
 		"event": -1, "wheel": [], "phone_notes": rules.phone_notes, "accomplice": true,
@@ -1261,6 +1470,7 @@ func _on_phase_timeout() -> void:
 				_start_debate()
 			else:
 				_set_phase(Phase.RESEARCH, rules.research_time)
+			_new_wifi_code()
 		Phase.ANSWERS:
 			_finish_answers()
 		Phase.DEBATE:
@@ -1394,7 +1604,8 @@ func _add_debate_part(id: int, part: String, points: int) -> void:
 ## (mode complice) Depouille un vote. Le plus designe (au hasard entre ex aequo) est elimine ;
 ## le vote du larpeur ne compte pas, c'est son pari sur le complice. Chaque vote qui rate le
 ## larpeur rapporte au larpeur et au complice encore en jeu. La manche finit quand le larpeur
-## tombe, ou qu'il ne reste que deux joueurs.
+## tombe, ou qu'il ne reste que deux joueurs. Larpeur deconnecte : on continue sans rien dire tant
+## qu'il peut revenir (_expected_back), sinon finir la manche le designerait.
 func _finish_debate() -> void:
 	var tally := {}
 	for voter: int in _votes:
@@ -1421,7 +1632,10 @@ func _finish_debate() -> void:
 			_add_debate_part(_accomplice_id, "fooled", rules.accomplice_survive_points)
 		if out != 0:
 			Net.set_spectator(out)  # avant la phase suivante, pour que son ecran le sache deja
-	if caught or out == 0 or active_ids().size() <= 2 or not Net.players.has(_larper_id):
+			_seats.erase(out)  # elimine pendant son absence : il revient spectateur
+	var away := _expected_back()
+	var larper_gone := not Net.players.has(_larper_id) and _larper_id not in away
+	if caught or out == 0 or active_ids().size() + away.size() <= 2 or larper_gone:
 		_end_debate(not caught)
 	else:
 		_start_debate(out)
@@ -1514,7 +1728,8 @@ func _finish_vote() -> void:
 			add_stat(suspect, "suspected")
 			if voter != _larper_id:
 				add_stat(voter, "wrong_accusations")
-	var others := active_ids().size() - 1  # les spectateurs n'ont pas pu etre dupes
+	# Les spectateurs n'ont pas pu etre dupes ; le larpeur, peut-etre deconnecte, ne se compte pas.
+	var others := active_ids().filter(func(id: int) -> bool: return id != _larper_id).size()
 	var fooled := maxi(others - finders.size(), 0)
 	var survived := finders.size() * 2 < others
 	var best_fooled: float = (_stats.get(_larper_id, {}) as Dictionary).get("fooled_max", 0.0)
@@ -1604,6 +1819,7 @@ func _after_results() -> void:
 
 func _return_to_lobby() -> void:
 	SteamService.set_lobby_playing(false)
+	_seats.clear()
 	Net.end_spectating()
 	Net.forget_departed()  # au lobby, tout le monde peut entrer : plus de retour a reconnaitre
 	_set_phase(Phase.LOBBY, 0.0)
@@ -1684,6 +1900,8 @@ func _rpc_brief(larper: bool, theme_name: String, subject_name: String, wiki_tit
 	screen_layouts = {}
 	screen_pages = {}
 	_hack_busy_sent = false
+	if Args.has("quit-after"):  # tests automatiques
+		print("[brief] larpeur=%s, sujet=%s" % [is_larper, subject])
 	brief_changed.emit()
 
 
@@ -1732,6 +1950,7 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 			_host_phone_notes = bool(data.get("phone_notes", true))
 			accomplice_round = bool(data.get("accomplice", false))
 			larper_pc_end = -1.0
+			_reset_wifi()
 			content_lang = str(data.get("lang", "en"))
 			round_event = int(data.get("event", 0))
 			wheel_events.assign(data.get("wheel", range(TalkEvents.DEFS.size())))
@@ -1791,9 +2010,51 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 	phase_changed.emit(phase)
 
 
+## (les autres) Un joueur deconnecte est revenu sous un nouvel id. Arrive avant la liste des
+## joueurs : elle trouve deja le bon id partout. `talk_list` : liste du vote, ou il est revenu.
+@rpc("authority", "call_local", "reliable")
+func _rpc_player_returned(old_id: int, new_id: int, talk_list: Array) -> void:
+	if not Net.is_host():  # l'hote a deja tout renomme (transfer_player)
+		_rename_public(old_id, new_id)
+		talks = talk_list
+		for talk: Variant in talks:
+			if talk is Dictionary:
+				talk["subject"] = clean_text(str(talk.get("subject", "")))
+	if accomplice_of == old_id:
+		accomplice_of = new_id
+	player_returned.emit(old_id, new_id)
+
+
+## (joueur revenu) Son role, son sujet et ce qu'il avait deja fait (_private_state).
+func _restore_private(me: Dictionary) -> void:
+	is_larper = bool(me.get("larper", false))
+	theme = clean_text(str(me.get("theme", ""))) if accomplice_round else str(me.get("theme", ""))
+	subject = clean_text(str(me.get("subject", "")))
+	subject_wiki = clean_text(str(me.get("wiki", "")))
+	question = clean_text(str(me.get("question", "")))
+	accomplice_of = int(me.get("covers", 0))
+	larper_topic = clean_text(str(me.get("larper_topic", "")))
+	topic_sent = bool(me.get("topic_sent", false))
+	my_answers = me.get("answers", PackedStringArray())
+	answers_sent = bool(me.get("answers_sent", false))
+	has_judged = bool(me.get("judged", false))
+	larper_unlocked = bool(me.get("unlocked", false))
+	hacked_players = me.get("hacked", [])
+	var now := Time.get_ticks_msec()
+	hack_ready_at.clear()
+	var cooldowns: Dictionary = me.get("cooldowns", {})
+	for hack_id: Variant in cooldowns:
+		hack_ready_at[StringName(str(hack_id))] = now + int(cooldowns[hack_id])
+	hack_global_ready_at = now + int(me.get("global_cooldown", 0))
+	# Coupe sans quitter le jeu : ses notes sont encore la.
+	if not subject.is_empty() and _lost_notes.get("subject", "") == subject:
+		notes = str(_lost_notes["notes"])
+
+
 ## (joueur revenu en pleine partie) la phase en cours et ce que les autres en savent deja
-## (Game.on_player_rejoined). Arrive avant la liste des joueurs : la scene de la phase
-## s'ouvre directement, avec l'ecran d'attente (is_spectating).
+## (Game.on_player_rejoined), avec "me" s'il reprend la manche. Arrive avant la liste des
+## joueurs : la scene de la phase s'ouvre directement, avec l'ecran d'attente (is_spectating)
+## pour qui n'en etait pas.
 @rpc("authority", "call_remote", "reliable")
 func _rpc_rejoin(state: Dictionary) -> void:
 	var new_phase := int(state.get("phase", Phase.LOBBY))
@@ -1832,8 +2093,18 @@ func _rpc_rejoin(state: Dictionary) -> void:
 	time_left = float(state.get("time_left", 0.0))
 	phase_duration = float(state.get("duration", time_left))
 	buzzed.assign(state.get("buzzed", []))
+	asker = int(state.get("asker", 0))
+	question_left = state.get("question_left", {})
+	larper_pc_at = float(state.get("larper_at", 0.0))
+	larper_pc_end = float(state.get("larper_end", -1.0))
+	rules.larper_window = float(state.get("larper_window", rules.larper_window))
+	wifi_password = str(state.get("wifi", "")).left(WIFI_PASSWORD_LENGTH)
+	wifi_connected = true  # l'hote l'a retire des joueurs sans Wi-Fi a son depart
+	if state.has("me"):
+		_restore_private(state["me"])
 	if Args.has("quit-after"):  # tests automatiques
-		print("[rejoin] phase %s, spectateur jusqu'a la manche suivante" % Phase.keys()[phase])
+		print("[rejoin] phase %s, %s" % [Phase.keys()[phase], "reprend la manche, larpeur=%s, sujet=%s" % [is_larper, subject]
+			if state.has("me") else "spectateur jusqu'a la manche suivante"])
 	phase_changed.emit(phase)
 
 
@@ -1845,6 +2116,70 @@ func _rpc_hack(hack_id: String, hack_seed: int) -> void:
 	_hacks_pending -= 1
 	if phase == Phase.RESEARCH:
 		hack_received.emit(StringName(hack_id), hack_seed)
+
+
+# --- Wi-Fi de la salle des PC ------------------------------------------------------
+
+## (hote) Plus un joueur se fait hacker pendant la recherche, plus il risque de perdre le Wi-Fi,
+## pour lui seul et quelques secondes apres le hack : il doit se lever et aller lire le code sur
+## le routeur. Le larpeur n'y est pour rien et n'y peut rien : c'est le hasard.
+func _roll_wifi_drop(id: int) -> void:
+	var hits := int(_srv_hits.get(id, 0)) + 1
+	_srv_hits[id] = hits
+	if _srv_offline.has(id) or _srv_drop_at.has(id) or randf() >= wifi_drop_chance(hits):
+		return
+	var delay := randf_range(rules.wifi_drop_delay_min, maxf(rules.wifi_drop_delay_max, rules.wifi_drop_delay_min))
+	_srv_drop_at[id] = Time.get_ticks_msec() + int(delay * 1000.0)
+
+
+func _drop_wifi(id: int) -> void:
+	if phase != Phase.RESEARCH or not Net.players.has(id) or id == _larper_id or is_spectator(id) or _srv_offline.has(id):
+		return
+	if _srv_offline.is_empty():
+		_new_wifi_code()  # personne ne cherche le code en ce moment : il n'a pas pu le retenir
+	_srv_offline[id] = true
+	if Args.has("quit-after"):  # tests automatiques
+		print("[wifi] perdu : %s" % Net.player_name(id))
+	_rpc_wifi_drop.rpc_id(id)
+
+
+## (hote) Nouveau code du Wi-Fi, pour tous (le routeur l'affiche).
+func _new_wifi_code() -> void:
+	var code := ""
+	for i in WIFI_PASSWORD_LENGTH:
+		code += str(randi_range(0, 9))
+	_rpc_wifi_code.rpc(code)
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_wifi_code(code: String) -> void:
+	wifi_password = code.left(WIFI_PASSWORD_LENGTH)
+	wifi_changed.emit()
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_wifi_drop() -> void:
+	if phase != Phase.RESEARCH or is_larper or is_spectating() or not wifi_connected:
+		return
+	wifi_connected = false
+	hack_received.emit(WIFI_DROP, 0)
+	wifi_changed.emit()
+
+
+## Le joueur a retape le bon code : l'hote ne l'attend plus.
+@rpc("any_peer", "call_local", "reliable")
+func _req_wifi_back() -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	if _srv_offline.erase(sender) and Args.has("quit-after"):
+		print("[wifi] retrouve : %s" % Net.player_name(sender))
+
+
+func _reset_wifi() -> void:
+	wifi_password = ""
+	wifi_connected = true
+	wifi_changed.emit()
 
 
 @rpc("authority", "call_local", "reliable")
@@ -1942,10 +2277,10 @@ func _req_hack(target_id: int, hack_id: String) -> void:
 	var sender := _sender()
 	if phase != Phase.RESEARCH or sender != _larper_id:
 		return  # pendant sa fenetre aussi : l'icone Hacks le ramene a la console
-	if target_id == sender or not Net.players.has(target_id) or _srv_hacked.has(target_id) or is_spectator(target_id):
-		return
 	var def := catalog.find(StringName(hack_id))
 	if def == null:
+		return
+	if target_id == sender or not Net.players.has(target_id) or _srv_hacked.has(target_id) or is_spectator(target_id):
 		return
 	if def.requires_standing and bool(_srv_seated.get(target_id, true)):
 		return  # la console grise le bouton, mais un client modifie pourrait insister
@@ -1959,6 +2294,7 @@ func _req_hack(target_id: int, hack_id: String) -> void:
 	_rpc_hack_ack.rpc_id(sender, hack_id, def.cooldown, rules.hack_global_cooldown)
 	add_stat(sender, "hacks_sent")
 	add_stat(target_id, "hacks_received")
+	_roll_wifi_drop(target_id)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -2109,8 +2445,9 @@ func _req_vote(ranking_ids: Array, suspect_id: int) -> void:
 	# Le larpeur ne designe personne : son classement seul compte. Un spectateur n'a pas joue la
 	# manche : on ne peut pas le designer.
 	# Vote du mode complice : le larpeur designe son complice.
-	var suspect := suspect_id if (suspect_id != voter and (voter != _larper_id or debate) and Net.players.has(suspect_id)
-		and not is_spectator(suspect_id)) else 0
+	# Un joueur deconnecte reste accusable : partir pendant le vote ne sauve pas le larpeur.
+	var suspect := suspect_id if (suspect_id != voter and (voter != _larper_id or debate)
+		and (Net.players.has(suspect_id) or _seats.has(suspect_id)) and not is_spectator(suspect_id)) else 0
 	# Un expose n'a qu'une place : celui qu'on designe comme larpeur n'est pas classe en plus.
 	var clean: Array[int] = []
 	for raw: Variant in ranking_ids:
@@ -2437,6 +2774,7 @@ func _reset_round_state() -> void:
 	talks = []
 	results = {}
 	round_index = 0
+	_reset_wifi()
 
 
 ## XP de fin de partie du joueur local : Cosmetics.PLAY_XP plus son score, une seule fois
@@ -2457,6 +2795,7 @@ func _reward_local_player(game_id: int) -> void:
 
 ## La session reseau s'est terminee : on revient a l'etat d'avant partie.
 func _reset_to_lobby() -> void:
+	_lost_notes = {"subject": subject, "notes": notes}  # s'il revient dans la manche (_restore_private)
 	_reset_round_state()
 	scores = {}
 	phase = Phase.LOBBY

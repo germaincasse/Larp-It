@@ -28,9 +28,9 @@ const MAX_LENGTH := 120
 const BURST := 5
 const BURST_WINDOW_MS := 10_000
 const PER_SECOND := 2
-## Phases ou le chat s'affiche quelque part (lobby, exposes, vote) : ailleurs l'hote refuse.
+## Phases ou le chat s'affiche quelque part (lobby, exposes, debat, vote) : ailleurs l'hote refuse.
 ## Pas pendant la recherche : le larpeur pourrait se trahir, ou les autres se concerter.
-const PHASES: Array[Game.Phase] = [Game.Phase.LOBBY, Game.Phase.TALK, Game.Phase.VOTE]
+const PHASES: Array[Game.Phase] = [Game.Phase.LOBBY, Game.Phase.TALK, Game.Phase.DEBATE, Game.Phase.VOTE]
 
 ## Caracteres invisibles ou qui retournent le texte (U+202E...), retours a la ligne : un message
 ## pourrait se faire passer pour un autre ou deborder de sa ligne (meme liste que Net.clean_name).

@@ -20,6 +20,8 @@ const MASS_MAX := 8.0
 
 ## L'enceinte posee sur la table de ping-pong (null si absente).
 var speaker: MovableProp
+## Le routeur Wi-Fi, au mur : on vient y lire son code quand on a perdu le Wi-Fi.
+@onready var router: WifiRouter = $Props/WifiRouter
 
 var _mp3_player: AudioStreamPlayer3D
 

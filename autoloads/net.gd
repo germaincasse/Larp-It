@@ -387,9 +387,10 @@ func _on_peer_disconnected(id: int) -> void:
 	print("[net] joueur deconnecte (phase %s) : %s" % [Game.Phase.keys()[Game.phase], players[id].get("name", id)])
 	if Game.phase != Game.Phase.LOBBY:
 		_departed[_return_key(players[id])] = {"id": id, "color_index": player_color_index(id), "slot": player_slot(id)}
+	var spectator := Game.is_spectator(id)
 	players.erase(id)
 	_sync_players.rpc(players)
-	Game.on_player_left(id)
+	Game.on_player_left(id, spectator)
 
 
 # --- Registre des joueurs -----------------------------------------------------------
@@ -491,16 +492,21 @@ func _take_return(info: Dictionary, id: int) -> Dictionary:
 	if ghost != 0:
 		_on_peer_disconnected(ghost)
 		if ghost in multiplayer.get_peers():
-			multiplayer.multiplayer_peer.disconnect_peer(ghost)
+			# Retiree tout de suite des deux cotes : de la liste des pairs du jeu (SceneMultiplayer),
+			# puis du transport (force). Sinon les envois qui suivent (liste des joueurs...) partent
+			# encore vers cette connexion a moitie fermee, et le moteur s'en plaint.
+			(multiplayer as SceneMultiplayer).disconnect_peer(ghost)
+			if multiplayer.multiplayer_peer != null:
+				multiplayer.multiplayer_peer.disconnect_peer(ghost, true)
 	var key := _return_key(info)
 	var back: Dictionary = _departed.get(key, {})
 	_departed.erase(key)
 	return back
 
 
-## (hote) Le joueur revenu retrouve sa couleur et sa place si elles sont libres. Il regarde
-## la fin de la manche en cours (spectateur, voir Game.is_spectator) ; en FINAL, il n'y a plus
-## de manche a attendre.
+## (hote) Le joueur revenu retrouve sa couleur et sa place si elles sont libres. Parti pendant la
+## manche en cours, il la reprend avec son role et son sujet (Game.can_resume) ; sinon il en
+## regarde la fin (spectateur, voir Game.is_spectator).
 func _restore_returning(id: int, back: Dictionary) -> void:
 	var info: Dictionary = players[id]
 	var color := int(back.get("color_index", -1))
@@ -510,14 +516,12 @@ func _restore_returning(id: int, back: Dictionary) -> void:
 	var slot_taken := players.keys().any(func(other: int) -> bool: return other != id and player_slot(other) == slot)
 	if slot >= 0 and slot < MAX_PLAYERS and not slot_taken:
 		info["slot"] = slot
-	if Game.phase != Game.Phase.FINAL:
+	if Game.phase != Game.Phase.FINAL and not Game.can_resume(int(back.get("id", 0))):
 		info["spectator"] = true
 	print("[net] joueur reconnecte (phase %s) : %s, ancien id %d, score %d" % [Game.Phase.keys()[Game.phase],
 		info.get("name", id), int(back.get("id", 0)), Game.score_of(int(back.get("id", 0)))])
 
 
-## (hote) Debut de manche, FINAL ou retour au lobby : les joueurs revenus en cours de manche
-## jouent de nouveau. Avant le changement de phase, pour que leur ecran le sache deja.
 ## (hote) Elimine d'un vote (Game, mode complice) : spectateur jusqu'a la fin de la manche.
 func set_spectator(id: int) -> void:
 	if players.has(id):
@@ -525,6 +529,8 @@ func set_spectator(id: int) -> void:
 		_sync_players.rpc(players)
 
 
+## (hote) Debut de manche, FINAL ou retour au lobby : les joueurs revenus en cours de manche
+## jouent de nouveau. Avant le changement de phase, pour que leur ecran le sache deja.
 func end_spectating() -> void:
 	var changed := false
 	for info: Dictionary in players.values():
@@ -555,9 +561,10 @@ func kick(id: int, ban: bool = false) -> void:
 			_banned_addresses[_peer_address(id)] = true
 	_refuse.rpc_id(id, BANNED_REASON if ban else KICKED_REASON)
 	_kick_at[id] = Time.get_ticks_msec() + REFUSE_LINGER_MS
+	var spectator := Game.is_spectator(id)
 	players.erase(id)
 	_sync_players.rpc(players)
-	Game.on_player_left(id)
+	Game.on_player_left(id, spectator)
 
 
 ## Nombre de joueurs bannis par l'hote (fenetre des reglages de partie).

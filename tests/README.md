@@ -31,7 +31,10 @@ fait foi, pas le code de sortie du processus si le resume est absent.
 | `test_text_filter` | `Profanity`, `TextFilter` |
 | `test_load_all` | chaque `.gd` et `.tscn` (hors `addons/`, `roblox/`) se charge |
 | `test_existing_checks` | rejoue `tools/check_*` |
-| `slow_local_game` | partie locale hote + 2 bots jusqu'a FINAL (seulement avec `--integration`) |
+| `test_rejoin` | retour d'un joueur deconnecte : role, tour de parole, votes, points |
+| `test_router` | perte du Wi-Fi : risque selon les hacks recus, code du routeur, larpeur jamais coupe |
+| `slow_local_game` | parties locales hote + 2 bots jusqu'a FINAL, mode classique et mode complice (seulement avec `--integration`) |
+| `slow_rejoin_game` | le larpeur coupe puis relance en pleine manche (seulement avec `--integration`) |
 
 ## Ajouter un test
 

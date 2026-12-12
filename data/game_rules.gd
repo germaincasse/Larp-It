@@ -87,3 +87,9 @@ extends Resource
 ## elle ne peut pas relier l'effet a ce que faisait le larpeur a cet instant.
 @export var hack_delay_min: float = 1.0
 @export var hack_delay_max: float = 6.0
+## Perte du Wi-Fi (pour le joueur hacke seul) : chance ajoutee par hack recu pendant la
+## recherche, chance maximale, et delai apres le hack, en secondes. Voir Game._roll_wifi_drop.
+@export var wifi_drop_chance_per_hack: float = 0.15
+@export var wifi_drop_chance_max: float = 0.6
+@export var wifi_drop_delay_min: float = 4.0
+@export var wifi_drop_delay_max: float = 12.0

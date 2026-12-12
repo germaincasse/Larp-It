@@ -22,6 +22,9 @@ extends CharacterBody3D
 @export var fall_limit: float = -15.0
 ## Force avec laquelle on pousse un meuble mobile (MovableProp) en marchant dedans, en newtons.
 @export var push_force: float = 90.0
+## Rayon (m) de la boule qui garde la camera hors des objets (clear_eyes) : plus grand que ce
+## que couvre le plan proche de la camera.
+@export var eye_clearance: float = 0.1
 
 ## Vitesse de chute (m/s) a partir de laquelle un atterrissage fait du bruit.
 const LAND_SOUND_SPEED := 2.0
@@ -33,6 +36,7 @@ var yaw := 0.0
 var controls_enabled := true
 
 var _start := Vector3.ZERO
+var _eye_ball := SphereShape3D.new()
 
 @onready var _shape: CollisionShape3D = $Shape
 
@@ -65,6 +69,25 @@ func wants_to_move() -> bool:
 
 func get_eye_position() -> Vector3:
 	return global_position + Vector3.UP * eye_height
+
+
+## Les yeux de l'avatar sortent du corps quand il se penche (en baissant la tete surtout) : la
+## camera ne doit pas entrer dans un meuble pour autant. Rend `eyes` (repere global), ramenes vers
+## l'axe du corps si un objet se trouve entre les deux.
+func clear_eyes(eyes: Vector3) -> Vector3:
+	var from := get_eye_position()
+	var motion := eyes - from
+	if not is_inside_tree() or motion.length_squared() < 0.000001:
+		return eyes
+	_eye_ball.radius = eye_clearance
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = _eye_ball
+	query.transform = Transform3D(Basis.IDENTITY, from)
+	query.motion = motion
+	query.collision_mask = collision_mask
+	query.exclude = [get_rid()]
+	var free := get_world_3d().direct_space_state.cast_motion(query)
+	return from + motion * free[0]
 
 
 ## Vitesse au sol rapportee a la vitesse de marche (0 = immobile, 1 = pleine allure).

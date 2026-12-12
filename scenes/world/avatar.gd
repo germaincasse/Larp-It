@@ -59,10 +59,11 @@ const PHONE_GLOW_OFFSET: Vector3 = Vector3(0.0, 0.0, 0.08)
 ## Assis en train de taper : direction des bras vers le clavier, dans l'espace du squelette
 ## (avant = +Z, gauche du bonhomme = +X), par-dessus le clip assis. Parents avant enfants :
 ## chaque os est vise apres que son parent a bouge (voir _typing_aims). Le bonhomme reste pose
-## sur l'assise (il n'est plus souleve pour atteindre le clavier, retour client) : les
-## avant-bras remontent.
-const TYPING_UPPER_FORWARD: float = 0.3
-const TYPING_FOREARM_RISE: float = 0.02
+## sur l'assise (il n'est plus souleve pour atteindre le clavier, retour client). Retour client
+## suivant : les bras traversaient le laptop et tapaient trop bas. Les coudes avancent donc assez
+## pour que les avant-bras passent au-dessus du repose-poignets, et descendent vers les touches.
+const TYPING_UPPER_FORWARD: float = 0.6
+const TYPING_FOREARM_RISE: float = -0.12
 ## Les mains tapent a tour de role (variation de la montee des avant-bras) ; le corps, lui,
 ## ne bouge plus (retour client : pas de balancement gauche-droite devant l'ordi).
 const TYPING_TAP: float = 0.12
@@ -458,12 +459,14 @@ func _apply_body_visibility() -> void:
 
 ## Bras vers le clavier, mains qui tapent a tour de role.
 func _typing_aims() -> Dictionary:
-	var tap := TYPING_TAP * sin(_typing_phase * TAU)
+	# Les doigts partent des touches et y reviennent : jamais plus bas que la pose de repos.
+	var tap := TYPING_TAP * maxf(sin(_typing_phase * TAU), 0.0)
+	var other := TYPING_TAP * maxf(-sin(_typing_phase * TAU), 0.0)
 	return {
 		&"LeftUpperArm": Vector3(0.12, -1.0, TYPING_UPPER_FORWARD),
 		&"LeftLowerArm": Vector3(-0.1, TYPING_FOREARM_RISE + tap, 1.0),
 		&"RightUpperArm": Vector3(-0.12, -1.0, TYPING_UPPER_FORWARD),
-		&"RightLowerArm": Vector3(0.1, TYPING_FOREARM_RISE - tap, 1.0),
+		&"RightLowerArm": Vector3(0.1, TYPING_FOREARM_RISE + other, 1.0),
 	}
 
 

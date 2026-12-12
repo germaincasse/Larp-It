@@ -45,6 +45,7 @@ func _ready() -> void:
 	_build()
 	Game.phase_changed.connect(_on_phase_changed)
 	Twitch.message_received.connect(_on_chat_message)
+	Game.player_returned.connect(_on_player_returned)
 	_on_phase_changed(Game.phase)
 
 
@@ -123,7 +124,6 @@ func _on_phase_changed(phase: Game.Phase) -> void:
 	if phase != Game.Phase.VOTE:
 		return
 	_sent = false
-	var others: Array = Game.talks.filter(func(talk: Dictionary) -> bool: return int(talk["id"]) != Net.local_id())
 	# Game.vote_picks places de classement, plus celle du larpeur (sauf pour le larpeur).
 	# Vote du mode complice : pas de classement, et le larpeur designe son complice.
 	_has_suspect = not Game.is_larper or Game.debate
@@ -131,6 +131,26 @@ func _on_phase_changed(phase: Game.Phase) -> void:
 	_slots.clear()
 	_slots.resize(Game.vote_picks + (1 if _has_suspect else 0))
 	_slots.fill(0)
+	_chat_votes.clear()
+	_fill_rows()
+
+
+## Un joueur deconnecte est revenu avec un nouvel id : les choix deja faits le suivent, et il
+## retrouve sa ligne s'il n'etait pas la au debut du vote.
+func _on_player_returned(old_id: int, new_id: int) -> void:
+	if Game.phase != Game.Phase.VOTE:
+		return
+	for i in _slots.size():
+		if _slots[i] == old_id:
+			_slots[i] = new_id
+	await Net.players_changed  # son nom et sa couleur arrivent juste apres
+	if is_inside_tree() and Game.phase == Game.Phase.VOTE:
+		_fill_rows()
+
+
+## Une ligne (ou une carte) par expose des autres, puis le vote du chat.
+func _fill_rows() -> void:
+	var others: Array = Game.talks.filter(func(talk: Dictionary) -> bool: return int(talk["id"]) != Net.local_id())
 	for child in _content.get_children():
 		_content.remove_child(child)
 		child.queue_free()
@@ -313,7 +333,6 @@ func _build_cards(others: Array) -> void:
 
 ## Une case par expose (le joueur local compris : le chat n'est pas un joueur), numerotee.
 func _setup_chat_vote() -> void:
-	_chat_votes.clear()
 	_chat_card.visible = Profile.twitch_mode
 	for child in _chat_rows.get_children():
 		_chat_rows.remove_child(child)

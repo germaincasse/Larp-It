@@ -528,8 +528,12 @@ func _fill_role() -> void:
 	else:
 		_role_kicker.text = tr("YOU ANSWERED")
 		_role_note.text = tr("Defend it, and find the larper!")
-	# Le telephone (F) le rappelle pendant le debat.
-	var lines := PackedStringArray([_role_question.text, Game.subject])
+	_write_notes()
+
+
+## Le telephone (F) rappelle son role pendant le debat.
+func _write_notes() -> void:
+	var lines := PackedStringArray([tr("The question is hidden from you") if Game.is_larper else Game.question, Game.subject])
 	if Game.accomplice_of != 0:
 		lines.append(_cover_line())
 	if not Game.my_answers.is_empty():
@@ -542,6 +546,8 @@ func _cover_line() -> String:
 
 
 func _fill_debate() -> void:
+	if Game.notes.is_empty():
+		_write_notes()  # revenu en plein debat, sans passer par l'annonce de son role
 	_banner.text = tr("%s was voted out. Not the larper!") % Net.player_name(Game.voted_out) \
 		if Game.voted_out != 0 else tr("Debate! Who's the larper?")
 	_debate_question.text = tr("The question is hidden from you") if Game.is_larper else Game.question

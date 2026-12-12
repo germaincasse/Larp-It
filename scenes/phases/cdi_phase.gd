@@ -54,6 +54,8 @@ extends Node3D
 ## Distance (depuis les yeux) a laquelle on attrape un objet ou clique sur l'enceinte (clic
 ## gauche), en metres.
 @export var pick_reach: float = 2.4
+## Distance (px) entre la fleche vers le routeur et le bord de l'ecran.
+@export var router_arrow_margin: float = 90.0
 ## Distance de l'objet tenu en main devant les yeux, en metres (plus sa demi-taille).
 @export var hold_distance: float = 0.55
 ## L'objet tenu se place un peu sous la ligne du regard, de tant de metres : il ne cache pas
@@ -129,6 +131,9 @@ var _mp3_picker := FileDialog.new()
 @onready var _throw_icon: TextureRect = _throw_pill.get_node("HBox/Icon")
 @onready var _throw_text: Label = %ThrowText
 @onready var _seat_hud: Control = %SeatHud
+## Fleche vers le routeur, au bord de l'ecran (_update_router_arrow) ; seule sa fleche tourne.
+@onready var _router_arrow: Control = %RouterArrow
+@onready var _router_arrow_icon: Control = %RouterArrow.get_node("Arrow")
 ## Revenu en pleine manche (Game.is_spectating) : "Back next round" jusqu'a la suivante.
 @onready var _wait_card: Control = %WaitCard
 ## Fenetres Office (maquette BC-Topic) : "New topic" a la phase WRITE, son sujet a INTRO,
@@ -513,6 +518,7 @@ func _set_walking(walking: bool) -> void:
 	if not walking:
 		_light_prop(null)
 		_light_seat(false)
+		_router_arrow.hide()
 		_drop(Vector3.ZERO)
 		_link_dialog.hide()
 		_walker.set_active(false)
@@ -681,6 +687,7 @@ func _process(delta: float) -> void:
 		_camera.global_transform = _walking_camera()
 	_carry()
 	_update_pills()
+	_update_router_arrow()
 	_play_steps(delta)
 	_update_remote_avatars(delta)
 	_move_timer -= delta
@@ -913,7 +920,7 @@ func _seat_camera_transform() -> Transform3D:
 ## Camera aux yeux de son avatar (qui suit le corps qui marche), tournee selon le regard. Les
 ## yeux de l'avatar ne gardent qu'une petite part du balancement de la tete (Avatar.get_eye_position).
 func _walking_camera() -> Transform3D:
-	var eyes := _eye_position(_walker.get_eye_position())
+	var eyes := _walker.clear_eyes(_eye_position(_walker.get_eye_position()))
 	return Transform3D(Basis(Vector3.UP, _walker.yaw) * Basis(Vector3.RIGHT, _pitch), eyes)
 
 
@@ -1027,6 +1034,50 @@ static func _shape_encloses(hit: Dictionary, point: Vector3) -> bool:
 	var size := (shape.shape as BoxShape3D).size
 	var local := shape.global_transform.affine_inverse() * point
 	return AABB(-size / 2.0, size).grow(0.05).has_point(local)
+
+
+# --- Routeur Wi-Fi (perte du Wi-Fi, scenes/hacks/wifi_drop) ------------------------
+
+## Debout sans Wi-Fi, routeur hors champ : une fleche au bord de l'ecran montre la direction de
+## sa balise (WifiRouter.beacon). Dans le champ, la balise suffit.
+func _update_router_arrow() -> void:
+	if not _walking or not WifiRouter.is_needed():
+		_router_arrow.hide()
+		return
+	var target := _room.router.beacon.global_position
+	var screen := get_viewport().get_visible_rect().size
+	var center := screen / 2.0
+	var behind := _camera.is_position_behind(target)
+	if not behind and Rect2(Vector2.ZERO, screen).grow(-router_arrow_margin).has_point(_camera.unproject_position(target)):
+		_router_arrow.hide()
+		return
+	# Direction dans le repere de la camera. Derriere soi : seulement a gauche ou a droite, le
+	# cote dont on se retourne le plus vite.
+	var local := _camera.global_transform.affine_inverse() * target
+	var direction := Vector2(local.x, -local.y)
+	if behind:
+		direction = Vector2(1.0 if local.x >= 0.0 else -1.0, 0.0)
+	direction = direction.normalized() if direction.length() > 0.001 else Vector2.RIGHT
+	var half := center - Vector2.ONE * router_arrow_margin
+	var reach := minf(half.x / maxf(absf(direction.x), 0.001), half.y / maxf(absf(direction.y), 0.001))
+	_router_arrow.position = center + direction * reach - _router_arrow.size / 2.0
+	_router_arrow_icon.rotation = direction.angle()
+	_router_arrow.show()
+
+
+## (bots, captures) Va directement devant le routeur, debout et face a lui.
+func go_to_router() -> void:
+	if not _walking:
+		_set_walking(true)
+	var spot := _room.router.spot
+	_pitch = 0.0
+	_walker.set_active(true, spot.global_position, spot.global_rotation.y + PI)
+
+
+## (bots) Retourne s'asseoir.
+func go_back_to_seat() -> void:
+	if _walking:
+		_sit_down()
 
 
 func _grab(prop: MovableProp) -> void:

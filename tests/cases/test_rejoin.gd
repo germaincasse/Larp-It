@@ -4,7 +4,10 @@ extends "res://tests/test_case.gd"
 ## Hors ligne : on pose l'etat de l'hote sur les autoloads, on appelle, puis on remet tout.
 ## Le parcours complet (bot tue puis relance) est dans slow_rejoin_game.gd.
 
-const GAME_STATE := ["phase", "scores", "_stats", "_game_parts", "_larper_history", "_votes", "_larper_id", "speaker_id"]
+const GAME_STATE := ["phase", "scores", "_stats", "_game_parts", "_larper_history", "_votes", "_larper_id", "speaker_id",
+	"_seats", "_talk_order", "talk_order", "talk_index", "_assignments", "_accomplice_id", "_last_larper_id", "talks", "results",
+	"debate", "accomplice_round", "_answers", "_answers_done", "_debate_parts", "_debate_suspects", "voted_out",
+	"_round_question", "_round_theme", "is_larper", "subject", "theme", "question", "time_left", "phase_duration"]
 
 var _saved := {}
 var _saved_players := {}
@@ -110,4 +113,104 @@ func test_points_follow_the_new_peer_id() -> void:
 	var entry: Dictionary = game._larper_history[0]
 	eq(int(entry["larper"]), 9, "historique : larpeur")
 	eq(entry["suspect_votes"], {1: 9, 9: 1}, "historique : votes")
+	_end()
+
+
+## Parti pendant la manche : il la reprend avec son role et son sujet, larpeur compris.
+func test_larper_gets_the_round_back() -> void:
+	var game := autoload("Game")
+	var net := autoload("Net")
+	_begin({1: _player(1, "Host", 0), 2: _player(2, "Ann", 1), 4: _player(4, "Cid", 3)})
+	game.phase = game.Phase.RESEARCH
+	game.accomplice_round = false
+	game._seats = {}
+	game._larper_id = 3
+	game._talk_order.assign([1, 3, 2, 4])
+	game.talk_index = 2  # reste de la manche d'avant : ne compte pas en recherche
+	game._assignments = {1: {"name": "a", "wiki": "a"}, 2: {"name": "b", "wiki": "b"},
+		3: {"name": "Emu War", "wiki": "Emu War"}, 4: {"name": "d", "wiki": "d"}}
+	game.on_player_left(3)
+	ok(game.can_resume(3), "sa place est gardee")
+	net.players[9] = _player(9, "Bob", 2)
+	net._restore_returning(9, {"id": 3, "color_index": 2, "slot": 2})
+	ok(not game.is_spectator(9), "il rejoue tout de suite, comme n'importe quel autre")
+	var seat: Dictionary = game._seats[3]
+	game.transfer_player(3, 9)
+	game._restore_talk(9, seat)
+	eq(game._larper_id, 9, "toujours larpeur")
+	eq(game._talk_order, [1, 9, 2, 4] as Array[int], "il retrouve son tour de parole")
+	var mine: Dictionary = game._private_state(9)
+	ok(mine["larper"] and mine["subject"] == "Emu War", "son role et son sujet lui reviennent")
+	ok(not game._private_state(2)["larper"], "un autre joueur ne recoit rien du larpeur")
+	_end()
+
+
+## Elimine du mode complice, ou parti a une manche d'avant : spectateur, comme avant.
+func test_no_seat_for_spectators() -> void:
+	var game := autoload("Game")
+	_begin({1: _player(1, "Host", 0), 2: _player(2, "Ann", 1), 4: _player(4, "Cid", 3)})
+	game.phase = game.Phase.RESEARCH
+	game._seats = {}
+	game.on_player_left(3, true)
+	ok(not game.can_resume(3), "un spectateur n'a pas de place a reprendre")
+	_end()
+
+
+## Pendant les exposes : l'orateur en cours ne change pas, et qui n'a pas parle parlera.
+func test_talk_order_after_a_return() -> void:
+	var game := autoload("Game")
+	_begin({1: _player(1, "Host", 0), 2: _player(2, "Ann", 1), 9: _player(9, "Bob", 2)})
+	game.phase = game.Phase.TALK
+	game._talk_order.assign([1, 2])
+	game.talk_index = 1
+	game._restore_talk(9, {"order": 0, "spoken": true})
+	eq(game._talk_order[game.talk_index], 2, "deja passe : l'orateur en cours reste le meme")
+	eq(game.talk_index, 2, "et personne ne parle deux fois")
+	game._talk_order.assign([1, 2])
+	game.talk_index = 0
+	game._restore_talk(9, {"order": 0, "spoken": false})
+	eq(game._talk_order, [1, 9, 2] as Array[int], "pas encore passe : il parle ensuite")
+	_end()
+
+
+## Mode complice : le larpeur coupe au moment du depouillement ne met pas fin a la manche.
+func test_debate_goes_on_while_the_larper_may_return() -> void:
+	var game := autoload("Game")
+	var me: int = game.multiplayer.get_unique_id()
+	var table := {me: _player(me, "Host", 0)}
+	for i in range(2, 6):
+		table[i] = _player(i, "P%d" % i, i - 1)
+	for away_ms: int in [1000, int(game.RETURN_GRACE * 1000.0) + 1000]:
+		_begin(table.duplicate(true))
+		game.phase = game.Phase.VOTE
+		game.debate = true
+		game.accomplice_round = true
+		game._larper_id = 8
+		game._accomplice_id = 2
+		game._debate_parts = {}
+		game._debate_suspects = {}
+		game._assignments = {}
+		game._seats = {8: {"order": -1, "spoken": false, "left_at": Time.get_ticks_msec() - away_ms}}
+		game._votes = {me: {"ranking": [], "suspect": 4}, 2: {"ranking": [], "suspect": 4}}
+		game._finish_vote()
+		if away_ms < game.RETURN_GRACE * 1000.0:
+			ok(game.phase == game.Phase.DEBATE, "absent depuis peu : on continue, rien ne le designe")
+		else:
+			ok(game.phase == game.Phase.RESULTS, "absent depuis trop longtemps : la manche finit")
+		_end()
+
+
+## Ce que les autres affichent (vote, resultats) suit le nouvel id, sans toucher aux points.
+func test_public_state_follows_the_new_id() -> void:
+	var game := autoload("Game")
+	_begin({1: _player(1, "Host", 0), 9: _player(9, "Bob", 1)})
+	game._votes = {1: {"ranking": [3], "suspect": 3}}
+	game.talks = [{"id": 1, "subject": "a"}, {"id": 3, "subject": "b"}]
+	game.talk_order.assign([3, 1])
+	game.results = {"larper": 3, "gains": {1: 3, 3: 300}, "suspect_votes": {1: 3}}
+	game.transfer_player(3, 9)
+	eq(game._votes, {1: {"ranking": [9], "suspect": 9}}, "les votes contre lui comptent toujours")
+	eq(int(game.talks[1]["id"]), 9, "liste du vote")
+	eq(game.talk_order, [9, 1] as Array[int], "ordre de passage affiche")
+	eq(game.results, {"larper": 9, "gains": {1: 3, 9: 300}, "suspect_votes": {1: 9}}, "resultats : ids renommes, pas les points")
 	_end()

@@ -35,7 +35,7 @@ const GAME_TAG := "larp_it"
 const MAX_MEMBERS := 8
 ## Version du protocole reseau : le matchmaking ne melange pas deux versions du jeu.
 ## A augmenter quand les RPC changent.
-const NET_VERSION := "7"
+const NET_VERSION := "8"
 ## Liste des succes (scripts/achievements.gd). Charge par son chemin : un autoload ne doit
 ## pas dependre du cache des class_name.
 const AchievementsScript := preload("res://scripts/achievements.gd")

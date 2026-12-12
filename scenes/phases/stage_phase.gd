@@ -267,6 +267,7 @@ func _ready() -> void:
 	Game.item_thrown.connect(_on_item_thrown)
 	Game.phone_updated.connect(_on_phone_updated)
 	Game.question_changed.connect(_on_question_changed)
+	Game.player_returned.connect(_on_player_returned)
 	Game.whiteboard_stroke.connect(_on_stroke_heard)
 	Game.buzzers_changed.connect(func() -> void:
 		Sfx.play("buzzer", -4.0)
@@ -483,7 +484,7 @@ func _marker_transform(path: String) -> Transform3D:
 ## Camera aux yeux de son avatar (qui suit le corps qui marche), tournee selon le regard. Les
 ## yeux de l'avatar ne gardent qu'une petite part du balancement de la tete (Avatar.get_eye_position).
 func _walking_camera() -> Transform3D:
-	var eyes := _eye_position(_walker.get_eye_position())
+	var eyes := _walker.clear_eyes(_eye_position(_walker.get_eye_position()))
 	return Transform3D(Basis(Vector3.UP, _walker.yaw) * Basis(Vector3.RIGHT, _pitch), eyes)
 
 
@@ -964,6 +965,8 @@ func _layout_stands() -> void:
 	# Mode complice : cercle complet des joueurs encore en jeu, les elimines au public.
 	var circle := _in_circle()
 	var audience := Game.active_ids() if circle else Game.audience()
+	# Par place et non par id : un joueur deconnecte revient avec un autre id, au meme pupitre.
+	audience.sort_custom(func(a: int, b: int) -> bool: return Net.player_slot(a) < Net.player_slot(b))
 	var count := mini(audience.size(), _stands.size())
 	# En cercle, les joueurs se tiennent sur le rayon du cercle de vote, leur pupitre devant eux.
 	var radius := _circle_radius(count) - stand_back if circle else stand_radius
@@ -978,6 +981,26 @@ func _layout_stands() -> void:
 		if avatar != null and _home.has(avatar):
 			_place(avatar, _stand_spot(stand), stand.global_rotation.y + PI, 0.0, 0.0)
 	_refresh_stands()
+
+
+## Un joueur deconnecte est revenu : il retrouve son pupitre. Parti avant le debut de la phase, il
+## n'en avait pas : on refait une place (pupitres, ou cercle du vote).
+func _on_player_returned(old_id: int, new_id: int) -> void:
+	_remote.erase(old_id)
+	_phones_up.erase(old_id)
+	if _stand_by_id.has(old_id):
+		_stand_by_id[new_id] = _stand_by_id[old_id]
+		_stand_by_id.erase(old_id)
+		return  # _refresh_stands le rallume a l'arrivee de la liste des joueurs
+	await Net.players_changed  # sa place et sa couleur arrivent juste apres
+	if not is_inside_tree() or Game.is_spectator(new_id):
+		return
+	if Game.phase == Game.Phase.VOTE and not Game.accomplice_round:
+		_form_vote_circle()
+	elif Game.phase in [Game.Phase.TALK_INTRO, Game.Phase.TALK] or _in_circle():
+		_layout_stands()
+		if _circle_view:
+			_enter_circle()
 
 
 ## Ou se tient le spectateur : derriere son pupitre, cote public.

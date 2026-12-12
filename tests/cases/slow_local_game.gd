@@ -1,12 +1,14 @@
 extends "res://tests/test_case.gd"
 ## Integration : une partie locale complete (1 manche, chronos "--fast", hote + 2 bots, tous
-## sans fenetre) jusqu'a l'ecran de fin, sans erreur de script dans les journaux.
-## Dure environ 2 minutes. Les bots lisent de vrais articles sur internet pendant la
+## sans fenetre) jusqu'a l'ecran de fin, sans erreur de script dans les journaux : une fois en
+## mode classique (chaque hack y fait perdre le Wi-Fi), une fois en mode "Larper + Accomplice".
+## Dure environ 2 minutes par partie. Les bots lisent de vrais articles sur internet pendant la
 ## recherche : sans reseau la partie va quand meme au bout (pages vides), seul le temps change.
 ## Lance par `tests/run.sh --integration` (ce fichier est ignore sans cette option).
 ##
 ## Les trois processus sont ceux de ce test : ils sont arretes par leur PID a la fin, jamais
-## par nom. Journaux gardes dans %TEMP%/larpit_test_logs (host.log, bot1.log, bot2.log).
+## par nom. Journaux gardes dans %TEMP%/larpit_test_logs (host.log, bot1.log, bot2.log, et
+## accomplice_*.log).
 
 const TIMEOUT_MS := 300_000
 const POLL_MS := 1000
@@ -40,21 +42,37 @@ func _phases(log_text: String) -> PackedStringArray:
 
 
 func test_full_game_with_bots_reaches_the_end_screen() -> void:
+	var host_log := _play("", 300, ["--bot-hack=wizz", "--wifi-drops"],
+		["INTRO", "RESEARCH", "TALK_INTRO", "TALK", "VOTE", "RESULTS", "FINAL"])
+	eq(_phases(host_log).count("TALK"), 3, "un expose par joueur (3 joueurs)")
+	ok("[wifi] perdu" in host_log, "un hack n'a pas fait perdre le Wi-Fi")
+	ok("[wifi] retrouve" in host_log, "personne n'est revenu taper le code du routeur")
+
+
+func test_accomplice_game_with_bots_reaches_the_end_screen() -> void:
+	_play("accomplice_", 302, ["--accomplice"], ["WRITE", "ANSWERS", "INTRO", "DEBATE", "VOTE", "RESULTS", "FINAL"])
+
+
+## Joue une partie avec les arguments `extra` en plus pour tous, verifie qu'elle passe par les
+## phases `wanted` dans cet ordre et sans erreur. Rend le journal de l'hote.
+func _play(prefix: String, port_offset: int, extra: PackedStringArray, wanted: PackedStringArray) -> String:
 	var temp := OS.get_environment("TEMP")
 	var dir := (temp if not temp.is_empty() else OS.get_cache_dir()).path_join("larpit_test_logs")
 	DirAccess.make_dir_recursive_absolute(dir)
-	var logs := {"host": dir.path_join("host.log"), "bot1": dir.path_join("bot1.log"), "bot2": dir.path_join("bot2.log")}
+	var logs := {}
+	for who: String in ["host", "bot1", "bot2"]:
+		logs[who] = dir.path_join("%s%s.log" % [prefix, who])
 	for path: String in logs.values():
 		DirAccess.remove_absolute(path)
-	var port: int = autoload("Net").DEFAULT_PORT + 300  # pas celui d'une partie de developpement en cours
+	var port: int = autoload("Net").DEFAULT_PORT + port_offset  # pas celui d'une partie de developpement en cours
 	var exe := OS.get_executable_path()
 	var pids: Array[int] = []
 	pids.append(OS.create_process(exe, _args("TestHost", logs["host"], port,
-		PackedStringArray(["--host", "--fast", "--rounds=1", "--autostart=3", "--larper-guest"]))))
+		PackedStringArray(["--host", "--fast", "--rounds=1", "--autostart=3", "--larper-guest"]) + extra)))
 	OS.delay_msec(5000)  # laisse l'hote ouvrir son port
 	for i in 2:
 		pids.append(OS.create_process(exe, _args("TestBot%d" % (i + 1), logs["bot%d" % (i + 1)], port,
-			PackedStringArray(["--join=127.0.0.1"]))))
+			PackedStringArray(["--join=127.0.0.1"]) + extra)))
 	var started_ok := pids.all(func(pid: int) -> bool: return pid > 0)
 	ok(started_ok, "un des processus n'a pas pu etre lance : %s" % str(pids))
 
@@ -77,11 +95,6 @@ func test_full_game_with_bots_reaches_the_end_screen() -> void:
 	var host_log := _read(logs["host"])
 	ok(reached, "la partie n'a pas atteint FINAL en %.0f s (hote %s). Derniere phase : %s. Journaux : %s" % [
 		seconds, "encore en vie" if host_alive else "mort", ", ".join(_phases(host_log).slice(-1)), dir])
-	# Ordre des phases : lues dans l'enum du jeu, sans WRITE/JUDGE (hors ordre dans l'enum) ni LOBBY.
-	var wanted: PackedStringArray = []
-	for key in autoload("Game").Phase.keys():
-		if not key in ["LOBBY", "WRITE", "JUDGE"]:
-			wanted.append(key)
 	var seen := _phases(host_log)
 	var cursor := 0
 	for phase in wanted:
@@ -90,8 +103,6 @@ func test_full_game_with_bots_reaches_the_end_screen() -> void:
 		if found >= 0:
 			cursor = found
 	ok("[xp] TestHost" in host_log, "l'hote n'a pas recu son XP de fin de partie")
-	var talks := seen.count("TALK")
-	eq(talks, 3, "un expose par joueur (3 joueurs)")
 
 	# Erreurs de script dans les trois journaux.
 	for who: String in logs:
@@ -108,3 +119,4 @@ func test_full_game_with_bots_reaches_the_end_screen() -> void:
 			if (marked or line.begins_with("ERROR:")) and not noisy:
 				bad.append("%s %s" % [line.strip_edges(), lines[i + 1].strip_edges() if i + 1 < lines.size() else ""])
 		ok(bad.is_empty(), "%s : %d erreurs dans %s. Premieres : %s" % [who, bad.size(), logs[who], " | ".join(bad.slice(0, 4))])
+	return host_log

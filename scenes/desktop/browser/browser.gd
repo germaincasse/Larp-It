@@ -57,8 +57,10 @@ var wikipedia_unlocked := false:
 var desktop: Desktop
 var current_url := ""
 var current_title := ""
-## Connexion coupee (hack "Unplugged", voir set_offline).
+## Connexion coupee (hacks "Unplugged" et "Router crash", voir set_offline).
 var offline := false
+## Ce qui coupe la connexion en ce moment (raison -> vrai) : elle revient quand plus rien ne la coupe.
+var _offline_by: Dictionary = {}
 
 var _history: Array[String] = []
 var _history_index := -1
@@ -650,14 +652,18 @@ func is_loading() -> bool:
 	return _progress.visible
 
 
-## Coupe (ou rend) la connexion (hack "Unplugged"). Coupee : toute navigation tombe sur la
+## Coupe (ou rend) la connexion pour `reason` (un hack ; un autre peut encore la couper). Coupee : toute navigation tombe sur la
 ## page hors ligne, meme vers une page deja vue ; la page deja affichee reste utilisable,
 ## mais celle qui etait en train de charger echoue. Rendue : la page hors ligne affichee se
 ## recharge seule, comme dans un vrai navigateur.
-func set_offline(value: bool) -> void:
-	if value == offline:
+func set_offline(value: bool, reason: StringName = &"unplugged") -> void:
+	if value:
+		_offline_by[reason] = true
+	else:
+		_offline_by.erase(reason)
+	if offline == not _offline_by.is_empty():
 		return
-	offline = value
+	offline = not _offline_by.is_empty()
 	if offline and is_loading():
 		_token += 1  # le chargement en cours n'arrivera jamais
 		_show_offline(_history[_history_index] if _history_index >= 0 else current_url)

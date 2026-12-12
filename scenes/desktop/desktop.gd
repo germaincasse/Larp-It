@@ -77,6 +77,8 @@ func _ready() -> void:
 	_console_desktop.pressed.connect(_show_console.bind(false))
 	Game.hack_received.connect(_on_hack_received)
 	Game.brief_changed.connect(_on_brief_changed)
+	# Peut-etre le larpeur, qui a tout oublie en revenant : tout le monde renvoie son ecran.
+	Game.player_returned.connect(func(_old_id: int, _new_id: int) -> void: _forget_sent_screen())
 	_unlock_banner.visible = false
 	_start_menu_name.text = Profile.player_name
 	_start_button.pressed.connect(func() -> void:
@@ -196,11 +198,7 @@ func capture_screen() -> Image:
 ## Met le bureau dans l'etat de depart selon le role du joueur local.
 ## A appeler quand la phase de recherche commence (c'est la scene du CDI qui le fait).
 func start_session() -> void:
-	# Nouvelle manche : le larpeur a tout oublie, on lui renvoie tout des le debut.
-	_sent_layout = PackedInt32Array()
-	_sent_page_key = []
-	_layout_timer = 0.0
-	_page_timer = 0.0
+	_forget_sent_screen()  # nouvelle manche : le larpeur a tout oublie
 	# Le navigateur cache met une seconde ou deux a demarrer : on le lance des maintenant.
 	if DisplayServer.get_name() != "headless" and not Args.has("bot"):
 		HiddenBrowser.start()
@@ -212,6 +210,14 @@ func start_session() -> void:
 	_brief_window.open()
 	_browser_window.open()
 	browser.go_home()
+
+
+## L'ecran repart en entier vers le larpeur, meme s'il n'a pas change.
+func _forget_sent_screen() -> void:
+	_sent_layout = PackedInt32Array()
+	_sent_page_key = []
+	_layout_timer = 0.0
+	_page_timer = 0.0
 
 
 func _on_brief_changed() -> void:
@@ -246,7 +252,7 @@ func _unlock_larper() -> void:
 
 
 func _on_hack_received(hack_id: StringName, hack_seed: int) -> void:
-	var definition := Game.catalog.find(hack_id)
+	var definition := Game.hack_def(hack_id)
 	if definition == null or definition.scene == null or not Game.has_computer():
 		return
 	Sfx.play("hack_recv", -4.0)
