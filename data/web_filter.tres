@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WebFilter" format=3]
+[gd_resource type="Resource" script_class="WebFilter" format=3 uid="uid://c4in51tb2cqqk"]
 
 [ext_resource type="Script" path="res://scripts/web/web_filter.gd" id="1_script"]
 

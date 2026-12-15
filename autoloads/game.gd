@@ -1454,16 +1454,19 @@ func _check_all_answered() -> void:
 func _fetch_images() -> void:
 	var round_at_start := round_index
 	_image_fetcher.wiki_lang = content_lang.get_slice("_", 0)  # "zh_CN" -> zh.wikipedia.org
-	for id: int in _assignments.keys():
+	for assignment: Dictionary in _assignments.values():
 		# Sujet tire dans un theme : la recherche d'image commence par le theme (retour du test
 		# du 2026-12-06 : "Dahu" seul donnait n'importe quoi). Un sujet ecrit par un joueur est
 		# cherche tel quel.
-		var assignment: Dictionary = _assignments[id]
 		var theme_hint := "" if bool(assignment.get("written", false)) else _round_theme
 		var bytes := await _image_fetcher.fetch(assignment, theme_hint)
 		if round_index != round_at_start or phase == Phase.LOBBY:
 			return  # la manche a change pendant le telechargement
-		_images[id] = bytes
+		# Un joueur revenu pendant le telechargement a change d'id (transfer_player) : l'image
+		# suit son sujet. Plus de sujet (parti pour de bon) : rien a ranger.
+		var id: Variant = _assignments.find_key(assignment)
+		if id != null:
+			_images[id] = bytes
 
 
 ## Rend (on) ou reprend (off) son PC au larpeur ; hors fenetre il repasse sur la console de hack.

@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cr7srdp5bodu5"]
 
 [ext_resource type="Script" path="res://scenes/menu/menu.gd" id="1_script"]
 [ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="2_theme"]
@@ -170,3 +170,7 @@ offset_bottom = 850.0
 [node name="SettingsWindow" parent="." instance=ExtResource("18_settings_window")]
 unique_name_in_owner = true
 layout_mode = 1
+
+[editable path="FriendsWindow"]
+[editable path="TutorialWindow"]
+[editable path="CreditsWindow"]

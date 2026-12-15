@@ -6,4 +6,4 @@ extends Resource
 
 @export var texture: Texture2D
 ## Ce que contient l'image, par exemple ["pate"] ou ["chat", "louche"].
-@export var tags: PackedStringArray = []
+@export var tags: PackedStringArray = PackedStringArray()

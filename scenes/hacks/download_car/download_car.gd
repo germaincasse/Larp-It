@@ -9,12 +9,12 @@ extends HackEffect
 ## Entre deux points, la barre avance par petits sauts.
 
 ## Deroule du telechargement : x = temps en secondes, y = pourcentage affiche.
-@export var timeline: PackedVector2Array = [
+@export var timeline: PackedVector2Array = PackedVector2Array([
 	Vector2(0.0, 0.0), Vector2(1.0, 3.0), Vector2(1.8, 3.0), Vector2(2.6, 21.0),
 	Vector2(3.6, 22.0), Vector2(4.4, 47.0), Vector2(5.2, 64.0), Vector2(5.5, 38.0),
 	Vector2(6.6, 41.0), Vector2(7.8, 83.0), Vector2(8.4, 99.0), Vector2(11.6, 99.0),
 	Vector2(11.8, 100.0),
-]
+])
 ## Intervalle (secondes) entre deux sauts de la barre.
 @export var step_interval: float = 0.22
 ## Intervalle (secondes) entre deux changements du temps restant.
@@ -22,11 +22,11 @@ extends HackEffect
 ## Delai (secondes) entre la fin du telechargement et la fermeture de la fenetre.
 @export var close_delay: float = 1.8
 ## Temps restants absurdes, tires au hasard.
-@export var eta_texts: PackedStringArray = [
+@export var eta_texts: PackedStringArray = PackedStringArray([
 	"4 s", "37 years", "2 days", "-3 min", "12 h", "999 years", "0.5 s", "1 year",
-]
+])
 ## Reponses successives du bouton Annuler.
-@export var cancel_answers: PackedStringArray = ["No.", "No!", "NO.", "Never."]
+@export var cancel_answers: PackedStringArray = PackedStringArray(["No.", "No!", "NO.", "Never."])
 
 var _elapsed := 0.0
 var _step_timer := 0.0

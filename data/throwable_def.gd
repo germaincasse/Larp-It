@@ -45,4 +45,4 @@ extends Resource
 ## Son du lancer (nom dans assets/audio/sfx, sans extension).
 @export var throw_sound: String = "throw_whoosh"
 ## Sons de l'impact : un au hasard dans la liste.
-@export var hit_sounds: PackedStringArray = ["thud_soft"]
+@export var hit_sounds: PackedStringArray = PackedStringArray(["thud_soft"])

@@ -28,28 +28,28 @@ const SAFE_SEARCH := {
 
 @export_group("Rien a lire")
 ## Sites retires des resultats parce qu'ils n'ont pas de texte explicatif.
-@export var unreadable_hosts: PackedStringArray = []
+@export var unreadable_hosts: PackedStringArray = PackedStringArray()
 ## Fins d'adresse qui designent un fichier et pas une page (".pdf", ".zip"...).
-@export var unreadable_extensions: PackedStringArray = []
+@export var unreadable_extensions: PackedStringArray = PackedStringArray()
 
 @export_group("Toujours permis")
 ## Sites que les regles ci-dessous attraperaient a tort ("pornic.fr" est une ville, pas un
 ## site pour adultes). Ils passent avant toutes les autres listes.
-@export var allowed_hosts: PackedStringArray = []
+@export var allowed_hosts: PackedStringArray = PackedStringArray()
 
 @export_group("Interdit")
 ## Sites pour adultes, choquants ou de jeux d'argent.
-@export var blocked_hosts: PackedStringArray = []
+@export var blocked_hosts: PackedStringArray = PackedStringArray()
 ## Bouts de nom de domaine qui suffisent a interdire un site ("porn" interdit
 ## "superporn.example"). A reserver aux mots sans ambiguite.
-@export var blocked_host_fragments: PackedStringArray = []
+@export var blocked_host_fragments: PackedStringArray = PackedStringArray()
 ## Mots entiers du nom de domaine, separes par des points ou des tirets, qui interdisent un
 ## site ("sex" interdit "sex.example" mais pas "essex.example").
-@export var blocked_host_words: PackedStringArray = []
+@export var blocked_host_words: PackedStringArray = PackedStringArray()
 ## Extensions de domaine interdites en entier ("xxx" pour tous les sites en .xxx).
-@export var blocked_tlds: PackedStringArray = []
+@export var blocked_tlds: PackedStringArray = PackedStringArray()
 ## Mots qui, dans le titre d'un resultat, le font retirer.
-@export var blocked_title_words: PackedStringArray = []
+@export var blocked_title_words: PackedStringArray = PackedStringArray()
 
 
 func check_url(url: String) -> Verdict:

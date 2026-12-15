@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c01eeuadeovrb"]
 
 [ext_resource type="Script" path="res://scenes/lobby/lobby_ui.gd" id="1_script"]
 [ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="2_theme"]
@@ -69,3 +69,5 @@ offset_left = 60.0
 offset_top = 84.0
 offset_right = 1290.0
 offset_bottom = 984.0
+
+[editable path="InviteWindow"]

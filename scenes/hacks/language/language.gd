@@ -9,9 +9,9 @@ enum Mode { VERLAN, SCHTROUMPF, JAVANAIS, CYRILLIQUE, GREC, DAHU }
 
 ## Noms affiches dans le bandeau, un par mode (dans l'ordre de Mode). Un seul mot
 ## (Germain veut tres peu de texte), en anglais : la traduction est dans locale/hacks.csv.
-@export var language_names: PackedStringArray = [
+@export var language_names: PackedStringArray = PackedStringArray([
 	"Backwards", "Smurf", "Gibberish", "Cyrillic", "Greek", "Yeti",
-]
+])
 
 const CYRILLIC := {
 	"a": "а", "b": "б", "c": "ц", "d": "д", "e": "є", "f": "ф", "g": "г", "h": "х",

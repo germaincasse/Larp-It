@@ -40,3 +40,37 @@ func test_main_scene_and_autoloads_exist() -> void:
 		if name.begins_with("autoload/"):
 			var path: String = str(ProjectSettings.get_setting(name)).trim_prefix("*")
 			ok(ResourceLoader.exists(path), "autoload %s : %s introuvable" % [name.get_slice("/", 1), path])
+
+
+## Godot 4.8 reenregistre tout le projet a la mise a jour : un noeud ajoute a l'interieur d'une
+## instance sans [editable path] y est supprime sans un mot (le menu ne s'ouvrait plus).
+func test_scenes_survive_an_editor_save() -> void:
+	var node_line := RegEx.create_from_string("(?m)^\\[node name=\"([^\"]+)\"(.*)\\]$")
+	var parent_of := RegEx.create_from_string(" parent=\"([^\"]*)\"")
+	var paths := PackedStringArray()
+	_collect("res://", ".tscn", paths)
+	for path in paths:
+		var text := FileAccess.get_file_as_string(path)
+		var instances := PackedStringArray()
+		for node in node_line.search_all(text):
+			var found := parent_of.search(node.get_string(2))
+			if found == null:
+				continue  # la racine
+			var parent := found.get_string(1)
+			for instance in instances:
+				if parent.begins_with(instance + "/"):
+					ok(text.contains("[editable path=\"%s\"]" % instance),
+						"%s : %s est dans l'instance %s, sans [editable path]" % [path, node.get_string(1), instance])
+			if " instance=" in node.get_string(2):
+				instances.append(node.get_string(1) if parent == "." else parent.path_join(node.get_string(1)))
+
+
+## L'editeur 4.8 vide la valeur enregistree d'un `@export var x: PackedStringArray = []` : il faut
+## ecrire PackedStringArray() (le filtre web et les images du captcha s'etaient vides).
+func test_packed_array_exports_survive_an_editor_save() -> void:
+	var literal := RegEx.create_from_string("(?m)^@export.*: *Packed\\w+Array *= *\\[")
+	var paths := PackedStringArray()
+	_collect("res://", ".gd", paths)
+	for path in paths:
+		var bad := literal.search(FileAccess.get_file_as_string(path))
+		ok(bad == null, "%s : %s" % [path, bad.get_string() if bad else ""])

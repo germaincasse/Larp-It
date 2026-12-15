@@ -28,10 +28,10 @@ extends HackEffect
 ## Delai (secondes) avant de relancer la balle.
 @export var serve_delay: float = 0.8
 ## Couleurs des rangees de briques (de haut en bas, en boucle).
-@export var row_colors: PackedColorArray = [
+@export var row_colors: PackedColorArray = PackedColorArray([
 	Color(0.9, 0.25, 0.2), Color(0.95, 0.55, 0.15), Color(0.95, 0.85, 0.2),
 	Color(0.35, 0.8, 0.3), Color(0.25, 0.6, 0.95), Color(0.6, 0.35, 0.9),
-]
+])
 
 var _bricks: Array[Control] = []
 var _total := 0

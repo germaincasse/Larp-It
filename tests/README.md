@@ -32,7 +32,7 @@ fait foi, pas le code de sortie du processus si le resume est absent.
 | `test_graphics` | `Graphics` : effets coupes en Low et Medium, rendus a l'identique en High ; Auto descend cran par cran |
 | `test_game_data` | reglages, themes, hacks, objets, chapeaux, succes, etoiles, evenements |
 | `test_text_filter` | `Profanity`, `TextFilter` |
-| `test_load_all` | chaque `.gd` et `.tscn` (hors `addons/`, `roblox/`) se charge |
+| `test_load_all` | chaque `.gd` et `.tscn` (hors `addons/`, `roblox/`) se charge, et survit a un reenregistrement par l'editeur 4.8 |
 | `test_existing_checks` | rejoue `tools/check_*` |
 | `test_rejoin` | retour d'un joueur deconnecte : role, tour de parole, votes, points |
 | `test_breakout` | hack casse-briques : 6 a 12 briques, places au hasard, les memes avec la meme graine |

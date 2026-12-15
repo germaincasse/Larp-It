@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ThrowableDef" format=3]
+[gd_resource type="Resource" script_class="ThrowableDef" format=3 uid="uid://d2t3bggcqh5gx"]
 
 [ext_resource type="Script" path="res://data/throwable_def.gd" id="1_def"]
 [ext_resource type="Texture2D" path="res://assets/icons/throw/tomato.svg" id="2_icon"]

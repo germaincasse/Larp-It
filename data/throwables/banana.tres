@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ThrowableDef" format=3]
+[gd_resource type="Resource" script_class="ThrowableDef" format=3 uid="uid://chajta5w4k6eo"]
 
 [ext_resource type="Script" path="res://data/throwable_def.gd" id="1_def"]
 [ext_resource type="Texture2D" path="res://assets/icons/throw/banana.svg" id="2_icon"]

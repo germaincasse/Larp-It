@@ -214,3 +214,39 @@ func test_public_state_follows_the_new_id() -> void:
 	eq(game.talk_order, [9, 1] as Array[int], "ordre de passage affiche")
 	eq(game.results, {"larper": 9, "gains": {1: 3, 9: 300}, "suspect_votes": {1: 9}}, "resultats : ids renommes, pas les points")
 	_end()
+
+
+## Retour pendant le telechargement des images des sujets (le 2026-12-14, mock en plein expose :
+## "Out of bounds get index" dans _fetch_images, le jeu s'arretait) : l'image suit le nouvel id.
+func test_subject_image_follows_a_return_during_download() -> void:
+	var game := autoload("Game")
+	_begin({1: _player(1, "Host", 0), 9: _player(9, "Bob", 1)})
+	var saved_fetcher: SubjectImageFetcher = game._image_fetcher
+	var saved_images: Dictionary = game._images.duplicate()
+	var slow := SlowFetcher.new()
+	game._image_fetcher = slow
+	game._images = {}
+	game.phase = game.Phase.RESEARCH
+	game._assignments = {1: {"name": "Dahu", "wiki": "Dahu"}, 3: {"name": "Emu War", "wiki": "Emu War"}}
+	game._fetch_images()  # attend la premiere image
+	game.transfer_player(3, 9)  # Bob revient sous l'id 9 pendant ce temps
+	for i in 2:
+		slow.go.emit()
+	eq(game._images.keys(), [1, 9], "images rangees sous les ids actuels")
+	eq(game._images.get(9), PackedByteArray([2]), "Bob a l'image de son sujet")
+	game._image_fetcher = saved_fetcher
+	game._images = saved_images
+	slow.free()
+	_end()
+
+
+## Telechargement qui attend le signal `go` ; rend 1 octet, numero de l'appel.
+class SlowFetcher extends SubjectImageFetcher:
+	signal go
+	var calls := 0
+
+	func fetch(_subject: Dictionary, _theme: String = "") -> PackedByteArray:
+		calls += 1
+		var mine := calls
+		await go
+		return PackedByteArray([mine])
