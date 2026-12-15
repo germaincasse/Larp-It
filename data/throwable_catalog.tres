@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="ThrowableCatalog" format=3]
+[gd_resource type="Resource" script_class="ThrowableCatalog" format=3 uid="uid://w42gs2r5yq2"]
 
-[ext_resource type="Script" path="res://data/throwable_catalog.gd" id="1_catalog"]
-[ext_resource type="Script" path="res://data/throwable_def.gd" id="2_def"]
+[ext_resource type="Script" uid="uid://bsnaa5yslp71v" path="res://data/throwable_catalog.gd" id="1_catalog"]
+[ext_resource type="Script" uid="uid://cco6vt2i0knd3" path="res://data/throwable_def.gd" id="2_def"]
 [ext_resource type="Resource" path="res://data/throwables/tomato.tres" id="t1_tomato"]
 [ext_resource type="Resource" path="res://data/throwables/rose.tres" id="t2_rose"]
 [ext_resource type="Resource" path="res://data/throwables/paper_ball.tres" id="t3_paper_ball"]

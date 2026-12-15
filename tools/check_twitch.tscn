@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://qdm1pre2kcs"]
 
-[ext_resource type="Script" path="res://tools/check_twitch.gd" id="1"]
+[ext_resource type="Script" uid="uid://ckknilpnsvdw2" path="res://tools/check_twitch.gd" id="1"]
 
-[node name="CheckTwitch" type="Node"]
+[node name="CheckTwitch" type="Node" unique_id=1771392569]
 script = ExtResource("1")

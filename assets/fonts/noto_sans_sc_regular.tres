@@ -1,7 +1,9 @@
-[gd_resource type="FontVariation" format=3]
+[gd_resource type="FontVariation" format=3 uid="uid://y72evgcmrlha"]
 
-[ext_resource type="FontFile" path="res://assets/fonts/NotoSansSC-Variable.ttf" id="1_noto"]
+[ext_resource type="FontFile" uid="uid://cmdyeaqmku327" path="res://assets/fonts/NotoSansSC-Variable.ttf" id="1_noto"]
 
 [resource]
 base_font = ExtResource("1_noto")
-variation_opentype = {2003265652: 500}
+variation_opentype = {
+2003265652: 500
+}

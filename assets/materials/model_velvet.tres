@@ -1,10 +1,8 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://dqtvgmcylb6qq"]
 
 [resource]
 resource_name = "Velvet"
 vertex_color_use_as_albedo = true
-roughness = 1.0
-metallic = 0.0
 metallic_specular = 0.3
 rim_enabled = true
 rim = 0.35

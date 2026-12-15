@@ -1,23 +1,22 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bl7sivqn14xef"]
 
-[ext_resource type="PackedScene" path="res://assets/models/ted_hall.glb" id="1_a44tp"]
-[ext_resource type="Script" path="res://scripts/world/stage_ambience.gd" id="30_ambience"]
+[ext_resource type="PackedScene" uid="uid://np7hs3m75dmg" path="res://assets/models/ted_hall.glb" id="1_a44tp"]
+[ext_resource type="PackedScene" uid="uid://ds8upgeloai7i" path="res://assets/models/stage.glb" id="2_cmaqg"]
+[ext_resource type="PackedScene" uid="uid://cjogt4dss4jyf" path="res://assets/models/curtains.glb" id="3_c1n1n"]
+[ext_resource type="ArrayMesh" uid="uid://17cq4otxrc0g" path="res://assets/models/meshes/larp_it_letters.res" id="4_1cc0n"]
+[ext_resource type="PackedScene" uid="uid://bkcko7yjvvr6m" path="res://scenes/world/avatar.tscn" id="5_7sll7"]
+[ext_resource type="PackedScene" uid="uid://dk8jsegcwvway" path="res://assets/models/stage_rig.glb" id="6_rig"]
+[ext_resource type="PackedScene" uid="uid://cnd2oc5iac4ad" path="res://assets/models/screen_frame.glb" id="7_504lu"]
+[ext_resource type="PackedScene" uid="uid://ch2w10tknvuva" path="res://scenes/talk/talk_screen.tscn" id="8_rstq6"]
+[ext_resource type="PackedScene" uid="uid://x07cobyqwymq" path="res://assets/models/seat_row_center.glb" id="9_rowc"]
+[ext_resource type="PackedScene" uid="uid://djucpw0b0kvfg" path="res://assets/models/seat_row_center_front.glb" id="10_rowf"]
+[ext_resource type="PackedScene" uid="uid://nriunwyksins" path="res://scenes/world/audience_seat.tscn" id="11_ssqml"]
+[ext_resource type="PackedScene" uid="uid://dpv7s1852whp3" path="res://assets/models/seat_row_side.glb" id="12_rows"]
+[ext_resource type="Script" uid="uid://c8ntmvuxe3mbg" path="res://scripts/world/stage_ambience.gd" id="30_ambience"]
 [ext_resource type="Material" path="res://assets/materials/curtain_sway.tres" id="31_sway"]
-[ext_resource type="PackedScene" path="res://assets/models/stage.glb" id="2_cmaqg"]
-[ext_resource type="PackedScene" path="res://assets/models/curtains.glb" id="3_c1n1n"]
-[ext_resource type="ArrayMesh" path="res://assets/models/meshes/larp_it_letters.res" id="4_1cc0n"]
-[ext_resource type="PackedScene" path="res://scenes/world/avatar.tscn" id="5_7sll7"]
-[ext_resource type="PackedScene" path="res://assets/models/stage_rig.glb" id="6_rig"]
-[ext_resource type="PackedScene" path="res://assets/models/screen_frame.glb" id="7_504lu"]
-[ext_resource type="PackedScene" path="res://scenes/talk/talk_screen.tscn" id="8_rstq6"]
-[ext_resource type="PackedScene" path="res://assets/models/seat_row_center.glb" id="9_rowc"]
-[ext_resource type="PackedScene" path="res://assets/models/seat_row_center_front.glb" id="10_rowf"]
-[ext_resource type="PackedScene" path="res://scenes/world/audience_seat.tscn" id="11_ssqml"]
-[ext_resource type="PackedScene" path="res://assets/models/seat_row_side.glb" id="12_rows"]
 
 [sub_resource type="Environment" id="Environment_2hlbt"]
 background_mode = 1
-background_color = Color(0, 0, 0, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.45, 0.48, 0.75, 1)
 ambient_light_energy = 0.55
@@ -49,9 +48,6 @@ size = Vector2(16, 7)
 [sub_resource type="BoxShape3D" id="BoxShape3D_4h57l"]
 size = Vector3(16, 7, 0.04)
 
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_ramp"]
-points = PackedVector3Array(-1.08, 0, 0, 1.08, 0, 0, -1.08, 1, 0, 1.08, 1, 0, -1.08, 0, -1.92, 1.08, 0, -1.92)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(28, 1, 15.3)
 
@@ -60,6 +56,9 @@ size = Vector3(28, 1, 21.32396)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_3"]
 size = Vector3(26, 1, 9.3)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_ramp"]
+points = PackedVector3Array(-1.08, 0, 0, 1.08, 0, 0, -1.08, 1, 0, 1.08, 1, 0, -1.08, 0, -1.92, 1.08, 0, -1.92)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_4"]
 size = Vector3(1, 14, 33.3)
@@ -266,7 +265,6 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.05, 0.1146125, -4.9)
 
 [node name="Avatar" parent="Audience/Seat0" index="3" unique_id=327681053]
 player_color = Color(1, 0.3019608, 0.3019608, 1)
-emoji = "grin"
 display_name = "Player 1"
 
 [node name="Seat1" parent="Audience" unique_id=1928793374 instance=ExtResource("11_ssqml")]
@@ -330,113 +328,110 @@ display_name = "Player 8"
 [node name="KeyLeft" type="SpotLight3D" parent="Lights" unique_id=2054915347]
 transform = Transform3D(-0.88148, 0.3183888, -0.3487429, 0, 0.7385157, 0.6742363, 0.4722214, 0.5943258, -0.6509868, -4.395377, 10.79773, -5.804704)
 light_color = Color(1, 0.87, 0.7, 1)
-light_energy = 9
-light_specular = 0.5
+light_energy = 9.0
 light_volumetric_fog_energy = 1.2
 shadow_enabled = true
-spot_range = 24
-spot_angle = 9
+spot_range = 24.0
+spot_angle = 9.0
 spot_angle_attenuation = 0.6
 
 [node name="KeyRight" type="SpotLight3D" parent="Lights" unique_id=1931329986]
 transform = Transform3D(-0.88148, -0.3183888, 0.3487429, 0, 0.7385157, 0.6742363, -0.4722214, 0.5943258, -0.6509868, 4.395377, 10.79773, -5.804704)
 light_color = Color(1, 0.87, 0.7, 1)
-light_energy = 9
-light_specular = 0.5
+light_energy = 9.0
 light_volumetric_fog_energy = 1.2
 shadow_enabled = true
-spot_range = 24
-spot_angle = 9
+spot_range = 24.0
+spot_angle = 9.0
 spot_angle_attenuation = 0.6
 
 [node name="WashLeft" type="SpotLight3D" parent="Lights" unique_id=1822942232]
 transform = Transform3D(-0.9984604, 0.0412021, -0.03713907, 0, 0.6695341, 0.7427814, 0.05547002, 0.7416377, -0.6685032, -8.488858, 10.77717, -5.799449)
 light_color = Color(1, 0.87, 0.7, 1)
-light_energy = 14
-light_specular = 0.3
+light_energy = 14.0
 light_volumetric_fog_energy = 0.6
-spot_range = 22
-spot_angle = 26
+light_specular = 0.3
+spot_range = 22.0
+spot_angle = 26.0
 spot_angle_attenuation = 0.6
 
 [node name="WashCenter" type="SpotLight3D" parent="Lights" unique_id=1992709544]
 transform = Transform3D(-1, 0, 0, 0, 0.7399401, 0.6726728, 0, 0.6726728, -0.7399401, 0, 10.7982, -5.778018)
 light_color = Color(1, 0.87, 0.7, 1)
-light_energy = 10
-light_specular = 0.3
+light_energy = 10.0
 light_volumetric_fog_energy = 0.6
-spot_range = 22
-spot_angle = 26
+light_specular = 0.3
+spot_range = 22.0
+spot_angle = 26.0
 spot_angle_attenuation = 0.6
 
 [node name="WashRight" type="SpotLight3D" parent="Lights" unique_id=1683604523]
 transform = Transform3D(-0.9984604, -0.0412021, 0.03713907, 0, 0.6695341, 0.7427814, -0.05547002, 0.7416377, -0.6685032, 8.488858, 10.77717, -5.799449)
 light_color = Color(1, 0.87, 0.7, 1)
-light_energy = 14
-light_specular = 0.3
+light_energy = 14.0
 light_volumetric_fog_energy = 0.6
-spot_range = 22
-spot_angle = 26
+light_specular = 0.3
+spot_range = 22.0
+spot_angle = 26.0
 spot_angle_attenuation = 0.6
 
 [node name="LettersLight" type="SpotLight3D" parent="Lights" unique_id=1081296629]
 transform = Transform3D(-0.9889364, -0.09023714, 0.1177376, 0, 0.7936987, 0.6083111, -0.1483405, 0.6015809, -0.7849175, -6.535321, 10.81751, -5.764525)
 light_color = Color(1, 0.93, 0.88, 1)
-light_energy = 5
-light_specular = 0.3
+light_energy = 5.0
 light_volumetric_fog_energy = 0.3
-spot_range = 20
-spot_angle = 16
+light_specular = 0.3
+spot_range = 20.0
+spot_angle = 16.0
 spot_angle_attenuation = 0.6
 
 [node name="TopCircle" type="SpotLight3D" parent="Lights" unique_id=1289818519]
 transform = Transform3D(1, 0, 0, 0, 0.2960988, 0.9551573, 0, -0.9551573, 0.2960988, 0, 10.71345, 5.41117)
 light_color = Color(1, 0.87, 0.7, 1)
-light_energy = 10
-light_specular = 0.5
-light_volumetric_fog_energy = 2
-spot_range = 16
-spot_angle = 13
+light_energy = 10.0
+light_volumetric_fog_energy = 2.0
+spot_range = 16.0
+spot_angle = 13.0
 spot_angle_attenuation = 0.6
 
 [node name="BackLeft" type="SpotLight3D" parent="Lights" unique_id=478847772]
 transform = Transform3D(0.4910131, 0.7182857, -0.4929218, 0, 0.5658274, 0.8245237, 0.8711522, -0.4048519, 0.2778286, -5.352123, 10.75264, 5.416651)
 light_color = Color(1, 0.1, 0.1, 1)
-light_energy = 5
+light_energy = 5.0
+light_volumetric_fog_energy = 3.0
 light_specular = 0.3
-light_volumetric_fog_energy = 3
-spot_range = 16
-spot_angle = 14
+spot_range = 16.0
+spot_angle = 14.0
 spot_angle_attenuation = 0.6
 
 [node name="BackRight" type="SpotLight3D" parent="Lights" unique_id=1665412469]
 transform = Transform3D(0.4910131, -0.7182857, 0.4929218, 0, 0.5658274, 0.8245237, -0.8711522, -0.4048519, 0.2778286, 5.352123, 10.75264, 5.416651)
 light_color = Color(1, 0.1, 0.1, 1)
-light_energy = 5
+light_energy = 5.0
+light_volumetric_fog_energy = 3.0
 light_specular = 0.3
-light_volumetric_fog_energy = 3
-spot_range = 16
-spot_angle = 14
+spot_range = 16.0
+spot_angle = 14.0
 spot_angle_attenuation = 0.6
 
 [node name="BeamLeft" type="SpotLight3D" parent="Lights" unique_id=709743524]
 transform = Transform3D(0.8, 0.5366563, -0.2683282, 0, 0.4472136, 0.8944272, 0.6, -0.7155418, 0.3577709, -9.919502, 10.73167, 5.392669)
 light_color = Color(1, 0.1, 0.1, 1)
-light_energy = 4
+light_energy = 4.0
+light_volumetric_fog_energy = 4.0
 light_specular = 0.3
-light_volumetric_fog_energy = 4
-spot_range = 18
-spot_angle = 16
+spot_range = 18.0
+spot_angle = 16.0
 spot_angle_attenuation = 0.6
 
 [node name="BeamRight" type="SpotLight3D" parent="Lights" unique_id=650695099]
 transform = Transform3D(0.8, -0.5366563, 0.2683282, 0, 0.4472136, 0.8944272, -0.6, -0.7155418, 0.3577709, 9.919502, 10.73167, 5.392669)
 light_color = Color(1, 0.1, 0.1, 1)
-light_energy = 4
+light_energy = 4.0
+light_volumetric_fog_energy = 4.0
 light_specular = 0.3
-light_volumetric_fog_energy = 4
-spot_range = 18
-spot_angle = 16
+spot_range = 18.0
+spot_angle = 16.0
 spot_angle_attenuation = 0.6
 
 [node name="Uplight0" type="SpotLight3D" parent="Lights" unique_id=1449501655]
@@ -462,7 +457,6 @@ transform = Transform3D(-1, 0, 0, 0, 0.4956305, -0.8685335, 0, -0.8685335, -0.49
 light_color = Color(1, 0.1, 0.1, 1)
 light_energy = 3.0
 light_volumetric_fog_energy = 0.4
-spot_range = 5.0
 spot_angle = 55.0
 spot_angle_attenuation = 0.6
 
@@ -471,7 +465,6 @@ transform = Transform3D(-1, 0, 0, 0, 0.4956305, -0.8685335, 0, -0.8685335, -0.49
 light_color = Color(1, 0.1, 0.1, 1)
 light_energy = 3.0
 light_volumetric_fog_energy = 0.4
-spot_range = 5.0
 spot_angle = 55.0
 spot_angle_attenuation = 0.6
 
@@ -480,7 +473,6 @@ transform = Transform3D(-1, 0, 0, 0, 0.4956305, -0.8685335, 0, -0.8685335, -0.49
 light_color = Color(1, 0.1, 0.1, 1)
 light_energy = 3.0
 light_volumetric_fog_energy = 0.4
-spot_range = 5.0
 spot_angle = 55.0
 spot_angle_attenuation = 0.6
 
@@ -489,7 +481,6 @@ transform = Transform3D(-1, 0, 0, 0, 0.4956305, -0.8685335, 0, -0.8685335, -0.49
 light_color = Color(1, 0.1, 0.1, 1)
 light_energy = 3.0
 light_volumetric_fog_energy = 0.4
-spot_range = 5.0
 spot_angle = 55.0
 spot_angle_attenuation = 0.6
 
@@ -515,8 +506,8 @@ spot_angle_attenuation = 0.6
 transform = Transform3D(1, 0, 0, 0, 0.9800561, 0.1987211, 0, -0.1987211, 0.9800561, 0, 6.9, 7.7)
 light_color = Color(0.82, 0.88, 1, 1)
 light_energy = 0.6
-light_specular = 0.2
 light_volumetric_fog_energy = 0.0
+light_specular = 0.2
 spot_range = 46.0
 spot_attenuation = 0.5
 spot_angle = 70.0
@@ -526,128 +517,128 @@ spot_angle_attenuation = 0.5
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.881635, -9)
 light_color = Color(1, 0.85, 0.7, 1)
 light_energy = 0.6
-light_specular = 0.2
 light_volumetric_fog_energy = 0.0
+light_specular = 0.2
 omni_range = 20.0
 
 [node name="HouseFill1" type="OmniLight3D" parent="Lights" unique_id=762726145]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.29225, -17)
 light_color = Color(1, 0.85, 0.7, 1)
 light_energy = 0.6
-light_specular = 0.2
 light_volumetric_fog_energy = 0.0
+light_specular = 0.2
 omni_range = 20.0
 
 [node name="AisleLight0" type="OmniLight3D" parent="Lights" unique_id=1597913796]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.74, 0.4081879, -4.33)
 light_color = Color(1, 0.72, 0.4, 1)
 light_energy = 0.6
-light_specular = 0.1
 light_volumetric_fog_energy = 0.0
+light_specular = 0.1
 omni_range = 2.4
 
 [node name="AisleLight1" type="OmniLight3D" parent="Lights" unique_id=674826834]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.74, 0.4081879, -4.33)
 light_color = Color(1, 0.72, 0.4, 1)
 light_energy = 0.6
-light_specular = 0.1
 light_volumetric_fog_energy = 0.0
+light_specular = 0.1
 omni_range = 2.4
 
 [node name="AisleLight2" type="OmniLight3D" parent="Lights" unique_id=825252840]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.74, 0.8666381, -6.93)
 light_color = Color(1, 0.72, 0.4, 1)
 light_energy = 0.6
-light_specular = 0.1
 light_volumetric_fog_energy = 0.0
+light_specular = 0.1
 omni_range = 2.4
 
 [node name="AisleLight3" type="OmniLight3D" parent="Lights" unique_id=1178037118]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.74, 0.8666381, -6.93)
 light_color = Color(1, 0.72, 0.4, 1)
 light_energy = 0.6
-light_specular = 0.1
 light_volumetric_fog_energy = 0.0
+light_specular = 0.1
 omni_range = 2.4
 
 [node name="AisleLight4" type="OmniLight3D" parent="Lights" unique_id=1481899741]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.74, 1.325088, -9.53)
 light_color = Color(1, 0.72, 0.4, 1)
 light_energy = 0.6
-light_specular = 0.1
 light_volumetric_fog_energy = 0.0
+light_specular = 0.1
 omni_range = 2.4
 
 [node name="AisleLight5" type="OmniLight3D" parent="Lights" unique_id=794086987]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.74, 1.325088, -9.53)
 light_color = Color(1, 0.72, 0.4, 1)
 light_energy = 0.6
-light_specular = 0.1
 light_volumetric_fog_energy = 0.0
+light_specular = 0.1
 omni_range = 2.4
 
 [node name="AisleLight6" type="OmniLight3D" parent="Lights" unique_id=912105457]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.74, 1.783538, -12.13)
 light_color = Color(1, 0.72, 0.4, 1)
 light_energy = 0.6
-light_specular = 0.1
 light_volumetric_fog_energy = 0.0
+light_specular = 0.1
 omni_range = 2.4
 
 [node name="AisleLight7" type="OmniLight3D" parent="Lights" unique_id=1096462183]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.74, 1.783538, -12.13)
 light_color = Color(1, 0.72, 0.4, 1)
 light_energy = 0.6
-light_specular = 0.1
 light_volumetric_fog_energy = 0.0
+light_specular = 0.1
 omni_range = 2.4
 
 [node name="AisleLight8" type="OmniLight3D" parent="Lights" unique_id=1374008054]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.74, 2.241989, -14.73)
 light_color = Color(1, 0.72, 0.4, 1)
 light_energy = 0.6
-light_specular = 0.1
 light_volumetric_fog_energy = 0.0
+light_specular = 0.1
 omni_range = 2.4
 
 [node name="AisleLight9" type="OmniLight3D" parent="Lights" unique_id=652378720]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.74, 2.241989, -14.73)
 light_color = Color(1, 0.72, 0.4, 1)
 light_energy = 0.6
-light_specular = 0.1
 light_volumetric_fog_energy = 0.0
+light_specular = 0.1
 omni_range = 2.4
 
 [node name="AisleLight10" type="OmniLight3D" parent="Lights" unique_id=1897322227]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.74, 2.700439, -17.33)
 light_color = Color(1, 0.72, 0.4, 1)
 light_energy = 0.6
-light_specular = 0.1
 light_volumetric_fog_energy = 0.0
+light_specular = 0.1
 omni_range = 2.4
 
 [node name="AisleLight11" type="OmniLight3D" parent="Lights" unique_id=101836389]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.74, 2.700439, -17.33)
 light_color = Color(1, 0.72, 0.4, 1)
 light_energy = 0.6
-light_specular = 0.1
 light_volumetric_fog_energy = 0.0
+light_specular = 0.1
 omni_range = 2.4
 
 [node name="AisleLight12" type="OmniLight3D" parent="Lights" unique_id=521713631]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.74, 3.158889, -19.93)
 light_color = Color(1, 0.72, 0.4, 1)
 light_energy = 0.6
-light_specular = 0.1
 light_volumetric_fog_energy = 0.0
+light_specular = 0.1
 omni_range = 2.4
 
 [node name="AisleLight13" type="OmniLight3D" parent="Lights" unique_id=1746896713]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.74, 3.158889, -19.93)
 light_color = Color(1, 0.72, 0.4, 1)
 light_energy = 0.6
-light_specular = 0.1
 light_volumetric_fog_energy = 0.0
+light_specular = 0.1
 omni_range = 2.4
 
 [node name="OverviewCamera" type="Camera3D" parent="." unique_id=513614567]
@@ -884,10 +875,10 @@ shape = SubResource("BoxShape3D_12")
 
 [node name="Ambience" type="Node" parent="." unique_id=1938475620 node_paths=PackedStringArray("beams", "chasers", "curtains")]
 script = ExtResource("30_ambience")
-curtains = NodePath("../Curtains")
-curtain_material = ExtResource("31_sway")
 beams = [NodePath("../Lights/BeamLeft"), NodePath("../Lights/BeamRight")]
 chasers = [NodePath("../Lights/Uplight0"), NodePath("../Lights/Uplight1"), NodePath("../Lights/Uplight2"), NodePath("../Lights/Uplight3"), NodePath("../Lights/Uplight4"), NodePath("../Lights/Uplight5"), NodePath("../Lights/Uplight6"), NodePath("../Lights/Uplight7")]
+curtains = NodePath("../Curtains")
+curtain_material = ExtResource("31_sway")
 
 [editable path="Audience/Seat0"]
 [editable path="Audience/Seat1"]

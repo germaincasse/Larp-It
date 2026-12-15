@@ -1,21 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b8wjrqc2ltmam"]
 
-[ext_resource type="Script" path="res://scenes/hacks/popup_storm/popup_storm.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://scenes/hacks/popup_storm/ad_popup.tscn" id="2_popup"]
-[ext_resource type="Script" path="res://scenes/hacks/popup_storm/ad_content.gd" id="3_ad"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/emblem-favorite.svg" id="4_star"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/face-kiss.svg" id="5_kiss"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/media-flash.svg" id="6_ram"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/dialog-warning.svg" id="7_warning"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/input-gaming.svg" id="8_gaming"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/face-grin.svg" id="9_grin"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/audio-volume-high.svg" id="10_ring"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/face-devilish.svg" id="11_devil"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/x-office-address-book.svg" id="12_book"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/media-optical.svg" id="13_cd"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/printer-error.svg" id="14_printer"]
-[ext_resource type="Texture2D" path="res://assets/images/hacks/pate_terrine_campagne.jpg" id="15_pate"]
-[ext_resource type="Texture2D" path="res://assets/images/hacks/chat_gris.jpg" id="16_chat"]
+[ext_resource type="Script" uid="uid://i86tnc7xsolm" path="res://scenes/hacks/popup_storm/popup_storm.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://bn3vxhpclj25w" path="res://scenes/hacks/popup_storm/ad_popup.tscn" id="2_popup"]
+[ext_resource type="Script" uid="uid://k2uahtlo7b4p" path="res://scenes/hacks/popup_storm/ad_content.gd" id="3_ad"]
+[ext_resource type="Texture2D" uid="uid://b5v0dekuw27yv" path="res://assets/icons/tango/emblem-favorite.svg" id="4_star"]
+[ext_resource type="Texture2D" uid="uid://brd32vbkejbdn" path="res://assets/icons/tango/face-kiss.svg" id="5_kiss"]
+[ext_resource type="Texture2D" uid="uid://dpcttraxc7p1q" path="res://assets/icons/tango/media-flash.svg" id="6_ram"]
+[ext_resource type="Texture2D" uid="uid://dlpyr7jw3brwc" path="res://assets/icons/tango/dialog-warning.svg" id="7_warning"]
+[ext_resource type="Texture2D" uid="uid://c41442g483jfc" path="res://assets/icons/tango/input-gaming.svg" id="8_gaming"]
+[ext_resource type="Texture2D" uid="uid://c0jqt8n6bed4g" path="res://assets/icons/tango/face-grin.svg" id="9_grin"]
+[ext_resource type="Texture2D" uid="uid://8wnmr5cetm1w" path="res://assets/icons/tango/audio-volume-high.svg" id="10_ring"]
+[ext_resource type="Texture2D" uid="uid://2nlyniafjql2" path="res://assets/icons/tango/face-devilish.svg" id="11_devil"]
+[ext_resource type="Texture2D" uid="uid://b5swi5wq7ukah" path="res://assets/icons/tango/x-office-address-book.svg" id="12_book"]
+[ext_resource type="Texture2D" uid="uid://cevsn4t8bq5ok" path="res://assets/icons/tango/media-optical.svg" id="13_cd"]
+[ext_resource type="Texture2D" uid="uid://cp4do7srx4nom" path="res://assets/icons/tango/printer-error.svg" id="14_printer"]
+[ext_resource type="Texture2D" uid="uid://b52qor37hh4cn" path="res://assets/images/hacks/pate_terrine_campagne.jpg" id="15_pate"]
+[ext_resource type="Texture2D" uid="uid://dxi0q2x88kfb1" path="res://assets/images/hacks/chat_gris.jpg" id="16_chat"]
 
 [sub_resource type="Resource" id="ad_visitor"]
 script = ExtResource("3_ad")
@@ -121,7 +121,7 @@ button_text = "ADOPT"
 icon = ExtResource("16_chat")
 accent = Color(0.2, 0.5, 0.75, 1)
 
-[node name="PopupStorm" type="Control"]
+[node name="PopupStorm" type="Control" unique_id=586558040]
 clip_contents = true
 layout_mode = 3
 anchors_preset = 15

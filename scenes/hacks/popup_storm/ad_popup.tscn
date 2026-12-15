@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bn3vxhpclj25w"]
 
-[ext_resource type="PackedScene" path="res://scenes/desktop/os_window.tscn" id="1_window"]
-[ext_resource type="Script" path="res://scenes/hacks/popup_storm/ad_popup.gd" id="2_script"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/internet-web-browser.svg" id="3_icon"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/emblem-favorite.svg" id="4_ad_icon"]
+[ext_resource type="PackedScene" uid="uid://bqvh3hoxjm8xj" path="res://scenes/desktop/os_window.tscn" id="1_window"]
+[ext_resource type="Script" uid="uid://5gepq6srdidj" path="res://scenes/hacks/popup_storm/ad_popup.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://hpdtuljjf7jf" path="res://assets/icons/tango/internet-web-browser.svg" id="3_icon"]
+[ext_resource type="Texture2D" uid="uid://b5v0dekuw27yv" path="res://assets/icons/tango/emblem-favorite.svg" id="4_ad_icon"]
 
 [sub_resource type="StyleBoxFlat" id="banner"]
 content_margin_left = 18.0
@@ -17,32 +17,34 @@ border_width_right = 5
 border_width_bottom = 5
 border_color = Color(1, 0.95, 0.2, 1)
 
-[node name="AdPopup" instance=ExtResource("1_window")]
-center_on_open = false
+[node name="AdPopup" unique_id=805464115 instance=ExtResource("1_window")]
 offset_right = 480.0
 offset_bottom = 420.0
 script = ExtResource("2_script")
+dodge_distance = 60.0
+dodge_duration = 0.12
 title = "Winner!"
 icon = ExtResource("3_icon")
 resizable = false
+center_on_open = false
 
-[node name="AdVBox" type="VBoxContainer" parent="VBox/Content" index="0"]
+[node name="AdVBox" type="VBoxContainer" parent="VBox/Content" parent_id_path=PackedInt32Array(1297828469) index="0" unique_id=950812386]
 layout_mode = 2
 theme_override_constants/separation = 9
 
-[node name="Banner" type="PanelContainer" parent="VBox/Content/AdVBox"]
+[node name="Banner" type="PanelContainer" parent="VBox/Content/AdVBox" index="0" unique_id=1022338997]
 unique_name_in_owner = true
 self_modulate = Color(0.85, 0.1, 0.1, 1)
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("banner")
 
-[node name="VBox" type="VBoxContainer" parent="VBox/Content/AdVBox/Banner"]
+[node name="VBox" type="VBoxContainer" parent="VBox/Content/AdVBox/Banner" index="0" unique_id=1594403059]
 layout_mode = 2
-alignment = 1
 theme_override_constants/separation = 9
+alignment = 1
 
-[node name="AdIcon" type="TextureRect" parent="VBox/Content/AdVBox/Banner/VBox"]
+[node name="AdIcon" type="TextureRect" parent="VBox/Content/AdVBox/Banner/VBox" index="0" unique_id=1306619298]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(150, 150)
 layout_mode = 2
@@ -51,7 +53,7 @@ texture = ExtResource("4_ad_icon")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Headline" type="Label" parent="VBox/Content/AdVBox/Banner/VBox"]
+[node name="Headline" type="Label" parent="VBox/Content/AdVBox/Banner/VBox" index="1" unique_id=826268193]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
@@ -61,7 +63,7 @@ text = "1,000,000th visitor!"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="CallToAction" type="Button" parent="VBox/Content/AdVBox"]
+[node name="CallToAction" type="Button" parent="VBox/Content/AdVBox" index="1" unique_id=1855541154]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 66)
 layout_mode = 2
@@ -70,3 +72,27 @@ theme_override_colors/font_color = Color(1, 0.35, 0.35, 1)
 theme_override_colors/font_hover_color = Color(0.8, 0, 0, 1)
 theme_override_font_sizes/font_size = 38
 text = "CLAIM"
+
+[node name="Left" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="0" unique_id=1683505934]
+anchors_preset = 9
+
+[node name="Right" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="1" unique_id=1209165701]
+anchors_preset = 11
+
+[node name="Top" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="2" unique_id=1925769932]
+anchors_preset = 10
+
+[node name="Bottom" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="3" unique_id=1254324500]
+anchors_preset = 12
+
+[node name="TopLeft" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="4" unique_id=1019121223]
+anchors_preset = 0
+
+[node name="TopRight" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="5" unique_id=1129403158]
+anchors_preset = 1
+
+[node name="BottomLeft" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="6" unique_id=762988843]
+anchors_preset = 2
+
+[node name="BottomRight" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="7" unique_id=1513300494]
+anchors_preset = 3

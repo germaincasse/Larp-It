@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ww6atr68xipv"]
 
-[ext_resource type="Script" path="res://scenes/hacks/reset_home/reset_home.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://scenes/hacks/reset_home/error_dialog.tscn" id="2_dialog"]
+[ext_resource type="Script" uid="uid://e7bd3fuhidgr" path="res://scenes/hacks/reset_home/reset_home.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://bo2eayewyad4v" path="res://scenes/hacks/reset_home/error_dialog.tscn" id="2_dialog"]
 
-[node name="ResetHome" type="Control"]
+[node name="ResetHome" type="Control" unique_id=1767689631]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,7 +12,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="Dim" type="ColorRect" parent="."]
+[node name="Dim" type="ColorRect" parent="." unique_id=1431808653]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -21,7 +21,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0.1, 0.25)
 
-[node name="ErrorDialog" parent="." instance=ExtResource("2_dialog")]
+[node name="ErrorDialog" parent="." unique_id=781276471 instance=ExtResource("2_dialog")]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 8

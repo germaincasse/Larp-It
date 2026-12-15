@@ -1,15 +1,14 @@
-[gd_resource type="Resource" script_class="HackDef" format=3]
+[gd_resource type="Resource" script_class="HackDef" format=3 uid="uid://br66xwhxafbym"]
 
-[ext_resource type="Script" path="res://data/hack_def.gd" id="1_def"]
-[ext_resource type="PackedScene" path="res://scenes/hacks/pate_clicker/pate_clicker.tscn" id="2_scene"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse-pointer-click.svg" id="3_icon"]
+[ext_resource type="Script" uid="uid://fr8e7i67yn5t" path="res://data/hack_def.gd" id="1_def"]
+[ext_resource type="PackedScene" uid="uid://dcalnwseasnoe" path="res://scenes/hacks/pate_clicker/pate_clicker.tscn" id="2_scene"]
+[ext_resource type="Texture2D" uid="uid://bsy5o25kqnq37" path="res://assets/icons/lucide/mouse-pointer-click.svg" id="3_icon"]
 
 [resource]
 script = ExtResource("1_def")
 id = &"pate_clicker"
 display_name = "Pâté Clicker"
 description = "40 clicks on a pâté."
-kind = 0
 scene = ExtResource("2_scene")
 cooldown = 30.0
 icon = ExtResource("3_icon")

@@ -1,23 +1,23 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://drugyibu0vaxx"]
 
-[ext_resource type="PackedScene" path="res://assets/models/cdi_room_shell.glb" id="1_kycu8"]
+[ext_resource type="PackedScene" uid="uid://ovxsmjyr88u5" path="res://assets/models/cdi_room_shell.glb" id="1_kycu8"]
 [ext_resource type="PackedScene" path="res://scenes/world/pc_station.tscn" id="2_encr2"]
-[ext_resource type="PackedScene" path="res://assets/models/binder_shelf.glb" id="4_y26ry"]
-[ext_resource type="PackedScene" path="res://assets/models/storage_cabinet.glb" id="5_j8hoy"]
-[ext_resource type="PackedScene" path="res://assets/models/wall_clock.glb" id="6_8g4su"]
-[ext_resource type="PackedScene" path="res://assets/models/lounge.glb" id="7_q6tb1"]
-[ext_resource type="PackedScene" path="res://assets/models/water_cooler.glb" id="8_6kdme"]
-[ext_resource type="PackedScene" path="res://assets/models/plant.glb" id="9_rlclh"]
-[ext_resource type="PackedScene" path="res://assets/models/printer.glb" id="10_0lgii"]
-[ext_resource type="PackedScene" path="res://assets/models/kitchenette.glb" id="11_02ys6"]
-[ext_resource type="PackedScene" path="res://assets/models/trash_bin.glb" id="12_c673x"]
-[ext_resource type="PackedScene" path="res://assets/models/ping_pong_table.glb" id="13_fwc3c"]
-[ext_resource type="FontFile" path="res://assets/fonts/ArchivoBlack-Regular.ttf" id="14_i664e"]
-[ext_resource type="FontFile" path="res://assets/fonts/PatrickHand-Regular.ttf" id="15_h23a5"]
-[ext_resource type="PackedScene" path="res://assets/models/desk_divider.glb" id="16_divider"]
-[ext_resource type="Script" path="res://scenes/world/city_view.gd" id="17_city"]
-[ext_resource type="Script" path="res://scenes/world/cdi_room.gd" id="18_room"]
-[ext_resource type="PackedScene" path="res://assets/models/item_speaker.glb" id="19_speaker"]
+[ext_resource type="PackedScene" uid="uid://dy2ykyd2lsdtf" path="res://assets/models/binder_shelf.glb" id="4_y26ry"]
+[ext_resource type="PackedScene" uid="uid://e8meo17v2na1" path="res://assets/models/storage_cabinet.glb" id="5_j8hoy"]
+[ext_resource type="PackedScene" uid="uid://dlwodd257cypf" path="res://assets/models/wall_clock.glb" id="6_8g4su"]
+[ext_resource type="PackedScene" uid="uid://brec2pew5idih" path="res://assets/models/lounge.glb" id="7_q6tb1"]
+[ext_resource type="PackedScene" uid="uid://l4mblh774381" path="res://assets/models/water_cooler.glb" id="8_6kdme"]
+[ext_resource type="PackedScene" uid="uid://bcjyvb6ucmwle" path="res://assets/models/plant.glb" id="9_rlclh"]
+[ext_resource type="PackedScene" uid="uid://c41exqj6sctvd" path="res://assets/models/printer.glb" id="10_0lgii"]
+[ext_resource type="PackedScene" uid="uid://b1cmfm2xp6vpo" path="res://assets/models/kitchenette.glb" id="11_02ys6"]
+[ext_resource type="PackedScene" uid="uid://dckxupdvxskig" path="res://assets/models/trash_bin.glb" id="12_c673x"]
+[ext_resource type="PackedScene" uid="uid://3xxrn76lxyrl" path="res://assets/models/ping_pong_table.glb" id="13_fwc3c"]
+[ext_resource type="FontFile" uid="uid://chljm1kpcpp1u" path="res://assets/fonts/ArchivoBlack-Regular.ttf" id="14_i664e"]
+[ext_resource type="FontFile" uid="uid://duw6crbwicqsi" path="res://assets/fonts/PatrickHand-Regular.ttf" id="15_h23a5"]
+[ext_resource type="PackedScene" uid="uid://cnv8iwpi7dg4a" path="res://assets/models/desk_divider.glb" id="16_divider"]
+[ext_resource type="Script" uid="uid://cfnyi4sklwjm3" path="res://scenes/world/city_view.gd" id="17_city"]
+[ext_resource type="Script" uid="uid://c2pmqffb1cquk" path="res://scenes/world/cdi_room.gd" id="18_room"]
+[ext_resource type="PackedScene" uid="uid://btt712rq1udiu" path="res://assets/models/item_speaker.glb" id="19_speaker"]
 [ext_resource type="PackedScene" path="res://scenes/world/server_room.tscn" id="20_server"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMat_city"]
@@ -42,56 +42,13 @@ ssao_radius = 0.8
 ssao_intensity = 1.6
 glow_enabled = true
 glow_intensity = 0.35
-adjustment_enabled = true
-adjustment_contrast = 1.05
-adjustment_saturation = 1.15
 fog_enabled = true
 fog_light_color = Color(0.74, 0.81, 0.9, 1)
 fog_density = 0.0011
 fog_sky_affect = 0.0
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_eji55"]
-resource_local_to_scene = true
-shading_mode = 0
-albedo_color = Color(0.23, 0.43, 0.85, 1)
-
-[sub_resource type="QuadMesh" id="QuadMesh_1d5wh"]
-size = Vector2(0.48, 0.36)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lrw4y"]
-resource_local_to_scene = true
-shading_mode = 0
-albedo_color = Color(0.23, 0.43, 0.85, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ayqtl"]
-resource_local_to_scene = true
-shading_mode = 0
-albedo_color = Color(0.23, 0.43, 0.85, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j1imv"]
-resource_local_to_scene = true
-shading_mode = 0
-albedo_color = Color(0.23, 0.43, 0.85, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nbtmg"]
-resource_local_to_scene = true
-shading_mode = 0
-albedo_color = Color(0.23, 0.43, 0.85, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oiyo0"]
-resource_local_to_scene = true
-shading_mode = 0
-albedo_color = Color(0.23, 0.43, 0.85, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hcru6"]
-resource_local_to_scene = true
-shading_mode = 0
-albedo_color = Color(0.23, 0.43, 0.85, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rgper"]
-resource_local_to_scene = true
-shading_mode = 0
-albedo_color = Color(0.23, 0.43, 0.85, 1)
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 1.15
 
 [sub_resource type="BoxShape3D" id="box_Floor"]
 size = Vector3(16, 0.2, 13)
@@ -221,21 +178,21 @@ light_color = Color(0.8, 0.9, 1, 1)
 light_energy = 0.8
 omni_range = 4.5
 
-[node name="Sun" type="DirectionalLight3D" parent="Lights"]
+[node name="Sun" type="DirectionalLight3D" parent="Lights" unique_id=1516526070]
 transform = Transform3D(-0.5547, 0.3717, -0.7444, 0, 0.8946, 0.4467, 0.832, 0.2478, -0.4963, 0, 10, 0)
 light_color = Color(1, 0.92, 0.8, 1)
 light_energy = 1.3
 light_cull_mask = 2
-sky_mode = 1
 shadow_enabled = true
 shadow_caster_mask = 2
+sky_mode = 1
 directional_shadow_max_distance = 900.0
 
-[node name="CityView" type="Node3D" parent="."]
+[node name="CityView" type="Node3D" parent="." unique_id=1692922549]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -60, 0)
 script = ExtResource("17_city")
 
-[node name="Shell" type="Node3D" parent="." unique_id=1938056089 instance=ExtResource("1_kycu8")]
+[node name="Shell" parent="." unique_id=1938056089 instance=ExtResource("1_kycu8")]
 
 [node name="Stations" type="Node3D" parent="." unique_id=775747982]
 
@@ -244,7 +201,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.625, 0, 1.26)
 
 [node name="Avatar" parent="Stations/Station0" index="5" unique_id=327681053]
 player_color = Color(1, 0.3019608, 0.3019608, 1)
-emoji = "grin"
 display_name = "Player 1"
 
 [node name="Station1" parent="Stations" unique_id=1000544168 instance=ExtResource("2_encr2")]
@@ -305,62 +261,62 @@ display_name = "Player 8"
 
 [node name="Shelves" type="Node3D" parent="." unique_id=1703482089]
 
-[node name="Shelf3" type="Node3D" parent="Shelves" unique_id=610621199 instance=ExtResource("5_j8hoy")]
+[node name="Shelf3" parent="Shelves" unique_id=610621199 instance=ExtResource("5_j8hoy")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3.2, 0, -5.32)
 
-[node name="Shelf4" type="Node3D" parent="Shelves" unique_id=898733478 instance=ExtResource("4_y26ry")]
+[node name="Shelf4" parent="Shelves" unique_id=898733478 instance=ExtResource("4_y26ry")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.4, 0, -5.32)
 
-[node name="Shelf5" type="Node3D" parent="Shelves" unique_id=1981372346 instance=ExtResource("5_j8hoy")]
+[node name="Shelf5" parent="Shelves" unique_id=1981372346 instance=ExtResource("5_j8hoy")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 5.6, 0, -5.32)
 
-[node name="Shelf6" type="Node3D" parent="Shelves" unique_id=1598292657 instance=ExtResource("5_j8hoy")]
+[node name="Shelf6" parent="Shelves" unique_id=1598292657 instance=ExtResource("5_j8hoy")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -6.82, 0, -3.6)
 
-[node name="Shelf7" type="Node3D" parent="Shelves" unique_id=2019936672 instance=ExtResource("4_y26ry")]
+[node name="Shelf7" parent="Shelves" unique_id=2019936672 instance=ExtResource("4_y26ry")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -6.82, 0, -2.4)
 
-[node name="Shelf8" type="Node3D" parent="Shelves" unique_id=1272563386 instance=ExtResource("5_j8hoy")]
+[node name="Shelf8" parent="Shelves" unique_id=1272563386 instance=ExtResource("5_j8hoy")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -6.82, 0, -1.2)
 
-[node name="Shelf9" type="Node3D" parent="Shelves" unique_id=190568572 instance=ExtResource("4_y26ry")]
+[node name="Shelf9" parent="Shelves" unique_id=190568572 instance=ExtResource("4_y26ry")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -6.82, 0, 0)
 
-[node name="Shelf10" type="Node3D" parent="Shelves" unique_id=19199149 instance=ExtResource("5_j8hoy")]
+[node name="Shelf10" parent="Shelves" unique_id=19199149 instance=ExtResource("5_j8hoy")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -6.82, 0, 1.2)
 
 [node name="Props" type="Node3D" parent="." unique_id=1992455486]
 
-[node name="WallClock" type="Node3D" parent="Props" unique_id=868694376 instance=ExtResource("6_8g4su")]
+[node name="WallClock" parent="Props" unique_id=868694376 instance=ExtResource("6_8g4su")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 5.5)
 
-[node name="Lounge" type="Node3D" parent="Props" unique_id=279447996 instance=ExtResource("7_q6tb1")]
+[node name="Lounge" parent="Props" unique_id=279447996 instance=ExtResource("7_q6tb1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 4.4)
 
-[node name="WaterCooler" type="Node3D" parent="Props" unique_id=1150401521 instance=ExtResource("8_6kdme")]
+[node name="WaterCooler" parent="Props" unique_id=1150401521 instance=ExtResource("8_6kdme")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 1.95, 0, -5.25)
 
-[node name="Plant" type="Node3D" parent="Props" unique_id=895538688 instance=ExtResource("9_rlclh")]
+[node name="Plant" parent="Props" unique_id=895538688 instance=ExtResource("9_rlclh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0, -4.9)
 
-[node name="Printer" type="Node3D" parent="Props" unique_id=341509607 instance=ExtResource("10_0lgii")]
+[node name="Printer" parent="Props" unique_id=341509607 instance=ExtResource("10_0lgii")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0, 5.1)
 
-[node name="Kitchenette" type="Node3D" parent="Props" unique_id=129014707 instance=ExtResource("11_02ys6")]
+[node name="Kitchenette" parent="Props" unique_id=129014707 instance=ExtResource("11_02ys6")]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -4.4, 0, -5.2)
 
-[node name="TrashBin" type="Node3D" parent="Props" unique_id=284450434 instance=ExtResource("12_c673x")]
+[node name="TrashBin" parent="Props" unique_id=284450434 instance=ExtResource("12_c673x")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 0, 2.3)
 
-[node name="PingPongTable" type="Node3D" parent="Props" unique_id=1021485153 instance=ExtResource("13_fwc3c")]
+[node name="PingPongTable" parent="Props" unique_id=1021485153 instance=ExtResource("13_fwc3c")]
 transform = Transform3D(0.9961947, 0, 0.08715574, 0, 1, 0, -0.08715574, 0, 0.9961947, -1.5, 0, 3.85)
 
-[node name="Grab_Speaker" parent="Props/PingPongTable" instance=ExtResource("19_speaker")]
+[node name="Grab_Speaker" parent="Props/PingPongTable" unique_id=1260612714 instance=ExtResource("19_speaker")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.76, 0.35)
 
-[node name="DeskDivider" type="Node3D" parent="Props" unique_id=1109579259 instance=ExtResource("16_divider")]
+[node name="DeskDivider" parent="Props" unique_id=1109579259 instance=ExtResource("16_divider")]
 
-[node name="ServerRoom" parent="." instance=ExtResource("20_server")]
+[node name="ServerRoom" parent="." unique_id=703312861 instance=ExtResource("20_server")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.2, 0, 1)
 
 [node name="PosterTexts" type="Node3D" parent="." unique_id=1289747356]
@@ -414,7 +370,7 @@ autowrap_mode = 3
 width = 370.0
 
 [node name="WhiteboardTitle" type="Label3D" parent="PosterTexts" unique_id=1406539320]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 2.0, -5.465)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 2, -5.465)
 pixel_size = 0.002
 double_sided = false
 modulate = Color(0.1, 0.22, 0.78, 1)
@@ -466,7 +422,6 @@ width = 119.59999
 transform = Transform3D(0.67375386, 0.22210841, -0.70478624, 0, 0.9537596, 0.3005706, 0.73895586, -0.20251061, 0.6425992, -6.2, 2.9, 5)
 fov = 68.0
 
-
 [node name="Collision" type="StaticBody3D" parent="." unique_id=1938471201]
 
 [node name="Floor" type="CollisionShape3D" parent="Collision" unique_id=1938471202]
@@ -501,11 +456,11 @@ shape = SubResource("box_DoorLeaf")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 2, -2.05)
 shape = SubResource("box_WallLeft")
 
-[node name="WallLeftFront" type="CollisionShape3D" parent="Collision"]
+[node name="WallLeftFront" type="CollisionShape3D" parent="Collision" unique_id=468759382]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 2, 5.05)
 shape = SubResource("box_WallLeftFront")
 
-[node name="WallLeftTop" type="CollisionShape3D" parent="Collision"]
+[node name="WallLeftTop" type="CollisionShape3D" parent="Collision" unique_id=1457169866]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.1, 3.025, 3)
 shape = SubResource("box_WallLeftTop")
 
@@ -541,6 +496,10 @@ shape = SubResource("box_Printer")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 0.22, 2.3)
 shape = SubResource("box_TrashBin")
 
+[node name="LobbyCamera" type="Camera3D" parent="." unique_id=1742093315]
+transform = Transform3D(0.4124281, 0.2738169, -0.8688656, 0, 0.9537596, 0.3005706, 0.9109902, -0.1239638, 0.3933572, -6.2, 2.9, 5)
+fov = 68.0
+
 [editable path="Stations/Station0"]
 [editable path="Stations/Station1"]
 [editable path="Stations/Station2"]
@@ -549,7 +508,3 @@ shape = SubResource("box_TrashBin")
 [editable path="Stations/Station5"]
 [editable path="Stations/Station6"]
 [editable path="Stations/Station7"]
-
-[node name="LobbyCamera" type="Camera3D" parent="." unique_id=1742093315]
-transform = Transform3D(0.4124281, 0.2738169, -0.8688656, 0, 0.9537596, 0.3005706, 0.9109902, -0.1239638, 0.3933572, -6.2, 2.9, 5)
-fov = 68.0

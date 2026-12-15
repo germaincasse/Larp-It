@@ -1,17 +1,17 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ba3npookvd4mp"]
 
-[ext_resource type="Script" path="res://scenes/lobby/player_row.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://de04xv1cm1vwc" path="res://scenes/lobby/player_row.gd" id="1_script"]
 [ext_resource type="Material" path="res://assets/ui/circle_material.tres" id="9_circle"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/volume-2.svg" id="10_speaking"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/circle-check.svg" id="11_ready"]
+[ext_resource type="Texture2D" uid="uid://jhmqcrp8kflf" path="res://assets/icons/lucide/volume-2.svg" id="10_speaking"]
+[ext_resource type="Texture2D" uid="uid://b5mbddg4gai2o" path="res://assets/icons/lucide/circle-check.svg" id="11_ready"]
 
-[node name="PlayerRow" type="HBoxContainer"]
+[node name="PlayerRow" type="HBoxContainer" unique_id=283988461]
 offset_right = 570.0
 offset_bottom = 45.0
 theme_override_constants/separation = 12
 script = ExtResource("1_script")
 
-[node name="Swatch" type="ColorRect" parent="."]
+[node name="Swatch" type="ColorRect" parent="." unique_id=788943130]
 unique_name_in_owner = true
 material = ExtResource("9_circle")
 custom_minimum_size = Vector2(30, 30)
@@ -19,7 +19,7 @@ layout_mode = 2
 size_flags_vertical = 4
 color = Color(1, 0.3, 0.3, 1)
 
-[node name="Emoji" type="TextureRect" parent="."]
+[node name="Emoji" type="TextureRect" parent="." unique_id=697735535]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
@@ -27,12 +27,12 @@ size_flags_vertical = 4
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Name" type="Label" parent="."]
+[node name="Name" type="Label" parent="." unique_id=1438247368]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Player"
 
-[node name="Ready" type="TextureRect" parent="."]
+[node name="Ready" type="TextureRect" parent="." unique_id=1316453258]
 unique_name_in_owner = true
 visible = false
 modulate = Color(0.2, 0.72, 0.38, 1)
@@ -44,7 +44,7 @@ texture = ExtResource("11_ready")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Speaking" type="TextureRect" parent="."]
+[node name="Speaking" type="TextureRect" parent="." unique_id=1561395288]
 unique_name_in_owner = true
 visible = false
 modulate = Color(0.2, 0.72, 0.38, 1)
@@ -55,7 +55,7 @@ texture = ExtResource("10_speaking")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Tag" type="Label" parent="."]
+[node name="Tag" type="Label" parent="." unique_id=170320825]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -63,7 +63,7 @@ theme_type_variation = &"SmallLabel"
 text = "(host)"
 text_overrun_behavior = 3
 
-[node name="Value" type="Label" parent="."]
+[node name="Value" type="Label" parent="." unique_id=1625148380]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2

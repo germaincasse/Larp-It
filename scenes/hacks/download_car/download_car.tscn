@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://4t805bqskgi1"]
 
-[ext_resource type="Script" path="res://scenes/hacks/download_car/download_car.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dltfyy8hpdmee" path="res://scenes/hacks/download_car/download_car.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/hacks/download_car/download_window.tscn" id="2_window"]
 
-[node name="DownloadCar" type="Control"]
+[node name="DownloadCar" type="Control" unique_id=1413314058]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,7 +12,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="Dim" type="ColorRect" parent="."]
+[node name="Dim" type="ColorRect" parent="." unique_id=535800244]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -21,7 +21,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0.1, 0.3)
 
-[node name="DownloadWindow" parent="." instance=ExtResource("2_window")]
+[node name="DownloadWindow" parent="." unique_id=1244376861 instance=ExtResource("2_window")]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 8

@@ -1,18 +1,18 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c5jkd17kly76f"]
 
-[ext_resource type="Script" path="res://scenes/desktop/browser/page_home.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bven7b1p63ply" path="res://scenes/desktop/browser/page_home.gd" id="1_script"]
 
-[node name="PageHome" type="VBoxContainer"]
+[node name="PageHome" type="VBoxContainer" unique_id=2086026564]
 offset_right = 1140.0
 offset_bottom = 630.0
 theme_override_constants/separation = 24
 script = ExtResource("1_script")
 
-[node name="TopSpace" type="Control" parent="."]
+[node name="TopSpace" type="Control" parent="." unique_id=585468099]
 custom_minimum_size = Vector2(0, 45)
 layout_mode = 2
 
-[node name="Logo" type="RichTextLabel" parent="."]
+[node name="Logo" type="RichTextLabel" parent="." unique_id=1925191150]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
@@ -24,14 +24,13 @@ text = "[center][color=#3366cc]G[/color][color=#dc3912]l[/color][color=#ff9900]o
 fit_content = true
 scroll_active = false
 
-[node name="Tagline" type="Label" parent="."]
+[node name="Tagline" type="Label" parent="." unique_id=2065843527]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SmallLabel"
-text = ""
 horizontal_alignment = 1
 
-[node name="Query" type="LineEdit" parent="."]
+[node name="Query" type="LineEdit" parent="." unique_id=960522255]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(760, 62)
 layout_mode = 2
@@ -40,24 +39,24 @@ theme_type_variation = &"PillEdit"
 placeholder_text = "Search"
 max_length = 120
 
-[node name="Buttons" type="HBoxContainer" parent="."]
+[node name="Buttons" type="HBoxContainer" parent="." unique_id=491234436]
 layout_mode = 2
 theme_override_constants/separation = 21
 alignment = 1
 
-[node name="SearchButton" type="Button" parent="Buttons"]
+[node name="SearchButton" type="Button" parent="Buttons" unique_id=1356596218]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 text = "Search"
 
-[node name="LuckyButton" type="Button" parent="Buttons"]
+[node name="LuckyButton" type="Button" parent="Buttons" unique_id=1738024539]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 text = "I'm Feeling Lucky"
 
-[node name="Notice" type="Label" parent="."]
+[node name="Notice" type="Label" parent="." unique_id=690669908]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2

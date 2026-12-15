@@ -1,33 +1,33 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bqvh3hoxjm8xj"]
 
-[ext_resource type="Script" path="res://scenes/desktop/os_window.gd" id="1_script"]
-[ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="2_theme"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/minus.svg" id="3_minimize"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/x.svg" id="5_close"]
+[ext_resource type="Script" uid="uid://canu4r7ulbb3c" path="res://scenes/desktop/os_window.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://buehqpaq53qn5" path="res://assets/ui/os_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" uid="uid://cf4g3bsvkcfrt" path="res://assets/icons/lucide/minus.svg" id="3_minimize"]
+[ext_resource type="Texture2D" uid="uid://cux64lduxtxvi" path="res://assets/icons/lucide/x.svg" id="5_close"]
 
-[node name="OsWindow" type="PanelContainer"]
+[node name="OsWindow" type="PanelContainer" unique_id=155587216]
 offset_right = 720.0
 offset_bottom = 480.0
 theme = ExtResource("2_theme")
 theme_type_variation = &"OsWindow"
 script = ExtResource("1_script")
 
-[node name="VBox" type="VBoxContainer" parent="."]
+[node name="VBox" type="VBoxContainer" parent="." unique_id=1038512924]
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="TitleBar" type="PanelContainer" parent="VBox"]
+[node name="TitleBar" type="PanelContainer" parent="VBox" unique_id=426364912]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_default_cursor_shape = 13
 theme_type_variation = &"OsTitleBar"
 
-[node name="HBox" type="HBoxContainer" parent="VBox/TitleBar"]
+[node name="HBox" type="HBoxContainer" parent="VBox/TitleBar" unique_id=1393078725]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Icon" type="TextureRect" parent="VBox/TitleBar/HBox"]
+[node name="Icon" type="TextureRect" parent="VBox/TitleBar/HBox" unique_id=1148569318]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
@@ -36,7 +36,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Title" type="Label" parent="VBox/TitleBar/HBox"]
+[node name="Title" type="Label" parent="VBox/TitleBar/HBox" unique_id=1401644356]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -44,7 +44,7 @@ theme_type_variation = &"OsTitleLabel"
 text = "Window"
 text_overrun_behavior = 3
 
-[node name="MinimizeButton" type="Button" parent="VBox/TitleBar/HBox"]
+[node name="MinimizeButton" type="Button" parent="VBox/TitleBar/HBox" unique_id=1289148108]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(42, 34)
 layout_mode = 2
@@ -55,7 +55,7 @@ icon = ExtResource("3_minimize")
 icon_alignment = 1
 expand_icon = true
 
-[node name="CloseButton" type="Button" parent="VBox/TitleBar/HBox"]
+[node name="CloseButton" type="Button" parent="VBox/TitleBar/HBox" unique_id=1495572313]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(42, 34)
 layout_mode = 2
@@ -66,7 +66,7 @@ icon = ExtResource("5_close")
 icon_alignment = 1
 expand_icon = true
 
-[node name="Content" type="MarginContainer" parent="VBox"]
+[node name="Content" type="MarginContainer" parent="VBox" unique_id=1297828469]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
@@ -75,17 +75,13 @@ theme_override_constants/margin_top = 18
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 22
 
-[node name="ResizeHandles" type="Control" parent="."]
+[node name="ResizeHandles" type="Control" parent="." unique_id=1982459241]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Left" type="Control" parent="ResizeHandles"]
+[node name="Left" type="Control" parent="ResizeHandles" unique_id=1683505934]
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
 anchor_bottom = 1.0
 offset_left = -8.0
 offset_top = 14.0
@@ -93,11 +89,9 @@ offset_right = 4.0
 offset_bottom = -14.0
 mouse_default_cursor_shape = 10
 
-[node name="Right" type="Control" parent="ResizeHandles"]
+[node name="Right" type="Control" parent="ResizeHandles" unique_id=1209165701]
 layout_mode = 1
-anchors_preset = -1
 anchor_left = 1.0
-anchor_top = 0.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -4.0
@@ -106,23 +100,17 @@ offset_right = 8.0
 offset_bottom = -14.0
 mouse_default_cursor_shape = 10
 
-[node name="Top" type="Control" parent="ResizeHandles"]
+[node name="Top" type="Control" parent="ResizeHandles" unique_id=1925769932]
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
 anchor_right = 1.0
-anchor_bottom = 0.0
 offset_left = 14.0
 offset_top = -8.0
 offset_right = -14.0
 offset_bottom = 3.0
 mouse_default_cursor_shape = 9
 
-[node name="Bottom" type="Control" parent="ResizeHandles"]
+[node name="Bottom" type="Control" parent="ResizeHandles" unique_id=1254324500]
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -132,38 +120,27 @@ offset_right = -14.0
 offset_bottom = 8.0
 mouse_default_cursor_shape = 9
 
-[node name="TopLeft" type="Control" parent="ResizeHandles"]
+[node name="TopLeft" type="Control" parent="ResizeHandles" unique_id=1019121223]
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
 offset_left = -8.0
 offset_top = -8.0
 offset_right = 14.0
 offset_bottom = 14.0
 mouse_default_cursor_shape = 12
 
-[node name="TopRight" type="Control" parent="ResizeHandles"]
+[node name="TopRight" type="Control" parent="ResizeHandles" unique_id=1129403158]
 layout_mode = 1
-anchors_preset = -1
 anchor_left = 1.0
-anchor_top = 0.0
 anchor_right = 1.0
-anchor_bottom = 0.0
 offset_left = -14.0
 offset_top = -8.0
 offset_right = 8.0
 offset_bottom = 14.0
 mouse_default_cursor_shape = 11
 
-[node name="BottomLeft" type="Control" parent="ResizeHandles"]
+[node name="BottomLeft" type="Control" parent="ResizeHandles" unique_id=762988843]
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.0
 anchor_top = 1.0
-anchor_right = 0.0
 anchor_bottom = 1.0
 offset_left = -8.0
 offset_top = -14.0
@@ -171,9 +148,8 @@ offset_right = 14.0
 offset_bottom = 8.0
 mouse_default_cursor_shape = 11
 
-[node name="BottomRight" type="Control" parent="ResizeHandles"]
+[node name="BottomRight" type="Control" parent="ResizeHandles" unique_id=1513300494]
 layout_mode = 1
-anchors_preset = -1
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0

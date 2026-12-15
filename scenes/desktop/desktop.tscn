@@ -1,32 +1,87 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b76fenox425s1"]
 
-[ext_resource type="Script" path="res://scenes/desktop/desktop.gd" id="1_script"]
-[ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="2_theme"]
-[ext_resource type="Shader" path="res://assets/shaders/wallpaper_waves.gdshader" id="3_wallpaper"]
-[ext_resource type="PackedScene" path="res://scenes/desktop/browser_window.tscn" id="5_browser"]
+[ext_resource type="Script" uid="uid://dp203l58mn7wh" path="res://scenes/desktop/desktop.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://buehqpaq53qn5" path="res://assets/ui/os_theme.tres" id="2_theme"]
+[ext_resource type="Shader" uid="uid://u83k83xljhhj" path="res://assets/shaders/wallpaper_waves.gdshader" id="3_wallpaper"]
+[ext_resource type="PackedScene" uid="uid://fquqacfd30f3" path="res://scenes/desktop/browser_window.tscn" id="5_browser"]
 [ext_resource type="PackedScene" path="res://scenes/desktop/notepad_window.tscn" id="6_notepad"]
-[ext_resource type="PackedScene" path="res://scenes/desktop/brief_window.tscn" id="7_brief"]
+[ext_resource type="PackedScene" uid="uid://ds43uaim5bdpf" path="res://scenes/desktop/brief_window.tscn" id="7_brief"]
 [ext_resource type="PackedScene" path="res://scenes/desktop/hack_console/hack_console.tscn" id="8_console"]
-[ext_resource type="Texture2D" path="res://assets/icons/apps/browser.svg" id="9_icon_browser"]
-[ext_resource type="Texture2D" path="res://assets/icons/apps/notes.svg" id="10_icon_notepad"]
-[ext_resource type="Texture2D" path="res://assets/icons/apps/brief.svg" id="11_icon_brief"]
-[ext_resource type="Texture2D" path="res://assets/icons/apps/trash.svg" id="12_icon_trash"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/layout-grid.svg" id="13_icon_launcher"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/log-out.svg" id="14_icon_leave"]
-[ext_resource type="Shader" path="res://assets/shaders/laptop_bezel.gdshader" id="15_bezel"]
-[ext_resource type="Script" path="res://scenes/desktop/screen_bezel.gd" id="16_bezel_script"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/timer.svg" id="17_icon_timer"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/x.svg" id="18_icon_close"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/lock-open.svg" id="19_icon_unlock"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/circle-user.svg" id="20_icon_user"]
-[ext_resource type="Texture2D" path="res://assets/icons/apps/hack.svg" id="22_icon_hack"]
-[ext_resource type="PackedScene" path="res://scenes/chat/mic_off_badge.tscn" id="23_mic_off"]
+[ext_resource type="Texture2D" uid="uid://cfm1qye8xm18a" path="res://assets/icons/apps/browser.svg" id="9_icon_browser"]
+[ext_resource type="Texture2D" uid="uid://n01uqebbslei" path="res://assets/icons/apps/notes.svg" id="10_icon_notepad"]
+[ext_resource type="Texture2D" uid="uid://8n2xncvavamp" path="res://assets/icons/apps/brief.svg" id="11_icon_brief"]
+[ext_resource type="Texture2D" uid="uid://bewf3e0y0tfcu" path="res://assets/icons/apps/trash.svg" id="12_icon_trash"]
+[ext_resource type="Texture2D" uid="uid://dwahcc1b6iim1" path="res://assets/icons/lucide/layout-grid.svg" id="13_icon_launcher"]
+[ext_resource type="Texture2D" uid="uid://g8e2hvpmr6tt" path="res://assets/icons/lucide/log-out.svg" id="14_icon_leave"]
+[ext_resource type="Shader" uid="uid://cmvquwbwq8e6c" path="res://assets/shaders/laptop_bezel.gdshader" id="15_bezel"]
+[ext_resource type="Script" uid="uid://dpkbgr6qka3r7" path="res://scenes/desktop/screen_bezel.gd" id="16_bezel_script"]
+[ext_resource type="Texture2D" uid="uid://nyb5endii0fk" path="res://assets/icons/lucide/timer.svg" id="17_icon_timer"]
+[ext_resource type="Texture2D" uid="uid://cux64lduxtxvi" path="res://assets/icons/lucide/x.svg" id="18_icon_close"]
+[ext_resource type="Texture2D" uid="uid://rfiqvpfmlb0q" path="res://assets/icons/lucide/lock-open.svg" id="19_icon_unlock"]
+[ext_resource type="Texture2D" uid="uid://cg184eq58tr5c" path="res://assets/icons/lucide/circle-user.svg" id="20_icon_user"]
+[ext_resource type="Texture2D" uid="uid://dnqfibvq07t24" path="res://assets/icons/apps/hack.svg" id="22_icon_hack"]
+[ext_resource type="PackedScene" uid="uid://bfdx6vo45n11q" path="res://scenes/chat/mic_off_badge.tscn" id="23_mic_off"]
 
 [sub_resource type="ShaderMaterial" id="mat_wallpaper"]
 shader = ExtResource("3_wallpaper")
+shader_parameter/sky_top = Color(0.3, 0.2, 0.72, 1)
+shader_parameter/sky_bottom = Color(0.1, 0.07, 0.3, 1)
+shader_parameter/glow_color = Color(1, 0.55, 0.32, 1)
+shader_parameter/wave_back = Color(0.47, 0.27, 0.93, 1)
+shader_parameter/wave_mid = Color(0.86, 0.26, 0.66, 1)
+shader_parameter/wave_front = Color(1, 0.52, 0.36, 1)
+shader_parameter/wave_near = Color(0.16, 0.1, 0.42, 1)
+shader_parameter/speed = 0.05
+shader_parameter/aspect = 1.95
+
+[sub_resource type="StyleBoxEmpty" id="tray_mic_off"]
+
+[sub_resource type="StyleBoxFlat" id="launcher"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.961, 0.965, 0.973, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.749, 0.769, 0.8, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="banner"]
+content_margin_left = 34.0
+content_margin_top = 18.0
+content_margin_right = 40.0
+content_margin_bottom = 18.0
+bg_color = Color(0.961, 0.965, 0.973, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.749, 0.769, 0.8, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [sub_resource type="ShaderMaterial" id="mat_bezel"]
 shader = ExtResource("15_bezel")
+shader_parameter/rect_size = Vector2(1920, 1080)
+shader_parameter/margins = Vector4(26, 34, 26, 96)
+shader_parameter/corner_radius = 12.0
+shader_parameter/lid_radius = 30.0
+shader_parameter/base_height = 66.0
+shader_parameter/bezel_color = Color(0.035, 0.035, 0.045, 1)
+shader_parameter/metal_light = Color(0.86, 0.87, 0.9, 1)
+shader_parameter/metal_dark = Color(0.6, 0.62, 0.67, 1)
+shader_parameter/backdrop = Color(0.1, 0.1, 0.14, 1)
+shader_parameter/notch_width = 230.0
+shader_parameter/glass_shadow = 0.25
+shader_parameter/glass_shadow_width = 10.0
 
 [sub_resource type="StyleBoxFlat" id="webcam"]
 bg_color = Color(0.11, 0.11, 0.15, 1)
@@ -49,43 +104,7 @@ corner_radius_bottom_left = 3
 shadow_color = Color(0.3, 1, 0.5, 0.5)
 shadow_size = 4
 
-[sub_resource type="StyleBoxFlat" id="launcher"]
-content_margin_left = 16.0
-content_margin_top = 16.0
-content_margin_right = 16.0
-content_margin_bottom = 16.0
-bg_color = Color(0.961, 0.965, 0.973, 0.96)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.749, 0.769, 0.8, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-corner_detail = 8
-
-[sub_resource type="StyleBoxFlat" id="banner"]
-content_margin_left = 34.0
-content_margin_top = 18.0
-content_margin_right = 40.0
-content_margin_bottom = 18.0
-bg_color = Color(0.961, 0.965, 0.973, 0.95)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.749, 0.769, 0.8, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-corner_detail = 8
-
-[sub_resource type="StyleBoxEmpty" id="tray_mic_off"]
-
-[node name="Desktop" type="Control"]
+[node name="Desktop" type="Control" unique_id=1322378645]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -95,7 +114,7 @@ grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_script")
 
-[node name="Screen" type="Control" parent="."]
+[node name="Screen" type="Control" parent="." unique_id=146949225]
 unique_name_in_owner = true
 clip_contents = true
 layout_mode = 1
@@ -110,7 +129,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Wallpaper" type="ColorRect" parent="Screen"]
+[node name="Wallpaper" type="ColorRect" parent="Screen" unique_id=143503433]
 material = SubResource("mat_wallpaper")
 layout_mode = 1
 anchors_preset = 15
@@ -119,7 +138,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Icons" type="VBoxContainer" parent="Screen"]
+[node name="Icons" type="VBoxContainer" parent="Screen" unique_id=1049289250]
 layout_mode = 0
 offset_left = 18.0
 offset_top = 18.0
@@ -127,7 +146,7 @@ offset_right = 146.0
 offset_bottom = 560.0
 theme_override_constants/separation = 10
 
-[node name="IconBrowser" type="Button" parent="Screen/Icons"]
+[node name="IconBrowser" type="Button" parent="Screen/Icons" unique_id=1255244819]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(128, 122)
 layout_mode = 2
@@ -139,7 +158,7 @@ icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
 
-[node name="IconNotepad" type="Button" parent="Screen/Icons"]
+[node name="IconNotepad" type="Button" parent="Screen/Icons" unique_id=524767440]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(128, 122)
 layout_mode = 2
@@ -151,7 +170,7 @@ icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
 
-[node name="IconBrief" type="Button" parent="Screen/Icons"]
+[node name="IconBrief" type="Button" parent="Screen/Icons" unique_id=1687545655]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(128, 122)
 layout_mode = 2
@@ -163,7 +182,7 @@ icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
 
-[node name="IconHacks" type="Button" parent="Screen/Icons"]
+[node name="IconHacks" type="Button" parent="Screen/Icons" unique_id=1724449212]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(128, 122)
@@ -176,7 +195,7 @@ icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
 
-[node name="IconTrash" type="Button" parent="Screen/Icons"]
+[node name="IconTrash" type="Button" parent="Screen/Icons" unique_id=1332929874]
 custom_minimum_size = Vector2(128, 122)
 layout_mode = 2
 focus_mode = 0
@@ -187,7 +206,7 @@ icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
 
-[node name="Windows" type="Control" parent="Screen"]
+[node name="Windows" type="Control" parent="Screen" unique_id=1278621271]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -198,17 +217,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="BriefWindow" parent="Screen/Windows" instance=ExtResource("7_brief")]
-center_on_open = false
+[node name="BriefWindow" parent="Screen/Windows" unique_id=1118407745 instance=ExtResource("7_brief")]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 1306.0
 offset_top = 14.0
 offset_right = 1852.0
 offset_bottom = 300.0
-
-[node name="NotepadWindow" parent="Screen/Windows" instance=ExtResource("6_notepad")]
 center_on_open = false
+
+[node name="NotepadWindow" parent="Screen/Windows" unique_id=957760036 instance=ExtResource("6_notepad")]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 1306.0
@@ -216,22 +234,23 @@ offset_top = 314.0
 offset_right = 1852.0
 offset_bottom = 842.0
 open_at_start = true
-
-[node name="BrowserWindow" parent="Screen/Windows" instance=ExtResource("5_browser")]
 center_on_open = false
+
+[node name="BrowserWindow" parent="Screen/Windows" unique_id=157732648 instance=ExtResource("5_browser")]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 164.0
 offset_top = 14.0
 offset_right = 1292.0
 offset_bottom = 842.0
+center_on_open = false
 
-[node name="HackConsole" parent="Screen" instance=ExtResource("8_console")]
+[node name="HackConsole" parent="Screen" unique_id=1270343439 instance=ExtResource("8_console")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 
-[node name="Taskbar" type="PanelContainer" parent="Screen"]
+[node name="Taskbar" type="PanelContainer" parent="Screen" unique_id=541635728]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -246,11 +265,11 @@ grow_horizontal = 2
 grow_vertical = 0
 theme_type_variation = &"OsTaskbar"
 
-[node name="HBox" type="HBoxContainer" parent="Screen/Taskbar"]
+[node name="HBox" type="HBoxContainer" parent="Screen/Taskbar" unique_id=716069143]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="StartButton" type="Button" parent="Screen/Taskbar/HBox"]
+[node name="StartButton" type="Button" parent="Screen/Taskbar/HBox" unique_id=2011586527]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(62, 62)
 layout_mode = 2
@@ -261,23 +280,23 @@ icon = ExtResource("13_icon_launcher")
 icon_alignment = 1
 expand_icon = true
 
-[node name="Separator" type="ColorRect" parent="Screen/Taskbar/HBox"]
+[node name="Separator" type="ColorRect" parent="Screen/Taskbar/HBox" unique_id=1097135587]
 custom_minimum_size = Vector2(2, 38)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 color = Color(0.106, 0.118, 0.141, 0.16)
 
-[node name="Tray" type="PanelContainer" parent="Screen/Taskbar/HBox"]
+[node name="Tray" type="PanelContainer" parent="Screen/Taskbar/HBox" unique_id=1143569766]
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &"OsTray"
 
-[node name="HBox" type="HBoxContainer" parent="Screen/Taskbar/HBox/Tray"]
+[node name="HBox" type="HBoxContainer" parent="Screen/Taskbar/HBox/Tray" unique_id=169060867]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="MicOff" parent="Screen/Taskbar/HBox/Tray/HBox" instance=ExtResource("23_mic_off")]
+[node name="MicOff" parent="Screen/Taskbar/HBox/Tray/HBox" unique_id=1860399502 instance=ExtResource("23_mic_off")]
 layout_mode = 2
 size_flags_vertical = 4
 theme_type_variation = &""
@@ -285,7 +304,7 @@ theme_override_styles/panel = SubResource("tray_mic_off")
 show_key = false
 show_word = false
 
-[node name="TimerIcon" type="TextureRect" parent="Screen/Taskbar/HBox/Tray/HBox"]
+[node name="TimerIcon" type="TextureRect" parent="Screen/Taskbar/HBox/Tray/HBox" unique_id=1598527485]
 self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
@@ -295,7 +314,7 @@ texture = ExtResource("17_icon_timer")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Clock" type="Label" parent="Screen/Taskbar/HBox/Tray/HBox"]
+[node name="Clock" type="Label" parent="Screen/Taskbar/HBox/Tray/HBox" unique_id=610552157]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(74, 0)
 layout_mode = 2
@@ -303,7 +322,7 @@ theme_type_variation = &"OsTrayLabel"
 text = "3:00"
 horizontal_alignment = 2
 
-[node name="StartMenu" type="PanelContainer" parent="Screen"]
+[node name="StartMenu" type="PanelContainer" parent="Screen" unique_id=1550017514]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -320,15 +339,15 @@ grow_horizontal = 2
 grow_vertical = 0
 theme_override_styles/panel = SubResource("launcher")
 
-[node name="VBox" type="VBoxContainer" parent="Screen/StartMenu"]
+[node name="VBox" type="VBoxContainer" parent="Screen/StartMenu" unique_id=732583187]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Header" type="HBoxContainer" parent="Screen/StartMenu/VBox"]
+[node name="Header" type="HBoxContainer" parent="Screen/StartMenu/VBox" unique_id=987200358]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="UserIcon" type="TextureRect" parent="Screen/StartMenu/VBox/Header"]
+[node name="UserIcon" type="TextureRect" parent="Screen/StartMenu/VBox/Header" unique_id=1969782708]
 unique_name_in_owner = true
 self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(44, 44)
@@ -338,7 +357,7 @@ texture = ExtResource("20_icon_user")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="StartMenuName" type="Label" parent="Screen/StartMenu/VBox/Header"]
+[node name="StartMenuName" type="Label" parent="Screen/StartMenu/VBox/Header" unique_id=1120668130]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -346,7 +365,7 @@ theme_type_variation = &"HudLabel"
 text = "Player"
 text_overrun_behavior = 3
 
-[node name="StartCloseButton" type="Button" parent="Screen/StartMenu/VBox/Header"]
+[node name="StartCloseButton" type="Button" parent="Screen/StartMenu/VBox/Header" unique_id=406099387]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(46, 46)
 layout_mode = 2
@@ -357,7 +376,7 @@ icon = ExtResource("18_icon_close")
 icon_alignment = 1
 expand_icon = true
 
-[node name="StartLeaveButton" type="Button" parent="Screen/StartMenu/VBox"]
+[node name="StartLeaveButton" type="Button" parent="Screen/StartMenu/VBox" unique_id=1274206332]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
@@ -367,7 +386,7 @@ text = "Leave"
 icon = ExtResource("14_icon_leave")
 expand_icon = true
 
-[node name="HackLayer" type="Control" parent="Screen"]
+[node name="HackLayer" type="Control" parent="Screen" unique_id=575141566]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -377,7 +396,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="UnlockBanner" type="CenterContainer" parent="Screen"]
+[node name="UnlockBanner" type="CenterContainer" parent="Screen" unique_id=672862262]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -388,17 +407,17 @@ offset_bottom = 190.0
 grow_horizontal = 2
 mouse_filter = 2
 
-[node name="Panel" type="PanelContainer" parent="Screen/UnlockBanner"]
+[node name="Panel" type="PanelContainer" parent="Screen/UnlockBanner" unique_id=1486836367]
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("banner")
 
-[node name="HBox" type="HBoxContainer" parent="Screen/UnlockBanner/Panel"]
+[node name="HBox" type="HBoxContainer" parent="Screen/UnlockBanner/Panel" unique_id=1168396255]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 18
 
-[node name="Icon" type="TextureRect" parent="Screen/UnlockBanner/Panel/HBox"]
+[node name="Icon" type="TextureRect" parent="Screen/UnlockBanner/Panel/HBox" unique_id=1337639016]
 self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
@@ -408,12 +427,12 @@ texture = ExtResource("19_icon_unlock")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Label" type="Label" parent="Screen/UnlockBanner/Panel/HBox"]
+[node name="Label" type="Label" parent="Screen/UnlockBanner/Panel/HBox" unique_id=335893772]
 layout_mode = 2
 theme_type_variation = &"HudTitle"
 text = "Research your subject!"
 
-[node name="Bezel" type="ColorRect" parent="." node_paths=PackedStringArray("screen")]
+[node name="Bezel" type="ColorRect" parent="." unique_id=78060771 node_paths=PackedStringArray("screen")]
 material = SubResource("mat_bezel")
 layout_mode = 1
 anchors_preset = 15
@@ -425,7 +444,7 @@ mouse_filter = 2
 script = ExtResource("16_bezel_script")
 screen = NodePath("../Screen")
 
-[node name="Webcam" type="Panel" parent="."]
+[node name="Webcam" type="Panel" parent="." unique_id=1950994934]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -438,7 +457,7 @@ grow_horizontal = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("webcam")
 
-[node name="WebcamLed" type="Panel" parent="."]
+[node name="WebcamLed" type="Panel" parent="." unique_id=297259716]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5

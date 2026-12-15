@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://boqla20cbln3i"]
 
 [sub_resource type="StyleBoxFlat" id="brick"]
 bg_color = Color(1, 1, 1, 1)
@@ -12,7 +12,7 @@ corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
-[node name="Brick" type="Panel"]
+[node name="Brick" type="Panel" unique_id=828193430]
 offset_right = 135.0
 offset_bottom = 60.0
 mouse_filter = 2

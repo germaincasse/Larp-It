@@ -1,20 +1,29 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d4h468eeverux"]
 
-[ext_resource type="Script" path="res://scenes/desktop/hack_console/screen_mirror.gd" id="1_script"]
-[ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="2_theme"]
-[ext_resource type="Shader" path="res://assets/shaders/wallpaper_waves.gdshader" id="3_wallpaper"]
-[ext_resource type="PackedScene" path="res://scenes/desktop/browser_window.tscn" id="4_browser"]
-[ext_resource type="PackedScene" path="res://scenes/desktop/notepad_window.tscn" id="5_notepad"]
-[ext_resource type="PackedScene" path="res://scenes/desktop/brief_window.tscn" id="6_brief"]
-[ext_resource type="Texture2D" path="res://assets/icons/apps/browser.svg" id="7_icon_browser"]
-[ext_resource type="Texture2D" path="res://assets/icons/apps/notes.svg" id="8_icon_notepad"]
-[ext_resource type="Texture2D" path="res://assets/icons/apps/brief.svg" id="9_icon_brief"]
-[ext_resource type="Texture2D" path="res://assets/icons/apps/trash.svg" id="10_icon_trash"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/app-window.svg" id="11_hack_icon"]
-[ext_resource type="Texture2D" path="res://assets/ui/cursors/arrow.svg" id="12_cursor"]
+[ext_resource type="Script" uid="uid://ckwhcvnhw2wxk" path="res://scenes/desktop/hack_console/screen_mirror.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://buehqpaq53qn5" path="res://assets/ui/os_theme.tres" id="2_theme"]
+[ext_resource type="Shader" uid="uid://u83k83xljhhj" path="res://assets/shaders/wallpaper_waves.gdshader" id="3_wallpaper"]
+[ext_resource type="PackedScene" uid="uid://fquqacfd30f3" path="res://scenes/desktop/browser_window.tscn" id="4_browser"]
+[ext_resource type="PackedScene" uid="uid://cjnwx8u847nhy" path="res://scenes/desktop/notepad_window.tscn" id="5_notepad"]
+[ext_resource type="PackedScene" uid="uid://ds43uaim5bdpf" path="res://scenes/desktop/brief_window.tscn" id="6_brief"]
+[ext_resource type="Texture2D" uid="uid://cfm1qye8xm18a" path="res://assets/icons/apps/browser.svg" id="7_icon_browser"]
+[ext_resource type="Texture2D" uid="uid://n01uqebbslei" path="res://assets/icons/apps/notes.svg" id="8_icon_notepad"]
+[ext_resource type="Texture2D" uid="uid://8n2xncvavamp" path="res://assets/icons/apps/brief.svg" id="9_icon_brief"]
+[ext_resource type="Texture2D" uid="uid://bewf3e0y0tfcu" path="res://assets/icons/apps/trash.svg" id="10_icon_trash"]
+[ext_resource type="Texture2D" uid="uid://bq86hhvbin648" path="res://assets/icons/lucide/app-window.svg" id="11_hack_icon"]
+[ext_resource type="Texture2D" uid="uid://cofs1um33jy5c" path="res://assets/ui/cursors/arrow.svg" id="12_cursor"]
 
 [sub_resource type="ShaderMaterial" id="mat_wallpaper"]
 shader = ExtResource("3_wallpaper")
+shader_parameter/sky_top = Color(0.3, 0.2, 0.72, 1)
+shader_parameter/sky_bottom = Color(0.1, 0.07, 0.3, 1)
+shader_parameter/glow_color = Color(1, 0.55, 0.32, 1)
+shader_parameter/wave_back = Color(0.47, 0.27, 0.93, 1)
+shader_parameter/wave_mid = Color(0.86, 0.26, 0.66, 1)
+shader_parameter/wave_front = Color(1, 0.52, 0.36, 1)
+shader_parameter/wave_near = Color(0.16, 0.1, 0.42, 1)
+shader_parameter/speed = 0.05
+shader_parameter/aspect = 1.95
 
 [sub_resource type="StyleBoxFlat" id="hack_panel"]
 content_margin_left = 70.0
@@ -32,19 +41,19 @@ corner_radius_top_right = 28
 corner_radius_bottom_right = 28
 corner_radius_bottom_left = 28
 
-[node name="ScreenMirror" type="Control"]
+[node name="ScreenMirror" type="Control" unique_id=306687925]
 clip_contents = true
 layout_mode = 3
 anchors_preset = 0
 offset_right = 1868.0
 offset_bottom = 950.0
+focus_behavior_recursive = 1
 mouse_filter = 2
 mouse_behavior_recursive = 1
-focus_behavior_recursive = 1
 theme = ExtResource("2_theme")
 script = ExtResource("1_script")
 
-[node name="Wallpaper" type="ColorRect" parent="."]
+[node name="Wallpaper" type="ColorRect" parent="." unique_id=1582520949]
 material = SubResource("mat_wallpaper")
 layout_mode = 1
 anchors_preset = 15
@@ -54,7 +63,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Icons" type="VBoxContainer" parent="."]
+[node name="Icons" type="VBoxContainer" parent="." unique_id=1529313504]
 layout_mode = 0
 offset_left = 18.0
 offset_top = 18.0
@@ -63,7 +72,7 @@ offset_bottom = 560.0
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="IconBrowser" type="Button" parent="Icons"]
+[node name="IconBrowser" type="Button" parent="Icons" unique_id=2137193745]
 custom_minimum_size = Vector2(128, 122)
 layout_mode = 2
 focus_mode = 0
@@ -75,7 +84,7 @@ icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
 
-[node name="IconNotepad" type="Button" parent="Icons"]
+[node name="IconNotepad" type="Button" parent="Icons" unique_id=1312059102]
 custom_minimum_size = Vector2(128, 122)
 layout_mode = 2
 focus_mode = 0
@@ -87,7 +96,7 @@ icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
 
-[node name="IconBrief" type="Button" parent="Icons"]
+[node name="IconBrief" type="Button" parent="Icons" unique_id=1835695969]
 custom_minimum_size = Vector2(128, 122)
 layout_mode = 2
 focus_mode = 0
@@ -99,7 +108,7 @@ icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
 
-[node name="IconTrash" type="Button" parent="Icons"]
+[node name="IconTrash" type="Button" parent="Icons" unique_id=368854525]
 custom_minimum_size = Vector2(128, 122)
 layout_mode = 2
 focus_mode = 0
@@ -111,7 +120,7 @@ icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
 
-[node name="Windows" type="Control" parent="."]
+[node name="Windows" type="Control" parent="." unique_id=619847612]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -122,18 +131,18 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="BriefWindow" parent="Windows" instance=ExtResource("6_brief")]
+[node name="BriefWindow" parent="Windows" unique_id=1361410991 instance=ExtResource("6_brief")]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 1306.0
 offset_top = 14.0
 offset_right = 1852.0
 offset_bottom = 300.0
+remote_view = true
 open_at_start = true
 center_on_open = false
-remote_view = true
 
-[node name="NotepadWindow" parent="Windows" instance=ExtResource("5_notepad")]
+[node name="NotepadWindow" parent="Windows" unique_id=169964265 instance=ExtResource("5_notepad")]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 1306.0
@@ -143,10 +152,34 @@ offset_bottom = 842.0
 open_at_start = true
 center_on_open = false
 
-[node name="Notes" parent="Windows/NotepadWindow/VBox/Content" index="0"]
+[node name="Notes" parent="Windows/NotepadWindow/VBox/Content" parent_id_path=PackedInt32Array(169964265, 1297828469) index="0" unique_id=1838347108]
 remote_view = true
 
-[node name="BrowserWindow" parent="Windows" instance=ExtResource("4_browser")]
+[node name="Left" parent="Windows/NotepadWindow/ResizeHandles" parent_id_path=PackedInt32Array(169964265, 1982459241) index="0" unique_id=1683505934]
+anchors_preset = 9
+
+[node name="Right" parent="Windows/NotepadWindow/ResizeHandles" parent_id_path=PackedInt32Array(169964265, 1982459241) index="1" unique_id=1209165701]
+anchors_preset = 11
+
+[node name="Top" parent="Windows/NotepadWindow/ResizeHandles" parent_id_path=PackedInt32Array(169964265, 1982459241) index="2" unique_id=1925769932]
+anchors_preset = 10
+
+[node name="Bottom" parent="Windows/NotepadWindow/ResizeHandles" parent_id_path=PackedInt32Array(169964265, 1982459241) index="3" unique_id=1254324500]
+anchors_preset = 12
+
+[node name="TopLeft" parent="Windows/NotepadWindow/ResizeHandles" parent_id_path=PackedInt32Array(169964265, 1982459241) index="4" unique_id=1019121223]
+anchors_preset = 0
+
+[node name="TopRight" parent="Windows/NotepadWindow/ResizeHandles" parent_id_path=PackedInt32Array(169964265, 1982459241) index="5" unique_id=1129403158]
+anchors_preset = 1
+
+[node name="BottomLeft" parent="Windows/NotepadWindow/ResizeHandles" parent_id_path=PackedInt32Array(169964265, 1982459241) index="6" unique_id=762988843]
+anchors_preset = 2
+
+[node name="BottomRight" parent="Windows/NotepadWindow/ResizeHandles" parent_id_path=PackedInt32Array(169964265, 1982459241) index="7" unique_id=1513300494]
+anchors_preset = 3
+
+[node name="BrowserWindow" parent="Windows" unique_id=420830711 instance=ExtResource("4_browser")]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 164.0
@@ -156,10 +189,34 @@ offset_bottom = 842.0
 open_at_start = true
 center_on_open = false
 
-[node name="Browser" parent="Windows/BrowserWindow/VBox/Content" index="0"]
+[node name="Browser" parent="Windows/BrowserWindow/VBox/Content" parent_id_path=PackedInt32Array(420830711, 1297828469) index="0" unique_id=1601383644]
 remote_view = true
 
-[node name="HackOverlay" type="ColorRect" parent="."]
+[node name="Left" parent="Windows/BrowserWindow/ResizeHandles" parent_id_path=PackedInt32Array(420830711, 1982459241) index="0" unique_id=1683505934]
+anchors_preset = 9
+
+[node name="Right" parent="Windows/BrowserWindow/ResizeHandles" parent_id_path=PackedInt32Array(420830711, 1982459241) index="1" unique_id=1209165701]
+anchors_preset = 11
+
+[node name="Top" parent="Windows/BrowserWindow/ResizeHandles" parent_id_path=PackedInt32Array(420830711, 1982459241) index="2" unique_id=1925769932]
+anchors_preset = 10
+
+[node name="Bottom" parent="Windows/BrowserWindow/ResizeHandles" parent_id_path=PackedInt32Array(420830711, 1982459241) index="3" unique_id=1254324500]
+anchors_preset = 12
+
+[node name="TopLeft" parent="Windows/BrowserWindow/ResizeHandles" parent_id_path=PackedInt32Array(420830711, 1982459241) index="4" unique_id=1019121223]
+anchors_preset = 0
+
+[node name="TopRight" parent="Windows/BrowserWindow/ResizeHandles" parent_id_path=PackedInt32Array(420830711, 1982459241) index="5" unique_id=1129403158]
+anchors_preset = 1
+
+[node name="BottomLeft" parent="Windows/BrowserWindow/ResizeHandles" parent_id_path=PackedInt32Array(420830711, 1982459241) index="6" unique_id=762988843]
+anchors_preset = 2
+
+[node name="BottomRight" parent="Windows/BrowserWindow/ResizeHandles" parent_id_path=PackedInt32Array(420830711, 1982459241) index="7" unique_id=1513300494]
+anchors_preset = 3
+
+[node name="HackOverlay" type="ColorRect" parent="." unique_id=1975267921]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -171,7 +228,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 0.5)
 
-[node name="Center" type="CenterContainer" parent="HackOverlay"]
+[node name="Center" type="CenterContainer" parent="HackOverlay" unique_id=248610835]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -180,17 +237,17 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Panel" type="PanelContainer" parent="HackOverlay/Center"]
+[node name="Panel" type="PanelContainer" parent="HackOverlay/Center" unique_id=154666904]
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("hack_panel")
 
-[node name="VBox" type="VBoxContainer" parent="HackOverlay/Center/Panel"]
+[node name="VBox" type="VBoxContainer" parent="HackOverlay/Center/Panel" unique_id=631693435]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 24
 
-[node name="HackIcon" type="TextureRect" parent="HackOverlay/Center/Panel/VBox"]
+[node name="HackIcon" type="TextureRect" parent="HackOverlay/Center/Panel/VBox" unique_id=1861997955]
 unique_name_in_owner = true
 self_modulate = Color(0.3, 1, 0.55, 1)
 custom_minimum_size = Vector2(240, 240)
@@ -201,7 +258,7 @@ texture = ExtResource("11_hack_icon")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="HackName" type="Label" parent="HackOverlay/Center/Panel/VBox"]
+[node name="HackName" type="Label" parent="HackOverlay/Center/Panel/VBox" unique_id=713224145]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TermTitle"
@@ -209,7 +266,7 @@ theme_override_font_sizes/font_size = 110
 text = "Hack name"
 horizontal_alignment = 1
 
-[node name="HackFrame" type="TextureRect" parent="."]
+[node name="HackFrame" type="TextureRect" parent="." unique_id=169172687]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -221,7 +278,7 @@ grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 
-[node name="HackCursor" type="TextureRect" parent="HackFrame"]
+[node name="HackCursor" type="TextureRect" parent="HackFrame" unique_id=692482349]
 unique_name_in_owner = true
 layout_mode = 0
 offset_right = 64.0

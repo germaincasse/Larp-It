@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="HackDef" format=3]
+[gd_resource type="Resource" script_class="HackDef" format=3 uid="uid://053fp2xw1gys"]
 
-[ext_resource type="Script" path="res://data/hack_def.gd" id="1_def"]
-[ext_resource type="PackedScene" path="res://scenes/hacks/modem_56k/modem_56k.tscn" id="2_scene"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/wifi-off.svg" id="3_icon"]
+[ext_resource type="Script" uid="uid://fr8e7i67yn5t" path="res://data/hack_def.gd" id="1_def"]
+[ext_resource type="PackedScene" uid="uid://f1k0a1k3y8fj" path="res://scenes/hacks/modem_56k/modem_56k.tscn" id="2_scene"]
+[ext_resource type="Texture2D" uid="uid://cu374jogaxf2r" path="res://assets/icons/lucide/wifi-off.svg" id="3_icon"]
 
 [resource]
 script = ExtResource("1_def")

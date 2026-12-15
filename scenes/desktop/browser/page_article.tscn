@@ -1,14 +1,14 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dy3gb7gonqoo"]
 
-[ext_resource type="Script" path="res://scenes/desktop/browser/page_article.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://scenes/desktop/browser/block_heading.tscn" id="2_heading"]
-[ext_resource type="PackedScene" path="res://scenes/desktop/browser/block_text.tscn" id="3_text"]
-[ext_resource type="PackedScene" path="res://scenes/desktop/browser/block_list_item.tscn" id="4_item"]
-[ext_resource type="PackedScene" path="res://scenes/desktop/browser/block_image.tscn" id="5_image"]
-[ext_resource type="PackedScene" path="res://scenes/desktop/browser/block_subheading.tscn" id="6_subheading"]
-[ext_resource type="PackedScene" path="res://scenes/desktop/browser/block_quote.tscn" id="7_quote"]
-[ext_resource type="PackedScene" path="res://scenes/desktop/browser/block_table.tscn" id="8_table"]
-[ext_resource type="PackedScene" path="res://scenes/desktop/browser/block_toc.tscn" id="9_toc"]
+[ext_resource type="Script" uid="uid://bypw6w7gnl6qw" path="res://scenes/desktop/browser/page_article.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://b5tpnclk1lfyf" path="res://scenes/desktop/browser/block_heading.tscn" id="2_heading"]
+[ext_resource type="PackedScene" uid="uid://cm6rrya1sascw" path="res://scenes/desktop/browser/block_text.tscn" id="3_text"]
+[ext_resource type="PackedScene" uid="uid://bnd6bymvki8x0" path="res://scenes/desktop/browser/block_list_item.tscn" id="4_item"]
+[ext_resource type="PackedScene" uid="uid://cf1agt34f4dr4" path="res://scenes/desktop/browser/block_image.tscn" id="5_image"]
+[ext_resource type="PackedScene" uid="uid://7uoxagexehug" path="res://scenes/desktop/browser/block_subheading.tscn" id="6_subheading"]
+[ext_resource type="PackedScene" uid="uid://rdbavn8nvkof" path="res://scenes/desktop/browser/block_quote.tscn" id="7_quote"]
+[ext_resource type="PackedScene" uid="uid://bw4d54sdfs2nd" path="res://scenes/desktop/browser/block_table.tscn" id="8_table"]
+[ext_resource type="PackedScene" uid="uid://cf4ok1otpbrhc" path="res://scenes/desktop/browser/block_toc.tscn" id="9_toc"]
 
 [sub_resource type="StyleBoxFlat" id="banner"]
 content_margin_left = 18.0
@@ -21,36 +21,36 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[node name="PageArticle" type="VBoxContainer"]
+[node name="PageArticle" type="VBoxContainer" unique_id=130925358]
 offset_right = 1140.0
 offset_bottom = 900.0
 theme_override_constants/separation = 15
 script = ExtResource("1_script")
 heading_scene = ExtResource("2_heading")
+subheading_scene = ExtResource("6_subheading")
 text_scene = ExtResource("3_text")
 list_item_scene = ExtResource("4_item")
-image_scene = ExtResource("5_image")
-subheading_scene = ExtResource("6_subheading")
 quote_scene = ExtResource("7_quote")
 table_scene = ExtResource("8_table")
 toc_scene = ExtResource("9_toc")
+image_scene = ExtResource("5_image")
 
-[node name="Banner" type="PanelContainer" parent="."]
+[node name="Banner" type="PanelContainer" parent="." unique_id=828218146]
 layout_mode = 2
 theme_override_styles/panel = SubResource("banner")
 
-[node name="Row" type="HBoxContainer" parent="Banner"]
+[node name="Row" type="HBoxContainer" parent="Banner" unique_id=555226586]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Site" type="Label" parent="Banner/Row"]
+[node name="Site" type="Label" parent="Banner/Row" unique_id=1250902709]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 0
 theme_type_variation = &"SmallLabel"
 text = "exemple.fr"
 
-[node name="Menu" type="RichTextLabel" parent="Banner/Row"]
+[node name="Menu" type="RichTextLabel" parent="Banner/Row" unique_id=784027483]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -61,7 +61,7 @@ text = "[right][url=https://exemple.fr/]Home[/url]     [url=https://exemple.fr/h
 fit_content = true
 scroll_active = false
 
-[node name="Title" type="Label" parent="."]
+[node name="Title" type="Label" parent="." unique_id=1635350405]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
@@ -69,12 +69,12 @@ theme_type_variation = &"Heading1"
 text = "Page title"
 autowrap_mode = 3
 
-[node name="Blocks" type="VBoxContainer" parent="."]
+[node name="Blocks" type="VBoxContainer" parent="." unique_id=1140734583]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 15
 
-[node name="Footer" type="Label" parent="."]
+[node name="Footer" type="Label" parent="." unique_id=51485843]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2

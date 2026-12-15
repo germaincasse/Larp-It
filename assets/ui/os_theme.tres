@@ -3,10 +3,10 @@
 [ext_resource type="FontFile" uid="uid://cq4go2h4l6yqd" path="res://assets/fonts/Inter-Variable.ttf" id="1_inter"]
 [ext_resource type="FontFile" uid="uid://chljm1kpcpp1u" path="res://assets/fonts/ArchivoBlack-Regular.ttf" id="2_black"]
 
-[sub_resource type="FontVariation" id="font_bold"]
+[sub_resource type="FontVariation" id="font_heavy"]
 base_font = ExtResource("1_inter")
 variation_opentype = {
-2003265652: 780
+2003265652: 860
 }
 
 [sub_resource type="FontVariation" id="font_semibold"]
@@ -86,16 +86,16 @@ corner_radius_bottom_left = 6
 anti_aliasing_size = 1.2
 
 [sub_resource type="StyleBoxFlat" id="segment_normal"]
-border_width_bottom = 2
-border_width_right = 2
-border_width_top = 2
-border_width_left = 2
-border_color = Color(0.749, 0.769, 0.8, 1)
 content_margin_left = 16.0
 content_margin_top = 9.0
 content_margin_right = 16.0
 content_margin_bottom = 9.0
 bg_color = Color(1, 1, 1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.749, 0.769, 0.8, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -103,16 +103,16 @@ corner_radius_bottom_left = 6
 anti_aliasing_size = 1.2
 
 [sub_resource type="StyleBoxFlat" id="segment_hover"]
-border_width_bottom = 2
-border_width_right = 2
-border_width_top = 2
-border_width_left = 2
-border_color = Color(0.604, 0.639, 0.69, 1)
 content_margin_left = 16.0
 content_margin_top = 9.0
 content_margin_right = 16.0
 content_margin_bottom = 9.0
 bg_color = Color(0.933, 0.941, 0.953, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.604, 0.639, 0.69, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -250,6 +250,12 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 anti_aliasing_size = 1.2
+
+[sub_resource type="FontVariation" id="font_bold"]
+base_font = ExtResource("1_inter")
+variation_opentype = {
+2003265652: 780
+}
 
 [sub_resource type="StyleBoxFlat" id="hud_panel"]
 content_margin_left = 28.0
@@ -537,16 +543,16 @@ corner_radius_bottom_left = 10
 anti_aliasing_size = 1.2
 
 [sub_resource type="StyleBoxFlat" id="pill"]
-border_width_bottom = 2
-border_width_right = 2
-border_width_top = 2
-border_width_left = 2
-border_color = Color(0.749, 0.769, 0.8, 1)
 content_margin_left = 24.0
 content_margin_top = 11.0
 content_margin_right = 24.0
 content_margin_bottom = 11.0
 bg_color = Color(1, 1, 1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.749, 0.769, 0.8, 1)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
@@ -798,12 +804,6 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 anti_aliasing_size = 1.2
-
-[sub_resource type="FontVariation" id="font_heavy"]
-base_font = ExtResource("1_inter")
-variation_opentype = {
-2003265652: 860
-}
 
 [sub_resource type="FontVariation" id="font_body"]
 base_font = ExtResource("1_inter")

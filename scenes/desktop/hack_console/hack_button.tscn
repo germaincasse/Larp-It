@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://rnl45tjdbfm0"]
 
-[ext_resource type="Script" path="res://scenes/desktop/hack_console/hack_button.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://cfkyshep8tv7y" path="res://scenes/desktop/hack_console/hack_button.gd" id="1_script"]
 
-[node name="HackButton" type="Button"]
+[node name="HackButton" type="Button" unique_id=1640261570]
 custom_minimum_size = Vector2(300, 50)
 offset_right = 470.0
 offset_bottom = 52.0

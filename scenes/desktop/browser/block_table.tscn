@@ -1,16 +1,17 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bw4d54sdfs2nd"]
 
-[ext_resource type="Script" path="res://scenes/desktop/browser/page_block.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://3dnx0s0e4que" path="res://scenes/desktop/browser/page_block.gd" id="1_script"]
 
-[node name="BlockTable" type="MarginContainer" node_paths=PackedStringArray("text_label")]
+[node name="BlockTable" type="MarginContainer" unique_id=966113231 node_paths=PackedStringArray("text_label")]
 offset_right = 1050.0
 offset_bottom = 120.0
 script = ExtResource("1_script")
 text_label = NodePath("Text")
 
-[node name="Text" type="RichTextLabel" parent="."]
+[node name="Text" type="RichTextLabel" parent="." unique_id=838558677]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
+focus_mode = 2
 theme_override_colors/selection_color = Color(1, 1, 1, 0.25)
 theme_override_constants/table_h_separation = 2
 theme_override_constants/table_v_separation = 2

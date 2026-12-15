@@ -1,9 +1,8 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://bbewpdwdqce4t"]
 
 [resource]
 resource_name = "Metal"
 vertex_color_use_as_albedo = true
-roughness = 0.35
 metallic = 0.35
 metallic_specular = 0.6
-
+roughness = 0.35

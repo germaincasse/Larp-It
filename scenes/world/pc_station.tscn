@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://15f2ag32t77g"]
 
-[ext_resource type="PackedScene" path="res://assets/models/pc_station.glb" id="1_duluy"]
-[ext_resource type="PackedScene" path="res://scenes/world/avatar.tscn" id="2_q367l"]
+[ext_resource type="PackedScene" uid="uid://vbsvpxw2jxad" path="res://assets/models/pc_station.glb" id="1_duluy"]
+[ext_resource type="PackedScene" uid="uid://bkcko7yjvvr6m" path="res://scenes/world/avatar.tscn" id="2_q367l"]
 
 [sub_resource type="Gradient" id="Gradient_k3wpa"]
 offsets = PackedFloat32Array(0, 0.68, 1)
@@ -23,7 +23,7 @@ size = Vector2(0.64, 0.4)
 
 [node name="PcStation" type="Node3D" unique_id=169683930]
 
-[node name="Model" type="Node3D" parent="." unique_id=914094202 instance=ExtResource("1_duluy")]
+[node name="Model" parent="." unique_id=914094202 instance=ExtResource("1_duluy")]
 
 [node name="SeatPoint" type="Marker3D" parent="." unique_id=361273576]
 
@@ -43,5 +43,5 @@ light_energy = 0.6
 light_specular = 0.1
 omni_range = 1.6
 
-[node name="Avatar" type="Node3D" parent="." unique_id=327681053 instance=ExtResource("2_q367l")]
+[node name="Avatar" parent="." unique_id=327681053 instance=ExtResource("2_q367l")]
 initial_pose = &"sit"

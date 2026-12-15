@@ -1,6 +1,6 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bhbqit32m124x"]
 
-[ext_resource type="Shader" path="res://assets/shaders/gradient.gdshader" id="1_grad"]
+[ext_resource type="Shader" uid="uid://b6b4ehe8o0qu3" path="res://assets/shaders/gradient.gdshader" id="1_grad"]
 
 [resource]
 render_priority = 0

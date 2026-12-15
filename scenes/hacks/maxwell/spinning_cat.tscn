@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cgbonw2nxrgwv"]
 
-[ext_resource type="Texture2D" path="res://assets/images/hacks/chat_yeux_bleus.jpg" id="1_cat"]
+[ext_resource type="Texture2D" uid="uid://b3r4pwhuj1aox" path="res://assets/images/hacks/chat_yeux_bleus.jpg" id="1_cat"]
 
 [sub_resource type="StyleBoxFlat" id="polaroid"]
 content_margin_left = 15.0
@@ -17,14 +17,14 @@ shadow_color = Color(0, 0, 0, 0.35)
 shadow_size = 12
 shadow_offset = Vector2(4.5, 6)
 
-[node name="SpinningCat" type="PanelContainer"]
+[node name="SpinningCat" type="PanelContainer" unique_id=155441261]
 offset_right = 390.0
 offset_bottom = 330.0
 pivot_offset = Vector2(195, 165)
 mouse_filter = 2
 theme_override_styles/panel = SubResource("polaroid")
 
-[node name="Photo" type="TextureRect" parent="."]
+[node name="Photo" type="TextureRect" parent="." unique_id=517679663]
 layout_mode = 2
 mouse_filter = 2
 texture = ExtResource("1_cat")

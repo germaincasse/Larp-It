@@ -1,26 +1,30 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cwq8q0ercto86"]
 
-[ext_resource type="Script" path="res://scenes/phases/stage_phase.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dihg6rkpp1lxp" path="res://scenes/phases/stage_phase.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/world/ted_stage.tscn" id="2_stage"]
-[ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="3_theme"]
-[ext_resource type="Script" path="res://scenes/talk/talk_hud.gd" id="4_hud"]
+[ext_resource type="Theme" uid="uid://buehqpaq53qn5" path="res://assets/ui/os_theme.tres" id="3_theme"]
+[ext_resource type="Script" uid="uid://bdbmeqa7yndd0" path="res://scenes/talk/talk_hud.gd" id="4_hud"]
 [ext_resource type="PackedScene" path="res://scenes/vote/vote_ui.tscn" id="5_vote"]
 [ext_resource type="PackedScene" path="res://scenes/results/results_ui.tscn" id="6_results"]
 [ext_resource type="PackedScene" path="res://scenes/results/final_ui.tscn" id="7_final"]
 [ext_resource type="PackedScene" path="res://scenes/talk/stream_overlay.tscn" id="8_overlay"]
 [ext_resource type="PackedScene" path="res://scenes/talk/phone.tscn" id="9_phone"]
 [ext_resource type="Material" path="res://assets/ui/circle_material.tres" id="10_circle"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/pencil.svg" id="13_pencil"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/eraser.svg" id="14_eraser"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/check.svg" id="15_check"]
-[ext_resource type="Script" path="res://scenes/talk/walker.gd" id="18_walker"]
+[ext_resource type="Texture2D" uid="uid://wkxvoairlrsu" path="res://assets/icons/lucide/pencil.svg" id="13_pencil"]
+[ext_resource type="Texture2D" uid="uid://bi48db6h1skvk" path="res://assets/icons/lucide/eraser.svg" id="14_eraser"]
+[ext_resource type="Texture2D" uid="uid://cw6ine2cg4sgi" path="res://assets/icons/lucide/check.svg" id="15_check"]
+[ext_resource type="Script" uid="uid://duwjb5kr6fhwl" path="res://scenes/talk/walker.gd" id="18_walker"]
 [ext_resource type="PackedScene" path="res://scenes/talk/projectile.tscn" id="19_projectile"]
-[ext_resource type="Texture2D" path="res://assets/icons/throw/splat.svg" id="20_splat"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/hand.svg" id="22_hand"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/bell.svg" id="23_bell"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse-left.svg" id="24_mouse_left"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse-right.svg" id="25_mouse_right"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/send.svg" id="26_send"]
+[ext_resource type="Texture2D" uid="uid://cyl8ojkuhytlq" path="res://assets/icons/throw/splat.svg" id="20_splat"]
+[ext_resource type="Texture2D" uid="uid://ctvawnsjk1bmr" path="res://assets/icons/lucide/hand.svg" id="22_hand"]
+[ext_resource type="Texture2D" uid="uid://c8itdvapcrr6u" path="res://assets/icons/lucide/bell.svg" id="23_bell"]
+[ext_resource type="Texture2D" uid="uid://cxr2jplw0vmqs" path="res://assets/icons/lucide/mouse-left.svg" id="24_mouse_left"]
+[ext_resource type="Texture2D" uid="uid://ss135uaxsml1" path="res://assets/icons/lucide/mouse-right.svg" id="25_mouse_right"]
+[ext_resource type="Texture2D" uid="uid://m8wpny6bdooi" path="res://assets/icons/lucide/send.svg" id="26_send"]
+
+[sub_resource type="CapsuleShape3D" id="walker_capsule"]
+radius = 0.25
+height = 1.9
 
 [sub_resource type="Gradient" id="grad_shade"]
 colors = PackedColorArray(0, 0, 0, 0.55, 0, 0, 0, 0)
@@ -28,19 +32,13 @@ colors = PackedColorArray(0, 0, 0, 0.55, 0, 0, 0, 0)
 [sub_resource type="GradientTexture2D" id="tex_shade_top"]
 gradient = SubResource("grad_shade")
 width = 8
-height = 64
 fill_to = Vector2(0, 1)
 
 [sub_resource type="GradientTexture2D" id="tex_shade_bottom"]
 gradient = SubResource("grad_shade")
 width = 8
-height = 64
 fill_from = Vector2(0, 1)
 fill_to = Vector2(0, 0)
-
-[sub_resource type="CapsuleShape3D" id="walker_capsule"]
-radius = 0.25
-height = 1.9
 
 [sub_resource type="StyleBoxFlat" id="crosshair"]
 bg_color = Color(1, 1, 1, 0.95)
@@ -71,35 +69,35 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 anti_aliasing_size = 1.2
 
-[node name="StagePhase" type="Node3D"]
+[node name="StagePhase" type="Node3D" unique_id=512854149]
 script = ExtResource("1_script")
 projectile_scene = ExtResource("19_projectile")
 
-[node name="Stage" parent="." instance=ExtResource("2_stage")]
+[node name="Stage" parent="." unique_id=76695591 instance=ExtResource("2_stage")]
 unique_name_in_owner = true
 
-[node name="Camera" type="Camera3D" parent="."]
+[node name="Camera" type="Camera3D" parent="." unique_id=305150960]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 10)
 current = true
 fov = 70.0
 
-[node name="Walker" type="CharacterBody3D" parent="."]
+[node name="Walker" type="CharacterBody3D" parent="." unique_id=1195652011]
 unique_name_in_owner = true
 collision_layer = 0
 floor_snap_length = 0.3
 script = ExtResource("18_walker")
 
-[node name="Shape" type="CollisionShape3D" parent="Walker"]
+[node name="Shape" type="CollisionShape3D" parent="Walker" unique_id=851190750]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
 shape = SubResource("walker_capsule")
 
-[node name="Projectiles" type="Node3D" parent="."]
+[node name="Projectiles" type="Node3D" parent="." unique_id=1715171920]
 unique_name_in_owner = true
 
-[node name="UI" type="CanvasLayer" parent="."]
+[node name="UI" type="CanvasLayer" parent="." unique_id=1163630917]
 
-[node name="TalkHud" type="Control" parent="UI"]
+[node name="TalkHud" type="Control" parent="UI" unique_id=379072291]
 unique_name_in_owner = true
 visible = false
 layout_mode = 3
@@ -112,7 +110,7 @@ mouse_filter = 2
 theme = ExtResource("3_theme")
 script = ExtResource("4_hud")
 
-[node name="FaceSplat" type="TextureRect" parent="UI/TalkHud"]
+[node name="FaceSplat" type="TextureRect" parent="UI/TalkHud" unique_id=538521147]
 unique_name_in_owner = true
 visible = false
 modulate = Color(0.86, 0.1, 0.08, 0.82)
@@ -134,11 +132,11 @@ texture = ExtResource("20_splat")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="StreamOverlay" parent="UI/TalkHud" instance=ExtResource("8_overlay")]
+[node name="StreamOverlay" parent="UI/TalkHud" unique_id=1006038515 instance=ExtResource("8_overlay")]
 unique_name_in_owner = true
 layout_mode = 1
 
-[node name="SpeakerHud" type="Control" parent="UI/TalkHud"]
+[node name="SpeakerHud" type="Control" parent="UI/TalkHud" unique_id=1103199394]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -148,7 +146,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="ShadeTop" type="TextureRect" parent="UI/TalkHud/SpeakerHud"]
+[node name="ShadeTop" type="TextureRect" parent="UI/TalkHud/SpeakerHud" unique_id=988006867]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -158,7 +156,7 @@ mouse_filter = 2
 texture = SubResource("tex_shade_top")
 expand_mode = 1
 
-[node name="ShadeBottom" type="TextureRect" parent="UI/TalkHud/SpeakerHud"]
+[node name="ShadeBottom" type="TextureRect" parent="UI/TalkHud/SpeakerHud" unique_id=59940968]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -171,7 +169,7 @@ mouse_filter = 2
 texture = SubResource("tex_shade_bottom")
 expand_mode = 1
 
-[node name="Top" type="HBoxContainer" parent="UI/TalkHud/SpeakerHud"]
+[node name="Top" type="HBoxContainer" parent="UI/TalkHud/SpeakerHud" unique_id=1649253784]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -185,7 +183,43 @@ mouse_filter = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="Crosshair" type="Panel" parent="UI/TalkHud/SpeakerHud"]
+[node name="End" type="PanelContainer" parent="UI/TalkHud/SpeakerHud/Top" unique_id=485285678]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="UI/TalkHud/SpeakerHud/Top/End" unique_id=984349569]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Key" type="PanelContainer" parent="UI/TalkHud/SpeakerHud/Top/End/HBox" unique_id=827680330]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKey"
+
+[node name="Label" type="Label" parent="UI/TalkHud/SpeakerHud/Top/End/HBox/Key" unique_id=1797555971]
+layout_mode = 2
+theme_type_variation = &"HudKeyLabel"
+text = "Enter"
+
+[node name="Icon" type="TextureRect" parent="UI/TalkHud/SpeakerHud/Top/End/HBox" unique_id=894532848]
+self_modulate = Color(0.106, 0.118, 0.141, 1)
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("15_check")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Action" type="Label" parent="UI/TalkHud/SpeakerHud/Top/End/HBox" unique_id=1551151739]
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+text = "End talk"
+
+[node name="Crosshair" type="Panel" parent="UI/TalkHud/SpeakerHud" unique_id=820816435]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -201,7 +235,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("crosshair")
 
-[node name="DrawCursor" type="PanelContainer" parent="UI/TalkHud/SpeakerHud"]
+[node name="DrawCursor" type="PanelContainer" parent="UI/TalkHud/SpeakerHud" unique_id=484937427]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -214,10 +248,12 @@ offset_left = 20.0
 offset_top = 20.0
 offset_right = 66.0
 offset_bottom = 66.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("draw_cursor")
 
-[node name="Icon" type="TextureRect" parent="UI/TalkHud/SpeakerHud/DrawCursor"]
+[node name="Icon" type="TextureRect" parent="UI/TalkHud/SpeakerHud/DrawCursor" unique_id=1589800590]
 custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -227,10 +263,9 @@ texture = ExtResource("13_pencil")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Tools" type="HBoxContainer" parent="UI/TalkHud/SpeakerHud"]
+[node name="Tools" type="HBoxContainer" parent="UI/TalkHud/SpeakerHud" unique_id=811065997]
 layout_mode = 1
 anchors_preset = 12
-anchor_left = 0.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -244,17 +279,17 @@ mouse_filter = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="Draw" type="PanelContainer" parent="UI/TalkHud/SpeakerHud/Tools"]
+[node name="Draw" type="PanelContainer" parent="UI/TalkHud/SpeakerHud/Tools" unique_id=1575850771]
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudPill"
 
-[node name="HBox" type="HBoxContainer" parent="UI/TalkHud/SpeakerHud/Tools/Draw"]
+[node name="HBox" type="HBoxContainer" parent="UI/TalkHud/SpeakerHud/Tools/Draw" unique_id=306914213]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="Mouse" type="TextureRect" parent="UI/TalkHud/SpeakerHud/Tools/Draw/HBox"]
+[node name="Mouse" type="TextureRect" parent="UI/TalkHud/SpeakerHud/Tools/Draw/HBox" unique_id=1402624714]
 self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -264,7 +299,7 @@ texture = ExtResource("24_mouse_left")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Pencil" type="TextureRect" parent="UI/TalkHud/SpeakerHud/Tools/Draw/HBox"]
+[node name="Pencil" type="TextureRect" parent="UI/TalkHud/SpeakerHud/Tools/Draw/HBox" unique_id=1170190531]
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -273,33 +308,33 @@ texture = ExtResource("13_pencil")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Action" type="Label" parent="UI/TalkHud/SpeakerHud/Tools/Draw/HBox"]
+[node name="Action" type="Label" parent="UI/TalkHud/SpeakerHud/Tools/Draw/HBox" unique_id=536200252]
 layout_mode = 2
 theme_type_variation = &"HudLabel"
 text = "Draw"
 
-[node name="MarkersChip" type="PanelContainer" parent="UI/TalkHud/SpeakerHud/Tools"]
+[node name="MarkersChip" type="PanelContainer" parent="UI/TalkHud/SpeakerHud/Tools" unique_id=746450997]
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudPill"
 
-[node name="HBox" type="HBoxContainer" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip"]
+[node name="HBox" type="HBoxContainer" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip" unique_id=877178214]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
 
-[node name="Key" type="PanelContainer" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox"]
+[node name="Key" type="PanelContainer" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox" unique_id=1718913868]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudKey"
 
-[node name="Label" type="Label" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Key"]
+[node name="Label" type="Label" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Key" unique_id=747441332]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
 text = "1-8"
 
-[node name="Markers" type="HBoxContainer" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox"]
+[node name="Markers" type="HBoxContainer" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox" unique_id=440986238]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
@@ -307,89 +342,89 @@ mouse_filter = 2
 theme_override_constants/separation = 8
 alignment = 1
 
-[node name="Marker0" type="ColorRect" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Markers"]
+[node name="Marker0" type="ColorRect" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Markers" unique_id=5895726]
 material = ExtResource("10_circle")
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Marker1" type="ColorRect" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Markers"]
+[node name="Marker1" type="ColorRect" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Markers" unique_id=623607247]
 material = ExtResource("10_circle")
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Marker2" type="ColorRect" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Markers"]
+[node name="Marker2" type="ColorRect" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Markers" unique_id=1312575932]
 material = ExtResource("10_circle")
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Marker3" type="ColorRect" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Markers"]
+[node name="Marker3" type="ColorRect" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Markers" unique_id=813741115]
 material = ExtResource("10_circle")
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Marker4" type="ColorRect" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Markers"]
+[node name="Marker4" type="ColorRect" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Markers" unique_id=1955078017]
 material = ExtResource("10_circle")
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Marker5" type="ColorRect" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Markers"]
+[node name="Marker5" type="ColorRect" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Markers" unique_id=995196997]
 material = ExtResource("10_circle")
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Marker6" type="ColorRect" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Markers"]
+[node name="Marker6" type="ColorRect" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Markers" unique_id=2122322650]
 material = ExtResource("10_circle")
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Marker7" type="ColorRect" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Markers"]
+[node name="Marker7" type="ColorRect" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox/Markers" unique_id=2107253706]
 material = ExtResource("10_circle")
 custom_minimum_size = Vector2(24, 24)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="Action" type="Label" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox"]
+[node name="Action" type="Label" parent="UI/TalkHud/SpeakerHud/Tools/MarkersChip/HBox" unique_id=1757861325]
 layout_mode = 2
 theme_type_variation = &"HudLabel"
 text = "Color"
 
-[node name="Clear" type="PanelContainer" parent="UI/TalkHud/SpeakerHud/Tools"]
+[node name="Clear" type="PanelContainer" parent="UI/TalkHud/SpeakerHud/Tools" unique_id=2096805802]
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudPill"
 
-[node name="HBox" type="HBoxContainer" parent="UI/TalkHud/SpeakerHud/Tools/Clear"]
+[node name="HBox" type="HBoxContainer" parent="UI/TalkHud/SpeakerHud/Tools/Clear" unique_id=587596945]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Key" type="PanelContainer" parent="UI/TalkHud/SpeakerHud/Tools/Clear/HBox"]
+[node name="Key" type="PanelContainer" parent="UI/TalkHud/SpeakerHud/Tools/Clear/HBox" unique_id=425176763]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudKey"
 
-[node name="Label" type="Label" parent="UI/TalkHud/SpeakerHud/Tools/Clear/HBox/Key"]
+[node name="Label" type="Label" parent="UI/TalkHud/SpeakerHud/Tools/Clear/HBox/Key" unique_id=1409303656]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
 text = "C"
 
-[node name="Icon" type="TextureRect" parent="UI/TalkHud/SpeakerHud/Tools/Clear/HBox"]
+[node name="Icon" type="TextureRect" parent="UI/TalkHud/SpeakerHud/Tools/Clear/HBox" unique_id=852870380]
 self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -399,48 +434,12 @@ texture = ExtResource("14_eraser")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Action" type="Label" parent="UI/TalkHud/SpeakerHud/Tools/Clear/HBox"]
+[node name="Action" type="Label" parent="UI/TalkHud/SpeakerHud/Tools/Clear/HBox" unique_id=507374699]
 layout_mode = 2
 theme_type_variation = &"HudLabel"
 text = "Clear"
 
-[node name="End" type="PanelContainer" parent="UI/TalkHud/SpeakerHud/Top"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"HudPill"
-
-[node name="HBox" type="HBoxContainer" parent="UI/TalkHud/SpeakerHud/Top/End"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 10
-
-[node name="Key" type="PanelContainer" parent="UI/TalkHud/SpeakerHud/Top/End/HBox"]
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-theme_type_variation = &"HudKey"
-
-[node name="Label" type="Label" parent="UI/TalkHud/SpeakerHud/Top/End/HBox/Key"]
-layout_mode = 2
-theme_type_variation = &"HudKeyLabel"
-text = "Enter"
-
-[node name="Icon" type="TextureRect" parent="UI/TalkHud/SpeakerHud/Top/End/HBox"]
-self_modulate = Color(0.106, 0.118, 0.141, 1)
-custom_minimum_size = Vector2(34, 34)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("15_check")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Action" type="Label" parent="UI/TalkHud/SpeakerHud/Top/End/HBox"]
-layout_mode = 2
-theme_type_variation = &"HudLabel"
-text = "End talk"
-
-[node name="Prompts" type="HBoxContainer" parent="UI/TalkHud"]
+[node name="Prompts" type="HBoxContainer" parent="UI/TalkHud" unique_id=210681888]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 7
@@ -458,31 +457,31 @@ mouse_filter = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="BuzzPill" type="PanelContainer" parent="UI/TalkHud/Prompts"]
+[node name="BuzzPill" type="PanelContainer" parent="UI/TalkHud/Prompts" unique_id=1665939975]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudPill"
 
-[node name="HBox" type="HBoxContainer" parent="UI/TalkHud/Prompts/BuzzPill"]
+[node name="HBox" type="HBoxContainer" parent="UI/TalkHud/Prompts/BuzzPill" unique_id=1866561660]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Key" type="PanelContainer" parent="UI/TalkHud/Prompts/BuzzPill/HBox"]
+[node name="Key" type="PanelContainer" parent="UI/TalkHud/Prompts/BuzzPill/HBox" unique_id=837204614]
 visible = false
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudKey"
 
-[node name="Label" type="Label" parent="UI/TalkHud/Prompts/BuzzPill/HBox/Key"]
+[node name="Label" type="Label" parent="UI/TalkHud/Prompts/BuzzPill/HBox/Key" unique_id=578192173]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
 text = "E"
 
-[node name="Mouse" type="TextureRect" parent="UI/TalkHud/Prompts/BuzzPill/HBox"]
+[node name="Mouse" type="TextureRect" parent="UI/TalkHud/Prompts/BuzzPill/HBox" unique_id=342772123]
 self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -492,7 +491,7 @@ texture = ExtResource("24_mouse_left")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Icon" type="TextureRect" parent="UI/TalkHud/Prompts/BuzzPill/HBox"]
+[node name="Icon" type="TextureRect" parent="UI/TalkHud/Prompts/BuzzPill/HBox" unique_id=1570589523]
 self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -502,36 +501,36 @@ texture = ExtResource("23_bell")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Action" type="Label" parent="UI/TalkHud/Prompts/BuzzPill/HBox"]
+[node name="Action" type="Label" parent="UI/TalkHud/Prompts/BuzzPill/HBox" unique_id=1267605306]
 layout_mode = 2
 theme_type_variation = &"HudLabel"
 text = "Buzz"
 
-[node name="GrabPill" type="PanelContainer" parent="UI/TalkHud/Prompts"]
+[node name="GrabPill" type="PanelContainer" parent="UI/TalkHud/Prompts" unique_id=841016113]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudPill"
 
-[node name="HBox" type="HBoxContainer" parent="UI/TalkHud/Prompts/GrabPill"]
+[node name="HBox" type="HBoxContainer" parent="UI/TalkHud/Prompts/GrabPill" unique_id=1202606729]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Key" type="PanelContainer" parent="UI/TalkHud/Prompts/GrabPill/HBox"]
+[node name="Key" type="PanelContainer" parent="UI/TalkHud/Prompts/GrabPill/HBox" unique_id=1595480646]
 visible = false
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudKey"
 
-[node name="Label" type="Label" parent="UI/TalkHud/Prompts/GrabPill/HBox/Key"]
+[node name="Label" type="Label" parent="UI/TalkHud/Prompts/GrabPill/HBox/Key" unique_id=2049710433]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
 text = "E"
 
-[node name="Mouse" type="TextureRect" parent="UI/TalkHud/Prompts/GrabPill/HBox"]
+[node name="Mouse" type="TextureRect" parent="UI/TalkHud/Prompts/GrabPill/HBox" unique_id=2070602943]
 self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -541,7 +540,7 @@ texture = ExtResource("24_mouse_left")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Icon" type="TextureRect" parent="UI/TalkHud/Prompts/GrabPill/HBox"]
+[node name="Icon" type="TextureRect" parent="UI/TalkHud/Prompts/GrabPill/HBox" unique_id=272426506]
 self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -551,36 +550,36 @@ texture = ExtResource("22_hand")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Action" type="Label" parent="UI/TalkHud/Prompts/GrabPill/HBox"]
+[node name="Action" type="Label" parent="UI/TalkHud/Prompts/GrabPill/HBox" unique_id=977664296]
 layout_mode = 2
 theme_type_variation = &"HudLabel"
 text = "Grab"
 
-[node name="DropPill" type="PanelContainer" parent="UI/TalkHud/Prompts"]
+[node name="DropPill" type="PanelContainer" parent="UI/TalkHud/Prompts" unique_id=210013504]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudPill"
 
-[node name="HBox" type="HBoxContainer" parent="UI/TalkHud/Prompts/DropPill"]
+[node name="HBox" type="HBoxContainer" parent="UI/TalkHud/Prompts/DropPill" unique_id=1253917009]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Key" type="PanelContainer" parent="UI/TalkHud/Prompts/DropPill/HBox"]
+[node name="Key" type="PanelContainer" parent="UI/TalkHud/Prompts/DropPill/HBox" unique_id=239937135]
 visible = false
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudKey"
 
-[node name="Label" type="Label" parent="UI/TalkHud/Prompts/DropPill/HBox/Key"]
+[node name="Label" type="Label" parent="UI/TalkHud/Prompts/DropPill/HBox/Key" unique_id=737048098]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
 text = "E"
 
-[node name="Mouse" type="TextureRect" parent="UI/TalkHud/Prompts/DropPill/HBox"]
+[node name="Mouse" type="TextureRect" parent="UI/TalkHud/Prompts/DropPill/HBox" unique_id=666173903]
 self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -590,7 +589,7 @@ texture = ExtResource("24_mouse_left")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Icon" type="TextureRect" parent="UI/TalkHud/Prompts/DropPill/HBox"]
+[node name="Icon" type="TextureRect" parent="UI/TalkHud/Prompts/DropPill/HBox" unique_id=328204017]
 self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -600,36 +599,36 @@ texture = ExtResource("22_hand")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Action" type="Label" parent="UI/TalkHud/Prompts/DropPill/HBox"]
+[node name="Action" type="Label" parent="UI/TalkHud/Prompts/DropPill/HBox" unique_id=1563240683]
 layout_mode = 2
 theme_type_variation = &"HudLabel"
 text = "Drop"
 
-[node name="LogoThrowPill" type="PanelContainer" parent="UI/TalkHud/Prompts"]
+[node name="LogoThrowPill" type="PanelContainer" parent="UI/TalkHud/Prompts" unique_id=434648410]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudPill"
 
-[node name="HBox" type="HBoxContainer" parent="UI/TalkHud/Prompts/LogoThrowPill"]
+[node name="HBox" type="HBoxContainer" parent="UI/TalkHud/Prompts/LogoThrowPill" unique_id=1391796714]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Key" type="PanelContainer" parent="UI/TalkHud/Prompts/LogoThrowPill/HBox"]
+[node name="Key" type="PanelContainer" parent="UI/TalkHud/Prompts/LogoThrowPill/HBox" unique_id=291000758]
 visible = false
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudKey"
 
-[node name="Label" type="Label" parent="UI/TalkHud/Prompts/LogoThrowPill/HBox/Key"]
+[node name="Label" type="Label" parent="UI/TalkHud/Prompts/LogoThrowPill/HBox/Key" unique_id=2088051932]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
 text = "M4"
 
-[node name="Mouse" type="TextureRect" parent="UI/TalkHud/Prompts/LogoThrowPill/HBox"]
+[node name="Mouse" type="TextureRect" parent="UI/TalkHud/Prompts/LogoThrowPill/HBox" unique_id=880993340]
 self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -639,7 +638,7 @@ texture = ExtResource("25_mouse_right")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Icon" type="TextureRect" parent="UI/TalkHud/Prompts/LogoThrowPill/HBox"]
+[node name="Icon" type="TextureRect" parent="UI/TalkHud/Prompts/LogoThrowPill/HBox" unique_id=1999508930]
 self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -649,35 +648,35 @@ texture = ExtResource("26_send")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Action" type="Label" parent="UI/TalkHud/Prompts/LogoThrowPill/HBox"]
+[node name="Action" type="Label" parent="UI/TalkHud/Prompts/LogoThrowPill/HBox" unique_id=700413274]
 layout_mode = 2
 theme_type_variation = &"HudLabel"
 text = "Throw"
 
-[node name="QuestionPill" type="PanelContainer" parent="UI/TalkHud/Prompts"]
+[node name="QuestionPill" type="PanelContainer" parent="UI/TalkHud/Prompts" unique_id=1774007982]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudPill"
 
-[node name="HBox" type="HBoxContainer" parent="UI/TalkHud/Prompts/QuestionPill"]
+[node name="HBox" type="HBoxContainer" parent="UI/TalkHud/Prompts/QuestionPill" unique_id=979222796]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Key" type="PanelContainer" parent="UI/TalkHud/Prompts/QuestionPill/HBox"]
+[node name="Key" type="PanelContainer" parent="UI/TalkHud/Prompts/QuestionPill/HBox" unique_id=1381291476]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudKey"
 
-[node name="Label" type="Label" parent="UI/TalkHud/Prompts/QuestionPill/HBox/Key"]
+[node name="Label" type="Label" parent="UI/TalkHud/Prompts/QuestionPill/HBox/Key" unique_id=1176941753]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
 text = "E"
 
-[node name="Mouse" type="TextureRect" parent="UI/TalkHud/Prompts/QuestionPill/HBox"]
+[node name="Mouse" type="TextureRect" parent="UI/TalkHud/Prompts/QuestionPill/HBox" unique_id=1315871827]
 visible = false
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -686,7 +685,7 @@ mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Icon" type="TextureRect" parent="UI/TalkHud/Prompts/QuestionPill/HBox"]
+[node name="Icon" type="TextureRect" parent="UI/TalkHud/Prompts/QuestionPill/HBox" unique_id=1346549036]
 self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -696,24 +695,23 @@ texture = ExtResource("22_hand")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Action" type="Label" parent="UI/TalkHud/Prompts/QuestionPill/HBox"]
+[node name="Action" type="Label" parent="UI/TalkHud/Prompts/QuestionPill/HBox" unique_id=241490651]
 layout_mode = 2
 theme_type_variation = &"HudLabel"
 text = "Ask the speaker"
 
-[node name="Phone" parent="UI/TalkHud" instance=ExtResource("9_phone")]
+[node name="Phone" parent="UI/TalkHud" unique_id=796013449 instance=ExtResource("9_phone")]
 unique_name_in_owner = true
 layout_mode = 1
 
-[node name="VoteUI" parent="UI" instance=ExtResource("5_vote")]
+[node name="VoteUI" parent="UI" unique_id=1594843120 instance=ExtResource("5_vote")]
 unique_name_in_owner = true
 visible = false
 
-[node name="ResultsUI" parent="UI" instance=ExtResource("6_results")]
+[node name="ResultsUI" parent="UI" unique_id=1228743243 instance=ExtResource("6_results")]
 unique_name_in_owner = true
 visible = false
 
-[node name="FinalUI" parent="UI" instance=ExtResource("7_final")]
+[node name="FinalUI" parent="UI" unique_id=2030219918 instance=ExtResource("7_final")]
 unique_name_in_owner = true
 visible = false
-

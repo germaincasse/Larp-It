@@ -4,11 +4,11 @@
 [ext_resource type="PackedScene" path="res://scenes/menu/menu.tscn" id="2_menu"]
 [ext_resource type="PackedScene" path="res://scenes/phases/cdi_phase.tscn" id="3_cdi"]
 [ext_resource type="PackedScene" path="res://scenes/phases/stage_phase.tscn" id="4_stage"]
-[ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="5_theme"]
+[ext_resource type="Theme" uid="uid://buehqpaq53qn5" path="res://assets/ui/os_theme.tres" id="5_theme"]
 [ext_resource type="Script" uid="uid://bx3nwy6ffhede" path="res://scripts/dev/dev_tools.gd" id="6_dev"]
-[ext_resource type="Resource" path="res://assets/ui/cursor_theme.tres" id="7_cursors"]
+[ext_resource type="Resource" uid="uid://dxwq0v8ntmxuo" path="res://assets/ui/cursor_theme.tres" id="7_cursors"]
 [ext_resource type="PackedScene" path="res://scenes/main/pause_menu.tscn" id="8_pause"]
-[ext_resource type="Script" path="res://scripts/ui/loading_spinner.gd" id="9_spinner"]
+[ext_resource type="Script" uid="uid://dmhxfelblto16" path="res://scripts/ui/loading_spinner.gd" id="9_spinner"]
 
 [node name="Main" type="Node" unique_id=1014112149]
 script = ExtResource("1_script")
@@ -17,7 +17,7 @@ cdi_scene = ExtResource("3_cdi")
 stage_scene = ExtResource("4_stage")
 cursor_theme = ExtResource("7_cursors")
 
-[node name="PauseMenu" parent="." instance=ExtResource("8_pause")]
+[node name="PauseMenu" parent="." unique_id=387898860 instance=ExtResource("8_pause")]
 
 [node name="Screen" type="Node" parent="." unique_id=1125362149]
 unique_name_in_owner = true
@@ -71,7 +71,7 @@ grow_vertical = 2
 color = Color(0.05, 0.05, 0.07, 1)
 
 [node name="Spinner" type="Control" parent="Overlay/Loading" unique_id=1290466153]
-anchors_preset = 3
+anchors_preset = 0
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
@@ -86,7 +86,7 @@ mouse_filter = 2
 script = ExtResource("9_spinner")
 
 [node name="LoadingLabel" type="Label" parent="Overlay/Loading" unique_id=904518377]
-anchors_preset = 3
+layout_mode = 0
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0

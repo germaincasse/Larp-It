@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://do3agslkpupli"]
 
-[ext_resource type="Script" path="res://scenes/dev/hack_sandbox.gd" id="1_script"]
-[ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="2_theme"]
-[ext_resource type="PackedScene" path="res://scenes/desktop/desktop.tscn" id="3_desktop"]
+[ext_resource type="Script" uid="uid://cip20u2n83qsh" path="res://scenes/dev/hack_sandbox.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://buehqpaq53qn5" path="res://assets/ui/os_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" uid="uid://b76fenox425s1" path="res://scenes/desktop/desktop.tscn" id="3_desktop"]
 [ext_resource type="PackedScene" path="res://scenes/dev/sandbox_hack_button.tscn" id="4_button"]
 
 [sub_resource type="StyleBoxFlat" id="foldable_panel"]
@@ -12,7 +12,7 @@ content_margin_right = 12.0
 content_margin_bottom = 12.0
 bg_color = Color(0.04, 0.04, 0.07, 1)
 
-[node name="HackSandbox" type="Control"]
+[node name="HackSandbox" type="Control" unique_id=727151477]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -23,11 +23,11 @@ theme = ExtResource("2_theme")
 script = ExtResource("1_script")
 hack_button_scene = ExtResource("4_button")
 
-[node name="Desktop" parent="." instance=ExtResource("3_desktop")]
+[node name="Desktop" parent="." unique_id=597855363 instance=ExtResource("3_desktop")]
 unique_name_in_owner = true
 layout_mode = 1
 
-[node name="SandboxPanel" type="PanelContainer" parent="."]
+[node name="SandboxPanel" type="PanelContainer" parent="." unique_id=1581817650]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -38,24 +38,24 @@ offset_right = -9.0
 offset_bottom = 69.0
 grow_horizontal = 0
 
-[node name="Foldable" type="FoldableContainer" parent="SandboxPanel"]
+[node name="Foldable" type="FoldableContainer" parent="SandboxPanel" unique_id=501087344]
 layout_mode = 2
 theme_override_styles/panel = SubResource("foldable_panel")
 title = "Hack sandbox"
 
-[node name="VBox" type="VBoxContainer" parent="SandboxPanel/Foldable"]
+[node name="VBox" type="VBoxContainer" parent="SandboxPanel/Foldable" unique_id=763228134]
 layout_mode = 2
 theme_override_constants/separation = 9
 
-[node name="PageCaption" type="Label" parent="SandboxPanel/Foldable/VBox"]
+[node name="PageCaption" type="Label" parent="SandboxPanel/Foldable/VBox" unique_id=1265783204]
 layout_mode = 2
 theme_type_variation = &"SmallLabel"
 text = "Web page:"
 
-[node name="PageButtons" type="HBoxContainer" parent="SandboxPanel/Foldable/VBox"]
+[node name="PageButtons" type="HBoxContainer" parent="SandboxPanel/Foldable/VBox" unique_id=1683316871]
 layout_mode = 2
 
-[node name="OfflineButton" type="Button" parent="SandboxPanel/Foldable/VBox/PageButtons"]
+[node name="OfflineButton" type="Button" parent="SandboxPanel/Foldable/VBox/PageButtons" unique_id=1381469999]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -63,7 +63,7 @@ tooltip_text = "Fake article, offline"
 focus_mode = 0
 text = "Test page"
 
-[node name="SearchButton" type="Button" parent="SandboxPanel/Foldable/VBox/PageButtons"]
+[node name="SearchButton" type="Button" parent="SandboxPanel/Foldable/VBox/PageButtons" unique_id=1933164589]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -71,32 +71,32 @@ tooltip_text = "One per launch"
 focus_mode = 0
 text = "Search"
 
-[node name="FirstResultButton" type="Button" parent="SandboxPanel/Foldable/VBox"]
+[node name="FirstResultButton" type="Button" parent="SandboxPanel/Foldable/VBox" unique_id=1522709159]
 unique_name_in_owner = true
 layout_mode = 2
 tooltip_text = "After a search"
 focus_mode = 0
 text = "1st result"
 
-[node name="HackCaption" type="Label" parent="SandboxPanel/Foldable/VBox"]
+[node name="HackCaption" type="Label" parent="SandboxPanel/Foldable/VBox" unique_id=786567883]
 layout_mode = 2
 theme_type_variation = &"SmallLabel"
 text = "Hacks:"
 
-[node name="HackList" type="GridContainer" parent="SandboxPanel/Foldable/VBox"]
+[node name="HackList" type="GridContainer" parent="SandboxPanel/Foldable/VBox" unique_id=2083688404]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/h_separation = 6
 theme_override_constants/v_separation = 6
 columns = 2
 
-[node name="StopButton" type="Button" parent="SandboxPanel/Foldable/VBox"]
+[node name="StopButton" type="Button" parent="SandboxPanel/Foldable/VBox" unique_id=919055791]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 text = "Stop all"
 
-[node name="SandboxStatus" type="Label" parent="SandboxPanel/Foldable/VBox"]
+[node name="SandboxStatus" type="Label" parent="SandboxPanel/Foldable/VBox" unique_id=481038068]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(450, 0)
 layout_mode = 2

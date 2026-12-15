@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cv1i0eum2dnhr"]
 
-[ext_resource type="Script" path="res://scenes/dev/buzzer_test.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dx31pequiqjee" path="res://scenes/dev/buzzer_test.gd" id="1_script"]
 
-[node name="BuzzerTest" type="CanvasLayer"]
+[node name="BuzzerTest" type="CanvasLayer" unique_id=830220391]
 script = ExtResource("1_script")

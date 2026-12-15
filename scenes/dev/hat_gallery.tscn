@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bx54hfnfy88kc"]
 
-[ext_resource type="Script" path="res://scenes/dev/hat_gallery.gd" id="1_hat"]
+[ext_resource type="Script" uid="uid://c6b5kd1if5ovx" path="res://scenes/dev/hat_gallery.gd" id="1_hat"]
 [ext_resource type="PackedScene" path="res://scenes/world/avatar.tscn" id="2_hat"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_hat"]
@@ -21,28 +21,27 @@ ambient_light_color = Color(0.85, 0.85, 0.85, 1)
 ambient_light_energy = 0.6
 tonemap_mode = 2
 
-[node name="HatGallery" type="Node3D"]
+[node name="HatGallery" type="Node3D" unique_id=1570765872]
 script = ExtResource("1_hat")
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=351036791]
 environment = SubResource("Environment_hat")
 
-[node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
-rotation = Vector3(-0.7, 2.9, 0)
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=2058481806]
+transform = Transform3D(-0.9709582, -0.15412858, 0.18298791, 0, 0.7648422, 0.64421767, -0.23924923, 0.6255084, -0.7426298, 0, 6, 0)
 shadow_enabled = true
 
-[node name="Avatar" parent="." instance=ExtResource("2_hat")]
+[node name="Avatar" parent="." unique_id=124082914 instance=ExtResource("2_hat")]
 name_shown = false
 
-[node name="Camera3D" type="Camera3D" parent="."]
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1452752383]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 1.88, -2.3)
 current = true
 fov = 24.0
 
-[node name="UI" type="CanvasLayer" parent="."]
+[node name="UI" type="CanvasLayer" parent="." unique_id=1116498066]
 
-[node name="Caption" type="Label" parent="UI"]
+[node name="Caption" type="Label" parent="UI" unique_id=448448831]
 unique_name_in_owner = true
 offset_left = 16.0
 offset_top = 8.0

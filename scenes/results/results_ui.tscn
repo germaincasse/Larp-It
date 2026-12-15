@@ -1,16 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bqbunp0j7ra0u"]
 
-[ext_resource type="Script" path="res://scenes/results/results_ui.gd" id="1_script"]
-[ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="2_theme"]
-[ext_resource type="PackedScene" path="res://scenes/lobby/player_row.tscn" id="3_row"]
-[ext_resource type="PackedScene" path="res://scenes/results/avatar_dot.tscn" id="5_dot"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/laugh.svg" id="7_laugh"]
-[ext_resource type="PackedScene" path="res://scenes/results/accusation_board.tscn" id="8_accusations"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/circle-check.svg" id="9_right"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/circle-x.svg" id="10_wrong"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/ghost.svg" id="11_escaped"]
+[ext_resource type="Script" uid="uid://b4lopa53ee233" path="res://scenes/results/results_ui.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://buehqpaq53qn5" path="res://assets/ui/os_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" uid="uid://ba3npookvd4mp" path="res://scenes/lobby/player_row.tscn" id="3_row"]
+[ext_resource type="PackedScene" uid="uid://b0pnjt8urm6wn" path="res://scenes/results/avatar_dot.tscn" id="5_dot"]
+[ext_resource type="Texture2D" uid="uid://dv8tgiobagjp1" path="res://assets/icons/lucide/laugh.svg" id="7_laugh"]
+[ext_resource type="PackedScene" uid="uid://bhq5cbdo3xlfu" path="res://scenes/results/accusation_board.tscn" id="8_accusations"]
+[ext_resource type="Texture2D" uid="uid://b5mbddg4gai2o" path="res://assets/icons/lucide/circle-check.svg" id="9_right"]
+[ext_resource type="Texture2D" uid="uid://bf1v8tg4524x4" path="res://assets/icons/lucide/circle-x.svg" id="10_wrong"]
+[ext_resource type="Texture2D" uid="uid://bi1xhjb88pmf1" path="res://assets/icons/lucide/ghost.svg" id="11_escaped"]
 [ext_resource type="PackedScene" path="res://scenes/results/score_board.tscn" id="12_board"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/drama.svg" id="14_mask"]
+[ext_resource type="Texture2D" uid="uid://chhffhwc3g8do" path="res://assets/icons/lucide/drama.svg" id="14_mask"]
 
 [sub_resource type="StyleBoxFlat" id="card"]
 content_margin_left = 44.0
@@ -27,9 +27,8 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
-corner_detail = 8
 
-[node name="ResultsUI" type="Control"]
+[node name="ResultsUI" type="Control" unique_id=76837788]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -39,7 +38,7 @@ grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_script")
 
-[node name="Dim" type="ColorRect" parent="."]
+[node name="Dim" type="ColorRect" parent="." unique_id=1405439764]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -48,7 +47,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.04, 0.03, 0.1, 0.35)
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="CenterContainer" parent="." unique_id=1408184094]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -56,16 +55,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Card" type="PanelContainer" parent="Center"]
+[node name="Card" type="PanelContainer" parent="Center" unique_id=961407376]
 custom_minimum_size = Vector2(1230, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("card")
 
-[node name="VBox" type="VBoxContainer" parent="Center/Card"]
+[node name="VBox" type="VBoxContainer" parent="Center/Card" unique_id=2055199944]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="ResultsTitle" type="Label" parent="Center/Card/VBox"]
+[node name="ResultsTitle" type="Label" parent="Center/Card/VBox" unique_id=793702248]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
@@ -74,14 +73,14 @@ text = "Best talks"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="LarperTag" type="HBoxContainer" parent="Center/Card/VBox"]
+[node name="LarperTag" type="HBoxContainer" parent="Center/Card/VBox" unique_id=1447654641]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-alignment = 1
 theme_override_constants/separation = 12
+alignment = 1
 
-[node name="Icon" type="TextureRect" parent="Center/Card/VBox/LarperTag"]
+[node name="Icon" type="TextureRect" parent="Center/Card/VBox/LarperTag" unique_id=571165003]
 modulate = Color(1, 0.42, 0.42, 1)
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
@@ -90,58 +89,58 @@ texture = ExtResource("14_mask")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="LarperTagName" type="Label" parent="Center/Card/VBox/LarperTag"]
+[node name="LarperTagName" type="Label" parent="Center/Card/VBox/LarperTag" unique_id=1843032933]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Heading2"
 text = "Player"
 
-[node name="TalkRows" type="VBoxContainer" parent="Center/Card/VBox"]
+[node name="TalkRows" type="VBoxContainer" parent="Center/Card/VBox" unique_id=2051746532]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Talk0" parent="Center/Card/VBox/TalkRows" instance=ExtResource("3_row")]
+[node name="Talk0" parent="Center/Card/VBox/TalkRows" unique_id=799030246 instance=ExtResource("3_row")]
 layout_mode = 2
 
-[node name="Talk1" parent="Center/Card/VBox/TalkRows" instance=ExtResource("3_row")]
+[node name="Talk1" parent="Center/Card/VBox/TalkRows" unique_id=915831613 instance=ExtResource("3_row")]
 layout_mode = 2
 
-[node name="Talk2" parent="Center/Card/VBox/TalkRows" instance=ExtResource("3_row")]
+[node name="Talk2" parent="Center/Card/VBox/TalkRows" unique_id=1370888209 instance=ExtResource("3_row")]
 layout_mode = 2
 
-[node name="Talk3" parent="Center/Card/VBox/TalkRows" instance=ExtResource("3_row")]
+[node name="Talk3" parent="Center/Card/VBox/TalkRows" unique_id=1041694345 instance=ExtResource("3_row")]
 layout_mode = 2
 
-[node name="Talk4" parent="Center/Card/VBox/TalkRows" instance=ExtResource("3_row")]
+[node name="Talk4" parent="Center/Card/VBox/TalkRows" unique_id=1321699502 instance=ExtResource("3_row")]
 layout_mode = 2
 
-[node name="Talk5" parent="Center/Card/VBox/TalkRows" instance=ExtResource("3_row")]
+[node name="Talk5" parent="Center/Card/VBox/TalkRows" unique_id=440903796 instance=ExtResource("3_row")]
 layout_mode = 2
 
-[node name="Talk6" parent="Center/Card/VBox/TalkRows" instance=ExtResource("3_row")]
+[node name="Talk6" parent="Center/Card/VBox/TalkRows" unique_id=1766960059 instance=ExtResource("3_row")]
 layout_mode = 2
 
-[node name="Talk7" parent="Center/Card/VBox/TalkRows" instance=ExtResource("3_row")]
+[node name="Talk7" parent="Center/Card/VBox/TalkRows" unique_id=1355848407 instance=ExtResource("3_row")]
 layout_mode = 2
 
-[node name="Reveal" type="VBoxContainer" parent="Center/Card/VBox"]
+[node name="Reveal" type="VBoxContainer" parent="Center/Card/VBox" unique_id=2019279487]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Badge" type="CenterContainer" parent="Center/Card/VBox/Reveal"]
+[node name="Badge" type="CenterContainer" parent="Center/Card/VBox/Reveal" unique_id=1827505571]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="BadgeFrame" type="Control" parent="Center/Card/VBox/Reveal/Badge"]
+[node name="BadgeFrame" type="Control" parent="Center/Card/VBox/Reveal/Badge" unique_id=6733791]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(156, 156)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Portrait" parent="Center/Card/VBox/Reveal/Badge/BadgeFrame" instance=ExtResource("5_dot")]
+[node name="Portrait" parent="Center/Card/VBox/Reveal/Badge/BadgeFrame" unique_id=606927551 instance=ExtResource("5_dot")]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -153,7 +152,7 @@ grow_horizontal = 2
 grow_vertical = 2
 disc_color = Color(0.7, 0.4, 1, 1)
 
-[node name="Laugh" type="TextureRect" parent="Center/Card/VBox/Reveal/Badge/BadgeFrame"]
+[node name="Laugh" type="TextureRect" parent="Center/Card/VBox/Reveal/Badge/BadgeFrame" unique_id=1074198644]
 unique_name_in_owner = true
 visible = false
 modulate = Color(1, 0.84, 0.26, 1)
@@ -170,7 +169,7 @@ texture = ExtResource("7_laugh")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="LarperName" type="Label" parent="Center/Card/VBox/Reveal"]
+[node name="LarperName" type="Label" parent="Center/Card/VBox/Reveal" unique_id=917428215]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
@@ -180,7 +179,7 @@ text = "???"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="LarperSubject" type="Label" parent="Center/Card/VBox/Reveal"]
+[node name="LarperSubject" type="Label" parent="Center/Card/VBox/Reveal" unique_id=1362808808]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
@@ -189,17 +188,17 @@ text = "Topic"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Accusations" parent="Center/Card/VBox/Reveal" instance=ExtResource("8_accusations")]
+[node name="Accusations" parent="Center/Card/VBox/Reveal" unique_id=587083883 instance=ExtResource("8_accusations")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Tally" type="HBoxContainer" parent="Center/Card/VBox/Reveal"]
+[node name="Tally" type="HBoxContainer" parent="Center/Card/VBox/Reveal" unique_id=607869567]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_constants/separation = 10
 
-[node name="RightIcon" type="TextureRect" parent="Center/Card/VBox/Reveal/Tally"]
+[node name="RightIcon" type="TextureRect" parent="Center/Card/VBox/Reveal/Tally" unique_id=1203659649]
 modulate = Color(0.4, 0.86, 0.55, 1)
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
@@ -208,18 +207,18 @@ texture = ExtResource("9_right")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="RightCount" type="Label" parent="Center/Card/VBox/Reveal/Tally"]
+[node name="RightCount" type="Label" parent="Center/Card/VBox/Reveal/Tally" unique_id=1964159059]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Heading2"
 text = "2"
 
-[node name="Gap" type="Control" parent="Center/Card/VBox/Reveal/Tally"]
+[node name="Gap" type="Control" parent="Center/Card/VBox/Reveal/Tally" unique_id=1189048166]
 custom_minimum_size = Vector2(28, 0)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="WrongIcon" type="TextureRect" parent="Center/Card/VBox/Reveal/Tally"]
+[node name="WrongIcon" type="TextureRect" parent="Center/Card/VBox/Reveal/Tally" unique_id=674352924]
 modulate = Color(1, 0.45, 0.47, 1)
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
@@ -228,13 +227,13 @@ texture = ExtResource("10_wrong")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="WrongCount" type="Label" parent="Center/Card/VBox/Reveal/Tally"]
+[node name="WrongCount" type="Label" parent="Center/Card/VBox/Reveal/Tally" unique_id=2048378218]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Heading2"
 text = "1"
 
-[node name="Escaped" type="TextureRect" parent="Center/Card/VBox/Reveal/Tally"]
+[node name="Escaped" type="TextureRect" parent="Center/Card/VBox/Reveal/Tally" unique_id=1291885003]
 unique_name_in_owner = true
 modulate = Color(0.76, 0.58, 1, 1)
 custom_minimum_size = Vector2(36, 36)
@@ -244,23 +243,23 @@ texture = ExtResource("11_escaped")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="ScoreBoard" parent="Center/Card/VBox" instance=ExtResource("12_board")]
+[node name="ScoreBoard" parent="Center/Card/VBox" unique_id=329131631 instance=ExtResource("12_board")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="Footer" type="HBoxContainer" parent="Center/Card/VBox"]
+[node name="Footer" type="HBoxContainer" parent="Center/Card/VBox" unique_id=231169086]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="ResultsCountdown" type="Label" parent="Center/Card/VBox/Footer"]
+[node name="ResultsCountdown" type="Label" parent="Center/Card/VBox/Footer" unique_id=2049649055]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"SmallLabel"
 text = "20 s"
 
-[node name="ContinueButton" type="Button" parent="Center/Card/VBox/Footer"]
+[node name="ContinueButton" type="Button" parent="Center/Card/VBox/Footer" unique_id=29687825]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(330, 64)
 layout_mode = 2

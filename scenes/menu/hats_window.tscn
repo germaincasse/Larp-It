@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dt0fdir0kim8w"]
 
-[ext_resource type="PackedScene" path="res://scenes/desktop/os_window.tscn" id="1_window"]
-[ext_resource type="Script" path="res://scenes/menu/hats_window.gd" id="2_script"]
+[ext_resource type="PackedScene" uid="uid://bqvh3hoxjm8xj" path="res://scenes/desktop/os_window.tscn" id="1_window"]
+[ext_resource type="Script" uid="uid://dh4vq30vr4y1i" path="res://scenes/menu/hats_window.gd" id="2_script"]
 [ext_resource type="PackedScene" path="res://scenes/world/avatar.tscn" id="4_avatar"]
-[ext_resource type="PackedScene" path="res://scenes/lobby/color_grid.tscn" id="5_grid"]
+[ext_resource type="PackedScene" uid="uid://bwbhws14kuwte" path="res://scenes/lobby/color_grid.tscn" id="5_grid"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -11,30 +11,30 @@ ambient_light_source = 2
 ambient_light_color = Color(1, 1, 1, 1)
 ambient_light_energy = 0.6
 
-[node name="HatsWindow" instance=ExtResource("1_window")]
+[node name="HatsWindow" unique_id=1853427414 instance=ExtResource("1_window")]
 offset_right = 900.0
 offset_bottom = 700.0
 script = ExtResource("2_script")
 title = "Customise"
 resizable = false
 
-[node name="Rows" type="VBoxContainer" parent="VBox/Content" index="0"]
+[node name="Rows" type="VBoxContainer" parent="VBox/Content" parent_id_path=PackedInt32Array(1297828469) index="0" unique_id=1532927527]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 16
 
-[node name="Header" type="HBoxContainer" parent="VBox/Content/Rows"]
+[node name="Header" type="HBoxContainer" parent="VBox/Content/Rows" index="0" unique_id=311109381]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="LevelLabel" type="Label" parent="VBox/Content/Rows/Header"]
+[node name="LevelLabel" type="Label" parent="VBox/Content/Rows/Header" index="0" unique_id=2089992719]
 unique_name_in_owner = true
 auto_translate_mode = 2
 layout_mode = 2
 theme_type_variation = &"Heading1"
 text = "Level 1"
 
-[node name="XpBar" type="ProgressBar" parent="VBox/Content/Rows/Header"]
+[node name="XpBar" type="ProgressBar" parent="VBox/Content/Rows/Header" index="1" unique_id=1366350510]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
@@ -42,31 +42,31 @@ size_flags_horizontal = 3
 size_flags_vertical = 4
 show_percentage = false
 
-[node name="XpLabel" type="Label" parent="VBox/Content/Rows/Header"]
+[node name="XpLabel" type="Label" parent="VBox/Content/Rows/Header" index="2" unique_id=1092165436]
 unique_name_in_owner = true
 auto_translate_mode = 2
 layout_mode = 2
 text = "0 / 400 XP"
 
-[node name="CountLabel" type="Label" parent="VBox/Content/Rows"]
+[node name="CountLabel" type="Label" parent="VBox/Content/Rows" index="1" unique_id=1859004440]
 unique_name_in_owner = true
 auto_translate_mode = 2
 layout_mode = 2
 theme_type_variation = &"SmallLabel"
 text = "1 / 28 hats"
 
-[node name="LookRow" type="HBoxContainer" parent="VBox/Content/Rows"]
+[node name="LookRow" type="HBoxContainer" parent="VBox/Content/Rows" index="2" unique_id=1279592678]
 layout_mode = 2
 theme_override_constants/separation = 9
 
-[node name="FaceLabel" type="Label" parent="VBox/Content/Rows/LookRow"]
+[node name="FaceLabel" type="Label" parent="VBox/Content/Rows/LookRow" index="0" unique_id=79296073]
 custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 size_flags_vertical = 0
 text = "Face"
 vertical_alignment = 1
 
-[node name="FaceOption" type="OptionButton" parent="VBox/Content/Rows/LookRow"]
+[node name="FaceOption" type="OptionButton" parent="VBox/Content/Rows/LookRow" index="1" unique_id=2106964345]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(220, 50)
 layout_mode = 2
@@ -81,27 +81,27 @@ theme_override_colors/icon_disabled_color = Color(1, 1, 1, 0.5)
 theme_override_constants/icon_max_width = 36
 fit_to_longest_item = false
 
-[node name="Spacer" type="Control" parent="VBox/Content/Rows/LookRow"]
+[node name="Spacer" type="Control" parent="VBox/Content/Rows/LookRow" index="2" unique_id=1900034200]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="ColorLabel" type="Label" parent="VBox/Content/Rows/LookRow"]
+[node name="ColorLabel" type="Label" parent="VBox/Content/Rows/LookRow" index="3" unique_id=1738238447]
 custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 size_flags_vertical = 0
 text = "Color"
 vertical_alignment = 1
 
-[node name="ColorGrid" parent="VBox/Content/Rows/LookRow" instance=ExtResource("5_grid")]
+[node name="ColorGrid" parent="VBox/Content/Rows/LookRow" index="4" unique_id=1725616633 instance=ExtResource("5_grid")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Body" type="HBoxContainer" parent="VBox/Content/Rows"]
+[node name="Body" type="HBoxContainer" parent="VBox/Content/Rows" index="3" unique_id=1415690924]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 20
 
-[node name="HatList" type="ItemList" parent="VBox/Content/Rows/Body"]
+[node name="HatList" type="ItemList" parent="VBox/Content/Rows/Body" index="0" unique_id=1906123224]
 unique_name_in_owner = true
 auto_translate_mode = 2
 custom_minimum_size = Vector2(440, 0)
@@ -109,42 +109,42 @@ layout_mode = 2
 size_flags_vertical = 3
 focus_mode = 0
 
-[node name="Preview" type="VBoxContainer" parent="VBox/Content/Rows/Body"]
+[node name="Preview" type="VBoxContainer" parent="VBox/Content/Rows/Body" index="1" unique_id=723455313]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="View" type="SubViewportContainer" parent="VBox/Content/Rows/Body/Preview"]
+[node name="View" type="SubViewportContainer" parent="VBox/Content/Rows/Body/Preview" index="0" unique_id=900734585]
 custom_minimum_size = Vector2(0, 360)
 layout_mode = 2
 size_flags_vertical = 3
 stretch = true
 
-[node name="Viewport" type="SubViewport" parent="VBox/Content/Rows/Body/Preview/View"]
+[node name="Viewport" type="SubViewport" parent="VBox/Content/Rows/Body/Preview/View" index="0" unique_id=449522273]
 own_world_3d = true
 transparent_bg = true
 handle_input_locally = false
 msaa_3d = 2
-size = Vector2i(420, 400)
+size = Vector2i(390, 360)
 render_target_update_mode = 4
 
-[node name="Environment" type="WorldEnvironment" parent="VBox/Content/Rows/Body/Preview/View/Viewport"]
+[node name="Environment" type="WorldEnvironment" parent="VBox/Content/Rows/Body/Preview/View/Viewport" index="0" unique_id=418091315]
 environment = SubResource("env")
 
-[node name="Light" type="DirectionalLight3D" parent="VBox/Content/Rows/Body/Preview/View/Viewport"]
+[node name="Light" type="DirectionalLight3D" parent="VBox/Content/Rows/Body/Preview/View/Viewport" index="1" unique_id=1346511357]
 transform = Transform3D(1, 0, 0, 0, 0.7071, 0.7071, 0, -0.7071, 0.7071, 0, 3, 2)
 light_energy = 1.2
 
-[node name="Camera" type="Camera3D" parent="VBox/Content/Rows/Body/Preview/View/Viewport"]
-transform = Transform3D(1, 0, 0, 0, 0.9965, 0.0831, 0, -0.0831, 0.9965, 0, 2.0, 2.4)
+[node name="Camera" type="Camera3D" parent="VBox/Content/Rows/Body/Preview/View/Viewport" index="2" unique_id=1327373569]
+transform = Transform3D(1, 0, 0, 0, 0.9965, 0.0831, 0, -0.0831, 0.9965, 0, 2, 2.4)
 fov = 30.0
 
-[node name="Avatar" parent="VBox/Content/Rows/Body/Preview/View/Viewport" instance=ExtResource("4_avatar")]
+[node name="Avatar" parent="VBox/Content/Rows/Body/Preview/View/Viewport" index="3" unique_id=165247330 instance=ExtResource("4_avatar")]
 unique_name_in_owner = true
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
 display_name = ""
 
-[node name="HatName" type="Label" parent="VBox/Content/Rows/Body/Preview"]
+[node name="HatName" type="Label" parent="VBox/Content/Rows/Body/Preview" index="1" unique_id=1548700913]
 unique_name_in_owner = true
 auto_translate_mode = 2
 layout_mode = 2
@@ -152,7 +152,7 @@ theme_type_variation = &"Heading1"
 text = "Cap"
 horizontal_alignment = 1
 
-[node name="HatInfo" type="Label" parent="VBox/Content/Rows/Body/Preview"]
+[node name="HatInfo" type="Label" parent="VBox/Content/Rows/Body/Preview" index="2" unique_id=1772446274]
 unique_name_in_owner = true
 auto_translate_mode = 2
 layout_mode = 2
@@ -160,10 +160,34 @@ theme_type_variation = &"SmallLabel"
 text = "common"
 horizontal_alignment = 1
 
-[node name="WearButton" type="Button" parent="VBox/Content/Rows/Body/Preview"]
+[node name="WearButton" type="Button" parent="VBox/Content/Rows/Body/Preview" index="3" unique_id=1820735321]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"Primary"
 text = "Wear"
+
+[node name="Left" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="0" unique_id=1683505934]
+anchors_preset = 9
+
+[node name="Right" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="1" unique_id=1209165701]
+anchors_preset = 11
+
+[node name="Top" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="2" unique_id=1925769932]
+anchors_preset = 10
+
+[node name="Bottom" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="3" unique_id=1254324500]
+anchors_preset = 12
+
+[node name="TopLeft" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="4" unique_id=1019121223]
+anchors_preset = 0
+
+[node name="TopRight" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="5" unique_id=1129403158]
+anchors_preset = 1
+
+[node name="BottomLeft" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="6" unique_id=762988843]
+anchors_preset = 2
+
+[node name="BottomRight" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="7" unique_id=1513300494]
+anchors_preset = 3

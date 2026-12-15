@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b1hq62ok8iotp"]
 
-[ext_resource type="Script" path="res://scenes/results/larper_chip.gd" id="1_script"]
-[ext_resource type="PackedScene" path="res://scenes/results/avatar_dot.tscn" id="2_dot"]
+[ext_resource type="Script" uid="uid://b7sjci3au8smb" path="res://scenes/results/larper_chip.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://b0pnjt8urm6wn" path="res://scenes/results/avatar_dot.tscn" id="2_dot"]
 
 [sub_resource type="StyleBoxFlat" id="chip"]
 content_margin_left = 16.0
@@ -18,38 +18,37 @@ corner_radius_top_left = 14
 corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
-corner_detail = 8
 
-[node name="LarperChip" type="PanelContainer"]
+[node name="LarperChip" type="PanelContainer" unique_id=368147346]
 offset_right = 300.0
 offset_bottom = 110.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("chip")
 script = ExtResource("1_script")
 
-[node name="VBox" type="VBoxContainer" parent="."]
+[node name="VBox" type="VBoxContainer" parent="." unique_id=1545750503]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Round" type="Label" parent="VBox"]
+[node name="Round" type="Label" parent="VBox" unique_id=1393140469]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SmallLabel"
 text = "ROUND 1 / 3"
 horizontal_alignment = 1
 
-[node name="Head" type="HBoxContainer" parent="VBox"]
+[node name="Head" type="HBoxContainer" parent="VBox" unique_id=1259658155]
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_constants/separation = 10
 
-[node name="Portrait" parent="VBox/Head" instance=ExtResource("2_dot")]
+[node name="Portrait" parent="VBox/Head" unique_id=1136537921 instance=ExtResource("2_dot")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(48, 48)
 layout_mode = 2
 disc_color = Color(0.7, 0.4, 1, 1)
 
-[node name="Name" type="Label" parent="VBox/Head"]
+[node name="Name" type="Label" parent="VBox/Head" unique_id=264399940]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
@@ -58,36 +57,36 @@ text = "Larper"
 vertical_alignment = 1
 text_overrun_behavior = 3
 
-[node name="Dots" type="HBoxContainer" parent="VBox"]
+[node name="Dots" type="HBoxContainer" parent="VBox" unique_id=906497149]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_constants/separation = 6
 
-[node name="Dot0" parent="VBox/Dots" instance=ExtResource("2_dot")]
+[node name="Dot0" parent="VBox/Dots" unique_id=120222042 instance=ExtResource("2_dot")]
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 
-[node name="Dot1" parent="VBox/Dots" instance=ExtResource("2_dot")]
+[node name="Dot1" parent="VBox/Dots" unique_id=2142820743 instance=ExtResource("2_dot")]
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 
-[node name="Dot2" parent="VBox/Dots" instance=ExtResource("2_dot")]
+[node name="Dot2" parent="VBox/Dots" unique_id=42187727 instance=ExtResource("2_dot")]
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 
-[node name="Dot3" parent="VBox/Dots" instance=ExtResource("2_dot")]
+[node name="Dot3" parent="VBox/Dots" unique_id=1983657250 instance=ExtResource("2_dot")]
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 
-[node name="Dot4" parent="VBox/Dots" instance=ExtResource("2_dot")]
+[node name="Dot4" parent="VBox/Dots" unique_id=1376673448 instance=ExtResource("2_dot")]
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 
-[node name="Dot5" parent="VBox/Dots" instance=ExtResource("2_dot")]
+[node name="Dot5" parent="VBox/Dots" unique_id=1658638723 instance=ExtResource("2_dot")]
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 
-[node name="Dot6" parent="VBox/Dots" instance=ExtResource("2_dot")]
+[node name="Dot6" parent="VBox/Dots" unique_id=109925864 instance=ExtResource("2_dot")]
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2

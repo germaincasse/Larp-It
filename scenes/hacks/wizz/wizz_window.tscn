@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cw7holmntuylo"]
 
-[ext_resource type="PackedScene" path="res://scenes/desktop/os_window.tscn" id="1_window"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/internet-group-chat.svg" id="2_icon"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/face-devilish.svg" id="3_avatar"]
+[ext_resource type="PackedScene" uid="uid://bqvh3hoxjm8xj" path="res://scenes/desktop/os_window.tscn" id="1_window"]
+[ext_resource type="Texture2D" uid="uid://dwcatenrflnry" path="res://assets/icons/tango/internet-group-chat.svg" id="2_icon"]
+[ext_resource type="Texture2D" uid="uid://2nlyniafjql2" path="res://assets/icons/tango/face-devilish.svg" id="3_avatar"]
 
 [sub_resource type="StyleBoxFlat" id="avatar_frame"]
 content_margin_left = 6.0
@@ -32,35 +32,35 @@ border_width_right = 2
 border_width_bottom = 2
 border_color = Color(1, 1, 1, 0.14)
 
-[node name="WizzWindow" instance=ExtResource("1_window")]
+[node name="WizzWindow" unique_id=846177760 instance=ExtResource("1_window")]
 offset_right = 560.0
 offset_bottom = 260.0
 title = "The Larper"
 icon = ExtResource("2_icon")
 resizable = false
 
-[node name="Body" type="HBoxContainer" parent="VBox/Content" index="0"]
+[node name="Body" type="HBoxContainer" parent="VBox/Content" parent_id_path=PackedInt32Array(1297828469) index="0" unique_id=551736047]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="AvatarFrame" type="PanelContainer" parent="VBox/Content/Body"]
+[node name="AvatarFrame" type="PanelContainer" parent="VBox/Content/Body" index="0" unique_id=420071480]
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_styles/panel = SubResource("avatar_frame")
 
-[node name="Avatar" type="TextureRect" parent="VBox/Content/Body/AvatarFrame"]
+[node name="Avatar" type="TextureRect" parent="VBox/Content/Body/AvatarFrame" index="0" unique_id=840751438]
 custom_minimum_size = Vector2(150, 150)
 layout_mode = 2
 texture = ExtResource("3_avatar")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="ChatPanel" type="PanelContainer" parent="VBox/Content/Body"]
+[node name="ChatPanel" type="PanelContainer" parent="VBox/Content/Body" index="1" unique_id=13554786]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("chat_bg")
 
-[node name="WizzLabel" type="Label" parent="VBox/Content/Body/ChatPanel"]
+[node name="WizzLabel" type="Label" parent="VBox/Content/Body/ChatPanel" index="0" unique_id=533093027]
 layout_mode = 2
 theme_type_variation = &"Heading1"
 theme_override_colors/font_color = Color(0.85, 0.1, 0.1, 1)
@@ -68,3 +68,27 @@ theme_override_font_sizes/font_size = 84
 text = "NUDGE!"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Left" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="0" unique_id=1683505934]
+anchors_preset = 9
+
+[node name="Right" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="1" unique_id=1209165701]
+anchors_preset = 11
+
+[node name="Top" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="2" unique_id=1925769932]
+anchors_preset = 10
+
+[node name="Bottom" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="3" unique_id=1254324500]
+anchors_preset = 12
+
+[node name="TopLeft" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="4" unique_id=1019121223]
+anchors_preset = 0
+
+[node name="TopRight" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="5" unique_id=1129403158]
+anchors_preset = 1
+
+[node name="BottomLeft" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="6" unique_id=762988843]
+anchors_preset = 2
+
+[node name="BottomRight" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="7" unique_id=1513300494]
+anchors_preset = 3

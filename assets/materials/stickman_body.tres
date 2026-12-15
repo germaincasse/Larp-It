@@ -1,7 +1,11 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://x4e3jvltohai"]
 
-[ext_resource type="Shader" path="res://assets/shaders/stickman.gdshader" id="1_stick"]
+[ext_resource type="Shader" uid="uid://ccp5i3ldlo8n8" path="res://assets/shaders/stickman.gdshader" id="1_stick"]
 
 [resource]
 render_priority = 0
 shader = ExtResource("1_stick")
+shader_parameter/roughness = 0.45
+shader_parameter/specular = 0.5
+shader_parameter/rim = 0.3
+shader_parameter/rim_tint = 0.4

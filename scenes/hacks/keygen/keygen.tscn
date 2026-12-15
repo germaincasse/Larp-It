@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c4yevj2dlulfh"]
 
-[ext_resource type="Script" path="res://scenes/hacks/keygen/keygen.gd" id="1_script"]
-[ext_resource type="FontFile" path="res://assets/fonts/VT323-Regular.ttf" id="2_term"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/application-certificate.svg" id="3_cert"]
+[ext_resource type="Script" uid="uid://47i3mkpw1obn" path="res://scenes/hacks/keygen/keygen.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://bhalbgmjmx7fe" path="res://assets/fonts/VT323-Regular.ttf" id="2_term"]
+[ext_resource type="Texture2D" uid="uid://pi7iwrg7q1t1" path="res://assets/icons/tango/application-certificate.svg" id="3_cert"]
 
 [sub_resource type="StyleBoxFlat" id="frame"]
 content_margin_left = 33.0
@@ -19,7 +19,6 @@ corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
-shadow_color = Color(0, 0, 0, 0.6)
 shadow_size = 27
 
 [sub_resource type="StyleBoxFlat" id="key_panel"]
@@ -58,7 +57,7 @@ border_width_right = 5
 border_width_bottom = 5
 border_color = Color(1, 1, 0.3, 1)
 
-[node name="Keygen" type="Control"]
+[node name="Keygen" type="Control" unique_id=1738547302]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -67,7 +66,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="Dim" type="ColorRect" parent="."]
+[node name="Dim" type="ColorRect" parent="." unique_id=2009204303]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -76,7 +75,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.7)
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="CenterContainer" parent="." unique_id=26255651]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -84,16 +83,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="KeygenFrame" type="PanelContainer" parent="Center"]
+[node name="KeygenFrame" type="PanelContainer" parent="Center" unique_id=1602116513]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_styles/panel = SubResource("frame")
 
-[node name="VBox" type="VBoxContainer" parent="Center/KeygenFrame"]
+[node name="VBox" type="VBoxContainer" parent="Center/KeygenFrame" unique_id=2023955798]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="KeygenTitle" type="Label" parent="Center/KeygenFrame/VBox"]
+[node name="KeygenTitle" type="Label" parent="Center/KeygenFrame/VBox" unique_id=839795872]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"TermTitle"
@@ -102,36 +101,36 @@ theme_override_font_sizes/font_size = 78
 text = "-=[ L4RP-CRACK ]=-"
 horizontal_alignment = 1
 
-[node name="Subtitle" type="HBoxContainer" parent="Center/KeygenFrame/VBox"]
+[node name="Subtitle" type="HBoxContainer" parent="Center/KeygenFrame/VBox" unique_id=12553076]
 layout_mode = 2
-alignment = 1
 theme_override_constants/separation = 15
+alignment = 1
 
-[node name="Cert" type="TextureRect" parent="Center/KeygenFrame/VBox/Subtitle"]
+[node name="Cert" type="TextureRect" parent="Center/KeygenFrame/VBox/Subtitle" unique_id=307174457]
 custom_minimum_size = Vector2(54, 54)
 layout_mode = 2
 texture = ExtResource("3_cert")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="SubtitleLabel" type="Label" parent="Center/KeygenFrame/VBox/Subtitle"]
+[node name="SubtitleLabel" type="Label" parent="Center/KeygenFrame/VBox/Subtitle" unique_id=826527225]
 layout_mode = 2
 theme_type_variation = &"TermLabel"
 theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
 theme_override_font_sizes/font_size = 48
 text = "TYPE THE KEY"
 
-[node name="KeyPanel" type="PanelContainer" parent="Center/KeygenFrame/VBox"]
+[node name="KeyPanel" type="PanelContainer" parent="Center/KeygenFrame/VBox" unique_id=1532574939]
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_styles/panel = SubResource("key_panel")
 
-[node name="KeyLetters" type="HBoxContainer" parent="Center/KeygenFrame/VBox/KeyPanel"]
+[node name="KeyLetters" type="HBoxContainer" parent="Center/KeygenFrame/VBox/KeyPanel" unique_id=44387686]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 3
 
-[node name="L11" type="Label" parent="Center/KeygenFrame/VBox/KeyPanel/KeyLetters"]
+[node name="L11" type="Label" parent="Center/KeygenFrame/VBox/KeyPanel/KeyLetters" unique_id=1429842062]
 custom_minimum_size = Vector2(39, 0)
 layout_mode = 2
 theme_type_variation = &"TermTitle"
@@ -139,7 +138,7 @@ theme_override_font_sizes/font_size = 66
 text = "A"
 horizontal_alignment = 1
 
-[node name="L12" type="Label" parent="Center/KeygenFrame/VBox/KeyPanel/KeyLetters"]
+[node name="L12" type="Label" parent="Center/KeygenFrame/VBox/KeyPanel/KeyLetters" unique_id=502314609]
 custom_minimum_size = Vector2(39, 0)
 layout_mode = 2
 theme_type_variation = &"TermTitle"
@@ -147,7 +146,7 @@ theme_override_font_sizes/font_size = 66
 text = "A"
 horizontal_alignment = 1
 
-[node name="L13" type="Label" parent="Center/KeygenFrame/VBox/KeyPanel/KeyLetters"]
+[node name="L13" type="Label" parent="Center/KeygenFrame/VBox/KeyPanel/KeyLetters" unique_id=208531393]
 custom_minimum_size = Vector2(39, 0)
 layout_mode = 2
 theme_type_variation = &"TermTitle"
@@ -155,7 +154,7 @@ theme_override_font_sizes/font_size = 66
 text = "A"
 horizontal_alignment = 1
 
-[node name="L14" type="Label" parent="Center/KeygenFrame/VBox/KeyPanel/KeyLetters"]
+[node name="L14" type="Label" parent="Center/KeygenFrame/VBox/KeyPanel/KeyLetters" unique_id=1712552649]
 custom_minimum_size = Vector2(39, 0)
 layout_mode = 2
 theme_type_variation = &"TermTitle"
@@ -163,7 +162,7 @@ theme_override_font_sizes/font_size = 66
 text = "A"
 horizontal_alignment = 1
 
-[node name="L15" type="Label" parent="Center/KeygenFrame/VBox/KeyPanel/KeyLetters"]
+[node name="L15" type="Label" parent="Center/KeygenFrame/VBox/KeyPanel/KeyLetters" unique_id=847122591]
 custom_minimum_size = Vector2(39, 0)
 layout_mode = 2
 theme_type_variation = &"TermTitle"
@@ -171,13 +170,13 @@ theme_override_font_sizes/font_size = 66
 text = "A"
 horizontal_alignment = 1
 
-[node name="Inputs" type="HBoxContainer" parent="Center/KeygenFrame/VBox"]
+[node name="Inputs" type="HBoxContainer" parent="Center/KeygenFrame/VBox" unique_id=1893181737]
 unique_name_in_owner = true
 layout_mode = 2
-alignment = 1
 theme_override_constants/separation = 9
+alignment = 1
 
-[node name="Input1" type="LineEdit" parent="Center/KeygenFrame/VBox/Inputs"]
+[node name="Input1" type="LineEdit" parent="Center/KeygenFrame/VBox/Inputs" unique_id=1160951261]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(180, 66)
 layout_mode = 2
@@ -192,7 +191,7 @@ alignment = 1
 max_length = 5
 context_menu_enabled = false
 
-[node name="ActivateButton" type="Button" parent="Center/KeygenFrame/VBox"]
+[node name="ActivateButton" type="Button" parent="Center/KeygenFrame/VBox" unique_id=1078484221]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(360, 66)
 layout_mode = 2

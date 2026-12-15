@@ -1,17 +1,17 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d1spuoowx67dq"]
 
-[ext_resource type="Script" path="res://scenes/talk/stream_overlay.gd" id="1_script"]
-[ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="2_theme"]
-[ext_resource type="PackedScene" path="res://scenes/talk/chat_message.tscn" id="3_message"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/message-square.svg" id="7_chat"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse-right.svg" id="14_mouse_right"]
-[ext_resource type="Texture2D" path="res://assets/icons/throw/tomato.svg" id="16_tomato"]
-[ext_resource type="Texture2D" path="res://assets/icons/throw/rose.svg" id="17_rose"]
-[ext_resource type="Texture2D" path="res://assets/icons/throw/paper_ball.svg" id="18_paper"]
-[ext_resource type="Texture2D" path="res://assets/icons/throw/banana.svg" id="19_banana"]
-[ext_resource type="Script" path="res://scenes/talk/cooldown_ring.gd" id="20_cooldown"]
-[ext_resource type="PackedScene" path="res://scenes/chat/chat_input.tscn" id="21_chat_input"]
-[ext_resource type="PackedScene" path="res://scenes/chat/mic_off_badge.tscn" id="22_mic_off"]
+[ext_resource type="Script" uid="uid://dxww1b8pq75dk" path="res://scenes/talk/stream_overlay.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://buehqpaq53qn5" path="res://assets/ui/os_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" uid="uid://cqjh4o330th7t" path="res://scenes/talk/chat_message.tscn" id="3_message"]
+[ext_resource type="Texture2D" uid="uid://8w3wbow5ob8d" path="res://assets/icons/lucide/message-square.svg" id="7_chat"]
+[ext_resource type="Texture2D" uid="uid://ss135uaxsml1" path="res://assets/icons/lucide/mouse-right.svg" id="14_mouse_right"]
+[ext_resource type="Texture2D" uid="uid://b244q4v4qbb8i" path="res://assets/icons/throw/tomato.svg" id="16_tomato"]
+[ext_resource type="Texture2D" uid="uid://5wgk54lvrnh2" path="res://assets/icons/throw/rose.svg" id="17_rose"]
+[ext_resource type="Texture2D" uid="uid://chty2kgupp6y7" path="res://assets/icons/throw/paper_ball.svg" id="18_paper"]
+[ext_resource type="Texture2D" uid="uid://y26nuv0vwga1" path="res://assets/icons/throw/banana.svg" id="19_banana"]
+[ext_resource type="Script" uid="uid://djvxl5lm2eiop" path="res://scenes/talk/cooldown_ring.gd" id="20_cooldown"]
+[ext_resource type="PackedScene" uid="uid://bucfjp7p6j6kn" path="res://scenes/chat/chat_input.tscn" id="21_chat_input"]
+[ext_resource type="PackedScene" uid="uid://bfdx6vo45n11q" path="res://scenes/chat/mic_off_badge.tscn" id="22_mic_off"]
 
 [sub_resource type="Gradient" id="grad_shade"]
 colors = PackedColorArray(0, 0, 0, 0.55, 0, 0, 0, 0)
@@ -19,13 +19,11 @@ colors = PackedColorArray(0, 0, 0, 0.55, 0, 0, 0, 0)
 [sub_resource type="GradientTexture2D" id="tex_shade_top"]
 gradient = SubResource("grad_shade")
 width = 8
-height = 64
 fill_to = Vector2(0, 1)
 
 [sub_resource type="GradientTexture2D" id="tex_shade_bottom"]
 gradient = SubResource("grad_shade")
 width = 8
-height = 64
 fill_from = Vector2(0, 1)
 fill_to = Vector2(0, 0)
 
@@ -41,7 +39,7 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[node name="StreamOverlay" type="Control"]
+[node name="StreamOverlay" type="Control" unique_id=1292393532]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -53,7 +51,7 @@ theme = ExtResource("2_theme")
 script = ExtResource("1_script")
 message_scene = ExtResource("3_message")
 
-[node name="ShadeTop" type="TextureRect" parent="."]
+[node name="ShadeTop" type="TextureRect" parent="." unique_id=1810365161]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -63,7 +61,7 @@ mouse_filter = 2
 texture = SubResource("tex_shade_top")
 expand_mode = 1
 
-[node name="ShadeBottom" type="TextureRect" parent="."]
+[node name="ShadeBottom" type="TextureRect" parent="." unique_id=1378125051]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -76,7 +74,7 @@ mouse_filter = 2
 texture = SubResource("tex_shade_bottom")
 expand_mode = 1
 
-[node name="Chat" type="PanelContainer" parent="."]
+[node name="Chat" type="PanelContainer" parent="." unique_id=1348589513]
 layout_mode = 1
 anchors_preset = 11
 anchor_left = 1.0
@@ -87,20 +85,21 @@ offset_top = 78.0
 offset_right = -24.0
 offset_bottom = -146.0
 grow_horizontal = 0
+grow_vertical = 2
 mouse_filter = 2
 
-[node name="VBox" type="VBoxContainer" parent="Chat"]
+[node name="VBox" type="VBoxContainer" parent="Chat" unique_id=354540438]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="MessagesClip" type="Control" parent="Chat/VBox"]
+[node name="MessagesClip" type="Control" parent="Chat/VBox" unique_id=504175789]
 clip_contents = true
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 
-[node name="Messages" type="VBoxContainer" parent="Chat/VBox/MessagesClip"]
+[node name="Messages" type="VBoxContainer" parent="Chat/VBox/MessagesClip" unique_id=934033187]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 12
@@ -112,11 +111,11 @@ grow_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="ChatInput" parent="Chat/VBox" instance=ExtResource("21_chat_input")]
+[node name="ChatInput" parent="Chat/VBox" unique_id=482848921 instance=ExtResource("21_chat_input")]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="Crosshair" type="Panel" parent="."]
+[node name="Crosshair" type="Panel" parent="." unique_id=830319928]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -132,7 +131,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("crosshair")
 
-[node name="Actions" type="HBoxContainer" parent="."]
+[node name="Actions" type="HBoxContainer" parent="." unique_id=1737499205]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -149,29 +148,29 @@ mouse_filter = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="Throw" type="PanelContainer" parent="Actions"]
+[node name="Throw" type="PanelContainer" parent="Actions" unique_id=1215532345]
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudPill"
 
-[node name="HBox" type="HBoxContainer" parent="Actions/Throw"]
+[node name="HBox" type="HBoxContainer" parent="Actions/Throw" unique_id=1761352615]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Key" type="PanelContainer" parent="Actions/Throw/HBox"]
+[node name="Key" type="PanelContainer" parent="Actions/Throw/HBox" unique_id=1006470244]
 visible = false
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudKey"
 
-[node name="Label" type="Label" parent="Actions/Throw/HBox/Key"]
+[node name="Label" type="Label" parent="Actions/Throw/HBox/Key" unique_id=206832448]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
 text = "M4"
 
-[node name="Mouse" type="TextureRect" parent="Actions/Throw/HBox"]
+[node name="Mouse" type="TextureRect" parent="Actions/Throw/HBox" unique_id=964822656]
 self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -181,34 +180,34 @@ texture = ExtResource("14_mouse_right")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Action" type="Label" parent="Actions/Throw/HBox"]
+[node name="Action" type="Label" parent="Actions/Throw/HBox" unique_id=1907593537]
 layout_mode = 2
 theme_type_variation = &"HudLabel"
 text = "Throw"
 
-[node name="Items" type="HBoxContainer" parent="Actions/Throw/HBox"]
+[node name="Items" type="HBoxContainer" parent="Actions/Throw/HBox" unique_id=161199695]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 14
 
-[node name="Item0" type="HBoxContainer" parent="Actions/Throw/HBox/Items"]
+[node name="Item0" type="HBoxContainer" parent="Actions/Throw/HBox/Items" unique_id=1551039991]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Key" type="PanelContainer" parent="Actions/Throw/HBox/Items/Item0"]
+[node name="Key" type="PanelContainer" parent="Actions/Throw/HBox/Items/Item0" unique_id=639668343]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudKey"
 
-[node name="Label" type="Label" parent="Actions/Throw/HBox/Items/Item0/Key"]
+[node name="Label" type="Label" parent="Actions/Throw/HBox/Items/Item0/Key" unique_id=378223032]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
 text = "1"
 
-[node name="Icon" type="TextureRect" parent="Actions/Throw/HBox/Items/Item0"]
+[node name="Icon" type="TextureRect" parent="Actions/Throw/HBox/Items/Item0" unique_id=285156799]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_vertical = 4
@@ -217,7 +216,7 @@ texture = ExtResource("16_tomato")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Cooldown" type="Control" parent="Actions/Throw/HBox/Items/Item0/Icon"]
+[node name="Cooldown" type="Control" parent="Actions/Throw/HBox/Items/Item0/Icon" unique_id=799648822]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -228,23 +227,23 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("20_cooldown")
 
-[node name="Item1" type="HBoxContainer" parent="Actions/Throw/HBox/Items"]
+[node name="Item1" type="HBoxContainer" parent="Actions/Throw/HBox/Items" unique_id=2102706029]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Key" type="PanelContainer" parent="Actions/Throw/HBox/Items/Item1"]
+[node name="Key" type="PanelContainer" parent="Actions/Throw/HBox/Items/Item1" unique_id=2018646164]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudKey"
 
-[node name="Label" type="Label" parent="Actions/Throw/HBox/Items/Item1/Key"]
+[node name="Label" type="Label" parent="Actions/Throw/HBox/Items/Item1/Key" unique_id=1956725354]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
 text = "2"
 
-[node name="Icon" type="TextureRect" parent="Actions/Throw/HBox/Items/Item1"]
+[node name="Icon" type="TextureRect" parent="Actions/Throw/HBox/Items/Item1" unique_id=1006348407]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_vertical = 4
@@ -253,7 +252,7 @@ texture = ExtResource("17_rose")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Cooldown" type="Control" parent="Actions/Throw/HBox/Items/Item1/Icon"]
+[node name="Cooldown" type="Control" parent="Actions/Throw/HBox/Items/Item1/Icon" unique_id=1341638863]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -264,23 +263,23 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("20_cooldown")
 
-[node name="Item2" type="HBoxContainer" parent="Actions/Throw/HBox/Items"]
+[node name="Item2" type="HBoxContainer" parent="Actions/Throw/HBox/Items" unique_id=128506789]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Key" type="PanelContainer" parent="Actions/Throw/HBox/Items/Item2"]
+[node name="Key" type="PanelContainer" parent="Actions/Throw/HBox/Items/Item2" unique_id=1955971829]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudKey"
 
-[node name="Label" type="Label" parent="Actions/Throw/HBox/Items/Item2/Key"]
+[node name="Label" type="Label" parent="Actions/Throw/HBox/Items/Item2/Key" unique_id=299502793]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
 text = "3"
 
-[node name="Icon" type="TextureRect" parent="Actions/Throw/HBox/Items/Item2"]
+[node name="Icon" type="TextureRect" parent="Actions/Throw/HBox/Items/Item2" unique_id=1789821663]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_vertical = 4
@@ -289,7 +288,7 @@ texture = ExtResource("18_paper")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Cooldown" type="Control" parent="Actions/Throw/HBox/Items/Item2/Icon"]
+[node name="Cooldown" type="Control" parent="Actions/Throw/HBox/Items/Item2/Icon" unique_id=2095520056]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -300,23 +299,23 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("20_cooldown")
 
-[node name="Item3" type="HBoxContainer" parent="Actions/Throw/HBox/Items"]
+[node name="Item3" type="HBoxContainer" parent="Actions/Throw/HBox/Items" unique_id=303851738]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Key" type="PanelContainer" parent="Actions/Throw/HBox/Items/Item3"]
+[node name="Key" type="PanelContainer" parent="Actions/Throw/HBox/Items/Item3" unique_id=1466208043]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudKey"
 
-[node name="Label" type="Label" parent="Actions/Throw/HBox/Items/Item3/Key"]
+[node name="Label" type="Label" parent="Actions/Throw/HBox/Items/Item3/Key" unique_id=1308413085]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
 text = "4"
 
-[node name="Icon" type="TextureRect" parent="Actions/Throw/HBox/Items/Item3"]
+[node name="Icon" type="TextureRect" parent="Actions/Throw/HBox/Items/Item3" unique_id=782571185]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_vertical = 4
@@ -325,7 +324,7 @@ texture = ExtResource("19_banana")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Cooldown" type="Control" parent="Actions/Throw/HBox/Items/Item3/Icon"]
+[node name="Cooldown" type="Control" parent="Actions/Throw/HBox/Items/Item3/Icon" unique_id=376494739]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -336,28 +335,28 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("20_cooldown")
 
-[node name="Chat" type="PanelContainer" parent="Actions"]
+[node name="Chat" type="PanelContainer" parent="Actions" unique_id=1541803439]
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudPill"
 
-[node name="HBox" type="HBoxContainer" parent="Actions/Chat"]
+[node name="HBox" type="HBoxContainer" parent="Actions/Chat" unique_id=558707740]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Key" type="PanelContainer" parent="Actions/Chat/HBox"]
+[node name="Key" type="PanelContainer" parent="Actions/Chat/HBox" unique_id=442208963]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudKey"
 
-[node name="Label" type="Label" parent="Actions/Chat/HBox/Key"]
+[node name="Label" type="Label" parent="Actions/Chat/HBox/Key" unique_id=904519211]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
 text = "T"
 
-[node name="Icon" type="TextureRect" parent="Actions/Chat/HBox"]
+[node name="Icon" type="TextureRect" parent="Actions/Chat/HBox" unique_id=1278051069]
 self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
@@ -367,12 +366,12 @@ texture = ExtResource("7_chat")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Action" type="Label" parent="Actions/Chat/HBox"]
+[node name="Action" type="Label" parent="Actions/Chat/HBox" unique_id=1759141389]
 layout_mode = 2
 theme_type_variation = &"HudLabel"
 text = "Chat"
 
-[node name="MicOff" parent="." instance=ExtResource("22_mic_off")]
+[node name="MicOff" parent="." unique_id=1583080763 instance=ExtResource("22_mic_off")]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0

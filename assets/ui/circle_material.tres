@@ -1,6 +1,6 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://bdmejx1aifjck"]
 
-[ext_resource type="Shader" path="res://assets/shaders/circle.gdshader" id="1_circle"]
+[ext_resource type="Shader" uid="uid://cbpqunyrriyua" path="res://assets/shaders/circle.gdshader" id="1_circle"]
 
 [resource]
 shader = ExtResource("1_circle")

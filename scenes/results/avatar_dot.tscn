@@ -1,11 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b0pnjt8urm6wn"]
 
-[ext_resource type="Script" path="res://scenes/results/avatar_dot.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bi8pn548nk62h" path="res://scenes/results/avatar_dot.gd" id="1_script"]
 [ext_resource type="Material" path="res://assets/ui/circle_material.tres" id="2_circle"]
-[ext_resource type="Texture2D" path="res://assets/emojis/1F600.png" id="3_emoji"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/check.svg" id="4_check"]
+[ext_resource type="Texture2D" uid="uid://crm2cv4j152ag" path="res://assets/emojis/1F600.png" id="3_emoji"]
+[ext_resource type="Texture2D" uid="uid://cw6ine2cg4sgi" path="res://assets/icons/lucide/check.svg" id="4_check"]
 
-[node name="AvatarDot" type="Control"]
+[node name="AvatarDot" type="Control" unique_id=1173778387]
 custom_minimum_size = Vector2(40, 40)
 layout_mode = 3
 anchors_preset = 0
@@ -15,7 +15,7 @@ size_flags_vertical = 4
 mouse_filter = 2
 script = ExtResource("1_script")
 
-[node name="Disc" type="ColorRect" parent="."]
+[node name="Disc" type="ColorRect" parent="." unique_id=538081254]
 material = ExtResource("2_circle")
 layout_mode = 1
 anchors_preset = 15
@@ -26,7 +26,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(1, 0.3, 0.3, 1)
 
-[node name="Emoji" type="TextureRect" parent="."]
+[node name="Emoji" type="TextureRect" parent="." unique_id=1335936607]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.1
@@ -40,10 +40,9 @@ texture = ExtResource("3_emoji")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Mark" type="Control" parent="."]
+[node name="Mark" type="Control" parent="." unique_id=33804162]
 visible = false
 layout_mode = 1
-anchors_preset = -1
 anchor_left = 0.58
 anchor_top = 0.58
 anchor_right = 1.08
@@ -52,7 +51,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Disc" type="ColorRect" parent="Mark"]
+[node name="Disc" type="ColorRect" parent="Mark" unique_id=532535061]
 material = ExtResource("2_circle")
 layout_mode = 1
 anchors_preset = 15
@@ -63,7 +62,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.2, 0.74, 0.38, 1)
 
-[node name="Icon" type="TextureRect" parent="Mark"]
+[node name="Icon" type="TextureRect" parent="Mark" unique_id=441466920]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.18

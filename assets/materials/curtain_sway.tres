@@ -1,8 +1,9 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://clusa3t31atdd"]
 
-[ext_resource type="Shader" path="res://assets/shaders/curtain_sway.gdshader" id="1_sway"]
+[ext_resource type="Shader" uid="uid://dlgjc25dpwcqs" path="res://assets/shaders/curtain_sway.gdshader" id="1_sway"]
 
 [resource]
+render_priority = 0
 shader = ExtResource("1_sway")
 shader_parameter/albedo = Color(1, 1, 1, 1)
 shader_parameter/use_vertex_color = true

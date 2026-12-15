@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bamqaaysey7aa"]
 
-[ext_resource type="Script" path="res://scenes/hacks/wizz/wizz.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://2cwc16mcpomq" path="res://scenes/hacks/wizz/wizz.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/hacks/wizz/wizz_window.tscn" id="2_window"]
 
-[node name="Wizz" type="Control"]
+[node name="Wizz" type="Control" unique_id=1169019618]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -13,7 +13,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
 
-[node name="WizzWindow" parent="." instance=ExtResource("2_window")]
+[node name="WizzWindow" parent="." unique_id=996631894 instance=ExtResource("2_window")]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 3

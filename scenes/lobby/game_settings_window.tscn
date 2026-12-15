@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dyieldvgvt0k7"]
 
-[ext_resource type="Script" path="res://scenes/lobby/game_settings_window.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dpmflccqgmrgj" path="res://scenes/lobby/game_settings_window.gd" id="1_script"]
 
-[node name="GameSettingsWindow" type="PanelContainer"]
+[node name="GameSettingsWindow" type="PanelContainer" unique_id=1917109307]
 script = ExtResource("1_script")

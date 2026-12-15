@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://64b4inid33ii"]
 
-[ext_resource type="Script" path="res://scenes/vote/vote_ui.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dajtjl4kaynbs" path="res://scenes/vote/vote_ui.gd" id="1_script"]
 
-[node name="VoteUI" type="Control"]
+[node name="VoteUI" type="Control" unique_id=1169554159]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

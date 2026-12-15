@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bsxeydtqsylgk"]
 
-[ext_resource type="Script" path="res://scenes/desktop/hack_console/hack_target_tile.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://c8tnfwpkc8on2" path="res://scenes/desktop/hack_console/hack_target_tile.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/desktop/hack_console/screen_mirror.tscn" id="2_mirror"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/footprints.svg" id="3_away"]
+[ext_resource type="Texture2D" uid="uid://be4ucsgdjikyi" path="res://assets/icons/lucide/footprints.svg" id="3_away"]
 
 [sub_resource type="StyleBoxFlat" id="normal"]
 bg_color = Color(0.09, 0.11, 0.13, 1)
@@ -11,18 +11,6 @@ border_width_top = 3
 border_width_right = 3
 border_width_bottom = 3
 border_color = Color(0.3, 1, 0.55, 0.3)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="hover"]
-bg_color = Color(0.12, 0.15, 0.17, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.3, 1, 0.55, 0.8)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -40,24 +28,36 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="StyleBoxFlat" id="hover"]
+bg_color = Color(0.12, 0.15, 0.17, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.3, 1, 0.55, 0.8)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [sub_resource type="StyleBoxEmpty" id="none"]
 
-[node name="HackTargetTile" type="Button"]
+[node name="HackTargetTile" type="Button" unique_id=574603458]
 custom_minimum_size = Vector2(380, 244)
 offset_right = 380.0
 offset_bottom = 244.0
-focus_mode = 0
 tooltip_text = "Double-click to enlarge"
+focus_mode = 0
 theme_override_styles/normal = SubResource("normal")
-theme_override_styles/hover = SubResource("hover")
 theme_override_styles/pressed = SubResource("pressed")
+theme_override_styles/hover = SubResource("hover")
 theme_override_styles/hover_pressed = SubResource("pressed")
 theme_override_styles/focus = SubResource("none")
 toggle_mode = true
 script = ExtResource("1_script")
 mirror_scene = ExtResource("2_mirror")
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="Margin" type="MarginContainer" parent="." unique_id=1463995443]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -70,18 +70,18 @@ theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 4
 
-[node name="VBox" type="VBoxContainer" parent="Margin"]
+[node name="VBox" type="VBoxContainer" parent="Margin" unique_id=1641149463]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 0
 
-[node name="ScreenBack" type="ColorRect" parent="Margin/VBox"]
+[node name="ScreenBack" type="ColorRect" parent="Margin/VBox" unique_id=1730104649]
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-[node name="MirrorHolder" type="Control" parent="Margin/VBox/ScreenBack"]
+[node name="MirrorHolder" type="Control" parent="Margin/VBox/ScreenBack" unique_id=1968337250]
 unique_name_in_owner = true
 clip_contents = true
 layout_mode = 1
@@ -92,13 +92,13 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="NameBack" type="ColorRect" parent="Margin/VBox"]
+[node name="NameBack" type="ColorRect" parent="Margin/VBox" unique_id=1112206317]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 mouse_filter = 2
 color = Color(0.09, 0.11, 0.13, 0)
 
-[node name="Name" type="Label" parent="Margin/VBox/NameBack"]
+[node name="Name" type="Label" parent="Margin/VBox/NameBack" unique_id=897146026]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -113,7 +113,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 text_overrun_behavior = 3
 
-[node name="Away" type="TextureRect" parent="Margin/VBox/NameBack"]
+[node name="Away" type="TextureRect" parent="Margin/VBox/NameBack" unique_id=1996542454]
 unique_name_in_owner = true
 visible = false
 self_modulate = Color(1, 0.78, 0.3, 1)

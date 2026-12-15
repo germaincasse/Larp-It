@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ch2w10tknvuva"]
 
-[ext_resource type="Script" path="res://scenes/talk/talk_screen.gd" id="1_script"]
-[ext_resource type="Script" path="res://scenes/talk/whiteboard.gd" id="2_whiteboard"]
-[ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="3_theme"]
-[ext_resource type="Texture2D" path="res://assets/ui/logo.svg" id="4_logo"]
+[ext_resource type="Script" uid="uid://db4o45vmdj4j4" path="res://scenes/talk/talk_screen.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://cgdlp52b2omds" path="res://scenes/talk/whiteboard.gd" id="2_whiteboard"]
+[ext_resource type="Theme" uid="uid://buehqpaq53qn5" path="res://assets/ui/os_theme.tres" id="3_theme"]
+[ext_resource type="Texture2D" uid="uid://jccl5fbt5ns6" path="res://assets/ui/logo.svg" id="4_logo"]
 
 [sub_resource type="StyleBoxFlat" id="side"]
 content_margin_left = 30.0
@@ -23,7 +23,7 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
-[node name="TalkScreen" type="Control"]
+[node name="TalkScreen" type="Control" unique_id=1495967729]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -33,7 +33,7 @@ grow_vertical = 2
 theme = ExtResource("3_theme")
 script = ExtResource("1_script")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=224749490]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -41,7 +41,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Side" type="PanelContainer" parent="."]
+[node name="Side" type="PanelContainer" parent="." unique_id=2065526658]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
@@ -49,11 +49,11 @@ offset_right = 640.0
 grow_vertical = 2
 theme_override_styles/panel = SubResource("side")
 
-[node name="VBox" type="VBoxContainer" parent="Side"]
+[node name="VBox" type="VBoxContainer" parent="Side" unique_id=586013419]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="SpeakerLabel" type="Label" parent="Side/VBox"]
+[node name="SpeakerLabel" type="Label" parent="Side/VBox" unique_id=316525883]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"MediumWhite"
@@ -61,7 +61,7 @@ theme_override_font_sizes/font_size = 34
 text = "Player"
 text_overrun_behavior = 3
 
-[node name="SubjectLabel" type="Label" parent="Side/VBox"]
+[node name="SubjectLabel" type="Label" parent="Side/VBox" unique_id=1839275013]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(580, 0)
 layout_mode = 2
@@ -72,18 +72,18 @@ text = "Topic"
 autowrap_mode = 3
 max_lines_visible = 3
 
-[node name="ImageFrame" type="PanelContainer" parent="Side/VBox"]
+[node name="ImageFrame" type="PanelContainer" parent="Side/VBox" unique_id=2036384699]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("image_frame")
 
-[node name="SubjectImage" type="TextureRect" parent="Side/VBox/ImageFrame"]
+[node name="SubjectImage" type="TextureRect" parent="Side/VBox/ImageFrame" unique_id=1421169830]
 unique_name_in_owner = true
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
 
-[node name="NoImageLabel" type="Label" parent="Side/VBox/ImageFrame"]
+[node name="NoImageLabel" type="Label" parent="Side/VBox/ImageFrame" unique_id=1919056997]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Heading1"
@@ -93,11 +93,11 @@ text = "No image"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Footer" type="HBoxContainer" parent="Side/VBox"]
+[node name="Footer" type="HBoxContainer" parent="Side/VBox" unique_id=266342356]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="TimerLabel" type="Label" parent="Side/VBox/Footer"]
+[node name="TimerLabel" type="Label" parent="Side/VBox/Footer" unique_id=917181251]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -106,7 +106,7 @@ theme_override_font_sizes/font_size = 96
 text = "1:30"
 vertical_alignment = 1
 
-[node name="SlideLogo" type="TextureRect" parent="Side/VBox/Footer"]
+[node name="SlideLogo" type="TextureRect" parent="Side/VBox/Footer" unique_id=143481290]
 custom_minimum_size = Vector2(220, 84)
 layout_mode = 2
 size_flags_vertical = 4
@@ -114,7 +114,7 @@ texture = ExtResource("4_logo")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Whiteboard" type="Control" parent="."]
+[node name="Whiteboard" type="Control" parent="." unique_id=1876737508]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -125,7 +125,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_whiteboard")
 
-[node name="IdleScreen" type="ColorRect" parent="."]
+[node name="IdleScreen" type="ColorRect" parent="." unique_id=2071450772]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -135,7 +135,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.08, 0.08, 0.1, 1)
 
-[node name="VBox" type="VBoxContainer" parent="IdleScreen"]
+[node name="VBox" type="VBoxContainer" parent="IdleScreen" unique_id=1035764895]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -145,14 +145,14 @@ grow_vertical = 2
 theme_override_constants/separation = 24
 alignment = 1
 
-[node name="Logo" type="TextureRect" parent="IdleScreen/VBox"]
+[node name="Logo" type="TextureRect" parent="IdleScreen/VBox" unique_id=1151187217]
 custom_minimum_size = Vector2(0, 300)
 layout_mode = 2
 texture = ExtResource("4_logo")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="IdleLabel" type="Label" parent="IdleScreen/VBox"]
+[node name="IdleLabel" type="Label" parent="IdleScreen/VBox" unique_id=1362884671]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"BigWhite"

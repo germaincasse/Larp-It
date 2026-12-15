@@ -1,12 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bo2eayewyad4v"]
 
-[ext_resource type="PackedScene" path="res://scenes/desktop/os_window.tscn" id="1_window"]
-[ext_resource type="Script" path="res://scenes/hacks/reset_home/error_dialog.gd" id="2_script"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/internet-web-browser.svg" id="3_icon"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/dialog-error.svg" id="4_error"]
+[ext_resource type="PackedScene" uid="uid://bqvh3hoxjm8xj" path="res://scenes/desktop/os_window.tscn" id="1_window"]
+[ext_resource type="Script" uid="uid://s7bafqvaxe6h" path="res://scenes/hacks/reset_home/error_dialog.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://hpdtuljjf7jf" path="res://assets/icons/tango/internet-web-browser.svg" id="3_icon"]
+[ext_resource type="Texture2D" uid="uid://bajwqkny4sxsw" path="res://assets/icons/tango/dialog-error.svg" id="4_error"]
 
-[node name="ErrorDialog" instance=ExtResource("1_window")]
-offset_right = 720.0
+[node name="ErrorDialog" unique_id=1407733404 instance=ExtResource("1_window")]
 offset_bottom = 270.0
 script = ExtResource("2_script")
 title = "Internet Exploder"
@@ -14,43 +13,67 @@ icon = ExtResource("3_icon")
 resizable = false
 draggable = false
 
-[node name="Margin" type="MarginContainer" parent="VBox/Content" index="0"]
+[node name="Margin" type="MarginContainer" parent="VBox/Content" parent_id_path=PackedInt32Array(1297828469) index="0" unique_id=206317796]
 layout_mode = 2
 theme_override_constants/margin_left = 24
 theme_override_constants/margin_top = 18
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 12
 
-[node name="VBox" type="VBoxContainer" parent="VBox/Content/Margin"]
+[node name="VBox" type="VBoxContainer" parent="VBox/Content/Margin" index="0" unique_id=1425947145]
 layout_mode = 2
 theme_override_constants/separation = 18
 
-[node name="Message" type="HBoxContainer" parent="VBox/Content/Margin/VBox"]
+[node name="Message" type="HBoxContainer" parent="VBox/Content/Margin/VBox" index="0" unique_id=2121712206]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="ErrorIcon" type="TextureRect" parent="VBox/Content/Margin/VBox/Message"]
+[node name="ErrorIcon" type="TextureRect" parent="VBox/Content/Margin/VBox/Message" index="0" unique_id=1477732598]
 custom_minimum_size = Vector2(110, 110)
 layout_mode = 2
 texture = ExtResource("4_error")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Headline" type="Label" parent="VBox/Content/Margin/VBox/Message"]
-theme_type_variation = &"Heading2"
+[node name="Headline" type="Label" parent="VBox/Content/Margin/VBox/Message" index="1" unique_id=242430600]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"Heading2"
 theme_override_font_sizes/font_size = 42
 text = "All your pages are gone."
 autowrap_mode = 3
 
-[node name="Buttons" type="HBoxContainer" parent="VBox/Content/Margin/VBox"]
+[node name="Buttons" type="HBoxContainer" parent="VBox/Content/Margin/VBox" index="1" unique_id=978755677]
 layout_mode = 2
 alignment = 2
 
-[node name="OkButton" type="Button" parent="VBox/Content/Margin/VBox/Buttons"]
+[node name="OkButton" type="Button" parent="VBox/Content/Margin/VBox/Buttons" index="0" unique_id=2079278626]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(180, 54)
 layout_mode = 2
 focus_mode = 0
 text = "OK"
+
+[node name="Left" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="0" unique_id=1683505934]
+anchors_preset = 9
+
+[node name="Right" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="1" unique_id=1209165701]
+anchors_preset = 11
+
+[node name="Top" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="2" unique_id=1925769932]
+anchors_preset = 10
+
+[node name="Bottom" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="3" unique_id=1254324500]
+anchors_preset = 12
+
+[node name="TopLeft" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="4" unique_id=1019121223]
+anchors_preset = 0
+
+[node name="TopRight" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="5" unique_id=1129403158]
+anchors_preset = 1
+
+[node name="BottomLeft" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="6" unique_id=762988843]
+anchors_preset = 2
+
+[node name="BottomRight" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="7" unique_id=1513300494]
+anchors_preset = 3

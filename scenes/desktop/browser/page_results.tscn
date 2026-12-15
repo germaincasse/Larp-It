@@ -1,21 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://kxtepiqh2eax"]
 
-[ext_resource type="Script" path="res://scenes/desktop/browser/page_results.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bh1ci5b8aah2m" path="res://scenes/desktop/browser/page_results.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/desktop/browser/search_result_row.tscn" id="2_row"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/chevron-left.svg" id="3_previous"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/chevron-right.svg" id="4_next"]
+[ext_resource type="Texture2D" uid="uid://bqdepxwv43rqo" path="res://assets/icons/lucide/chevron-left.svg" id="3_previous"]
+[ext_resource type="Texture2D" uid="uid://blhswhtb7m1bf" path="res://assets/icons/lucide/chevron-right.svg" id="4_next"]
 
-[node name="PageResults" type="VBoxContainer"]
+[node name="PageResults" type="VBoxContainer" unique_id=2019387317]
 offset_right = 1140.0
 offset_bottom = 1350.0
 theme_override_constants/separation = 21
 script = ExtResource("1_script")
 
-[node name="Header" type="HBoxContainer" parent="."]
+[node name="Header" type="HBoxContainer" parent="." unique_id=1605314411]
 layout_mode = 2
 theme_override_constants/separation = 15
 
-[node name="Logo" type="RichTextLabel" parent="Header"]
+[node name="Logo" type="RichTextLabel" parent="Header" unique_id=441694581]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(225, 60)
 layout_mode = 2
@@ -28,128 +28,128 @@ fit_content = true
 scroll_active = false
 autowrap_mode = 0
 
-[node name="Query" type="LineEdit" parent="Header"]
+[node name="Query" type="LineEdit" parent="Header" unique_id=612818011]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"PillEdit"
 placeholder_text = "Search"
 
-[node name="SearchButton" type="Button" parent="Header"]
+[node name="SearchButton" type="Button" parent="Header" unique_id=700784884]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 text = "Search"
 
-[node name="Summary" type="Label" parent="."]
+[node name="Summary" type="Label" parent="." unique_id=1859131622]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SmallLabel"
 text = "12,000 results"
 autowrap_mode = 3
 
-[node name="Rows" type="VBoxContainer" parent="."]
+[node name="Rows" type="VBoxContainer" parent="." unique_id=1208181273]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="Row0" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row0" parent="Rows" unique_id=91113095 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row1" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row1" parent="Rows" unique_id=494745746 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row2" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row2" parent="Rows" unique_id=1108795965 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row3" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row3" parent="Rows" unique_id=735796823 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row4" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row4" parent="Rows" unique_id=2001512568 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row5" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row5" parent="Rows" unique_id=929750857 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row6" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row6" parent="Rows" unique_id=2027630829 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row7" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row7" parent="Rows" unique_id=871668230 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row8" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row8" parent="Rows" unique_id=1224979303 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row9" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row9" parent="Rows" unique_id=644849579 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row10" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row10" parent="Rows" unique_id=676932434 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row11" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row11" parent="Rows" unique_id=992458262 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row12" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row12" parent="Rows" unique_id=1297529531 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row13" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row13" parent="Rows" unique_id=857765662 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row14" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row14" parent="Rows" unique_id=195140498 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row15" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row15" parent="Rows" unique_id=1438139829 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row16" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row16" parent="Rows" unique_id=1263183031 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row17" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row17" parent="Rows" unique_id=432755407 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row18" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row18" parent="Rows" unique_id=1067462672 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row19" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row19" parent="Rows" unique_id=647670017 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row20" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row20" parent="Rows" unique_id=68109601 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row21" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row21" parent="Rows" unique_id=1934327465 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row22" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row22" parent="Rows" unique_id=2006217898 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row23" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row23" parent="Rows" unique_id=146759499 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row24" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row24" parent="Rows" unique_id=419038044 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row25" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row25" parent="Rows" unique_id=1708396517 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row26" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row26" parent="Rows" unique_id=300232444 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row27" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row27" parent="Rows" unique_id=975969492 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row28" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row28" parent="Rows" unique_id=484266129 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Row29" parent="Rows" instance=ExtResource("2_row")]
+[node name="Row29" parent="Rows" unique_id=349115054 instance=ExtResource("2_row")]
 layout_mode = 2
 
-[node name="Pager" type="HBoxContainer" parent="."]
+[node name="Pager" type="HBoxContainer" parent="." unique_id=181427266]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 24
 alignment = 1
 
-[node name="PreviousButton" type="Button" parent="Pager"]
+[node name="PreviousButton" type="Button" parent="Pager" unique_id=84604814]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(60, 52)
 layout_mode = 2
@@ -160,7 +160,7 @@ icon = ExtResource("3_previous")
 icon_alignment = 1
 expand_icon = true
 
-[node name="PageLabel" type="Label" parent="Pager"]
+[node name="PageLabel" type="Label" parent="Pager" unique_id=295587916]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(60, 0)
 layout_mode = 2
@@ -168,7 +168,7 @@ theme_type_variation = &"Heading2"
 text = "1"
 horizontal_alignment = 1
 
-[node name="NextButton" type="Button" parent="Pager"]
+[node name="NextButton" type="Button" parent="Pager" unique_id=1692795803]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(60, 52)
 layout_mode = 2

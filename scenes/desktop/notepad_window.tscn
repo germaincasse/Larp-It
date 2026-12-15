@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cjnwx8u847nhy"]
 
 [ext_resource type="PackedScene" path="res://scenes/desktop/os_window.tscn" id="1_window"]
-[ext_resource type="Script" path="res://scenes/desktop/notepad.gd" id="2_notepad"]
-[ext_resource type="Texture2D" path="res://assets/icons/apps/notes.svg" id="3_icon"]
+[ext_resource type="Script" uid="uid://lo4a2dklr7uk" path="res://scenes/desktop/notepad.gd" id="2_notepad"]
+[ext_resource type="Texture2D" uid="uid://n01uqebbslei" path="res://assets/icons/apps/notes.svg" id="3_icon"]
 
 [sub_resource type="StyleBoxFlat" id="page"]
 content_margin_left = 28.0
@@ -16,7 +16,7 @@ expand_margin_right = 8.0
 expand_margin_bottom = 14.0
 anti_aliasing_size = 1.2
 
-[node name="NotepadWindow" instance=ExtResource("1_window")]
+[node name="NotepadWindow" unique_id=736432535 instance=ExtResource("1_window")]
 offset_left = 1260.0
 offset_top = 450.0
 offset_right = 1890.0
@@ -30,13 +30,13 @@ theme_override_constants/margin_top = 0
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 14
 
-[node name="Notes" type="TextEdit" parent="VBox/Content" index="0"]
+[node name="Notes" type="TextEdit" parent="VBox/Content" index="0" unique_id=1838347108]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/selection_color = Color(0.949, 0.639, 0.106, 0.3)
 theme_override_colors/caret_color = Color(0.949, 0.639, 0.106, 1)
-theme_override_constants/line_spacing = 8
+theme_override_colors/selection_color = Color(0.949, 0.639, 0.106, 0.3)
 theme_override_constants/caret_width = 3
+theme_override_constants/line_spacing = 8
 theme_override_styles/normal = SubResource("page")
 theme_override_styles/focus = SubResource("page")
 theme_override_styles/read_only = SubResource("page")

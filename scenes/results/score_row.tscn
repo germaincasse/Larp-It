@@ -1,16 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dhmv43js3vktt"]
 
-[ext_resource type="Script" path="res://scenes/results/score_row.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://m5uo78u10kqy" path="res://scenes/results/score_row.gd" id="1_script"]
 [ext_resource type="Material" path="res://assets/ui/circle_material.tres" id="2_circle"]
-[ext_resource type="Texture2D" path="res://assets/emojis/1F600.png" id="3_emoji"]
+[ext_resource type="Texture2D" uid="uid://crm2cv4j152ag" path="res://assets/emojis/1F600.png" id="3_emoji"]
 
-[node name="ScoreRow" type="HBoxContainer"]
+[node name="ScoreRow" type="HBoxContainer" unique_id=1198691161]
 offset_right = 1140.0
 offset_bottom = 46.0
 theme_override_constants/separation = 10
 script = ExtResource("1_script")
 
-[node name="Rank" type="Label" parent="."]
+[node name="Rank" type="Label" parent="." unique_id=1400664855]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(62, 0)
@@ -19,7 +19,7 @@ theme_type_variation = &"SmallLabel"
 text = "1st"
 vertical_alignment = 1
 
-[node name="Swatch" type="ColorRect" parent="."]
+[node name="Swatch" type="ColorRect" parent="." unique_id=596796779]
 unique_name_in_owner = true
 material = ExtResource("2_circle")
 custom_minimum_size = Vector2(30, 30)
@@ -27,7 +27,7 @@ layout_mode = 2
 size_flags_vertical = 4
 color = Color(1, 0.3, 0.3, 1)
 
-[node name="Emoji" type="TextureRect" parent="."]
+[node name="Emoji" type="TextureRect" parent="." unique_id=1416107255]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
@@ -36,7 +36,7 @@ texture = ExtResource("3_emoji")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Name" type="Label" parent="."]
+[node name="Name" type="Label" parent="." unique_id=420094262]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(210, 0)
 layout_mode = 2
@@ -45,12 +45,12 @@ text = "Player"
 vertical_alignment = 1
 text_overrun_behavior = 3
 
-[node name="Cells" type="HBoxContainer" parent="."]
+[node name="Cells" type="HBoxContainer" parent="." unique_id=1862168518]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Answers" type="Label" parent="Cells"]
+[node name="Answers" type="Label" parent="Cells" unique_id=223852622]
 custom_minimum_size = Vector2(104, 0)
 layout_mode = 2
 theme_type_variation = &"Heading2"
@@ -58,7 +58,7 @@ text = "+30"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Votes" type="Label" parent="Cells"]
+[node name="Votes" type="Label" parent="Cells" unique_id=763709432]
 custom_minimum_size = Vector2(104, 0)
 layout_mode = 2
 theme_type_variation = &"Heading2"
@@ -66,7 +66,7 @@ text = "+300"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Airtime" type="Label" parent="Cells"]
+[node name="Airtime" type="Label" parent="Cells" unique_id=1104894687]
 custom_minimum_size = Vector2(104, 0)
 layout_mode = 2
 theme_type_variation = &"Heading2"
@@ -74,7 +74,7 @@ text = "+24"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Wheel" type="Label" parent="Cells"]
+[node name="Wheel" type="Label" parent="Cells" unique_id=47562151]
 custom_minimum_size = Vector2(104, 0)
 layout_mode = 2
 theme_type_variation = &"Heading2"
@@ -82,7 +82,7 @@ text = "-100"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Caught" type="Label" parent="Cells"]
+[node name="Caught" type="Label" parent="Cells" unique_id=1422966893]
 custom_minimum_size = Vector2(104, 0)
 layout_mode = 2
 theme_type_variation = &"Heading2"
@@ -90,7 +90,7 @@ text = "+400"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Fooled" type="Label" parent="Cells"]
+[node name="Fooled" type="Label" parent="Cells" unique_id=1911166383]
 custom_minimum_size = Vector2(104, 0)
 layout_mode = 2
 theme_type_variation = &"Heading2"
@@ -98,7 +98,7 @@ text = "·"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Escaped" type="Label" parent="Cells"]
+[node name="Escaped" type="Label" parent="Cells" unique_id=781011601]
 custom_minimum_size = Vector2(104, 0)
 layout_mode = 2
 theme_type_variation = &"Heading2"
@@ -106,7 +106,7 @@ text = "·"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Stars" type="Label" parent="Cells"]
+[node name="Stars" type="Label" parent="Cells" unique_id=1393568471]
 custom_minimum_size = Vector2(104, 0)
 layout_mode = 2
 theme_type_variation = &"Heading2"
@@ -114,7 +114,7 @@ text = "·"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Total" type="Label" parent="."]
+[node name="Total" type="Label" parent="." unique_id=1259897769]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2

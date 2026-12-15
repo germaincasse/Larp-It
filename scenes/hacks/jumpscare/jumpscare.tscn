@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://3nwhnk2jha07"]
 
-[ext_resource type="Script" path="res://scenes/hacks/jumpscare/jumpscare.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/images/hacks/jumpscare_goya_soupe.jpg" id="2_image"]
+[ext_resource type="Script" uid="uid://cfy4hs0uu8hc2" path="res://scenes/hacks/jumpscare/jumpscare.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cdgvbuyw2dcgp" path="res://assets/images/hacks/jumpscare_goya_soupe.jpg" id="2_image"]
 
-[node name="Jumpscare" type="Control"]
+[node name="Jumpscare" type="Control" unique_id=2022107859]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -13,7 +13,7 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_script")
 
-[node name="Scare" type="Control" parent="."]
+[node name="Scare" type="Control" parent="." unique_id=956330263]
 unique_name_in_owner = true
 visible = false
 clip_contents = true
@@ -25,7 +25,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Black" type="ColorRect" parent="Scare"]
+[node name="Black" type="ColorRect" parent="Scare" unique_id=1204651497]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -35,7 +35,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-[node name="Image" type="TextureRect" parent="Scare"]
+[node name="Image" type="TextureRect" parent="Scare" unique_id=307727608]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 8
@@ -54,7 +54,7 @@ texture = ExtResource("2_image")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Flash" type="ColorRect" parent="Scare"]
+[node name="Flash" type="ColorRect" parent="Scare" unique_id=1675124096]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15

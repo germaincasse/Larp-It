@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bumc7wl1p54gt"]
 
-[ext_resource type="Script" path="res://scenes/dev/death_show.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://clecgdi43mym0" path="res://scenes/dev/death_show.gd" id="1_script"]
 
-[node name="DeathShow" type="Node"]
+[node name="DeathShow" type="Node" unique_id=272963233]
 script = ExtResource("1_script")

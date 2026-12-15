@@ -1,12 +1,12 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b87a1lucrvs7l"]
 
-[ext_resource type="PackedScene" path="res://scenes/desktop/os_window.tscn" id="1_window"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/network-receive.svg" id="2_icon"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/application-x-executable.svg" id="3_exe"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/go-next.svg" id="4_arrow"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/drive-harddisk.svg" id="5_disk"]
+[ext_resource type="PackedScene" uid="uid://bqvh3hoxjm8xj" path="res://scenes/desktop/os_window.tscn" id="1_window"]
+[ext_resource type="Texture2D" uid="uid://d4m0qye6shkw8" path="res://assets/icons/tango/network-receive.svg" id="2_icon"]
+[ext_resource type="Texture2D" uid="uid://cskof7k86gd43" path="res://assets/icons/tango/application-x-executable.svg" id="3_exe"]
+[ext_resource type="Texture2D" uid="uid://bvmpvasl12cwt" path="res://assets/icons/tango/go-next.svg" id="4_arrow"]
+[ext_resource type="Texture2D" uid="uid://ceiyhk6aasa27" path="res://assets/icons/tango/drive-harddisk.svg" id="5_disk"]
 
-[node name="DownloadWindow" instance=ExtResource("1_window")]
+[node name="DownloadWindow" unique_id=1508811048 instance=ExtResource("1_window")]
 offset_right = 780.0
 offset_bottom = 420.0
 title = "car.exe"
@@ -15,32 +15,32 @@ closable = false
 resizable = false
 draggable = false
 
-[node name="Margin" type="MarginContainer" parent="VBox/Content" index="0"]
+[node name="Margin" type="MarginContainer" parent="VBox/Content" parent_id_path=PackedInt32Array(1297828469) index="0" unique_id=1997613007]
 layout_mode = 2
 theme_override_constants/margin_left = 24
 theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 24
 theme_override_constants/margin_bottom = 12
 
-[node name="VBox" type="VBoxContainer" parent="VBox/Content/Margin"]
+[node name="VBox" type="VBoxContainer" parent="VBox/Content/Margin" index="0" unique_id=101076898]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Top" type="HBoxContainer" parent="VBox/Content/Margin/VBox"]
+[node name="Top" type="HBoxContainer" parent="VBox/Content/Margin/VBox" index="0" unique_id=833622137]
 layout_mode = 2
-alignment = 1
 theme_override_constants/separation = 24
+alignment = 1
 
-[node name="TransferIcon" type="TextureRect" parent="VBox/Content/Margin/VBox/Top"]
+[node name="TransferIcon" type="TextureRect" parent="VBox/Content/Margin/VBox/Top" index="0" unique_id=166807221]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(110, 110)
 layout_mode = 2
+offset_transform_enabled = true
 texture = ExtResource("2_icon")
 expand_mode = 1
 stretch_mode = 5
-offset_transform_enabled = true
 
-[node name="Arrow" type="TextureRect" parent="VBox/Content/Margin/VBox/Top"]
+[node name="Arrow" type="TextureRect" parent="VBox/Content/Margin/VBox/Top" index="1" unique_id=986662442]
 custom_minimum_size = Vector2(72, 72)
 layout_mode = 2
 size_flags_vertical = 4
@@ -48,7 +48,7 @@ texture = ExtResource("4_arrow")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="ExeIcon" type="TextureRect" parent="VBox/Content/Margin/VBox/Top"]
+[node name="ExeIcon" type="TextureRect" parent="VBox/Content/Margin/VBox/Top" index="2" unique_id=1213544884]
 custom_minimum_size = Vector2(90, 90)
 layout_mode = 2
 size_flags_vertical = 4
@@ -56,7 +56,7 @@ texture = ExtResource("3_exe")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Arrow2" type="TextureRect" parent="VBox/Content/Margin/VBox/Top"]
+[node name="Arrow2" type="TextureRect" parent="VBox/Content/Margin/VBox/Top" index="3" unique_id=1964717187]
 custom_minimum_size = Vector2(72, 72)
 layout_mode = 2
 size_flags_vertical = 4
@@ -64,18 +64,18 @@ texture = ExtResource("4_arrow")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="DiskIcon" type="TextureRect" parent="VBox/Content/Margin/VBox/Top"]
+[node name="DiskIcon" type="TextureRect" parent="VBox/Content/Margin/VBox/Top" index="4" unique_id=1222907527]
 custom_minimum_size = Vector2(110, 110)
 layout_mode = 2
 texture = ExtResource("5_disk")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="BarRow" type="HBoxContainer" parent="VBox/Content/Margin/VBox"]
+[node name="BarRow" type="HBoxContainer" parent="VBox/Content/Margin/VBox" index="1" unique_id=366518637]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Bar" type="ProgressBar" parent="VBox/Content/Margin/VBox/BarRow"]
+[node name="Bar" type="ProgressBar" parent="VBox/Content/Margin/VBox/BarRow" index="0" unique_id=208401178]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
@@ -83,49 +83,73 @@ size_flags_horizontal = 3
 size_flags_vertical = 4
 show_percentage = false
 
-[node name="Percent" type="Label" parent="VBox/Content/Margin/VBox/BarRow"]
-theme_type_variation = &"Heading2"
+[node name="Percent" type="Label" parent="VBox/Content/Margin/VBox/BarRow" index="1" unique_id=38748554]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(110, 0)
 layout_mode = 2
+theme_type_variation = &"Heading2"
 theme_override_font_sizes/font_size = 42
 text = "0 %"
 horizontal_alignment = 2
 
-[node name="Infos" type="HBoxContainer" parent="VBox/Content/Margin/VBox"]
+[node name="Infos" type="HBoxContainer" parent="VBox/Content/Margin/VBox" index="2" unique_id=1871285007]
 layout_mode = 2
 
-[node name="Eta" type="Label" parent="VBox/Content/Margin/VBox/Infos"]
-theme_type_variation = &"Heading2"
+[node name="Eta" type="Label" parent="VBox/Content/Margin/VBox/Infos" index="0" unique_id=2012500816]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+theme_type_variation = &"Heading2"
 theme_override_font_sizes/font_size = 36
 text = "Left: ..."
 
-[node name="Speed" type="Label" parent="VBox/Content/Margin/VBox/Infos"]
+[node name="Speed" type="Label" parent="VBox/Content/Margin/VBox/Infos" index="1" unique_id=323874988]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"SmallLabel"
 theme_override_font_sizes/font_size = 30
 text = "0 / 1,250 MB"
 
-[node name="Buttons" type="HBoxContainer" parent="VBox/Content/Margin/VBox"]
+[node name="Buttons" type="HBoxContainer" parent="VBox/Content/Margin/VBox" index="3" unique_id=1864305975]
 layout_mode = 2
-alignment = 2
 theme_override_constants/separation = 12
+alignment = 2
 
-[node name="OpenButton" type="Button" parent="VBox/Content/Margin/VBox/Buttons"]
+[node name="OpenButton" type="Button" parent="VBox/Content/Margin/VBox/Buttons" index="0" unique_id=1471144543]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(170, 54)
 layout_mode = 2
-disabled = true
 focus_mode = 0
+disabled = true
 text = "Open"
 
-[node name="CancelButton" type="Button" parent="VBox/Content/Margin/VBox/Buttons"]
+[node name="CancelButton" type="Button" parent="VBox/Content/Margin/VBox/Buttons" index="1" unique_id=299743293]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(210, 54)
 layout_mode = 2
 focus_mode = 0
 text = "Cancel"
+
+[node name="Left" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="0" unique_id=1683505934]
+anchors_preset = 9
+
+[node name="Right" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="1" unique_id=1209165701]
+anchors_preset = 11
+
+[node name="Top" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="2" unique_id=1925769932]
+anchors_preset = 10
+
+[node name="Bottom" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="3" unique_id=1254324500]
+anchors_preset = 12
+
+[node name="TopLeft" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="4" unique_id=1019121223]
+anchors_preset = 0
+
+[node name="TopRight" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="5" unique_id=1129403158]
+anchors_preset = 1
+
+[node name="BottomLeft" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="6" unique_id=762988843]
+anchors_preset = 2
+
+[node name="BottomRight" parent="ResizeHandles" parent_id_path=PackedInt32Array(1982459241) index="7" unique_id=1513300494]
+anchors_preset = 3

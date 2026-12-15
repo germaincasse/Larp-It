@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="HackCatalog" format=3]
+[gd_resource type="Resource" script_class="HackCatalog" format=3 uid="uid://0fhh76tc4tkd"]
 
-[ext_resource type="Script" path="res://data/hack_catalog.gd" id="1_catalog"]
-[ext_resource type="Script" path="res://data/hack_def.gd" id="2_def"]
+[ext_resource type="Script" uid="uid://bsiohvpe50joe" path="res://data/hack_catalog.gd" id="1_catalog"]
+[ext_resource type="Script" uid="uid://fr8e7i67yn5t" path="res://data/hack_def.gd" id="2_def"]
 [ext_resource type="Resource" path="res://data/hacks/popup_storm.tres" id="h1_popup_storm"]
 [ext_resource type="Resource" path="res://data/hacks/reset_home.tres" id="h2_reset_home"]
 [ext_resource type="Resource" path="res://data/hacks/wizz.tres" id="h3_wizz"]

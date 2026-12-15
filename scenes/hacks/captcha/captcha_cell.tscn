@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d1v2ctu21jjbs"]
 
-[ext_resource type="Script" path="res://scenes/hacks/captcha/captcha_cell.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/icons/tango/image-x-generic.svg" id="2_placeholder"]
+[ext_resource type="Script" uid="uid://dbmseb8hmxine" path="res://scenes/hacks/captcha/captcha_cell.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cayulvxsxb2ah" path="res://assets/icons/tango/image-x-generic.svg" id="2_placeholder"]
 
 [sub_resource type="StyleBoxFlat" id="cell"]
 bg_color = Color(1, 1, 1, 1)
@@ -9,7 +9,6 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.8, 0.8, 0.8, 1)
 
 [sub_resource type="StyleBoxFlat" id="cell_hover"]
 bg_color = Color(1, 1, 1, 1)
@@ -34,19 +33,19 @@ corner_radius_top_right = 21
 corner_radius_bottom_right = 21
 corner_radius_bottom_left = 21
 
-[node name="CaptchaCell" type="Button"]
+[node name="CaptchaCell" type="Button" unique_id=2124197293]
 custom_minimum_size = Vector2(186, 186)
 offset_right = 186.0
 offset_bottom = 186.0
 focus_mode = 0
 theme_override_styles/normal = SubResource("cell")
-theme_override_styles/hover = SubResource("cell_hover")
 theme_override_styles/pressed = SubResource("cell")
+theme_override_styles/hover = SubResource("cell_hover")
 theme_override_styles/hover_pressed = SubResource("cell_hover")
 toggle_mode = true
 script = ExtResource("1_script")
 
-[node name="Image" type="TextureRect" parent="."]
+[node name="Image" type="TextureRect" parent="." unique_id=767682307]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -63,7 +62,7 @@ texture = ExtResource("2_placeholder")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Selection" type="Panel" parent="."]
+[node name="Selection" type="Panel" parent="." unique_id=487457168]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
@@ -75,7 +74,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("selection")
 
-[node name="Check" type="PanelContainer" parent="Selection"]
+[node name="Check" type="PanelContainer" parent="Selection" unique_id=1141769469]
 layout_mode = 0
 offset_left = 6.0
 offset_top = 6.0
@@ -84,7 +83,7 @@ offset_bottom = 48.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("check")
 
-[node name="Mark" type="Label" parent="Selection/Check"]
+[node name="Mark" type="Label" parent="Selection/Check" unique_id=1509799195]
 layout_mode = 2
 theme_type_variation = &"MediumWhite"
 theme_override_constants/outline_size = 0

@@ -1,28 +1,29 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ds43uaim5bdpf"]
 
 [ext_resource type="PackedScene" path="res://scenes/desktop/os_window.tscn" id="1_window"]
-[ext_resource type="Script" path="res://scenes/desktop/brief_window.gd" id="2_script"]
-[ext_resource type="Texture2D" path="res://assets/icons/apps/brief.svg" id="3_icon"]
+[ext_resource type="Script" uid="uid://dn5adr2j4g28v" path="res://scenes/desktop/brief_window.gd" id="2_script"]
+[ext_resource type="Texture2D" uid="uid://8n2xncvavamp" path="res://assets/icons/apps/brief.svg" id="3_icon"]
 
-[node name="BriefWindow" instance=ExtResource("1_window")]
+[node name="BriefWindow" unique_id=1668253735 instance=ExtResource("1_window")]
 offset_left = 30.0
 offset_top = 495.0
 offset_right = 600.0
 offset_bottom = 1005.0
 script = ExtResource("2_script")
+remote_view = false
 title = "Brief"
 icon = ExtResource("3_icon")
 
-[node name="VBox" type="VBoxContainer" parent="VBox/Content" index="0"]
+[node name="VBox" type="VBoxContainer" parent="VBox/Content" index="0" unique_id=1439067600]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="ThemeCaption" type="Label" parent="VBox/Content/VBox"]
+[node name="ThemeCaption" type="Label" parent="VBox/Content/VBox" index="0" unique_id=470884937]
 layout_mode = 2
 theme_type_variation = &"SmallLabel"
 text = "THEME"
 
-[node name="ThemeLabel" type="Label" parent="VBox/Content/VBox"]
+[node name="ThemeLabel" type="Label" parent="VBox/Content/VBox" index="1" unique_id=392041305]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
@@ -30,12 +31,12 @@ theme_type_variation = &"Heading2"
 text = "Theme"
 autowrap_mode = 3
 
-[node name="SubjectCaption" type="Label" parent="VBox/Content/VBox"]
+[node name="SubjectCaption" type="Label" parent="VBox/Content/VBox" index="2" unique_id=473353606]
 layout_mode = 2
 theme_type_variation = &"SmallLabel"
 text = "YOUR TOPIC"
 
-[node name="SubjectLabel" type="Label" parent="VBox/Content/VBox"]
+[node name="SubjectLabel" type="Label" parent="VBox/Content/VBox" index="3" unique_id=1436193616]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
@@ -43,4 +44,3 @@ theme_type_variation = &"Heading1"
 theme_override_colors/font_color = Color(0.86, 0.13, 0.17, 1)
 text = "Topic"
 autowrap_mode = 3
-

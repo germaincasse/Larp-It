@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cas3fnarqi525"]
 
-[ext_resource type="Script" path="res://scenes/lobby/color_swatch.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://x15v11wsy0m4" path="res://scenes/lobby/color_swatch.gd" id="1_script"]
 [ext_resource type="Material" path="res://assets/ui/circle_material.tres" id="2_circle"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/x.svg" id="3_taken"]
+[ext_resource type="Texture2D" uid="uid://cux64lduxtxvi" path="res://assets/icons/lucide/x.svg" id="3_taken"]
 
 [sub_resource type="StyleBoxEmpty" id="empty"]
 
@@ -19,7 +19,7 @@ corner_radius_bottom_right = 40
 corner_radius_bottom_left = 40
 anti_aliasing_size = 1.2
 
-[node name="ColorSwatch" type="Button"]
+[node name="ColorSwatch" type="Button" unique_id=2090980100]
 custom_minimum_size = Vector2(34, 34)
 focus_mode = 0
 theme_type_variation = &"GhostButton"
@@ -27,7 +27,7 @@ theme_override_styles/pressed = SubResource("empty")
 theme_override_styles/hover_pressed = SubResource("empty")
 script = ExtResource("1_script")
 
-[node name="Dot" type="ColorRect" parent="."]
+[node name="Dot" type="ColorRect" parent="." unique_id=324687098]
 material = ExtResource("2_circle")
 layout_mode = 1
 anchors_preset = 15
@@ -41,7 +41,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Ring" type="Panel" parent="."]
+[node name="Ring" type="Panel" parent="." unique_id=757705707]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -52,7 +52,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("ring")
 
-[node name="Taken" type="TextureRect" parent="."]
+[node name="Taken" type="TextureRect" parent="." unique_id=846101582]
 visible = false
 layout_mode = 1
 anchors_preset = 15

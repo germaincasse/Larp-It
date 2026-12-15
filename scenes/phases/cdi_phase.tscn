@@ -1,53 +1,53 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://csfqunvmorf5m"]
 
-[ext_resource type="Script" path="res://scenes/phases/cdi_phase.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://hy7qb5n8ep1y" path="res://scenes/phases/cdi_phase.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/world/cdi_room.tscn" id="2_room"]
-[ext_resource type="PackedScene" path="res://scenes/lobby/lobby_ui.tscn" id="3_lobby"]
-[ext_resource type="PackedScene" path="res://scenes/desktop/desktop.tscn" id="4_desktop"]
-[ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="5_theme"]
-[ext_resource type="Script" path="res://scenes/talk/walker.gd" id="6_walker"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/armchair.svg" id="9_sit"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/hand.svg" id="10_hand"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse-left.svg" id="11_mouse_left"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/send.svg" id="12_throw"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/log-out.svg" id="14_stand"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/mouse-right.svg" id="15_mouse_right"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/router.svg" id="16_router"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/arrow-right.svg" id="17_arrow"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/timer.svg" id="18_timer"]
+[ext_resource type="PackedScene" uid="uid://c01eeuadeovrb" path="res://scenes/lobby/lobby_ui.tscn" id="3_lobby"]
+[ext_resource type="PackedScene" uid="uid://b76fenox425s1" path="res://scenes/desktop/desktop.tscn" id="4_desktop"]
+[ext_resource type="Theme" uid="uid://buehqpaq53qn5" path="res://assets/ui/os_theme.tres" id="5_theme"]
+[ext_resource type="Script" uid="uid://duwjb5kr6fhwl" path="res://scenes/talk/walker.gd" id="6_walker"]
+[ext_resource type="Texture2D" uid="uid://bey23pmvnmowi" path="res://assets/icons/lucide/armchair.svg" id="9_sit"]
+[ext_resource type="Texture2D" uid="uid://ctvawnsjk1bmr" path="res://assets/icons/lucide/hand.svg" id="10_hand"]
+[ext_resource type="Texture2D" uid="uid://cxr2jplw0vmqs" path="res://assets/icons/lucide/mouse-left.svg" id="11_mouse_left"]
+[ext_resource type="Texture2D" uid="uid://m8wpny6bdooi" path="res://assets/icons/lucide/send.svg" id="12_throw"]
+[ext_resource type="Texture2D" uid="uid://g8e2hvpmr6tt" path="res://assets/icons/lucide/log-out.svg" id="14_stand"]
+[ext_resource type="Texture2D" uid="uid://ss135uaxsml1" path="res://assets/icons/lucide/mouse-right.svg" id="15_mouse_right"]
+[ext_resource type="Texture2D" uid="uid://b6wqi42vc32aq" path="res://assets/icons/lucide/router.svg" id="16_router"]
+[ext_resource type="Texture2D" uid="uid://c257pecswa3ft" path="res://assets/icons/lucide/arrow-right.svg" id="17_arrow"]
+[ext_resource type="Texture2D" uid="uid://nyb5endii0fk" path="res://assets/icons/lucide/timer.svg" id="18_timer"]
 
 [sub_resource type="CapsuleShape3D" id="walker_capsule"]
 radius = 0.25
 height = 1.9
 
-[node name="CdiPhase" type="Node3D"]
+[node name="CdiPhase" type="Node3D" unique_id=57493124]
 script = ExtResource("1_script")
 
-[node name="Room" parent="." instance=ExtResource("2_room")]
+[node name="Room" parent="." unique_id=303273658 instance=ExtResource("2_room")]
 unique_name_in_owner = true
 
-[node name="Camera" type="Camera3D" parent="."]
+[node name="Camera" type="Camera3D" parent="." unique_id=1199170715]
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 6)
 current = true
 fov = 60.0
 
-[node name="Walker" type="CharacterBody3D" parent="."]
+[node name="Walker" type="CharacterBody3D" parent="." unique_id=624115729]
 unique_name_in_owner = true
 collision_layer = 0
 floor_snap_length = 0.3
 script = ExtResource("6_walker")
 
-[node name="Shape" type="CollisionShape3D" parent="Walker"]
+[node name="Shape" type="CollisionShape3D" parent="Walker" unique_id=1541183679]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
 shape = SubResource("walker_capsule")
 
-[node name="UI" type="CanvasLayer" parent="."]
+[node name="UI" type="CanvasLayer" parent="." unique_id=445744500]
 
-[node name="LobbyUI" parent="UI" instance=ExtResource("3_lobby")]
+[node name="LobbyUI" parent="UI" unique_id=729211485 instance=ExtResource("3_lobby")]
 unique_name_in_owner = true
 
-[node name="WalkHud" type="HBoxContainer" parent="UI"]
+[node name="WalkHud" type="HBoxContainer" parent="UI" unique_id=2034532703]
 unique_name_in_owner = true
 auto_translate_mode = 2
 visible = false
@@ -67,30 +67,30 @@ theme = ExtResource("5_theme")
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="SitPill" type="PanelContainer" parent="UI/WalkHud"]
+[node name="SitPill" type="PanelContainer" parent="UI/WalkHud" unique_id=1299577514]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudPill"
 
-[node name="HBox" type="HBoxContainer" parent="UI/WalkHud/SitPill"]
+[node name="HBox" type="HBoxContainer" parent="UI/WalkHud/SitPill" unique_id=730565452]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Key" type="PanelContainer" parent="UI/WalkHud/SitPill/HBox"]
+[node name="Key" type="PanelContainer" parent="UI/WalkHud/SitPill/HBox" unique_id=1544531149]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudKey"
 
-[node name="SitKeyLabel" type="Label" parent="UI/WalkHud/SitPill/HBox/Key"]
+[node name="SitKeyLabel" type="Label" parent="UI/WalkHud/SitPill/HBox/Key" unique_id=1072105773]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
 text = "C"
 
-[node name="Icon" type="TextureRect" parent="UI/WalkHud/SitPill/HBox"]
+[node name="Icon" type="TextureRect" parent="UI/WalkHud/SitPill/HBox" unique_id=912999540]
 self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -100,38 +100,38 @@ texture = ExtResource("9_sit")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="SitText" type="Label" parent="UI/WalkHud/SitPill/HBox"]
+[node name="SitText" type="Label" parent="UI/WalkHud/SitPill/HBox" unique_id=820570302]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HudLabel"
 theme_override_font_sizes/font_size = 20
 text = "Sit"
 
-[node name="GrabPill" type="PanelContainer" parent="UI/WalkHud"]
+[node name="GrabPill" type="PanelContainer" parent="UI/WalkHud" unique_id=294652055]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudPill"
 
-[node name="HBox" type="HBoxContainer" parent="UI/WalkHud/GrabPill"]
+[node name="HBox" type="HBoxContainer" parent="UI/WalkHud/GrabPill" unique_id=770318477]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Key" type="PanelContainer" parent="UI/WalkHud/GrabPill/HBox"]
+[node name="Key" type="PanelContainer" parent="UI/WalkHud/GrabPill/HBox" unique_id=1547841977]
 visible = false
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudKey"
 
-[node name="KeyLabel" type="Label" parent="UI/WalkHud/GrabPill/HBox/Key"]
+[node name="KeyLabel" type="Label" parent="UI/WalkHud/GrabPill/HBox/Key" unique_id=233399145]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
 text = "M4"
 
-[node name="Mouse" type="TextureRect" parent="UI/WalkHud/GrabPill/HBox"]
+[node name="Mouse" type="TextureRect" parent="UI/WalkHud/GrabPill/HBox" unique_id=2093147397]
 self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -141,9 +141,9 @@ texture = ExtResource("11_mouse_left")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="GrabIcon" type="TextureRect" parent="UI/WalkHud/GrabPill/HBox"]
-self_modulate = Color(0.106, 0.118, 0.141, 1)
+[node name="GrabIcon" type="TextureRect" parent="UI/WalkHud/GrabPill/HBox" unique_id=374703504]
 unique_name_in_owner = true
+self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 size_flags_vertical = 4
@@ -152,38 +152,38 @@ texture = ExtResource("10_hand")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="GrabText" type="Label" parent="UI/WalkHud/GrabPill/HBox"]
+[node name="GrabText" type="Label" parent="UI/WalkHud/GrabPill/HBox" unique_id=2055597846]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HudLabel"
 theme_override_font_sizes/font_size = 20
 text = "Grab"
 
-[node name="ThrowPill" type="PanelContainer" parent="UI/WalkHud"]
+[node name="ThrowPill" type="PanelContainer" parent="UI/WalkHud" unique_id=1849310753]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudPill"
 
-[node name="HBox" type="HBoxContainer" parent="UI/WalkHud/ThrowPill"]
+[node name="HBox" type="HBoxContainer" parent="UI/WalkHud/ThrowPill" unique_id=291239106]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Key" type="PanelContainer" parent="UI/WalkHud/ThrowPill/HBox"]
+[node name="Key" type="PanelContainer" parent="UI/WalkHud/ThrowPill/HBox" unique_id=1651287429]
 visible = false
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudKey"
 
-[node name="KeyLabel" type="Label" parent="UI/WalkHud/ThrowPill/HBox/Key"]
+[node name="KeyLabel" type="Label" parent="UI/WalkHud/ThrowPill/HBox/Key" unique_id=908137973]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
 text = "M5"
 
-[node name="Mouse" type="TextureRect" parent="UI/WalkHud/ThrowPill/HBox"]
+[node name="Mouse" type="TextureRect" parent="UI/WalkHud/ThrowPill/HBox" unique_id=310564598]
 self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -193,7 +193,7 @@ texture = ExtResource("15_mouse_right")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Icon" type="TextureRect" parent="UI/WalkHud/ThrowPill/HBox"]
+[node name="Icon" type="TextureRect" parent="UI/WalkHud/ThrowPill/HBox" unique_id=220545646]
 self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -203,18 +203,18 @@ texture = ExtResource("12_throw")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="ThrowText" type="Label" parent="UI/WalkHud/ThrowPill/HBox"]
+[node name="ThrowText" type="Label" parent="UI/WalkHud/ThrowPill/HBox" unique_id=997283150]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HudLabel"
 theme_override_font_sizes/font_size = 20
 text = "Throw"
 
-[node name="Desktop" parent="UI" instance=ExtResource("4_desktop")]
+[node name="Desktop" parent="UI" unique_id=917585292 instance=ExtResource("4_desktop")]
 unique_name_in_owner = true
 visible = false
 
-[node name="RouterArrow" type="Control" parent="UI"]
+[node name="RouterArrow" type="Control" parent="UI" unique_id=1316411457]
 unique_name_in_owner = true
 visible = false
 layout_mode = 3
@@ -223,7 +223,7 @@ offset_right = 132.0
 offset_bottom = 132.0
 mouse_filter = 2
 
-[node name="Arrow" type="TextureRect" parent="UI/RouterArrow"]
+[node name="Arrow" type="TextureRect" parent="UI/RouterArrow" unique_id=1033841819]
 layout_mode = 0
 offset_right = 132.0
 offset_bottom = 132.0
@@ -233,7 +233,7 @@ texture = ExtResource("17_arrow")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Icon" type="TextureRect" parent="UI/RouterArrow"]
+[node name="Icon" type="TextureRect" parent="UI/RouterArrow" unique_id=1052851338]
 layout_mode = 0
 offset_left = 36.0
 offset_top = 136.0
@@ -244,7 +244,7 @@ texture = ExtResource("16_router")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="SeatHud" type="HBoxContainer" parent="UI"]
+[node name="SeatHud" type="HBoxContainer" parent="UI" unique_id=1614265932]
 unique_name_in_owner = true
 auto_translate_mode = 2
 visible = false
@@ -263,18 +263,18 @@ mouse_filter = 2
 theme = ExtResource("5_theme")
 alignment = 2
 
-[node name="StandPill" type="PanelContainer" parent="UI/SeatHud"]
+[node name="StandPill" type="PanelContainer" parent="UI/SeatHud" unique_id=737611120]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_type_variation = &"HudPill"
 
-[node name="HBox" type="HBoxContainer" parent="UI/SeatHud/StandPill"]
+[node name="HBox" type="HBoxContainer" parent="UI/SeatHud/StandPill" unique_id=1908801034]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Icon" type="TextureRect" parent="UI/SeatHud/StandPill/HBox"]
+[node name="Icon" type="TextureRect" parent="UI/SeatHud/StandPill/HBox" unique_id=1138529092]
 self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -284,14 +284,14 @@ texture = ExtResource("14_stand")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="StandText" type="Label" parent="UI/SeatHud/StandPill/HBox"]
+[node name="StandText" type="Label" parent="UI/SeatHud/StandPill/HBox" unique_id=924864496]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"HudLabel"
 theme_override_font_sizes/font_size = 20
 text = "Stand up"
 
-[node name="TimerPill" type="PanelContainer" parent="UI"]
+[node name="TimerPill" type="PanelContainer" parent="UI" unique_id=447897918]
 unique_name_in_owner = true
 auto_translate_mode = 2
 visible = false
@@ -310,12 +310,12 @@ mouse_filter = 2
 theme = ExtResource("5_theme")
 theme_type_variation = &"HudPill"
 
-[node name="HBox" type="HBoxContainer" parent="UI/TimerPill"]
+[node name="HBox" type="HBoxContainer" parent="UI/TimerPill" unique_id=1363482752]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Icon" type="TextureRect" parent="UI/TimerPill/HBox"]
+[node name="Icon" type="TextureRect" parent="UI/TimerPill/HBox" unique_id=726821586]
 self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
@@ -325,7 +325,7 @@ texture = ExtResource("18_timer")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="TimerText" type="Label" parent="UI/TimerPill/HBox"]
+[node name="TimerText" type="Label" parent="UI/TimerPill/HBox" unique_id=1601799901]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(74, 0)
 layout_mode = 2
@@ -334,7 +334,7 @@ theme_override_font_sizes/font_size = 30
 text = "3:00"
 horizontal_alignment = 1
 
-[node name="WaitCard" type="PanelContainer" parent="UI"]
+[node name="WaitCard" type="PanelContainer" parent="UI" unique_id=1114840310]
 unique_name_in_owner = true
 visible = false
 anchors_preset = 5
@@ -349,7 +349,7 @@ mouse_filter = 2
 theme = ExtResource("5_theme")
 theme_type_variation = &"HudCard"
 
-[node name="WaitLabel" type="Label" parent="UI/WaitCard"]
+[node name="WaitLabel" type="Label" parent="UI/WaitCard" unique_id=1993969295]
 layout_mode = 2
 theme_type_variation = &"HudTitle"
 text = "Back next round"

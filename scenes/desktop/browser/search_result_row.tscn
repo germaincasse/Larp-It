@@ -1,28 +1,28 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ds6jsw2rdeumd"]
 
-[ext_resource type="Script" path="res://scenes/desktop/browser/search_result_row.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dwcnfq4oilyrv" path="res://scenes/desktop/browser/search_result_row.gd" id="1_script"]
 
-[node name="SearchResultRow" type="VBoxContainer"]
+[node name="SearchResultRow" type="VBoxContainer" unique_id=546935402]
 offset_right = 1050.0
 offset_bottom = 120.0
 theme_override_constants/separation = 2
 script = ExtResource("1_script")
 
-[node name="Title" type="LinkButton" parent="."]
+[node name="Title" type="LinkButton" parent="." unique_id=1931173959]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
 focus_mode = 0
 text = "Result title"
 
-[node name="Url" type="Label" parent="."]
+[node name="Url" type="Label" parent="." unique_id=725542415]
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"UrlLabel"
 text = "https://exemple.fr/page"
 text_overrun_behavior = 3
 
-[node name="Snippet" type="Label" parent="."]
+[node name="Snippet" type="Label" parent="." unique_id=1119231163]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2

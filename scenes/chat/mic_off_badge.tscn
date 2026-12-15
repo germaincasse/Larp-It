@@ -1,10 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bfdx6vo45n11q"]
 
-[ext_resource type="Script" path="res://scenes/chat/mic_off_badge.gd" id="1_script"]
-[ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="2_theme"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/mic-off.svg" id="3_mic_off"]
+[ext_resource type="Script" uid="uid://belooogf1gwjp" path="res://scenes/chat/mic_off_badge.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://buehqpaq53qn5" path="res://assets/ui/os_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" uid="uid://g25fcbp6ommp" path="res://assets/icons/lucide/mic-off.svg" id="3_mic_off"]
 
-[node name="MicOffBadge" type="PanelContainer"]
+[node name="MicOffBadge" type="PanelContainer" unique_id=1921695505]
 offset_right = 190.0
 offset_bottom = 58.0
 mouse_filter = 2
@@ -12,23 +12,23 @@ theme = ExtResource("2_theme")
 theme_type_variation = &"HudPill"
 script = ExtResource("1_script")
 
-[node name="HBox" type="HBoxContainer" parent="."]
+[node name="HBox" type="HBoxContainer" parent="." unique_id=1817730426]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Key" type="PanelContainer" parent="HBox"]
+[node name="Key" type="PanelContainer" parent="HBox" unique_id=382996874]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 theme_type_variation = &"HudKey"
 
-[node name="Label" type="Label" parent="HBox/Key"]
+[node name="Label" type="Label" parent="HBox/Key" unique_id=458400110]
 layout_mode = 2
 theme_type_variation = &"HudKeyLabel"
 text = "M"
 
-[node name="Icon" type="TextureRect" parent="HBox"]
+[node name="Icon" type="TextureRect" parent="HBox" unique_id=662983670]
 self_modulate = Color(1, 0.36, 0.34, 1)
 custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
@@ -38,7 +38,7 @@ texture = ExtResource("3_mic_off")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Word" type="Label" parent="HBox"]
+[node name="Word" type="Label" parent="HBox" unique_id=113393055]
 layout_mode = 2
 theme_type_variation = &"HudLabel"
 theme_override_colors/font_color = Color(1, 0.36, 0.34, 1)

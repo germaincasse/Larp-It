@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="HackDef" format=3]
+[gd_resource type="Resource" script_class="HackDef" format=3 uid="uid://bbnmhkts32s84"]
 
-[ext_resource type="Script" path="res://data/hack_def.gd" id="1_def"]
-[ext_resource type="PackedScene" path="res://scenes/hacks/language/language.tscn" id="2_scene"]
-[ext_resource type="Texture2D" path="res://assets/icons/lucide/languages.svg" id="3_icon"]
+[ext_resource type="Script" uid="uid://fr8e7i67yn5t" path="res://data/hack_def.gd" id="1_def"]
+[ext_resource type="PackedScene" uid="uid://l2mb1pob7j0b" path="res://scenes/hacks/language/language.tscn" id="2_scene"]
+[ext_resource type="Texture2D" uid="uid://b3yeqbs5gegbv" path="res://assets/icons/lucide/languages.svg" id="3_icon"]
 
 [resource]
 script = ExtResource("1_def")

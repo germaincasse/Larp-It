@@ -1,11 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://r16ahedwax1e"]
 
-[ext_resource type="Script" path="res://scenes/desktop/browser/page_message.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/icons/apps/browser.svg" id="2_loading"]
-[ext_resource type="Texture2D" path="res://assets/icons/apps/error.svg" id="3_error"]
-[ext_resource type="Texture2D" path="res://assets/icons/apps/lock.svg" id="4_blocked"]
+[ext_resource type="Script" uid="uid://dp6qb7yf2s0ks" path="res://scenes/desktop/browser/page_message.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cfm1qye8xm18a" path="res://assets/icons/apps/browser.svg" id="2_loading"]
+[ext_resource type="Texture2D" uid="uid://yxxkbft2xxnh" path="res://assets/icons/apps/error.svg" id="3_error"]
+[ext_resource type="Texture2D" uid="uid://dya6wk0onbsek" path="res://assets/icons/apps/lock.svg" id="4_blocked"]
 
-[node name="PageMessage" type="VBoxContainer"]
+[node name="PageMessage" type="VBoxContainer" unique_id=1445275789]
 offset_right = 1140.0
 offset_bottom = 540.0
 theme_override_constants/separation = 18
@@ -14,11 +14,11 @@ loading_icon = ExtResource("2_loading")
 error_icon = ExtResource("3_error")
 blocked_icon = ExtResource("4_blocked")
 
-[node name="TopSpace" type="Control" parent="."]
+[node name="TopSpace" type="Control" parent="." unique_id=1853090864]
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
 
-[node name="Icon" type="TextureRect" parent="."]
+[node name="Icon" type="TextureRect" parent="." unique_id=736766116]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 120)
 layout_mode = 2
@@ -27,7 +27,7 @@ texture = ExtResource("2_loading")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Title" type="Label" parent="."]
+[node name="Title" type="Label" parent="." unique_id=1167515960]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
@@ -36,7 +36,7 @@ text = "Loading"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Body" type="Label" parent="."]
+[node name="Body" type="Label" parent="." unique_id=1251916082]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
