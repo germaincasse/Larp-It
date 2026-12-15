@@ -19,6 +19,10 @@ extends Node
 ## Chance qu'un bot du public lance un objet sur l'orateur, a chacune de ses actions.
 @export_range(0.0, 1.0) var bot_throw_chance: float = 0.6
 
+## Chances qu'un bot larpeur censure l'orateur, ou use d'un pouvoir de son telephone, a chaque action.
+@export_range(0.0, 1.0) var bot_bleep_chance: float = 0.5
+@export_range(0.0, 1.0) var bot_power_chance: float = 0.15
+
 var _shot_dir := ""
 var _shot_index := 0
 var _bot_rng := RandomNumberGenerator.new()
@@ -252,6 +256,8 @@ func _bot_talk() -> void:
 	if _bot_rng.randf() < bot_phone_chance:
 		_bot_phone_up = not _bot_phone_up
 		Game.send_phone(_bot_phone_up)
+	if Game.has_phone_powers():
+		_bot_sabotage()
 	if Game.is_local_speaker():
 		# Un bot gribouille un trait puis rend l'antenne.
 		var points := PackedVector2Array()
@@ -268,6 +274,24 @@ func _bot_talk() -> void:
 		var stage := get_tree().root.find_child("StagePhase", true, false)
 		if stage != null and stage.has_method(&"throw_at_speaker"):
 			stage.call(&"throw_at_speaker")
+
+
+## Un bot larpeur se sert de son telephone (PhoneApps) : un petit bip, et de temps en temps un
+## buzz pour un autre ou un echange de sujets (l'hote les limite a un par manche).
+func _bot_sabotage() -> void:
+	if _bot_rng.randf() < bot_bleep_chance:
+		Game.set_bleep(true)
+		get_tree().create_timer(_bot_rng.randf_range(0.4, 1.2)).timeout.connect(Game.set_bleep.bind(false))
+	if _bot_rng.randf() > bot_power_chance:
+		return
+	var waiting := Game.swappable_ids()
+	if waiting.size() >= 2 and Game.POWER_SWAP not in Game.powers_used:
+		waiting.shuffle()
+		Game.swap_subjects(waiting[0], waiting[1])
+		return
+	var others := Game.unbuzzed().filter(func(id: int) -> bool: return id != Net.local_id())
+	if not others.is_empty() and Game.POWER_BUZZ not in Game.powers_used:
+		Game.buzz_for(others[_bot_rng.randi() % others.size()])
 
 
 func _bot_vote() -> void:

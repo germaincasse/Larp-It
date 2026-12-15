@@ -36,6 +36,7 @@ fait foi, pas le code de sortie du processus si le resume est absent.
 | `test_existing_checks` | rejoue `tools/check_*` |
 | `test_rejoin` | retour d'un joueur deconnecte : role, tour de parole, votes, points |
 | `test_breakout` | hack casse-briques : 6 a 12 briques, places au hasard, les memes avec la meme graine |
+| `test_larper_phone` | telephone du larpeur : bip a jauge, buzzer d'un autre, echange de sujets, applis |
 | `test_router` | perte du Wi-Fi : risque selon les hacks recus, un code par joueur, melange et affichage des routeurs, larpeur jamais coupe |
 | `slow_local_game` | parties locales hote + 2 bots jusqu'a FINAL, mode classique et mode complice (seulement avec `--integration`) |
 | `slow_rejoin_game` | le larpeur coupe puis relance en pleine manche (seulement avec `--integration`) |

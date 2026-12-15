@@ -96,5 +96,9 @@ extends Resource
 @export var wifi_drop_chance_max: float = 0.6
 @export var wifi_drop_delay_min: float = 4.0
 @export var wifi_drop_delay_max: float = 12.0
+## Telephone du larpeur pendant les exposes : secondes de bip (censure de l'orateur) dans la jauge
+## pleine, et secondes pour la remplir quand elle est vide.
+@export var bleep_time: float = 3.0
+@export var bleep_refill_time: float = 25.0
 ## Temps entre deux melanges des codes entre les routeurs de la salle des serveurs (leur chrono).
 @export_range(5.0, 120.0) var wifi_shuffle_time: float = 30.0

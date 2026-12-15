@@ -179,7 +179,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _process(_delta: float) -> void:
 	# Le jeu a repris la souris (le joueur s'est remis a marcher) : le menu s'efface.
-	if visible and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if visible and Input.mouse_mode in [Input.MOUSE_MODE_CAPTURED, Input.MOUSE_MODE_CONFINED]:
 		_close()
 
 

@@ -1122,3 +1122,14 @@ Escaped!,Évadé !,成功脱身！,Ушёл от погони!,¡Escapó!,Escapo
 Caught! Click to throw tomatoes,Démasqué ! Clique pour lancer des tomates,被识破！点击扔番茄,Раскрыт! Кликай и кидай помидоры,¡Descubierto! Haz clic para lanzar tomates,Desmascarado! Clique para jogar tomates,"Entlarvt! Klicken, um Tomaten zu werfen",見破った！クリックでトマトを投げよう,"Zdemaskowany! Kliknij, by rzucać pomidorami",들켰다! 클릭해서 토마토를 던지세요
 Drawings,Dessins,画作,Рисунки,Dibujos,Desenhos,Zeichnungen,お絵かき,Rysunki,그림
 Stats,Stats,数据统计,Статистика,Estadísticas,Estatísticas,Statistik,統計,Statystyki,통계
+Bleep,Bip,哔声,Бип,Pitido,Bipe,Piepton,ピー音,Piknięcie,삐 소리
+Swap subjects,Échanger les sujets,交换题目,Обмен предметами,Cambiar temas,Trocar assuntos,Stichwörter tauschen,題材を交換,Zamień hasła,주제 바꾸기
+Press someone else's buzzer,Appuie sur le buzzer d'un autre,按下别人的抢答铃,Нажми чужой баззер,Pulsa el botón de otra persona,Aperte o buzzer de outra pessoa,Drück den Buzzer von jemand anderem,ほかの人のブザーを押す,Wciśnij czyjś buzzer,다른 사람의 버저를 누르기
+Swap the subjects of two players. They keep their notes.,Échange les sujets de deux joueurs. Ils gardent leurs notes.,交换两名玩家的题目，笔记不变。,Поменяй предметы двух игроков. Заметки останутся при них.,Cambia los temas de dos jugadores. Conservan sus notas.,Troque os assuntos de dois jogadores. Eles ficam com as próprias anotações.,Tausche die Stichwörter von zwei Spielern. Ihre Notizen behalten sie.,2人の題材を入れ替える。メモはそのまま。,Zamień hasła dwóch graczy. Notatki zostają przy nich.,두 플레이어의 주제를 바꿉니다. 메모는 그대로예요.
+Hold to censor the speaker,Maintiens pour censurer l'orateur,按住即可消音演讲者,"Удерживай, чтобы запикать докладчика",Mantén pulsado para censurar al orador,Segure para censurar quem apresenta,Gedrückt halten zum Zensieren,長押しで発表者を規制,"Przytrzymaj, by ocenzurować mówcę",길게 눌러 발표자를 검열
+Once per round,Une fois par manche,每回合一次,Один раз за раунд,Una vez por ronda,Uma vez por rodada,Einmal pro Runde,ラウンドに1回,Raz na rundę,라운드당 한 번
+Used. Back next round.,Utilisé. De retour à la prochaine manche.,已使用，下回合恢复。,Использовано. Вернётся в следующем раунде.,Usado. Vuelve la próxima ronda.,Usado. Volta na próxima rodada.,Benutzt. Nächste Runde wieder da.,使用済み。次のラウンドで復活。,Użyte. Wróci w następnej rundzie.,사용함. 다음 라운드에 돌아와요.
+Not enough players left,Plus assez de joueurs,剩余玩家不足,Осталось слишком мало игроков,No quedan suficientes jugadores,Não há jogadores suficientes,Nicht genug Spieler übrig,残りの人数が足りません,Za mało graczy,남은 플레이어가 부족해요
+Your subject was swapped!,Ton sujet a été échangé !,你的题目被调换了！,Твой предмет подменили!,¡Te han cambiado el tema!,Trocaram o seu assunto!,Dein Stichwort wurde vertauscht!,題材がすり替えられた！,Podmieniono twoje hasło!,주제가 바뀌었어요!
+Your notes are about: %s,Tes notes parlent de : %s,你的笔记写的是：%s,Твои заметки о другом: %s,Tus notas tratan de: %s,Suas anotações são sobre: %s,Deine Notizen handeln von: %s,メモの内容：%s,Twoje notatki dotyczą: %s,메모 내용: %s
+Swap,Échange,交换,Обмен,Cambio,Troca,Tausch,交換,Zamiana,교환

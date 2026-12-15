@@ -14,6 +14,8 @@ extends Node3D
 ##   - tout le monde peut se lever et marcher dans la salle ou sur la scene (noeud
 ##     Walker), prendre le logo LARP IT (clic gauche, clic droit pour le lancer), et sortir
 ##     son telephone (F, ou clic droit pour l'orateur) pour relire ses notes.
+##   - le telephone du larpeur a des applis de sabotage (PhoneApps) : sorti, la souris y reste
+##     enfermee (_phoning) et le regard ne tourne plus, mais on marche toujours.
 ## La position de chacun part par Game.send_move ; les avatars des autres suivent.
 
 enum View { OVERVIEW, PLAY }
@@ -117,6 +119,9 @@ const MOVE_SEND_INTERVAL := 0.08
 const STROKE_SEND_INTERVAL := 0.06
 ## Duree pendant laquelle un trait recu fait entendre le feutre, en ms (gigue reseau comprise).
 const STROKE_HEARD_MSEC := 250
+## Bip de censure du larpeur (Game.bleeping), joue en boucle par-dessus la voix coupee.
+const BLEEP_SFX := "bleep_loop"
+const BLEEP_VOLUME_DB := -12.0
 ## Mots du chat Twitch qui font lancer un objet au spectateur sur l'orateur (le premier trouve).
 const CHAT_THROWS: Dictionary = {
 	"tomato": &"tomato", "tomatoes": &"tomato", "flower": &"rose", "flowers": &"rose",
@@ -245,6 +250,7 @@ var _intro_queue: GridContainer
 var _intro_avatar: Panel
 var _intro_name: Label
 var _intro_subject: Label
+var _intro_swapped: Label  ## l'orateur seul voit que son sujet a ete echange
 ## Revenu en pleine manche (Game.is_spectating) : "Back next round" jusqu'a la suivante.
 var _wait_card: Control
 
@@ -281,6 +287,7 @@ func _ready() -> void:
 	Game.item_thrown.connect(_on_item_thrown)
 	Game.phone_updated.connect(_on_phone_updated)
 	Game.question_changed.connect(_on_question_changed)
+	Game.bleep_changed.connect(_on_bleep_changed)
 	Game.player_returned.connect(_on_player_returned)
 	Game.whiteboard_stroke.connect(_on_stroke_heard)
 	Game.buzzers_changed.connect(func() -> void:
@@ -359,6 +366,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Sfx.stop_loop("marker_draw_loop")
+	Sfx.stop_loop(BLEEP_SFX)
 	# Hors de la salle, plus d'effet de la roue : voix normales, son remis.
 	AudioServer.set_bus_mute(0, false)
 	for id in Net.player_ids():
@@ -378,7 +386,9 @@ func _apply_phase(phase: Game.Phase) -> void:
 	_remote.clear()
 	_etch_timer = 0.0
 	_prompt_shown = false
-	_phone.prompt = ""
+	# Sujet echange par le larpeur : l'orateur l'apprend a l'annonce, puis sur son telephone.
+	_phone.prompt = "%s\n%s" % [tr("Your subject was swapped!"), tr("Your notes are about: %s") % Game.subject] \
+		if Game.is_subject_swapped() else ""
 	_ammo_used = 0
 	_gift_from.clear()
 	_fx.reset()
@@ -411,6 +421,7 @@ func _apply_phase(phase: Game.Phase) -> void:
 			_fill_intro_queue()
 			_show_intro_name(Game.talk_index > 0 and TalkEvents.current() == TalkEvents.VPN)
 			_intro_subject.text = Game.speaker_subject
+			_intro_swapped.visible = Game.is_subject_swapped()
 			_show_overview()
 			# Sons doux (retour de Germain) : un petit pizzicato, les applaudissements loin derriere.
 			Sfx.play("talk_start", -8.0)
@@ -882,6 +893,25 @@ func _toggle_phone() -> void:
 	_phone.toggle()
 	_on_phone_updated(Net.local_id(), _phone.raised)
 	Game.send_phone(_phone.raised)
+	if _phone.has_apps():
+		# Larpeur : la souris passe dans le telephone sorti, et redevient le regard une fois range.
+		_stop_drawing()
+		Input.mouse_mode = _play_mouse_mode()
+		if Input.mouse_mode == Input.MOUSE_MODE_CONFINED:
+			get_viewport().warp_mouse(_phone.get_global_rect().get_center())
+
+
+## (larpeur) La souris est dans son telephone sorti : elle clique dans les applis au lieu de
+## tourner le regard, de dessiner ou de buzzer.
+func _phoning() -> bool:
+	return _phone.raised and _phone.has_apps() and Input.mouse_mode == _play_mouse_mode()
+
+
+## Mode de la souris quand le joueur dirige son personnage (voir _phoning).
+func _play_mouse_mode() -> Input.MouseMode:
+	if _phone.raised and _phone.has_apps() and _grab_mode() == Input.MOUSE_MODE_CAPTURED:
+		return Input.MOUSE_MODE_CONFINED
+	return _grab_mode()
 
 
 # =============================================================================
@@ -1132,24 +1162,29 @@ func _unhandled_input(event: InputEvent) -> void:
 		_select_item(_fx.radial.close())
 		return
 	var captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	var phoning := _phoning()
+	if phoning and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		return  # a cote d'un bouton du telephone : ni buzzer, ni dessin
+	if phoning and _phone.press_key(_pressed_slot(event)):
+		return
 	if event.is_action_pressed(&"toggle_mouse"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if captured else Input.MOUSE_MODE_CAPTURED
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if captured or phoning else _play_mouse_mode()
 		_stop_drawing()
 		return
 	# Molette exclue : en bout de liste (parametres) elle remonte ici et refermait le menu.
 	# Sans capture de souris possible (--no-grab, bots), les clics servent directement, comme
 	# dans la salle des PC : sinon prendre et lancer a la souris n'y marcheraient jamais.
-	var in_control := captured or _grab_mode() != Input.MOUSE_MODE_CAPTURED
+	var in_control := captured or phoning or _grab_mode() != Input.MOUSE_MODE_CAPTURED
 	if event is InputEventMouseButton and event.pressed and not in_control and event.button_index < MOUSE_BUTTON_WHEEL_UP:
-		Input.mouse_mode = _grab_mode()
+		Input.mouse_mode = _play_mouse_mode()
 		return
 	# Le public leve la main pour poser une question (le chrono s'arrete), ou la baisse.
 	if event.is_action_pressed(&"talk_question") and Game.phase == Game.Phase.TALK and not Game.is_local_speaker():
 		Game.ask_question(Game.asker != Net.local_id())
 		return
 	# Le clic droit lance (throw) quand on a de quoi lancer ; sinon (l'orateur) il sort le
-	# telephone, comme F.
-	if event.is_action_pressed(&"talk_phone") and not (event.is_action(&"throw") and _can_throw()):
+	# telephone, comme F. Souris dans le telephone : il le range toujours.
+	if event.is_action_pressed(&"talk_phone") and (phoning or not (event.is_action(&"throw") and _can_throw())):
 		_toggle_phone()
 		return
 	# Telephone sorti : la molette fait defiler les notes.
@@ -1238,12 +1273,18 @@ func _process(delta: float) -> void:
 		return
 	# Souris liberee (Echap, retour sur la fenetre) : des qu'on veut bouger, on la reprend,
 	# pour que diriger son personnage aille toujours avec le regard a la souris.
-	var mouse_free := Input.mouse_mode != Input.MOUSE_MODE_CAPTURED
+	var phoning := _phoning()
+	var mouse_free := Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not phoning
 	# Chat textuel ouvert (TextChat) : les lettres tapees ne font ni marcher ni sauter.
 	var typing := TextChat.typing
 	if mouse_free and not typing and _walker.wants_to_move() and DisplayServer.window_is_focused():
-		Input.mouse_mode = _grab_mode()
-	var in_control := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or _grab_mode() != Input.MOUSE_MODE_CAPTURED
+		Input.mouse_mode = _play_mouse_mode()
+	if phoning and Input.mouse_mode == Input.MOUSE_MODE_CONFINED and DisplayServer.window_is_focused():
+		var cursor := get_viewport().get_mouse_position()
+		var kept := _phone.clamp_cursor(cursor)
+		if not kept.is_equal_approx(cursor):
+			get_viewport().warp_mouse(kept)
+	var in_control := phoning or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or _grab_mode() != Input.MOUSE_MODE_CAPTURED
 	var me := _avatar_of(Net.local_id())
 	var dying := _death != null and Game.is_local_speaker()
 	var knocked_out := me != null and me.is_ragdoll()
@@ -1324,7 +1365,7 @@ func _process(delta: float) -> void:
 			Game.whiteboard_cleared.emit()
 			Game.clear_whiteboard()
 	# Food Fight : clic droit maintenu, ca part en rafale.
-	elif TalkEvents.active(TalkEvents.FOOD_FIGHT) and in_control and Input.is_action_pressed(&"throw") \
+	elif TalkEvents.active(TalkEvents.FOOD_FIGHT) and in_control and not phoning and Input.is_action_pressed(&"throw") \
 			and not _fx.radial.is_open() and not _holding_logo:
 		_throw()
 
@@ -1938,6 +1979,9 @@ func _build_intro_card() -> void:
 	_intro_subject.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topic.add_child(_intro_subject)
 	column.add_child(topic)
+	_intro_swapped = Office.label("Your subject was swapped!", 24, 700, Office.RED_TEXT)
+	_intro_swapped.hide()
+	column.add_child(_intro_swapped)
 
 	# La roue : tiree une fois par manche, avant le premier expose ; ensuite elle montre le tirage.
 	var wheel_box := Office.panel(Office.box(Office.WHITE, 15, Office.RULE, 2, Vector2(27, 21)))
@@ -2114,6 +2158,7 @@ func _show_prompt(event: StringName) -> void:
 	Game.post_chat(tr(prompt["author"]), line, TalkEvents.def_of(event)["color"])
 	if Game.is_local_speaker():
 		_phone.prompt = "%s\n%s\n%s" % [tr(prompt["title"]), line, tr(prompt["hint"])]
+		_phone.show_notes()
 		if _phone.raised:
 			_phone.refresh()
 		else:
@@ -2244,9 +2289,7 @@ func _apply_round_event() -> void:
 	# VPN ON : voix d'extraterrestre, tres grave ou tres aigue selon le joueur.
 	# Drunk View : voix pateuse, plus grave avec un tremolo.
 	# Helium, Deep State, Shaky Voice : hauteur, tremolo. Mime Time, Silent Crowd : micros coupes.
-	for id in Net.player_ids():
-		var voice := TalkEvents.voice_effect(id, Game.round_index)
-		Voice.set_effect(id, voice[0], voice[1], voice[2])
+	_apply_voices()
 	# Hear no Larp : l'orateur n'entend rien (bus Master coupe chez lui).
 	AudioServer.set_bus_mute(0, TalkEvents.active(TalkEvents.DEAF) and Game.is_local_speaker())
 	# Closed Book, notes melangees... : le telephone relit l'etat.
@@ -2258,6 +2301,21 @@ func _apply_round_event() -> void:
 	# Orateur seulement (retour du test du 2026-12-06 : pas drole pour le public).
 	_sleep_shade.visible = TalkEvents.active(TalkEvents.SLEEPY) and Game.is_local_speaker()
 	_set_lighting(TalkEvents.active(TalkEvents.BLACKOUT), TalkEvents.active(TalkEvents.GRAYSCALE))
+
+
+## Voix de chacun selon l'evenement de la roue. Bip du larpeur : celle de l'orateur est coupee.
+func _apply_voices() -> void:
+	for id in Net.player_ids():
+		var voice := TalkEvents.voice_effect(id, Game.round_index)
+		Voice.set_effect(id, voice[0], voice[1], voice[2] or (Game.bleeping and id == Game.speaker_id))
+
+
+func _on_bleep_changed() -> void:
+	_apply_voices()
+	if Game.bleeping:
+		Sfx.play_loop(BLEEP_SFX, BLEEP_VOLUME_DB)
+	else:
+		Sfx.stop_loop(BLEEP_SFX)
 
 
 ## Lumieres de la salle : d'origine, ou eteintes (Blackout) et sans couleurs (Grayscale).

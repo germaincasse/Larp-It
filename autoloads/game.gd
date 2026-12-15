@@ -66,6 +66,8 @@ signal question_changed
 ## (RESEARCH) Codes ou routeurs changes (wifi_codes, wifi_routers), ou le joueur local a perdu
 ## ou retrouve le Wi-Fi (wifi_connected).
 signal wifi_changed
+## (TALK) Le bip de censure sur la voix de l'orateur commence ou s'arrete (voir bleeping).
+signal bleep_changed
 ## Un joueur deconnecte est revenu dans la partie sous un nouvel id de pair.
 signal player_returned(old_id: int, new_id: int)
 
@@ -134,6 +136,12 @@ const WIFI_DROP_PATH := "res://data/wifi_drop.tres"
 const WIFI_PASSWORD_LENGTH := 6
 ## Routeurs caches dans la salle des serveurs (scenes/world/server_room.tscn) : au moins un par joueur.
 const WIFI_ROUTERS := 20
+## Pouvoirs du telephone du larpeur pendant les exposes, une fois par manche chacun : buzzer avec
+## le buzzer d'un autre, echanger les sujets de deux joueurs. Le bip, lui, a une jauge (bleep_charge).
+const POWER_BUZZ := &"buzz"
+const POWER_SWAP := &"swap"
+## Jauge minimale pour lancer un bip : en dessous, on n'entendrait qu'un clic.
+const BLEEP_MIN_CHARGE := 0.08
 ## Sources de points, dans l'ordre ou les ecrans de resultats les devoilent (results["parts"],
 ## game_parts) : reponses tapees (mode complice), classement des votants, secondes d'expose sans buzz, defis de la roue,
 ## larpeur demasque, joueurs dupes et bonus du larpeur, etoiles bonus de fin de partie.
@@ -169,6 +177,11 @@ var asker := 0
 var question_left: Dictionary = {}
 ## Spectateurs qui ont buzze pendant l'expose en cours (un buzz ne s'annule pas).
 var buzzed: Array[int] = []
+## (TALK) Le larpeur censure l'orateur : un bip remplace sa voix chez tout le monde.
+var bleeping := false
+## Jauge du bip, de 0 a 1 : elle se vide pendant le bip et se remplit sinon. Chaque machine la
+## calcule pareil a partir de bleeping ; seuls l'hote et le larpeur s'en servent.
+var bleep_charge := 1.0
 ## (hote) Points de buzzer gagnes par chaque orateur pendant la manche, ajoutes au vote.
 var _buzz_points: Dictionary = {}
 ## (hote) Secondes de lumieres rouges restantes avant l'expose suivant, une fois tout le public buzze.
@@ -250,6 +263,8 @@ var hack_ready_at: Dictionary = {}
 var hack_global_ready_at := 0
 ## (larpeur) joueurs qui subissent deja un hack : on ne peut pas les hacker en plus.
 var hacked_players: Array = []
+## (larpeur) pouvoirs du telephone (POWER_*) deja utilises pendant la manche.
+var powers_used: Array[StringName] = []
 ## (larpeur) id du joueur -> derniere place de ses fenetres (ScreenState.read_layout).
 var screen_layouts: Dictionary = {}
 ## (larpeur) id du joueur -> dernier contenu de son ecran (ScreenState.clean_page).
@@ -298,6 +313,7 @@ var _srv_seated: Dictionary = {}
 var _srv_hits: Dictionary = {}
 var _srv_drop_at: Dictionary = {}
 var _srv_offline: Dictionary = {}
+var _srv_powers_used: Dictionary = {}  ## pouvoirs du telephone (POWER_*) deja utilises cette manche
 var _srv_watched_id := 0  ## joueur dont le larpeur regarde l'ecran en grand
 var _srv_last_throw: Dictionary = {}  ## id du joueur -> instant (ms) de son dernier lancer
 var _srv_ammo: Dictionary = {}  ## (Ammo Limit) id du joueur -> lancers pendant l'expose en cours
@@ -372,6 +388,12 @@ func _process(delta: float) -> void:
 				start_game()
 	if phase == Phase.LOBBY or time_left <= 0.0:
 		return
+	if bleeping:
+		bleep_charge = maxf(bleep_charge - delta / rules.bleep_time, 0.0)
+		if Net.is_host() and (bleep_charge <= 0.0 or is_buzzed_out()):
+			_rpc_bleep.rpc(false)
+	else:
+		bleep_charge = minf(bleep_charge + delta / rules.bleep_refill_time, 1.0)
 	# Buzze : le chrono de l'expose s'arrete (talk_time reste juste), l'hote enchaine apres le delai.
 	if is_buzzed_out():
 		if Net.is_host():
@@ -772,6 +794,38 @@ func buzz() -> void:
 	_req_buzz.rpc_id(1)
 
 
+## (larpeur) Vrai quand son telephone a les applis de sabotage : pendant les exposes.
+func has_phone_powers() -> bool:
+	return is_larper and phase == Phase.TALK
+
+
+## (larpeur) Commence ou arrete de censurer l'orateur.
+func set_bleep(on: bool) -> void:
+	_req_bleep.rpc_id(1, on)
+
+
+## (larpeur, une fois par manche) Buzze avec le buzzer d'un autre spectateur.
+func buzz_for(player_id: int) -> void:
+	_req_buzz_for.rpc_id(1, player_id)
+
+
+## (larpeur, une fois par manche) Echange les sujets de deux joueurs, pas leurs notes.
+func swap_subjects(first_id: int, second_id: int) -> void:
+	_req_swap_subjects.rpc_id(1, first_id, second_id)
+
+
+## Joueurs dont le sujet peut encore etre echange : ceux qui passeront apres l'orateur en cours.
+func swappable_ids() -> Array[int]:
+	var ids: Array[int] = []
+	ids.assign(talk_order.slice(talk_order.find(speaker_id) + 1).filter(func(id: int) -> bool: return id in active_ids()))
+	return ids
+
+
+## Le joueur local est l'orateur, et le sujet annonce n'est pas celui qu'il a prepare.
+func is_subject_swapped() -> bool:
+	return is_local_speaker() and not subject.is_empty() and speaker_subject != subject
+
+
 ## Les spectateurs de l'expose en cours : tous les joueurs sauf l'orateur (et sauf ceux qui
 ## attendent la manche suivante, is_spectator : ils ne buzzent ni ne jugent).
 func audience() -> Array[int]:
@@ -940,7 +994,8 @@ func _private_state(id: int) -> Dictionary:
 	var covers := accomplice_round and id == _accomplice_id and phase != Phase.ANSWERS
 	var state := {
 		"larper": larper,
-		"subject": str(mine.get("name", "")), "wiki": str(mine.get("wiki", "")),
+		# Sujet echange : on lui rend celui qu'il a prepare (ses notes y sont attachees).
+		"subject": str(mine.get("prepared", mine.get("name", ""))), "wiki": str(mine.get("wiki", "")),
 		"theme": "" if phase == Phase.WRITE or (accomplice_round and larper) else _round_theme,
 		"question": _round_question if accomplice_round and not larper and phase != Phase.WRITE else "",
 		"covers": _larper_id if covers else 0,
@@ -956,7 +1011,8 @@ func _private_state(id: int) -> Dictionary:
 		for hack_id: String in _srv_hack_ready:
 			cooldowns[hack_id] = maxi(int(_srv_hack_ready[hack_id]) - now, 0)
 		state.merge({"unlocked": _larper_unlock_sent, "cooldowns": cooldowns,
-			"global_cooldown": maxi(_srv_hack_global_ready - now, 0), "hacked": _srv_hacked.keys()})
+			"global_cooldown": maxi(_srv_hack_global_ready - now, 0), "hacked": _srv_hacked.keys(),
+			"powers": _srv_powers_used.keys(), "bleep": bleep_charge})
 	return state
 
 
@@ -1285,6 +1341,7 @@ func _start_round(index: int) -> void:
 	_srv_hacked.clear()
 	_srv_seated.clear()
 	_larper_unlock_sent = false
+	_srv_powers_used.clear()
 	_srv_watched_id = 0
 	_srv_hits.clear()
 	_srv_drop_at.clear()
@@ -1917,6 +1974,8 @@ func _rpc_brief(larper: bool, theme_name: String, subject_name: String, wiki_tit
 	hack_ready_at.clear()
 	hack_global_ready_at = 0
 	hacked_players = []
+	powers_used.clear()
+	bleep_charge = 1.0
 	screen_layouts = {}
 	screen_pages = {}
 	_hack_busy_sent = false
@@ -2028,6 +2087,7 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 	if asker != 0:
 		asker = 0
 		question_changed.emit()
+	_set_bleeping(false)
 	phase_changed.emit(phase)
 
 
@@ -2061,6 +2121,8 @@ func _restore_private(me: Dictionary) -> void:
 	has_judged = bool(me.get("judged", false))
 	larper_unlocked = bool(me.get("unlocked", false))
 	hacked_players = me.get("hacked", [])
+	powers_used.assign(me.get("powers", []))
+	bleep_charge = float(me.get("bleep", 1.0))
 	var now := Time.get_ticks_msec()
 	hack_ready_at.clear()
 	var cooldowns: Dictionary = me.get("cooldowns", {})
@@ -2655,6 +2717,81 @@ func _check_all_buzzed() -> void:
 		_buzz_out_left = rules.buzz_out_delay  # _process passe a la suite apres le delai
 
 
+# --- Telephone du larpeur (applis de sabotage, PhoneApps) ---
+
+## Bip de censure : le larpeur tient le bouton, la jauge se vide (_process l'arrete a 0).
+@rpc("any_peer", "call_local", "reliable")
+func _req_bleep(on: bool) -> void:
+	# L'arret n'est jamais filtre : le bip continuerait, bouton relache.
+	if not multiplayer.is_server() or _sender() != _larper_id or on == bleeping or (on and is_flooding(_sender(), &"bleep", 10)):
+		return
+	if on and (phase != Phase.TALK or is_buzzed_out() or bleep_charge < BLEEP_MIN_CHARGE):
+		return
+	_rpc_bleep.rpc(on)
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_bleep(on: bool) -> void:
+	_set_bleeping(on)
+
+
+func _set_bleeping(on: bool) -> void:
+	if on == bleeping:
+		return
+	bleeping = on
+	bleep_changed.emit()
+
+
+## (hote) Le larpeur peut utiliser ce pouvoir maintenant : pendant un expose, une fois par manche.
+func _can_use_power(sender: int, power: StringName) -> bool:
+	return phase == Phase.TALK and sender == _larper_id and not is_buzzed_out() and not _srv_powers_used.has(power)
+
+
+func _use_power(sender: int, power: StringName) -> void:
+	_srv_powers_used[power] = true
+	_rpc_power_used.rpc_id(sender, String(power))
+
+
+@rpc("authority", "call_local", "reliable")
+func _rpc_power_used(power: String) -> void:
+	powers_used.append(StringName(power))
+	hack_cooldowns_changed.emit()
+
+
+## Le buzzer d'un autre spectateur : un vrai buzz, que rien ne distingue du sien.
+@rpc("any_peer", "call_local", "reliable")
+func _req_buzz_for(player_id: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	if player_id == sender or player_id not in unbuzzed() or not _can_use_power(sender, POWER_BUZZ):
+		return
+	_use_power(sender, POWER_BUZZ)
+	_accept_buzz(player_id)
+
+
+## Deux joueurs qui n'ont pas encore parle echangent leurs sujets. Ils gardent leurs notes, et ne
+## l'apprennent qu'a l'annonce de leur expose (is_subject_swapped).
+## shortcut: une image de sujet encore en telechargement n'est pas echangee, a revoir si la
+## recherche devient plus courte que _fetch_images.
+@rpc("any_peer", "call_local", "reliable")
+func _req_swap_subjects(first_id: int, second_id: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	var waiting := swappable_ids()
+	if first_id == second_id or first_id not in waiting or second_id not in waiting or not _can_use_power(sender, POWER_SWAP):
+		return
+	_use_power(sender, POWER_SWAP)
+	var first: Dictionary = _assignments[first_id]
+	var second: Dictionary = _assignments[second_id]
+	_assignments[first_id] = second.merged({"prepared": first["name"]})
+	_assignments[second_id] = first.merged({"prepared": second["name"]})
+	var first_image: PackedByteArray = _images.get(first_id, PackedByteArray())
+	_images[first_id] = _images.get(second_id, PackedByteArray())
+	_images[second_id] = first_image
+
+
 ## Larper's Choice : seulement le larpeur, pendant l'annonce du premier expose. Il peut
 ## changer d'avis jusqu'au debut de l'expose ; Larper's Choice lui-meme est exclu.
 @rpc("any_peer", "call_local", "reliable")
@@ -2798,6 +2935,7 @@ func _decode_image(bytes: PackedByteArray) -> Texture2D:
 
 
 func _reset_round_state() -> void:
+	_set_bleeping(false)
 	is_larper = false
 	accomplice_of = 0
 	larper_topic = ""
