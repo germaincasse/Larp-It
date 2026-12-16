@@ -1519,11 +1519,11 @@ func _fetch_images() -> void:
 		var bytes := await _image_fetcher.fetch(assignment, theme_hint)
 		if round_index != round_at_start or phase == Phase.LOBBY:
 			return  # la manche a change pendant le telechargement
-		# Un joueur revenu pendant le telechargement a change d'id (transfer_player) : l'image
-		# suit son sujet. Plus de sujet (parti pour de bon) : rien a ranger.
-		var id: Variant = _assignments.find_key(assignment)
-		if id != null:
-			_images[id] = bytes
+		# L'image va a qui a ce sujet maintenant : un joueur revenu entre-temps a change d'id
+		# (transfer_player), le larpeur a pu echanger deux sujets, deux joueurs ont pu ecrire le meme.
+		for id: int in _assignments:
+			if _assignments[id]["name"] == assignment["name"]:
+				_images[id] = bytes
 
 
 ## Rend (on) ou reprend (off) son PC au larpeur ; hors fenetre il repasse sur la console de hack.
@@ -2771,9 +2771,8 @@ func _req_buzz_for(player_id: int) -> void:
 
 
 ## Deux joueurs qui n'ont pas encore parle echangent leurs sujets. Ils gardent leurs notes, et ne
-## l'apprennent qu'a l'annonce de leur expose (is_subject_swapped).
-## shortcut: une image de sujet encore en telechargement n'est pas echangee, a revoir si la
-## recherche devient plus courte que _fetch_images.
+## l'apprennent qu'a l'annonce de leur expose (is_subject_swapped). Une image encore en
+## telechargement ira au bon joueur (_fetch_images).
 @rpc("any_peer", "call_local", "reliable")
 func _req_swap_subjects(first_id: int, second_id: int) -> void:
 	if not multiplayer.is_server():

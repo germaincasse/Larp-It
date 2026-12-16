@@ -17,6 +17,7 @@ extends Node
 ##   --no-grab         ne capture jamais la souris (fenetres de test en arriere-plan)
 ##   --shots=DOSSIER   enregistre une capture d'ecran a chaque changement de phase
 ##   --shots-late=N    avec --shots : une deuxieme capture N secondes apres chaque changement de phase
+##   --ready           (invite) se dit pret des son arrivee, pour que --autostart lance la partie
 ##   --lang=fr         force la langue (en par defaut)
 ##   --quit-after=N    quitte apres N secondes (tests automatiques)
 ##   --no-music        l'enceinte ne lance pas de musique (tests automatiques)

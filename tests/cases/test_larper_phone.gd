@@ -193,6 +193,42 @@ func test_phone_apps_only_for_the_larper() -> void:
 	_end()
 
 
+## La souris arrive au milieu du telephone, sur le bouton du bip : le clic droit doit traverser
+## les boutons jusqu'a StagePhase, qui range le telephone.
+func test_right_click_goes_through_the_apps() -> void:
+	var game := _begin()
+	var root := (Engine.get_main_loop() as SceneTree).root
+	var phone := (load("res://scenes/talk/phone.tscn") as PackedScene).instantiate() as Phone
+	root.add_child(phone)
+	phone.set_raised(true, false)
+	for i in 4:
+		await (Engine.get_main_loop() as SceneTree).process_frame
+	var catcher := ClickCatcher.new()
+	root.add_child(catcher)
+	for control: Control in [phone._apps._bleep_button, phone._apps._dock_buttons[PhoneApps.App.SWAP]]:
+		catcher.seen = 0
+		for pressed: bool in [true, false]:
+			var click := InputEventMouseButton.new()
+			click.button_index = MOUSE_BUTTON_RIGHT
+			click.pressed = pressed
+			click.position = control.get_global_rect().get_center()
+			click.global_position = click.position
+			root.push_input(click, true)
+		eq(catcher.seen, 2, "clic droit avale par %s" % control)
+	ok(not game.bleeping, "le clic droit ne censure pas")
+	catcher.free()
+	phone.free()
+	_end()
+
+
+class ClickCatcher extends Node:
+	var seen := 0
+
+	func _unhandled_input(event: InputEvent) -> void:
+		if event is InputEventMouseButton:
+			seen += 1
+
+
 ## Huit joueurs aux noms longs, dans chaque langue : aucune page ne deborde du telephone.
 func test_phone_apps_fit_in_every_language() -> void:
 	var game := _begin()

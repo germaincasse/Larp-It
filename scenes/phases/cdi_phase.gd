@@ -717,7 +717,7 @@ func _update_timer_pill() -> void:
 			and (not _desktop.visible or _desktop.hack_layer.get_child_count() > 0)
 	var clock := _desktop.get_node("%Clock") as Label
 	_timer_text.text = clock.text
-	_timer_text.add_theme_color_override("font_color", clock.get_theme_color("font_color"))
+	Office.tint(_timer_text, clock.get_theme_color("font_color"))
 
 
 ## Pastilles d'aide et contours, d'apres ce que le joueur peut faire la ou il vise. Clic

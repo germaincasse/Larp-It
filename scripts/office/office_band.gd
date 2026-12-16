@@ -99,7 +99,7 @@ func add_dark_cell(caption: String, value := "") -> Label:
 
 ## Valeur du chrono en rouge quand il reste peu de temps.
 static func warn(value: Label, hurry: bool) -> void:
-	value.add_theme_color_override("font_color", Color("FF5A63") if hurry else Office.GREEN)
+	Office.tint(value, Color("FF5A63") if hurry else Office.GREEN)
 
 
 func clear() -> void:

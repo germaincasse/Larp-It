@@ -114,6 +114,13 @@ static func label(text: String, size := 21, weight := 400, color := INK) -> Labe
 	return node
 
 
+## Couleur d'un texte mis a jour a chaque image : reposer la meme couleur referait toute la mise
+## en forme du texte (Godot ne compare pas), donc on ne la pose que si elle change.
+static func tint(node: Label, color: Color) -> void:
+	if not node.has_theme_color_override("font_color") or node.get_theme_color("font_color") != color:
+		node.add_theme_color_override("font_color", color)
+
+
 ## Petite legende en capitales espacees (MODE, ROUNDS, TIME LEFT...).
 static func caption(text: String, color := MUTED, size := 15) -> Label:
 	var node := label(text, size, 600, color)

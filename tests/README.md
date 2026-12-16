@@ -11,7 +11,7 @@ tests/run.sh --only=scoring   # seulement les fichiers dont le nom contient "sco
 ```
 
 `run.sh` prend le verrou `%TEMP%/godot_test.lock` (un seul Godot de test a la fois), lance le
-Godot 4.7 console en `--headless --audio-driver Dummy`, et le relache a la fin. Autre binaire :
+Godot 4.8 console en `--headless --audio-driver Dummy`, et le relache a la fin. Autre binaire :
 variable `GODOT`. Sortie : lignes `[TESTS] ECHEC fichier::test : cause`, puis
 `[TESTS] TESTS: N ok, M echecs (duree)`. Code de sortie 1 s'il y a un echec.
 

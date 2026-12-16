@@ -3,20 +3,19 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cxisjwdh8n4s1"
-path.s3tc="res://.godot/imported/chevron-down.svg-3472a8e55f50eae61ed3358b7822d8c3.s3tc.ctex"
+path="res://.godot/imported/chevron-down.svg-3472a8e55f50eae61ed3358b7822d8c3.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/icons/lucide/chevron-down.svg"
-dest_files=["res://.godot/imported/chevron-down.svg-3472a8e55f50eae61ed3358b7822d8c3.s3tc.ctex"]
+dest_files=["res://.godot/imported/chevron-down.svg-3472a8e55f50eae61ed3358b7822d8c3.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

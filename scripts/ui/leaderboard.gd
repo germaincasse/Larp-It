@@ -7,8 +7,9 @@ extends PanelContainer
 const ROW_SCENE := preload("res://scenes/lobby/player_row.tscn")
 
 var _rows: VBoxContainer
-## La souris etait capturee (vue a la premiere personne) quand le tableau s'est ouvert.
+## La souris etait prise par le jeu (vue a la premiere personne) quand le tableau s'est ouvert.
 var _freed_mouse := false
+var _mode_before := Input.MOUSE_MODE_CAPTURED  ## mode a rendre a la fermeture
 
 
 func _ready() -> void:
@@ -45,13 +46,14 @@ func _process(_delta: float) -> void:
 	visible = held
 	if held:
 		_fill()
-		if Net.is_host() and Net.players.size() > 1 and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		if Net.is_host() and Net.players.size() > 1 and Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
 			_freed_mouse = true
+			_mode_before = Input.mouse_mode  # CONFINED : telephone du larpeur sorti (StagePhase)
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif _freed_mouse:
 		_freed_mouse = false
 		if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			Input.mouse_mode = _mode_before
 
 
 func _fill() -> void:

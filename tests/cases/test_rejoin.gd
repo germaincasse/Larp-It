@@ -240,6 +240,33 @@ func test_subject_image_follows_a_return_during_download() -> void:
 	_end()
 
 
+## Sujets echanges par le larpeur pendant le telechargement, et meme sujet ecrit par deux joueurs :
+## chacun a l'image du sujet qu'il va presenter.
+func test_subject_image_goes_to_whoever_has_the_subject() -> void:
+	var game := autoload("Game")
+	_begin({1: _player(1, "Host", 0), 9: _player(9, "Bob", 1), 10: _player(10, "Zoe", 2)})
+	var saved_fetcher: SubjectImageFetcher = game._image_fetcher
+	var saved_images: Dictionary = game._images.duplicate()
+	var slow := SlowFetcher.new()
+	game._image_fetcher = slow
+	game._images = {}
+	game.phase = game.Phase.RESEARCH
+	game._assignments = {1: {"name": "Dahu", "wiki": "Dahu"}, 9: {"name": "Emu War", "wiki": "Emu War"},
+		10: {"name": "Dahu", "wiki": "Dahu", "written": true}}
+	game._fetch_images()
+	game._assignments[1] = {"name": "Emu War", "wiki": "Emu War", "prepared": "Dahu"}
+	game._assignments[9] = {"name": "Dahu", "wiki": "Dahu", "prepared": "Emu War"}
+	slow.go.emit()
+	eq(game._images, {9: PackedByteArray([1]), 10: PackedByteArray([1])}, "Dahu : chez les deux qui l'ont maintenant")
+	slow.go.emit()
+	eq(game._images.get(1), PackedByteArray([2]), "Emu War : chez celui qui l'a recu")
+	slow.go.emit()
+	game._image_fetcher = saved_fetcher
+	game._images = saved_images
+	slow.free()
+	_end()
+
+
 ## Telechargement qui attend le signal `go` ; rend 1 octet, numero de l'appel.
 class SlowFetcher extends SubjectImageFetcher:
 	signal go

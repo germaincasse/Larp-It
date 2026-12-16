@@ -39,23 +39,28 @@ static func find(id: String) -> Dictionary:
 
 
 ## Gagnants d'une etoile : tous les joueurs a egalite en tete. Personne si la stat est a 0
-## (pour "le plus grand") ou si tout le monde est a egalite (l'etoile ne dirait rien).
+## (pour "le plus grand") ou si tout le monde est a egalite (l'etoile ne dirait rien). Pour "le plus
+## petit", une stat a 0 ne compte pas : un joueur absent a son expose n'a pas parle le moins longtemps.
 ## `stats` : id du joueur -> { stat -> nombre }.
 static func winners(def: Dictionary, stats: Dictionary, ids: Array[int]) -> Array[int]:
 	var result: Array[int] = []
 	if ids.size() < 2:
 		return result
+	var lowest := bool(def.get("lowest", false))
 	var values := {}
 	for id in ids:
-		values[id] = float((stats.get(id, {}) as Dictionary).get(def["stat"], 0.0))
-	var lowest := bool(def.get("lowest", false))
+		var value := float((stats.get(id, {}) as Dictionary).get(def["stat"], 0.0))
+		if value > 0.0 or not lowest:
+			values[id] = value
+	if values.is_empty():
+		return result
 	var best: float = values.values().min() if lowest else values.values().max()
 	if not lowest and best <= 0.0:
 		return result
-	for id in ids:
+	for id: int in values:
 		if absf(float(values[id]) - best) < 0.01:
 			result.append(id)
-	if result.size() == ids.size():
+	if result.size() == values.size():
 		result.clear()
 	return result
 

@@ -50,6 +50,8 @@ func _ready() -> void:
 			if Game.phase == Game.Phase.RESEARCH and Game.wifi_connected != _shot_wifi:
 				_shot_wifi = Game.wifi_connected
 				_capture_later("wifi_back" if _shot_wifi else "wifi_lost"))
+	if Args.has("ready"):  # invite humain d'un test : pret d'office, comme un bot
+		Net.session_started.connect(func() -> void: Net.send_ready.call_deferred(true))
 	if Args.has("quit-after"):
 		get_tree().create_timer(float(Args.get_int("quit-after", 60))).timeout.connect(get_tree().quit)
 	Game.phase_changed.connect(_on_phase_changed)

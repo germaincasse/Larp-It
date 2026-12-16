@@ -104,7 +104,7 @@ func _process(delta: float) -> void:
 	var seconds := ceili(left)
 	_clock.text = "%d:%02d" % [seconds / 60, seconds % 60]
 	var panic := Game.phase == Game.Phase.RESEARCH and seconds <= panic_seconds
-	_clock.add_theme_color_override("font_color", Office.RED_TEXT if panic else Office.INK)
+	Office.tint(_clock, Office.RED_TEXT if panic else Office.INK)
 	if panic and seconds != _last_beep_second and seconds > 0:
 		_last_beep_second = seconds
 		Sfx.play("countdown_final", -8.0)

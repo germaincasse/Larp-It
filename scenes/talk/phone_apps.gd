@@ -37,6 +37,7 @@ var _page_holder: PanelContainer
 var _dock_buttons: Array[Button] = []
 var _used_marks: Array[TextureRect] = []  ## coche de chaque icone du dock
 var _dock_ring: Control  ## jauge du bip autour de son icone
+var _ring_charge := -1.0  ## derniere charge dessinee dans cette jauge
 var _bleep_button: Button
 var _bleep_gauge: ProgressBar
 var _bleep_fill: StyleBoxFlat
@@ -93,9 +94,15 @@ func _process(_delta: float) -> void:
 	if wanted != _bleep_asked:
 		_bleep_asked = wanted
 		Game.set_bleep(wanted)
+	if not raised:
+		return  # range, on ne voit pas la jauge : rien a redessiner
 	_bleep_gauge.value = Game.bleep_charge
-	_bleep_fill.bg_color = Color(RED if Game.bleeping else GREEN, 0.45)
-	_dock_ring.queue_redraw()
+	var fill := Color(RED if Game.bleeping else GREEN, 0.45)
+	if _bleep_fill.bg_color != fill:
+		_bleep_fill.bg_color = fill
+	if _ring_charge != Game.bleep_charge:
+		_ring_charge = Game.bleep_charge
+		_dock_ring.queue_redraw()
 	_bleep_button.disabled = not _bleep_button.button_pressed and Game.bleep_charge < Game.BLEEP_MIN_CHARGE
 
 
@@ -292,6 +299,7 @@ func _term_label(text: String) -> Label:
 func _term_button(text: String) -> Button:
 	var button := Button.new()
 	button.theme_type_variation = &"TermButton"
+	button.mouse_filter = Control.MOUSE_FILTER_PASS  # le clic droit va a StagePhase (ranger le telephone)
 	button.focus_mode = Control.FOCUS_NONE  # Espace fait sauter, il ne clique pas
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -314,6 +322,7 @@ func _build_dock() -> void:
 		dock.add_child(column)
 		var button := Button.new()
 		button.toggle_mode = true
+		button.mouse_filter = Control.MOUSE_FILTER_PASS
 		button.button_group = group
 		button.focus_mode = Control.FOCUS_NONE
 		button.custom_minimum_size = Vector2(66, 66)

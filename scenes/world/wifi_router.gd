@@ -15,6 +15,7 @@ extends Node3D
 var index := -1
 var _owner_id := 0
 var _reveal_left := 0.0
+var _shown_seconds := -1
 var _press: Tween
 
 @onready var _model: Node3D = $Model
@@ -36,7 +37,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var seconds := ceili(Game.wifi_shuffle_left())
-	_timer.text = "%d:%02d" % [seconds / 60, seconds % 60]
+	if seconds != _shown_seconds:  # une vingtaine de routeurs : le texte ne se refait qu'une fois par seconde
+		_shown_seconds = seconds
+		_timer.text = "%d:%02d" % [seconds / 60, seconds % 60]
 	if _reveal_left > 0.0:
 		_reveal_left -= delta
 		if _reveal_left <= 0.0:

@@ -119,6 +119,7 @@ const MOVE_SEND_INTERVAL := 0.08
 const STROKE_SEND_INTERVAL := 0.06
 ## Duree pendant laquelle un trait recu fait entendre le feutre, en ms (gigue reseau comprise).
 const STROKE_HEARD_MSEC := 250
+const SLOT_ACTIONS: Array[StringName] = [&"slot_1", &"slot_2", &"slot_3", &"slot_4", &"slot_5", &"slot_6", &"slot_7", &"slot_8"]
 ## Bip de censure du larpeur (Game.bleeping), joue en boucle par-dessus la voix coupee.
 const BLEEP_SFX := "bleep_loop"
 const BLEEP_VOLUME_DB := -12.0
@@ -1247,8 +1248,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Renvoie 0 a 7 si l'evenement est l'appui sur une des touches 1 a 8, sinon -1.
 func _pressed_slot(event: InputEvent) -> int:
-	for i in 8:
-		if event.is_action_pressed(StringName("slot_%d" % (i + 1))):
+	if event is InputEventMouseMotion:
+		return -1
+	for i in SLOT_ACTIONS.size():
+		if event.is_action_pressed(SLOT_ACTIONS[i]):
 			return i
 	return -1
 

@@ -74,3 +74,22 @@ func test_packed_array_exports_survive_an_editor_save() -> void:
 	for path in paths:
 		var bad := literal.search(FileAccess.get_file_as_string(path))
 		ok(bad == null, "%s : %s" % [path, bad.get_string() if bad else ""])
+
+
+## Le meme reenregistrement ajoutait `anchors_preset` aux poignees des fenetres, ce qui remettait
+## leurs marges a zero : plus moyen d'agrandir une fenetre par ses bords.
+func test_windows_keep_their_resize_handles() -> void:
+	var paths := PackedStringArray()
+	_collect("res://scenes", ".tscn", paths)
+	for path in paths:
+		ok(not FileAccess.get_file_as_string(path).contains("ResizeHandles\" parent_id_path"),
+			"%s : poignees de fenetre modifiees, retirer ces noeuds" % path)
+
+
+## Une icone passee en compression 3D (l'editeur le fait seul quand un objet 3D s'en sert) bave.
+func test_icons_stay_lossless() -> void:
+	var paths := PackedStringArray()
+	_collect("res://assets/icons/lucide", ".import", paths)  # celles de l'interface
+	ok(not paths.is_empty(), "aucune icone trouvee")
+	for path in paths:
+		ok(not FileAccess.get_file_as_string(path).contains("compress/mode=2"), "%s : compression 3D" % path)

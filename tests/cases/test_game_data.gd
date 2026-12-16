@@ -231,6 +231,9 @@ func test_bonus_stars() -> void:
 		var all_equal := {1: {def["stat"]: 3.0}, 2: {def["stat"]: 3.0}, 3: {def["stat"]: 3.0}}
 		ok(BonusStars.winners(def, all_equal, ids).is_empty(), "etoile %s : tous a egalite, personne ne gagne" % def["id"])
 	ok(BonusStars.winners(BonusStars.DEFS[0], {1: {BonusStars.DEFS[0]["stat"]: 9.0}}, ([1] as Array[int])).is_empty(), "un seul joueur : pas d'etoile")
+	var speedrunner := BonusStars.find("speedrunner")
+	eq(BonusStars.winners(speedrunner, {1: {"talk_time": 90.0}, 2: {"talk_time": 40.0}}, ids), ([2] as Array[int]),
+		"un joueur absent a son expose ne gagne pas Speedrunner")
 	var stats := {}
 	for def in BonusStars.DEFS:
 		stats[1] = (stats.get(1, {}) as Dictionary).merged({def["stat"]: 10.0})
