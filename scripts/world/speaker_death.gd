@@ -417,7 +417,9 @@ func _ufo() -> void:
 		Sfx.play("phase_whoosh", 3.0, 1.5)
 		impact.emit())
 	tween.tween_property(ship, "rotation:x", -0.5, 0.15)
-	tween.tween_property(ship, "position", Vector3(-9.0, 8.0, -22.0), 0.7).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	# Jusque derriere le mur du fond (z -23 dans la salle), puis on l'enleve.
+	tween.tween_property(ship, "position", Vector3(-9.0, 8.0, -32.0), 0.85).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tween.tween_callback(ship.queue_free)
 
 
 ## Un curseur geant le selectionne, le glisse sur la corbeille et le lache dedans.
@@ -1062,7 +1064,8 @@ func _pigeon() -> void:
 		wings[1].rotation.z = sin(turns * TAU) * 0.9
 	var upright := _avatar.global_basis
 	var carry := func(t: float) -> void:
-		bird.position = PERCH.lerp(Vector3(-7.0, 7.5, -20.0), t * t) + Vector3.UP * 1.5 * t
+		# Jusque derriere le mur du fond (z -23 dans la salle).
+		bird.position = PERCH.lerp(Vector3(-7.0, 7.5, -32.0), t * t) + Vector3.UP * 1.5 * t
 		bird.rotation.y = lerpf(1.25, 0.4, minf(t * 2.0, 1.0))
 		flap.call(t * 5.0)
 		var swing := Basis(Vector3.BACK, sin(t * 16.0) * 0.35) * upright
@@ -1087,5 +1090,6 @@ func _pigeon() -> void:
 		Sfx.play("death_gulp", -2.0)
 		Sfx.play("death_wings", 0.0, 0.8)
 		impact.emit())
-	tween.tween_method(carry, 0.0, 1.0, 1.5)
+	tween.tween_method(carry, 0.0, 1.0, 1.8)
 	tween.tween_callback(_vanish)
+	tween.tween_callback(bird.queue_free)
