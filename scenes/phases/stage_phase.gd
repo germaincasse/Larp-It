@@ -427,9 +427,7 @@ func _apply_phase(phase: Game.Phase) -> void:
 			# Sons doux (retour de Germain) : un petit pizzicato, les applaudissements loin derriere.
 			Sfx.play("talk_start", -8.0)
 			Sfx.play("applause", -18.0)
-			_event_name.text = "…"
-			_event_text.text = ""
-			# Le larpeur sait deja ce que la roue va tirer : il choisit pendant qu'elle tourne.
+			# La roue est tombee sur Larper's Choice au debut de la manche : il choisit avant le premier expose.
 			_event_picker.visible = Game.talk_index == 0 and Game.is_larper \
 				and TalkEvents.id_at(Game.round_event) == TalkEvents.LARPER_CHOICE
 			# Seulement les autres parts de la roue de la manche.
@@ -437,10 +435,7 @@ func _apply_phase(phase: Game.Phase) -> void:
 			for button: Button in _event_picker.get_children():
 				button.set_pressed_no_signal(false)
 				button.visible = button.get_index() in choices
-			if Game.talk_index == 0:
-				_wheel.spin_to(Game.round_event, maxf(Game.time_left - 2.0, 1.0))
-			else:
-				_wheel.show_at(Game.round_event)
+			_wheel.show_at(Game.round_event)  # deja tournee pendant l'annonce de la manche (CdiPhase)
 		# Debat du mode complice : comme un expose sans orateur, chacun part de son pupitre du cercle.
 		Game.Phase.TALK, Game.Phase.DEBATE:
 			if watching:
@@ -1233,6 +1228,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			Game.clear_whiteboard()
 		elif event.is_action_pressed(&"talk_end"):
 			Game.end_talk()
+		elif event.is_action_pressed(&"talk_next_slide"):
+			Game.turn_slide(1)
+		elif event.is_action_pressed(&"talk_prev_slide"):
+			Game.turn_slide(-1)
 		elif slot >= 0 and slot < Whiteboard.MARKER_COLORS.size() and not TalkEvents.active(TalkEvents.MONOCHROME):
 			_marker_color = slot
 			_hud.set_marker_color(slot)
@@ -1986,7 +1985,7 @@ func _build_intro_card() -> void:
 	_intro_swapped.hide()
 	column.add_child(_intro_swapped)
 
-	# La roue : tiree une fois par manche, avant le premier expose ; ensuite elle montre le tirage.
+	# La roue : tournee une fois par manche, a son annonce (CdiPhase) ; ici elle montre le tirage.
 	var wheel_box := Office.panel(Office.box(Office.WHITE, 15, Office.RULE, 2, Vector2(27, 21)))
 	wheel_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var spacer := Control.new()

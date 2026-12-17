@@ -2,8 +2,8 @@ class_name HackTargetTile
 extends Button
 ## L'ecran d'un joueur, vu en direct par le larpeur : un ScreenMirror reduit a la taille
 ## de la tuile, reconstruit a partir de ce qui arrive du reseau (ou invente pour un bot).
-## Cliquer sur l'ecran choisit ce joueur comme cible du prochain hack.
-## Double-cliquer l'ouvre en grand.
+## Cliquer sur l'ecran le met en avant, double-cliquer l'ouvre en grand. Sert aussi de fenetre
+## (debout devant un routeur) sur l'ecran du joueur de ce routeur, voir cdi_phase.gd.
 
 signal chosen(player_id: int)
 signal opened(player_id: int)

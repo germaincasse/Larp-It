@@ -6,10 +6,16 @@ extends VBoxContainer
 ##
 ## Adresses internes :
 ##   glouglou://accueil, glouglou://recherche?q=...   moteur des experts
+##   glouglou://images?q=...                          recherche d'images (pour les diapositives)
 ##   wiki://accueil, wiki://recherche?q=...           Wikipedia, reserve au larpeur
 ## Tout le reste est une vraie adresse http(s).
 
 signal page_changed(url: String)
+## Une navigation commence (lien, recherche, precedent, accueil...) : l'ordinateur partage du
+## mode equipes la refait chez les coequipiers (Desktop).
+signal navigation_started(url: String)
+## Une image des resultats d'images est choisie : elle va dans la diapositive en cours (Desktop).
+signal image_picked(url: String, thumb: String)
 
 ## Langue de la partie -> [region DuckDuckGo, langue BCP 47]. Inconnue : anglais.
 const SEARCH_REGIONS := {
@@ -19,6 +25,9 @@ const SEARCH_REGIONS := {
 }
 const GLOUGLOU_HOME := "glouglou://accueil"
 const GLOUGLOU_SEARCH := "glouglou://recherche?q="
+const GLOUGLOU_IMAGES := "glouglou://images?q="
+## Vignettes au plus sur une page de resultats d'images.
+const MAX_IMAGE_RESULTS := 24
 const WIKI_HOME := "wiki://accueil"
 const WIKI_SEARCH := "wiki://recherche?q="
 
@@ -107,8 +116,15 @@ func _ready() -> void:
 	_go.pressed.connect(func() -> void: open_typed(_address.text))
 	_address.text_submitted.connect(open_typed)
 	_page_home.search_requested.connect(search)
-	_page_home.lucky_requested.connect(_feeling_lucky)
-	_page_results.search_requested.connect(search)
+	_page_home.images_requested.connect(search_images)
+	_page_results.web = _web
+	_page_results.image_clicked.connect(image_picked.emit)
+	# Depuis une page d'images, la barre de recherche cherche encore des images.
+	_page_results.search_requested.connect(func(query: String) -> void:
+		if current_url.begins_with(GLOUGLOU_IMAGES):
+			search_images(query)
+		else:
+			search(query))
 	_page_results.page_requested.connect(_on_results_page_requested)
 	_page_results.link_clicked.connect(navigate)
 	_page_article.link_clicked.connect(navigate)
@@ -143,6 +159,22 @@ func _input(event: InputEvent) -> void:
 # Navigation
 # =============================================================================
 
+## Adresse recue d'un coequipier (mode equipes) qu'on accepte d'ouvrir : nos pages internes, ou un
+## site par son nom de domaine. Pas d'adresse IP ni de nom local : un autre joueur ne doit pas
+## pouvoir faire visiter le reseau local de quelqu'un (box, imprimante...).
+static func is_shareable_url(url: String) -> bool:
+	if url.begins_with("glouglou://") or url.begins_with("wiki://"):
+		return true
+	if not url.begins_with("https://") and not url.begins_with("http://"):
+		return false
+	var host := url.get_slice("://", 1).get_slice("/", 0).get_slice("?", 0).get_slice("#", 0)
+	host = host.get_slice("@", host.count("@")).get_slice(":", 0).to_lower()  # sans identifiant ni port
+	var tld := host.get_slice(".", host.count("."))
+	# Le dernier mot doit etre un vrai domaine : ecarte 127.0.0.1, 0x7f.1, [::1], localhost, routeur...
+	return host.count(".") >= 1 and tld not in ["localhost", "local", "lan", "internal", "home"] \
+		and (tld.is_valid_identifier() or tld.begins_with("xn--"))
+
+
 func home_url() -> String:
 	return GLOUGLOU_HOME
 
@@ -156,6 +188,13 @@ func search(query: String) -> void:
 	if query.is_empty():
 		return
 	navigate(_search_url(query, 0))
+
+
+## Recherche d'images (bouton "Search images" de l'accueil) : des vignettes a mettre dans ses diapositives.
+func search_images(query: String) -> void:
+	query = query.strip_edges()
+	if not query.is_empty():
+		navigate(GLOUGLOU_IMAGES + query.uri_encode())
 
 
 ## Adresse interne d'une page de resultats (page 0 = la premiere).
@@ -209,6 +248,7 @@ func reset() -> void:
 
 
 func navigate(url: String, push_history: bool = true) -> void:
+	navigation_started.emit(url)
 	_token += 1
 	var token := _token
 	_clear_page_hacks()
@@ -230,7 +270,9 @@ func navigate(url: String, push_history: bool = true) -> void:
 		_display_cached(url)
 		return
 	_set_loading(true, tr("Connecting to %s...") % _display_address(url).left(60))
-	if url.begins_with(GLOUGLOU_SEARCH) or url.begins_with(WIKI_SEARCH):
+	if url.begins_with(GLOUGLOU_IMAGES):
+		await _load_images(url)
+	elif url.begins_with(GLOUGLOU_SEARCH) or url.begins_with(WIKI_SEARCH):
 		await _load_search(url)
 	elif WebSearch.is_wikipedia(url):
 		await _load_wikipedia(url)
@@ -493,26 +535,14 @@ func _error_page(title: String, body: String) -> Dictionary:
 	return {"kind": "message", "icon": PageMessage.Kind.ERROR, "title": title, "body": body}
 
 
-func _feeling_lucky(query: String) -> void:
-	query = query.strip_edges()
-	if query.is_empty():
-		return
-	if offline:
-		search(query)  # tombe sur la page hors ligne, avec l'adresse de la recherche
-		return
-	_token += 1
-	var token := _token
-	_set_loading(true, tr("Searching..."))
-	var results: Array[Dictionary] = _keep_readable(await _search.search(query))
-	if token != _token:
-		return
-	_set_loading(false)
-	for result in results:
-		var site := "https://%s/" % str(result.get("host", ""))
-		if wikipedia_unlocked or not (WebSearch.is_wikipedia(str(result["url"])) or WebSearch.is_wikipedia(site)):
-			navigate(str(result["url"]))
-			return
-	search(query)
+func _load_images(url: String) -> void:
+	_apply_content_language()
+	var query := url.substr(GLOUGLOU_IMAGES.length()).uri_decode()
+	var reply := await _web.fetch(SubjectImageFetcher.bing_images_url(query))
+	var images: Array[Dictionary] = []
+	if reply["ok"]:
+		images = SubjectImageFetcher.parse_bing_images((reply["body"] as PackedByteArray).get_string_from_utf8())
+	_cache[url] = {"kind": "images", "query": query, "images": images.slice(0, MAX_IMAGE_RESULTS)}
 
 
 # =============================================================================
@@ -532,6 +562,9 @@ func _display_cached(url: String) -> void:
 			_page_article.show_article(str(entry["title"]), str(entry["host"]), entry["blocks"], str(entry["footer"]),
 				str(entry["image"]), entry.get("nav", []), str(entry.get("address", url)))
 			_display(_page_article, url, str(entry["title"]))
+		"images":
+			_page_results.show_images(str(entry["query"]), entry["images"])
+			_display(_page_results, url, "Images: %s" % str(entry["query"]))
 		"message":
 			_page_message.show_message(entry["icon"], str(entry["title"]), str(entry["body"]))
 			_display(_page_message, url, str(entry["title"]))
@@ -584,6 +617,8 @@ func get_screen_view() -> Dictionary:
 		view["kind"] = "offline"
 	else:
 		view = (_cache.get(current_url, {}) as Dictionary).duplicate()
+		if view.get("kind") == "images":  # le miroir n'affiche pas d'images : la recherche, sans resultats
+			view = {"kind": "results", "query": view["query"], "results": []}
 		if view.is_empty():
 			view["kind"] = "home"
 	view["address"] = _address.text
@@ -632,6 +667,8 @@ func _display_address(url: String) -> String:
 		return "glouglou.com"
 	if url == WIKI_HOME:
 		return "http://%s.wikipedia.org" % _search.wiki_lang
+	if url.begins_with(GLOUGLOU_IMAGES):
+		return "glouglou.com/images?q=" + url.substr(GLOUGLOU_IMAGES.length())
 	if url.begins_with(GLOUGLOU_SEARCH):
 		return "glouglou.com/search?q=" + url.substr(GLOUGLOU_SEARCH.length())
 	if url.begins_with(WIKI_SEARCH):

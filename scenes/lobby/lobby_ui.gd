@@ -8,7 +8,7 @@ extends Control
 
 const SEATS := 8
 const _ICONS := "res://assets/icons/lucide/%s.svg"
-const MODES := ["Classic", "Larper + Accomplice"]
+const MODES := ["Classic", "Larper + Accomplice", "Teams"]  ## dans l'ordre de Game.Mode
 
 @onready var _invite_window: OsWindow = %InviteWindow
 @onready var _friends_list: FriendList = %FriendsList
@@ -79,7 +79,7 @@ func _build() -> void:
 		mode_menu.add_item(tr(mode))
 	mode_menu.index_pressed.connect(func(index: int) -> void:
 		Sfx.play("ui_click")
-		Game.set_accomplice_mode(index == 1)
+		Game.set_game_mode(index as Game.Mode)
 		if _game_settings_window.visible:
 			_game_settings_window.open())  # les durees listees suivent le mode
 	var rounds_menu := _menu(_rounds)
@@ -457,8 +457,7 @@ func _refresh() -> void:
 	_ready_count.text = "%d/%d" % [ready, ids.size()]
 
 	# Bandeau : reglable par l'hote seulement, les autres le voient.
-	var accomplice := Game.accomplice_mode_on()
-	OfficeBand.button_value(_mode).text = tr(MODES[1 if accomplice else 0])
+	OfficeBand.button_value(_mode).text = tr(MODES[Game.game_mode()])
 	OfficeBand.button_value(_rounds).text = str(Game.rounds_total)
 	OfficeBand.button_value(_lang).text = str(SettingsWindow.LANGUAGE_NAMES.get(Net.lobby_lang, Net.lobby_lang))
 	for cell: Button in [_mode, _rounds, _lang]:
@@ -512,7 +511,7 @@ func _notify_settings() -> void:
 	var cells: Array[Button] = [_mode, _rounds, _lang]
 	var formats: Array[String] = [tr("changed the mode to %s"), tr("set the rounds to %s"), tr("changed the language to %s")]
 	# Valeurs brutes : changer la langue de l'interface ne doit pas declencher de notification.
-	var values: Array[String] = [str(Game.accomplice_mode_on()), str(Game.rounds_total), Net.lobby_lang]
+	var values: Array[String] = [str(Game.game_mode()), str(Game.rounds_total), Net.lobby_lang]
 	for i in cells.size():
 		if not _known_settings.is_empty() and values[i] != _known_settings[i]:
 			_toasts.push(host, formats[i] % OfficeBand.button_value(cells[i]).text)

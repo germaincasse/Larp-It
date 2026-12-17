@@ -73,6 +73,10 @@ const MUSIC_ICON := preload("res://assets/icons/lucide/volume-2.svg")
 const SIT_ICON := preload("res://assets/icons/lucide/armchair.svg")
 const ROUTER_ICON := preload("res://assets/icons/lucide/router.svg")
 const THROW_ICON := preload("res://assets/icons/lucide/send.svg")
+const PLUG_ICON := preload("res://assets/icons/lucide/plug.svg")
+const HACK_ICON := preload("res://assets/icons/lucide/zap.svg")
+## (larpeur) L'ecran du joueur dont le routeur porte sa cle USB, en haut a droite.
+const PIP_SCENE := preload("res://scenes/desktop/hack_console/hack_target_tile.tscn")
 ## Parties de son poste (noeuds du modele pc_station.glb) sur lesquelles un clic fait s'asseoir.
 const SEAT_PARTS: Array[StringName] = [&"Chair", &"Laptop", &"LaptopLid"]
 ## Assis au PC, les fleches font se lever (pas les lettres de deplacement : on tape au clavier).
@@ -107,6 +111,9 @@ var _held_basis := Basis.IDENTITY
 var _lit_prop: MovableProp
 ## Routeur dont le contour est allume, de meme.
 var _lit_router: WifiRouter
+## (larpeur) Routeur ou sa cle USB est branchee (null : nulle part), et l'ecran de son joueur.
+var _usb_router: WifiRouter
+var _pip: HackTargetTile
 ## Maillages de son poste qui font s'asseoir (SEAT_PARTS), et le poste auquel ils appartiennent.
 var _seat_meshes: Array[MeshInstance3D] = []
 var _seat_meshes_slot := -1
@@ -161,6 +168,11 @@ var _brief_window: OfficeWindow
 var _brief_kicker: Label
 var _brief_subject: Label
 var _brief_note: Label
+## La roue de la manche, tournee pendant l'annonce (INTRO) ; la conference montre ensuite son tirage.
+var _wheel_box: Control
+var _wheel: EventWheel
+var _event_name: Label
+var _event_text: Label
 var _pc_call := Label.new()
 
 
@@ -188,6 +200,15 @@ func _ready() -> void:
 	_pc_call.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_pc_call.visible = false
 	_walk_hud.add_sibling(_pc_call)
+	Game.screen_layout_received.connect(func(id: int) -> void:
+		if _pip_mirror(id) != null:
+			_pip.mirror.apply_layout(Game.screen_layouts[id]))
+	Game.screen_page_received.connect(func(id: int) -> void:
+		if _pip_mirror(id) != null:
+			_pip.mirror.apply_page(Game.screen_pages[id]))
+	Game.hack_frame_received.connect(func(id: int, jpg: PackedByteArray, cursor: Vector2) -> void:
+		if _pip_mirror(id) != null and id in Game.hacked_players:
+			_pip.mirror.show_frame(jpg, cursor))
 	# Numero de chaque meuble mobile (rendus mobiles par la salle), le meme chez tous : ordre de l'arbre.
 	for prop: MovableProp in get_tree().get_nodes_in_group(&"movable_props"):
 		prop.index = _props.size()
@@ -278,6 +299,7 @@ func _apply_phase(phase: Game.Phase) -> void:
 			_fill_write()
 		Game.Phase.INTRO:
 			_fill_intro()
+			_spin_wheel()
 			_move_camera(_seat_camera_transform())
 		Game.Phase.RESEARCH:
 			_place_camera(_seat_camera_transform())
@@ -401,6 +423,32 @@ func _build_mail() -> void:
 	_brief_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	strip.add_child(_brief_note)
 
+	# La roue, comme sur la carte d'annonce des exposes (StagePhase), mais au tout debut de la manche.
+	_wheel_box = Office.panel(Office.box(Office.WHITE, 15, Office.RULE, 2, Vector2(27, 15)))
+	column.add_child(_wheel_box)
+	var wheel_row := Office.hbox(27)
+	_wheel_box.add_child(wheel_row)
+	_wheel = EventWheel.new()
+	_wheel.custom_minimum_size = Vector2(132, 132)
+	_wheel.show_labels = false
+	wheel_row.add_child(_wheel)
+	var says := Office.vbox(3)
+	says.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	says.alignment = BoxContainer.ALIGNMENT_CENTER
+	wheel_row.add_child(says)
+	says.add_child(Office.caption("The wheel says", Office.MUTED, 16))
+	_event_name = Office.label("", 33, 700)
+	_event_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	says.add_child(_event_name)
+	_event_text = Office.label("", 21, 400, Office.MUTED)
+	_event_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_event_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	says.add_child(_event_text)
+	_wheel.stopped.connect(func(index: int) -> void:
+		_event_name.text = tr(TalkEvents.DEFS[index]["name"])
+		_event_text.text = tr(TalkEvents.DEFS[index]["text"])
+		Sfx.play("notify"))
+
 
 func _mail_window(title: String, color: Color, glyph: String) -> OfficeWindow:
 	var window := OfficeWindow.new(title, color, false, load("res://assets/icons/lucide/%s.svg" % glyph))
@@ -506,9 +554,23 @@ func _fill_intro() -> void:
 	else:
 		_brief_kicker.text = Game.theme
 		_brief_note.text = tr("Research it on your PC, then give the talk.")
-	_brief_subject.text = Game.subject
-	var length := Game.subject.length()
+	# Mode equipes (les equipes arrivent avec INTRO, juste apres le brief).
+	var mates := Game.teammates()
+	if not mates.is_empty():
+		var names := PackedStringArray(mates.map(func(id: int) -> String: return Net.player_name(id)))
+		_brief_note.text += "\n" + tr("Team with %s: one shared PC, a private voice room") % ", ".join(names)
+	_brief_subject.text = Game.subject if not Game.subject.is_empty() else "???"  # larpeur : decouvert sur scene
+	var length := _brief_subject.text.length()
 	_brief_subject.add_theme_font_size_override("font_size", 96 if length <= 16 else 66 if length <= 32 else 48)
+
+
+## La roue de la manche tourne pendant l'annonce et s'arrete un peu avant la recherche.
+func _spin_wheel() -> void:
+	_wheel_box.visible = Game.round_event >= 0 and not Game.wheel_events.is_empty()
+	if _wheel_box.visible:
+		_event_name.text = "…"
+		_event_text.text = ""
+		_wheel.spin_to(Game.round_event, maxf(Game.time_left - 1.5, 1.0))
 
 
 # --- Marcher, s'asseoir ----------------------------------------------------------
@@ -527,6 +589,7 @@ func _set_walking(walking: bool) -> void:
 		_light_prop(null)
 		_light_seat(false)
 		_light_router(null)
+		_unplug()
 		_room.server_room.show_beacon(false)
 		_router_arrow.hide()
 		_drop(Vector3.ZERO)
@@ -640,7 +703,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var aimed := _aimed_prop()
 		var router := _aimed_router()
 		if router != null:
-			router.press()
+			_use_router(router)
 		elif aimed != null and aimed.pickable:
 			_grab(aimed)
 		elif _aims_own_seat():
@@ -700,6 +763,7 @@ func _process(delta: float) -> void:
 	if _camera_tween == null or not _camera_tween.is_running():
 		_camera.global_transform = _walking_camera()
 	_carry()
+	_update_usb()
 	_update_pills()
 	_update_router_arrow()
 	_play_steps(delta)
@@ -743,6 +807,12 @@ func _update_pills() -> void:
 	elif grabbable != null:
 		_grab_icon.texture = GRAB_ICON
 		_grab_text.text = tr("Grab")
+	elif router != null and _can_fire(router):
+		_grab_icon.texture = HACK_ICON
+		_grab_text.text = tr("Hack!")
+	elif router != null and router.is_revealed() and _can_plug(router):
+		_grab_icon.texture = PLUG_ICON
+		_grab_text.text = tr("Plug in USB")
 	elif router != null:
 		_grab_icon.texture = ROUTER_ICON
 		_grab_text.text = tr("Press")
@@ -1119,17 +1189,105 @@ func _update_router_arrow() -> void:
 	_router_arrow.show()
 
 
-## (bots, captures) Va directement dans la salle des serveurs et appuie sur un routeur a sa couleur.
-func go_to_router() -> void:
+## (bots, captures) Va directement dans la salle des serveurs et appuie sur un routeur au code de
+## `owner_id` (0 : le sien). Le larpeur qui porte un hack se place devant : l'hote verifie qu'il
+## est a portee avant d'accepter son Game.request_hack.
+## Renvoie le rang du routeur dans Game.wifi_routers, -1 si aucun ne montre ce joueur.
+func go_to_router(owner_id: int = 0) -> int:
 	if not _walking:
 		_set_walking(true)
+	var wanted := owner_id if owner_id != 0 else Net.local_id()
 	var spot := _room.server_room.spot
 	_pitch = 0.0
 	_walker.set_active(true, spot.global_position, spot.global_rotation.y)
 	for router in _room.server_room.routers:
-		if router.get_owner_id() == Net.local_id():
-			router.press()
-			return
+		if router.get_owner_id() != wanted:
+			continue
+		if _can_plug(router):
+			var front := router.global_position - router.global_basis.z.normalized() * 0.8
+			_walker.set_active(true, Vector3(front.x, spot.global_position.y, front.z), spot.global_rotation.y)
+		router.press()
+		return router.index
+	return -1
+
+
+# --- Cle USB du larpeur ------------------------------------------------------------
+
+## Le larpeur porte un hack (copie a son bureau) et `router` montre le code d'un autre joueur.
+func _can_plug(router: WifiRouter) -> bool:
+	return Game.is_larper and Game.usb_hack != &"" and router.get_owner_id() not in [0, Net.local_id()]
+
+
+## La cle est branchee sur `router` et son hack peut partir sur le joueur du routeur (un hack
+## HackDef.requires_standing attend qu'il soit debout, comme l'hote).
+func _can_fire(router: WifiRouter) -> bool:
+	if router != _usb_router or not _can_plug(router):
+		return false
+	var hack := Game.catalog.find(Game.usb_hack)
+	var seated := bool((_remote.get(router.get_owner_id(), {}) as Dictionary).get("seated", true))
+	return hack != null and not (hack.requires_standing and seated)
+
+
+## Clic sur un routeur : son bouton, puis son code et son nom s'affichent. Le larpeur qui porte un
+## hack peut alors y brancher sa cle d'un second clic (l'ecran du joueur du routeur s'ouvre en haut
+## a droite), et lancer le hack d'un troisieme.
+func _use_router(router: WifiRouter) -> void:
+	if _can_fire(router):
+		Game.request_hack(router.get_owner_id(), router.index)
+		Sfx.play("hack_send")
+	elif router.is_revealed() and _can_plug(router):
+		_usb_router = router
+		_show_pip(router.get_owner_id())
+		Sfx.play_at("ui_click", router.global_position)
+	else:
+		router.press()
+
+
+## Cle branchee : elle se debranche quand le larpeur s'eloigne, et l'ecran suit le joueur du
+## routeur, qui change au melange. Apres le hack (cle vide), l'ecran reste : on le regarde agir.
+func _update_usb() -> void:
+	if _usb_router == null:
+		return
+	var gap := _usb_router.global_position - _walker.global_position
+	var owner_id := _usb_router.get_owner_id()
+	if Vector2(gap.x, gap.z).length() > Game.USB_REACH or owner_id in [0, Net.local_id()]:
+		_unplug()
+		return
+	if owner_id != _pip.player_id:
+		_show_pip(owner_id)
+	_pip.set_standing(not bool((_remote.get(owner_id, {}) as Dictionary).get("seated", true)))
+
+
+func _show_pip(player_id: int) -> void:
+	if _pip == null:
+		_pip = PIP_SCENE.instantiate() as HackTargetTile
+		_pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_pip.custom_minimum_size = Vector2(560.0, 360.0)
+		_walk_hud.add_sibling(_pip)
+		_pip.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
+	_pip.set_player(player_id)
+	if _pip.ensure_mirror() and _pip_mirror(player_id) != null:
+		if Game.screen_layouts.has(player_id):
+			_pip.mirror.apply_layout(Game.screen_layouts[player_id])
+		if Game.screen_pages.has(player_id):
+			_pip.mirror.apply_page(Game.screen_pages[player_id])
+	Game.watch_screen(player_id)  # ses fenetres arrivent plus souvent, et le hack en images
+
+
+func _unplug() -> void:
+	if _usb_router == null:
+		return
+	_usb_router = null
+	_pip.hide()
+	Game.watch_screen(0)
+
+
+## L'ecran reconstruit de `player_id` dans la petite fenetre, s'il y est (un bot n'envoie rien :
+## son ecran est invente sur place, BotScreenSim).
+func _pip_mirror(player_id: int) -> ScreenMirror:
+	if _pip == null or not _pip.visible or _pip.player_id != player_id or _pip.is_bot():
+		return null
+	return _pip.mirror
 
 
 ## (bots) Retourne s'asseoir.

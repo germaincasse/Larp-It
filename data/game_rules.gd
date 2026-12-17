@@ -24,6 +24,11 @@ extends Resource
 ## cercle (debate_time, accelere par les buzzers), vote, le plus designe est elimine, et on
 ## recommence jusqu'a demasquer le larpeur ou qu'il ne reste que deux joueurs.
 @export var accomplice_mode: bool = false
+## Mode "Teams", choisi dans le lobby (jamais avec accomplice_mode) : une manche classique, mais
+## par equipes de 2 (3 si le compte est impair) qui ont le meme sujet. Pendant l'annonce et la
+## recherche, chaque equipe partage un seul ordinateur (souris de chacun avec son nom) et une
+## salle vocale privee. Le larpeur est dans une equipe lui aussi, sans que son coequipier le sache.
+@export var team_mode: bool = false
 
 @export_group("Durees (secondes)")
 ## Temps pour ecrire son sujet (mode player_topics).
@@ -37,8 +42,8 @@ extends Resource
 @export var larper_window: float = 0.0
 ## Annonce de l'orateur suivant (et roue des evenements, TalkEvents).
 @export var talk_intro_time: float = 7.0
-## Duree d'un expose.
-@export var talk_time: float = 90.0
+## Duree d'un expose. 60 (au lieu de 90) : manches plus courtes, voir le CSV de Game.CATCH_LOG_PATH.
+@export var talk_time: float = 60.0
 ## Temps pour voter.
 @export var vote_time: float = 120.0
 ## (accomplice_mode) Temps pour taper ses reponses a la question (fini plus tot quand tout le
@@ -61,9 +66,11 @@ extends Resource
 ## 5 joueurs ; un expose non classe ne recoit rien). La derniere valeur n'est pas
 ## un bouton du vote : c'est celle du joueur que le votant designe comme larpeur.
 @export var rank_points: Array[int] = [300, 200, 150, 25]
-## Buzzers : l'orateur gagne ces points par seconde d'expose, pour chaque spectateur qui
-## n'a pas encore buzze (en plus du vote).
-@export var buzz_points_per_second: float = 1.0
+## Buzzers : l'orateur gagne ces points par seconde d'expose jusqu'a ce que tout le public ait
+## buzze (en plus du vote), quel que soit le nombre de spectateurs. Un buzz seul ne lui retire
+## rien : sinon chacun aurait interet a buzzer des la premiere seconde pour lui retirer des points.
+## 5 : un expose de 60 s tenu jusqu'au bout rapporte 300, autant qu'une 1re place au vote.
+@export var buzz_points_per_second: float = 5.0
 ## Quand tout le public a buzze : mort de l'orateur (SpeakerDeath) pendant ces secondes, puis
 ## expose suivant.
 @export var buzz_out_delay: float = 4.4
@@ -72,9 +79,11 @@ extends Resource
 ## Points pour avoir demasque le larpeur.
 @export var found_larper_points: int = 400
 ## Points du larpeur pour chaque joueur qui ne l'a pas demasque.
-@export var larper_fooled_points: int = 300
+@export var larper_fooled_points: int = 150
 ## Bonus du larpeur si moins de la moitie des autres l'ont demasque.
-@export var larper_survive_bonus: int = 500
+## 150 et 300 (au lieu de 300 et 500) : a 6 joueurs, une manche de larpeur parfaite vaut environ
+## 1,6 fois une bonne manche normale (plus de 2 fois avant) : le tirage du larpeur decide moins du gagnant.
+@export var larper_survive_bonus: int = 300
 ## (accomplice_mode) Points du larpeur, et du complice s'il est encore en jeu, a chaque vote
 ## qui rate le larpeur. larper_survive_bonus en plus s'il tient jusqu'au bout.
 @export var accomplice_survive_points: int = 300
@@ -85,7 +94,9 @@ extends Resource
 
 @export_group("Hacks")
 ## Delai impose au larpeur entre deux hacks, quel que soit le hack.
-@export var hack_global_cooldown: float = 4.0
+## 0 (au lieu de 10) : chaque hack se copie sur une cle USB a son bureau et part du routeur de la
+## cible, dans la salle des serveurs (Game.usb_hack). L'aller-retour sert de recharge.
+@export var hack_global_cooldown: float = 0.0
 ## Le hack se declenche chez la victime apres un delai tire entre ces bornes (secondes) :
 ## elle ne peut pas relier l'effet a ce que faisait le larpeur a cet instant.
 @export var hack_delay_min: float = 1.0

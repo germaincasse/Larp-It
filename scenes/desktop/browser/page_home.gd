@@ -3,21 +3,21 @@ extends VBoxContainer
 ## Page d'accueil du moteur de recherche (Glouglou pour les experts, Wikipedia pour le larpeur).
 
 signal search_requested(query: String)
-## Bouton "J'ai de la chance" : ouvre directement le premier resultat.
-signal lucky_requested(query: String)
+## Bouton "Search images" : la meme recherche, en images (a mettre dans ses diapositives).
+signal images_requested(query: String)
 
 @onready var _logo: RichTextLabel = %Logo
 @onready var _tagline: Label = %Tagline
 @onready var _query: LineEdit = %Query
 @onready var _search_button: Button = %SearchButton
-@onready var _lucky_button: Button = %LuckyButton
+@onready var _images_button: Button = %ImagesButton
 @onready var _notice: Label = %Notice
 
 
 func _ready() -> void:
 	_query.text_submitted.connect(func(text: String) -> void: search_requested.emit(text))
 	_search_button.pressed.connect(func() -> void: search_requested.emit(_query.text))
-	_lucky_button.pressed.connect(func() -> void: lucky_requested.emit(_query.text))
+	_images_button.pressed.connect(func() -> void: images_requested.emit(_query.text))
 
 
 func set_branding(logo_bbcode: String, tagline: String, search_label: String, notice: String) -> void:

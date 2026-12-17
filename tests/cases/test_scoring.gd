@@ -318,3 +318,12 @@ func test_fallback_questions_exist_for_each_language() -> void:
 	var game := autoload("Game")
 	for lang in ["en", "fr", "ja"]:  # ja : pas de liste, repli sur l'anglais
 		ok(not str(game.fallback_question(lang)).is_empty(), "une question (%s)" % lang)
+
+
+func test_catch_row() -> void:
+	var game := autoload("Game")
+	eq(game.catch_row("2026-12-17T21:00:00", 7, 2, "classic", 5, 4, 1, 700),
+		"2026-12-17T21:00:00,7,2,classic,5,4,1,0.25,0.25,700", "1 accusation juste sur 4, 1 chance sur 4 au hasard")
+	eq(str(game.catch_row("d", 1, 1, "teams", 6, 0, 0, 0)).get_slice(",", 7), "0.00", "personne n'accuse : pas de division par zero")
+	eq(game.CATCH_LOG_HEADER.split(",").size(), str(game.catch_row("d", 1, 1, "classic", 3, 2, 2, 9)).split(",").size(),
+		"autant de colonnes que l'en-tete")

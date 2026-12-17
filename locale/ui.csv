@@ -52,7 +52,6 @@ Home,Accueil,首页,Главная,Inicio,Início,Start,ホーム,Start,홈
 Home page,Page d'accueil,主页,Главная страница,Página de inicio,Página inicial,Startseite,ホームページ,Strona główna,홈페이지
 Host,Héberger,创建,Создать,Crear,Criar,Hosten,ホストする,Hostuj,방 만들기
 host,hôte,房主,хост,anfitrión,anfitrião,Host,ホスト,host,호스트
-I'm Feeling Lucky,J'ai de la chance,手气不错,Мне повезёт!,Voy a tener suerte,Estou com sorte,Auf gut Glück!,I'm Feeling Lucky,Szczęśliwy traf,I'm Feeling Lucky
 Image caption,Légende de l'image,图片说明,Подпись к изображению,Pie de foto,Legenda da imagem,Bildunterschrift,画像の説明,Podpis obrazu,이미지 설명
 Invalid address.,Adresse invalide.,地址无效。,Неверный адрес.,Dirección no válida.,Endereço inválido.,Ungültige Adresse.,無効なアドレスです。,Nieprawidłowy adres.,잘못된 주소.
 Invite,Inviter,邀请,Пригласить,Invitar,Convidar,Einladen,招待,Zaproś,초대
@@ -191,7 +190,7 @@ Use the browser on your PC to learn about your subject. Wikipedia is blocked, so
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. The larper[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-The larper watches everyone's screens and fires hacks at them: pop-ups, captchas, gravity... Hang in there. The larper never sees their subject before going on stage. On stage, they have to wing it.
+The larper watches everyone's screens and copies hacks to a USB stick: pop-ups, captchas, gravity... To fire one, they plug it into their target's router in the server room: watch who goes there. The larper never sees their subject before going on stage. On stage, they have to wing it.
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/dices.svg[/img]  [b]4. The wheel[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
@@ -199,7 +198,7 @@ Before the talks, a wheel picks the round's twist out of 50: alien voices, a dea
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Talks (%d s each)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-One by one, everyone takes the stage to present their subject. The speaker can draw on the big screen with markers (keys 1 to 8) and check their notes on their phone (F). The audience stands at their podiums and heckles: hold Q to pick a tomato, a rose, a paper ball or a banana, then right click to throw it. Had enough? Left click at your podium to buzz. When the whole audience has buzzed, the talk is over. The speaker earns %d per second for each listener who hasn't buzzed yet.
+One by one, everyone takes the stage to present their subject. The speaker can draw on the big screen with markers (keys 1 to 8) and check their notes on their phone (F). The audience stands at their podiums and heckles: hold Q to pick a tomato, a rose, a paper ball or a banana, then right click to throw it. Had enough? Left click at your podium to buzz. When the whole audience has buzzed, the talk is over. Until then, the speaker earns %d points per second.
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Vote[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -228,7 +227,7 @@ Utilise le navigateur de ton PC pour te renseigner sur ton sujet. Wikipédia est
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. Le larpeur[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-Le larpeur voit les écrans de tout le monde et leur envoie des hacks : pop-ups, captchas, gravité... Accroche-toi. Le larpeur ne découvre son sujet qu'en montant sur scène. Sur scène, il doit improviser.
+Le larpeur voit les écrans de tout le monde et copie des hacks sur une clé USB : pop-ups, captchas, gravité... Pour en lancer un, il branche la clé sur le routeur de sa cible, dans la salle des serveurs : surveille qui y va. Le larpeur ne découvre son sujet qu'en montant sur scène. Sur scène, il doit improviser.
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/dices.svg[/img]  [b]4. La roue[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
@@ -236,7 +235,7 @@ Avant les exposés, une roue tire le rebondissement de la manche parmi 50 : voix
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Exposés (%d s chacun)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Chacun son tour, tout le monde monte sur scène pour présenter son sujet. L'orateur peut dessiner sur l'écran géant avec des feutres (touches 1 à 8) et relire ses notes sur son téléphone (F). Le public, debout à ses pupitres, chahute : maintiens A pour choisir une tomate, une rose, une boule de papier ou une banane, puis clic droit pour la lancer. Tu en as assez ? Clic gauche à ton pupitre pour buzzer. Quand tout le public a buzzé, l'exposé s'arrête. L'orateur gagne %d par seconde pour chaque spectateur qui n'a pas encore buzzé.
+Chacun son tour, tout le monde monte sur scène pour présenter son sujet. L'orateur peut dessiner sur l'écran géant avec des feutres (touches 1 à 8) et relire ses notes sur son téléphone (F). Le public, debout à ses pupitres, chahute : maintiens A pour choisir une tomate, une rose, une boule de papier ou une banane, puis clic droit pour la lancer. Tu en as assez ? Clic gauche à ton pupitre pour buzzer. Quand tout le public a buzzé, l'exposé s'arrête. D'ici là, l'orateur gagne %d points par seconde.
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Vote[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -265,7 +264,7 @@ Larp It 是一款[b]即兴社交推理游戏[/b]。每个人拿到一个题目�
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. 冒牌货[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-冒牌货能看到所有人的屏幕，并向他们发动黑客攻击：弹窗、验证码、重力……坚持住。冒牌货直到上台才知道自己的题目。上台后就只能硬着头皮即兴发挥了。
+冒牌货能看到所有人的屏幕，并把黑客攻击拷进U盘：弹窗、验证码、重力……要发动攻击，他得把U盘插到目标在服务器机房里的路由器上：留意谁去了那里。冒牌货直到上台才知道自己的题目。上台后就只能硬着头皮即兴发挥了。
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/dices.svg[/img]  [b]4. 转盘[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
@@ -273,7 +272,7 @@ Larp It 是一款[b]即兴社交推理游戏[/b]。每个人拿到一个题目�
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/presentation.svg[/img]  [b]5. 演讲（每人 %d 秒）[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-所有人轮流登台介绍自己的题目。演讲者可以用记号笔在大屏幕上画画（按键 1 到 8），也可以在手机上看笔记（F）。观众站在自己的讲台后起哄：按住 Q 选择番茄、玫瑰、纸团或香蕉，再按右键扔出去。听够了？在讲台前按左键按下蜂鸣器。全体观众都按下后，演讲立即结束。每有一名观众还没按蜂鸣器，演讲者每秒就得 %d 分。
+所有人轮流登台介绍自己的题目。演讲者可以用记号笔在大屏幕上画画（按键 1 到 8），也可以在手机上看笔记（F）。观众站在自己的讲台后起哄：按住 Q 选择番茄、玫瑰、纸团或香蕉，再按右键扔出去。听够了？在讲台前按左键按下蜂鸣器。全体观众都按下后，演讲立即结束。在此之前，演讲者每秒得 %d 分。
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. 投票[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -302,7 +301,7 @@ Larp It — это [b]импровизационная игра на социа�
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. Ларпер[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-Ларпер видит экраны всех игроков и запускает в них хаки: всплывающие окна, капчи, гравитация... Держись. Ларпер узнаёт свой предмет, только когда выходит на сцену. А на сцене — импровизация.
+Ларпер видит экраны всех игроков и записывает хаки на флешку: всплывающие окна, капчи, гравитация... Чтобы запустить хак, он вставляет флешку в роутер цели в серверной: следи, кто туда ходит. Ларпер узнаёт свой предмет, только когда выходит на сцену. А на сцене — импровизация.
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/dices.svg[/img]  [b]4. Колесо[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
@@ -310,7 +309,7 @@ Larp It — это [b]импровизационная игра на социа�
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Доклады (по %d с)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-По очереди все выходят на сцену и рассказывают о своём предмете. Докладчик может рисовать маркерами на большом экране (клавиши 1–8) и подглядывать в заметки на телефоне (F). Зрители стоят у своих трибун и мешают: зажми Q, чтобы выбрать помидор, розу, бумажный шарик или банан, и брось его правой кнопкой мыши. Надоело? Щёлкни левой кнопкой у своей трибуны, чтобы нажать на кнопку. Когда все зрители нажали, доклад заканчивается. Докладчик получает %d в секунду за каждого слушателя, который ещё не нажал.
+По очереди все выходят на сцену и рассказывают о своём предмете. Докладчик может рисовать маркерами на большом экране (клавиши 1–8) и подглядывать в заметки на телефоне (F). Зрители стоят у своих трибун и мешают: зажми Q, чтобы выбрать помидор, розу, бумажный шарик или банан, и брось его правой кнопкой мыши. Надоело? Щёлкни левой кнопкой у своей трибуны, чтобы нажать на кнопку. Когда все зрители нажали, доклад заканчивается. До этого докладчик получает %d очков в секунду.
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Голосование[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -339,7 +338,7 @@ Usa el navegador de tu PC para informarte sobre tu tema. Wikipedia está bloquea
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. El larper[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-El larper ve las pantallas de todos y les lanza hacks: ventanas emergentes, captchas, gravedad... Aguanta. El larper no descubre su tema hasta subir al escenario. En el escenario le toca improvisar.
+El larper ve las pantallas de todos y copia hacks en una memoria USB: ventanas emergentes, captchas, gravedad... Para lanzar uno, conecta la memoria al router de su objetivo, en la sala de servidores: vigila quién va allí. El larper no descubre su tema hasta subir al escenario. En el escenario le toca improvisar.
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/dices.svg[/img]  [b]4. La ruleta[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
@@ -347,7 +346,7 @@ Antes de las charlas, una ruleta elige el giro de la ronda entre 50: voces de al
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Charlas (%d s cada una)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Uno a uno, todos suben al escenario a presentar su tema. El ponente puede dibujar en la pantalla gigante con rotuladores (teclas 1 a 8) y mirar sus notas en el móvil (F). El público, de pie en sus atriles, abuchea: mantén Q para elegir un tomate, una rosa, una bola de papel o un plátano, y haz clic derecho para lanzarlo. ¿Ya basta? Haz clic izquierdo en tu atril para darle al pulsador. Cuando todo el público ha pulsado, la charla se acaba. El ponente gana %d por segundo por cada oyente que aún no ha pulsado.
+Uno a uno, todos suben al escenario a presentar su tema. El ponente puede dibujar en la pantalla gigante con rotuladores (teclas 1 a 8) y mirar sus notas en el móvil (F). El público, de pie en sus atriles, abuchea: mantén Q para elegir un tomate, una rosa, una bola de papel o un plátano, y haz clic derecho para lanzarlo. ¿Ya basta? Haz clic izquierdo en tu atril para darle al pulsador. Cuando todo el público ha pulsado, la charla se acaba. Hasta entonces, el ponente gana %d puntos por segundo.
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Votación[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -376,7 +375,7 @@ Use o navegador do seu PC para aprender sobre o seu assunto. A Wikipédia está 
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. O larper[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-O larper vê a tela de todo mundo e dispara hacks: pop-ups, captchas, gravidade... Aguente firme. O larper só descobre o assunto quando sobe ao palco. No palco, é improvisar.
+O larper vê a tela de todo mundo e copia hacks para um pendrive: pop-ups, captchas, gravidade... Para disparar um, ele pluga o pendrive no roteador do alvo, na sala de servidores: fique de olho em quem vai lá. O larper só descobre o assunto quando sobe ao palco. No palco, é improvisar.
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/dices.svg[/img]  [b]4. A roleta[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
@@ -384,7 +383,7 @@ Antes das apresentações, uma roleta sorteia a reviravolta da rodada entre 50: 
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Apresentações (%d s cada)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Um por um, todos sobem ao palco para apresentar o assunto. Quem apresenta pode desenhar no telão com canetinhas (teclas 1 a 8) e conferir as anotações no celular (F). A plateia fica de pé nos púlpitos e zoa: segure Q para escolher um tomate, uma rosa, uma bolinha de papel ou uma banana, e clique com o direito para jogar. Cansou? Clique com o esquerdo no seu púlpito para apertar o buzzer. Quando a plateia inteira apertou, a apresentação acaba. Quem apresenta ganha %d por segundo para cada espectador que ainda não apertou.
+Um por um, todos sobem ao palco para apresentar o assunto. Quem apresenta pode desenhar no telão com canetinhas (teclas 1 a 8) e conferir as anotações no celular (F). A plateia fica de pé nos púlpitos e zoa: segure Q para escolher um tomate, uma rosa, uma bolinha de papel ou uma banana, e clique com o direito para jogar. Cansou? Clique com o esquerdo no seu púlpito para apertar o buzzer. Quando a plateia inteira apertou, a apresentação acaba. Até lá, quem apresenta ganha %d pontos por segundo.
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Votação[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -413,7 +412,7 @@ Nutze den Browser auf deinem PC, um mehr über dein Stichwort zu erfahren. Wikip
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. Der Larper[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-Der Larper sieht alle Bildschirme und schießt Hacks auf sie ab: Pop-ups, Captchas, Schwerkraft... Halt durch. Der Larper erfährt sein Stichwort erst auf der Bühne. Auf der Bühne muss er improvisieren.
+Der Larper sieht alle Bildschirme und kopiert Hacks auf einen USB-Stick: Pop-ups, Captchas, Schwerkraft... Um einen abzufeuern, steckt er den Stick in den Router seines Ziels im Serverraum: Achte darauf, wer dorthin geht. Der Larper erfährt sein Stichwort erst auf der Bühne. Auf der Bühne muss er improvisieren.
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/dices.svg[/img]  [b]4. Das Glücksrad[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
@@ -421,7 +420,7 @@ Vor den Vorträgen bestimmt ein Glücksrad die Wendung der Runde, aus 50 Möglic
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Vorträge (je %d s)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Nacheinander gehen alle auf die Bühne und stellen ihr Stichwort vor. Der Vortragende kann mit Markern auf die Leinwand malen (Tasten 1 bis 8) und seine Notizen auf dem Handy nachlesen (F). Das Publikum steht an seinen Pulten und funkt dazwischen: Halte Q, um eine Tomate, eine Rose, eine Papierkugel oder eine Banane zu wählen, und wirf mit der rechten Maustaste. Genug gehört? Klick mit der linken Maustaste an deinem Pult, um zu buzzern. Wenn das ganze Publikum gebuzzert hat, ist der Vortrag vorbei. Der Vortragende bekommt %d pro Sekunde für jeden Zuhörer, der noch nicht gebuzzert hat.
+Nacheinander gehen alle auf die Bühne und stellen ihr Stichwort vor. Der Vortragende kann mit Markern auf die Leinwand malen (Tasten 1 bis 8) und seine Notizen auf dem Handy nachlesen (F). Das Publikum steht an seinen Pulten und funkt dazwischen: Halte Q, um eine Tomate, eine Rose, eine Papierkugel oder eine Banane zu wählen, und wirf mit der rechten Maustaste. Genug gehört? Klick mit der linken Maustaste an deinem Pult, um zu buzzern. Wenn das ganze Publikum gebuzzert hat, ist der Vortrag vorbei. Bis dahin bekommt der Vortragende %d Punkte pro Sekunde.
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Abstimmung[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -450,7 +449,7 @@ PCのブラウザで自分の題材を調べよう。ウィキペディアはブ
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. ニセモノ[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-ニセモノは全員の画面を覗き、ハックを仕掛けます：ポップアップ、キャプチャ、重力……耐えよう。ニセモノは登壇するまで自分の題材を知りません。発表はアドリブ勝負。
+ニセモノは全員の画面を覗き、ハックをUSBメモリにコピーします：ポップアップ、キャプチャ、重力……発動するには、サーバー室にある標的のルーターにUSBメモリを挿す必要があります。誰がそこへ行くか見張ろう。ニセモノは登壇するまで自分の題材を知りません。発表はアドリブ勝負。
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/dices.svg[/img]  [b]4. ルーレット[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
@@ -458,7 +457,7 @@ PCのブラウザで自分の題材を調べよう。ウィキペディアはブ
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/presentation.svg[/img]  [b]5. 発表（各 %d 秒）[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-1人ずつステージに上がって題材を発表します。発表者はマーカーで大画面に絵を描けて（キー1〜8）、スマホでメモも見られます（F）。観客は自分の演台に立ってヤジを飛ばせます：Q 長押しでトマト、バラ、紙くず、バナナを選び、右クリックで投げよう。もう十分？演台で左クリックしてブザーを鳴らそう。観客全員がブザーを鳴らすと発表は終了。まだブザーを押していない観客1人につき、発表者は毎秒 %d 点を獲得します。
+1人ずつステージに上がって題材を発表します。発表者はマーカーで大画面に絵を描けて（キー1〜8）、スマホでメモも見られます（F）。観客は自分の演台に立ってヤジを飛ばせます：Q 長押しでトマト、バラ、紙くず、バナナを選び、右クリックで投げよう。もう十分？演台で左クリックしてブザーを鳴らそう。観客全員がブザーを鳴らすと発表は終了。それまでは、発表者は毎秒 %d 点を獲得します。
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. 投票[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -487,7 +486,7 @@ Użyj przeglądarki na swoim PC, żeby dowiedzieć się czegoś o haśle. Wikipe
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. Larper[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-Larper widzi ekrany wszystkich i odpala w nich hacki: wyskakujące okienka, captche, grawitację... Trzymaj się. Larper poznaje swoje hasło dopiero na scenie. Na scenie musi improwizować.
+Larper widzi ekrany wszystkich i wgrywa hacki na pendrive: wyskakujące okienka, captche, grawitację... Żeby odpalić hack, wkłada pendrive do routera swojego celu w serwerowni: patrz, kto tam chodzi. Larper poznaje swoje hasło dopiero na scenie. Na scenie musi improwizować.
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/dices.svg[/img]  [b]4. Koło[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
@@ -495,7 +494,7 @@ Przed wystąpieniami koło losuje zwrot akcji rundy spośród 50: głosy kosmit�
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Wystąpienia (po %d s)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-Po kolei każdy wchodzi na scenę i przedstawia swoje hasło. Mówca może rysować markerami po wielkim ekranie (klawisze 1–8) i zerkać na notatki w telefonie (F). Publiczność stoi przy swoich pulpitach i przeszkadza: przytrzymaj Q, żeby wybrać pomidora, różę, papierową kulkę albo banana, i rzuć prawym przyciskiem myszy. Masz dość? Kliknij lewym przyciskiem przy swoim pulpicie, żeby nacisnąć buzzer. Gdy cała publiczność naciśnie buzzer, wystąpienie się kończy. Mówca dostaje %d na sekundę za każdego słuchacza, który jeszcze nie nacisnął.
+Po kolei każdy wchodzi na scenę i przedstawia swoje hasło. Mówca może rysować markerami po wielkim ekranie (klawisze 1–8) i zerkać na notatki w telefonie (F). Publiczność stoi przy swoich pulpitach i przeszkadza: przytrzymaj Q, żeby wybrać pomidora, różę, papierową kulkę albo banana, i rzuć prawym przyciskiem myszy. Masz dość? Kliknij lewym przyciskiem przy swoim pulpicie, żeby nacisnąć buzzer. Gdy cała publiczność naciśnie buzzer, wystąpienie się kończy. Do tego czasu mówca dostaje %d punktów na sekundę.
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Głosowanie[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -524,7 +523,7 @@ PC의 브라우저로 주제를 알아보세요. 위키백과는 차단되어 �
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. 가짜[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-가짜는 모두의 화면을 보며 해킹을 날립니다: 팝업, 캡차, 중력... 버티세요. 가짜는 무대에 오를 때까지 자기 주제를 모릅니다. 발표는 즉흥 연기!
+가짜는 모두의 화면을 보며 해킹을 USB 메모리에 복사합니다: 팝업, 캡차, 중력... 해킹을 날리려면 서버실에 있는 대상의 공유기에 USB를 꽂아야 합니다. 누가 거기 가는지 지켜보세요. 가짜는 무대에 오를 때까지 자기 주제를 모릅니다. 발표는 즉흥 연기!
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/dices.svg[/img]  [b]4. 룰렛[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
@@ -532,7 +531,7 @@ PC의 브라우저로 주제를 알아보세요. 위키백과는 차단되어 �
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/presentation.svg[/img]  [b]5. 발표 (각 %d초)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-한 명씩 무대에 올라 주제를 발표합니다. 발표자는 마커로 대형 스크린에 그림을 그리고(키 1~8) 휴대폰으로 메모를 볼 수 있습니다(F). 관객은 자기 단상에 서서 야유할 수 있습니다: Q를 누른 채 토마토, 장미, 종이 뭉치, 바나나를 고르고 우클릭으로 던지세요. 그만 듣고 싶다면? 단상에서 좌클릭해 버저를 누르세요. 관객 전원이 버저를 누르면 발표가 끝납니다. 발표자는 아직 버저를 누르지 않은 관객 한 명당 매초 %d점을 얻습니다.
+한 명씩 무대에 올라 주제를 발표합니다. 발표자는 마커로 대형 스크린에 그림을 그리고(키 1~8) 휴대폰으로 메모를 볼 수 있습니다(F). 관객은 자기 단상에 서서 야유할 수 있습니다: Q를 누른 채 토마토, 장미, 종이 뭉치, 바나나를 고르고 우클릭으로 던지세요. 그만 듣고 싶다면? 단상에서 좌클릭해 버저를 누르세요. 관객 전원이 버저를 누르면 발표가 끝납니다. 그때까지 발표자는 매초 %d점을 얻습니다.
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. 투표[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]
@@ -1133,3 +1132,73 @@ Not enough players left,Plus assez de joueurs,剩余玩家不足,Осталос�
 Your subject was swapped!,Ton sujet a été échangé !,你的题目被调换了！,Твой предмет подменили!,¡Te han cambiado el tema!,Trocaram o seu assunto!,Dein Stichwort wurde vertauscht!,題材がすり替えられた！,Podmieniono twoje hasło!,주제가 바뀌었어요!
 Your notes are about: %s,Tes notes parlent de : %s,你的笔记写的是：%s,Твои заметки о другом: %s,Tus notas tratan de: %s,Suas anotações são sobre: %s,Deine Notizen handeln von: %s,メモの内容：%s,Twoje notatki dotyczą: %s,메모 내용: %s
 Swap,Échange,交换,Обмен,Cambio,Troca,Tausch,交換,Zamiana,교환
+Teams,Équipes,组队,Команды,Equipos,Equipes,Teams,チーム戦,Drużyny,팀전
+"Team with %s: one shared PC, a private voice room","En équipe avec %s : un seul PC partagé, un salon vocal privé",与 %s 组队：共用一台电脑，专属语音房间,"В команде с %s: один общий ПК, закрытая голосовая комната","En equipo con %s: un solo PC compartido, una sala de voz privada","Em equipe com %s: um PC compartilhado, uma sala de voz privada","Im Team mit %s: ein gemeinsamer PC, ein privater Sprachraum",%s とチーム：共有PCは1台、専用のボイスルーム,"W drużynie z %s: jeden wspólny komputer, prywatny pokój głosowy","%s 님과 한 팀: 공용 PC 한 대, 전용 음성 채팅방"
+Search images,Rechercher des images,搜索图片,Поиск картинок,Buscar imágenes,Pesquisar imagens,Bilder suchen,画像を検索,Szukaj obrazów,이미지 검색
+Click an image to put it on your slide,Clique sur une image pour la mettre sur ta diapo,点击图片，把它放到你的幻灯片上,"Нажми на картинку, чтобы добавить её на слайд",Haz clic en una imagen para ponerla en tu diapositiva,Clique em uma imagem para colocá-la no seu slide,"Klicke auf ein Bild, um es auf deine Folie zu setzen",画像をクリックしてスライドに追加,"Kliknij obraz, aby dodać go do slajdu",이미지를 클릭해 슬라이드에 넣으세요
+New slide,Nouvelle diapo,新建幻灯片,Новый слайд,Nueva diapositiva,Novo slide,Neue Folie,新しいスライド,Nowy slajd,새 슬라이드
+Delete,Supprimer,删除,Удалить,Eliminar,Excluir,Löschen,削除,Usuń,삭제
+Preview,Aperçu,预览,Просмотр,Vista previa,Visualizar,Vorschau,プレビュー,Podgląd,미리보기
+Effect,Effet,效果,Эффект,Efecto,Efeito,Effekt,効果,Efekt,효과
+Transition,Transition,切换,Переход,Transición,Transição,Übergang,切り替え,Przejście,전환
+None,Aucun,无,Нет,Ninguno,Nenhum,Keine,なし,Brak,없음
+Wave,Vague,波浪,Волна,Ola,Onda,Welle,ウェーブ,Fala,물결
+Shake,Secousse,抖动,Тряска,Temblor,Tremor,Wackeln,シェイク,Drżenie,흔들림
+Rainbow,Arc-en-ciel,彩虹,Радуга,Arcoíris,Arco-íris,Regenbogen,レインボー,Tęcza,무지개
+Pulse,Pulsation,脉动,Пульс,Pulso,Pulsar,Pulsieren,パルス,Puls,맥박
+Tornado,Tornade,龙卷风,Торнадо,Tornado,Tornado,Tornado,トルネード,Tornado,토네이도
+Typewriter,Machine à écrire,打字机,Печатная машинка,Máquina de escribir,Máquina de escrever,Schreibmaschine,タイプライター,Maszyna do pisania,타자기
+Fade,Fondu,淡入,Затухание,Fundido,Esmaecer,Überblenden,フェード,Zanikanie,페이드
+Push,Poussée,推入,Сдвиг,Empujar,Empurrar,Schieben,プッシュ,Wypchnięcie,밀기
+Zoom,Zoom,缩放,Зум,Zoom,Zoom,Zoom,ズーム,Powiększenie,확대
+Spin,Tourbillon,旋转,Вращение,Giro,Giro,Drehen,スピン,Obrót,회전
+Downloading image...,Téléchargement de l'image...,正在下载图片...,Загрузка картинки...,Descargando imagen...,Baixando imagem...,Bild wird geladen...,画像をダウンロード中...,Pobieranie obrazu...,이미지 다운로드 중...
+"Image unavailable, try another one","Image indisponible, essayez-en une autre",图片无法获取，换一张试试,"Картинка недоступна, попробуйте другую","Imagen no disponible, prueba otra","Imagem indisponível, tente outra","Bild nicht verfügbar, versuch ein anderes",画像を取得できません。別の画像を選んでください,"Obraz niedostępny, spróbuj innego",이미지를 불러올 수 없어요. 다른 이미지를 골라 주세요
+Slide %d/%d,Diapo %d/%d,幻灯片 %d/%d,Слайд %d/%d,Diapositiva %d/%d,Slide %d/%d,Folie %d/%d,スライド %d/%d,Slajd %d/%d,슬라이드 %d/%d
+Previous slide,Diapo précédente,上一张幻灯片,Предыдущий слайд,Diapositiva anterior,Slide anterior,Vorherige Folie,前のスライド,Poprzedni slajd,이전 슬라이드
+Next slide,Diapo suivante,下一张幻灯片,Следующий слайд,Diapositiva siguiente,Próximo slide,Nächste Folie,次のスライド,Następny slajd,다음 슬라이드
+Small,Petite,小,Маленький,Pequeño,Pequeno,Klein,小,Mały,작게
+Large,Grande,大,Крупный,Grande,Grande,Groß,大,Duży,크게
+Huge,Énorme,特大,Огромный,Enorme,Enorme,Riesig,特大,Ogromny,아주 크게
+Size,Taille,大小,Размер,Tamaño,Tamanho,Größe,サイズ,Rozmiar,크기
+Background,Fond,背景,Фон,Fondo,Fundo,Hintergrund,背景,Tło,배경
+Add text,Ajouter du texte,添加文字,Добавить текст,Añadir texto,Adicionar texto,Text hinzufügen,テキストを追加,Dodaj tekst,텍스트 추가
+Delete slide,Supprimer la diapo,删除幻灯片,Удалить слайд,Eliminar diapositiva,Excluir slide,Folie löschen,スライドを削除,Usuń slajd,슬라이드 삭제
+Text zone,Zone de texte,文本框,Текстовое поле,Cuadro de texto,Caixa de texto,Textfeld,テキストボックス,Pole tekstowe,텍스트 상자
+No more room for images,Plus de place pour les images,图片已达上限,Больше нельзя добавить картинки,No caben más imágenes,Não cabem mais imagens,Kein Platz mehr für Bilder,これ以上画像を追加できません,Brak miejsca na kolejne obrazy,이미지를 더 넣을 수 없어요
+Reveal order,Ordre d'apparition,出现顺序,Порядок появления,Orden de aparición,Ordem de aparição,Reihenfolge,表示の順番,Kolejność pojawiania,등장 순서
+Each click during your talk shows the next step.,"Pendant ton exposé, chaque clic montre l'étape suivante.",演讲时每次点击都会显示下一步。,Во время выступления каждый клик показывает следующий шаг.,"Durante tu charla, cada clic muestra el siguiente paso.","Durante sua palestra, cada clique mostra a próxima etapa.","Während deines Vortrags zeigt jeder Klick den nächsten Schritt.",発表中、クリックごとに次のステップが表示されます。,Podczas wystąpienia każde kliknięcie pokazuje następny krok.,발표 중 클릭할 때마다 다음 단계가 나타나요.
+With slide,Avec la diapo,随幻灯片,Со слайдом,Con la diapositiva,Com o slide,Mit der Folie,スライドと同時,Ze slajdem,슬라이드와 함께
+Click %d,Clic %d,第 %d 次点击,Клик %d,Clic %d,Clique %d,Klick %d,クリック %d,Kliknięcie %d,클릭 %d
+Image,Image,图片,Картинка,Imagen,Imagem,Bild,画像,Obraz,이미지
+Appear,Apparition,出现,Появление,Aparecer,Aparecer,Erscheinen,表示,Pojawienie,나타나기
+Fly in,Arrivée,飞入,Вылет,Entrar volando,Voar para dentro,Einfliegen,スライドイン,Wlot,날아오기
+Pop,Pop,弹出,Хлоп,Pop,Pop,Plopp,ポップ,Pyk,팝
+Fall,Chute,落下,Падение,Caída,Queda,Fallen,落下,Spadek,떨어지기
+"Click a text box to type in it. Images: click Search images on Glouglou, then click one.","Clique dans une zone de texte pour écrire. Images : clique sur Rechercher des images dans Glouglou, puis sur une image.",点击文本框即可输入。图片：在 Glouglou 点击“搜索图片”，再点击一张。,"Нажми на текстовое поле, чтобы писать. Картинки: нажми «Поиск картинок» в Glouglou, затем выбери одну.",Haz clic en un cuadro de texto para escribir. Imágenes: haz clic en Buscar imágenes en Glouglou y luego en una.,"Clique em uma caixa de texto para escrever. Imagens: clique em Pesquisar imagens no Glouglou, depois em uma delas.","Klicke in ein Textfeld, um zu schreiben. Bilder: Klicke in Glouglou auf Bilder suchen, dann auf ein Bild.",テキストボックスをクリックして入力。画像：Glouglou で「画像を検索」を押して、1枚クリック。,"Kliknij pole tekstowe, aby pisać. Obrazy: kliknij Szukaj obrazów w Glouglou, a potem wybierz jeden.",텍스트 상자를 클릭해 입력하세요. 이미지: Glouglou에서 이미지 검색을 누른 뒤 하나를 클릭하세요.
+Click to add text,Clique pour ajouter du texte,点击添加文字,"Нажми, чтобы добавить текст",Haz clic para añadir texto,Clique para adicionar texto,"Klicken, um Text hinzuzufügen",クリックしてテキストを追加,"Kliknij, aby dodać tekst",클릭해 텍스트 추가
+Add image,"Ajouter une image","添加图片","Добавить картинку","Añadir imagen","Adicionar imagem","Bild hinzufügen","画像を追加","Dodaj obraz","이미지 추가"
+Help,"Aide","帮助","Помощь","Ayuda","Ajuda","Hilfe","ヘルプ","Pomoc","도움말"
+Slide,"Diapo","幻灯片","Слайд","Diapositiva","Slide","Folie","スライド","Slajd","슬라이드"
+Text,"Texte","文字","Текст","Texto","Texto","Text","テキスト","Tekst","텍스트"
+Appears,"Apparaît","出现时机","Появляется","Aparece","Aparece","Erscheint","表示タイミング","Pojawia się","등장 시점"
+Entrance,"Entrée","进入动画","Анимация появления","Entrada","Entrada","Einblendung","開始効果","Wejście","나타나기 효과"
+Slide options,"Options de la diapo","幻灯片选项","Параметры слайда","Opciones de la diapositiva","Opções do slide","Folienoptionen","スライドの設定","Opcje slajdu","슬라이드 옵션"
+Edgelord is your web browser. Search on Glouglou to find pages about your subject.,"Edgelord est ton navigateur. Cherche sur Glouglou des pages sur ton sujet.","Edgelord 是你的浏览器。在 Glouglou 上搜索与你的题目相关的网页。","Edgelord — твой браузер. Ищи в Glouglou страницы о своём предмете.","Edgelord es tu navegador. Busca en Glouglou páginas sobre tu tema.","Edgelord é o seu navegador. Pesquise no Glouglou páginas sobre o seu assunto.","Edgelord ist dein Browser. Suche auf Glouglou nach Seiten über dein Stichwort.","Edgelord はあなたのブラウザです。Glouglou で題材に関するページを検索しましょう。","Edgelord to twoja przeglądarka. Szukaj w Glouglou stron o swoim haśle.","Edgelord는 웹 브라우저예요. Glouglou에서 주제에 관한 페이지를 검색하세요."
+"Click a result to read the page. The arrows go back and forward, the house goes home.","Clique sur un résultat pour lire la page. Les flèches reculent et avancent, la maison ramène à l'accueil.","点击结果即可阅读页面。箭头用于后退和前进，房子图标回到首页。","Нажми на результат, чтобы прочитать страницу. Стрелки — назад и вперёд, домик — на главную.","Haz clic en un resultado para leer la página. Las flechas van atrás y adelante, la casa vuelve al inicio.","Clique em um resultado para ler a página. As setas voltam e avançam, a casinha volta ao início.","Klicke auf ein Ergebnis, um die Seite zu lesen. Die Pfeile gehen zurück und vor, das Haus zur Startseite.","結果をクリックするとページを読めます。矢印で戻る・進む、家のアイコンでホームへ。","Kliknij wynik, aby przeczytać stronę. Strzałki cofają i przechodzą dalej, domek wraca na stronę główną.","결과를 클릭하면 페이지를 읽을 수 있어요. 화살표로 뒤로·앞으로 가고, 집 아이콘으로 홈에 가요."
+Search images finds pictures: click one to put it on your slide in Pointless.,"Rechercher des images trouve des photos : clique sur l'une d'elles pour la mettre sur ta diapo dans Pointless.","“搜索图片”可以找到图片：点击一张，它就会放到 Pointless 的幻灯片上。","«Поиск картинок» находит изображения: нажми на одно, чтобы добавить его на слайд в Pointless.","Buscar imágenes encuentra fotos: haz clic en una para ponerla en tu diapositiva de Pointless.","Pesquisar imagens encontra fotos: clique em uma para colocá-la no seu slide do Pointless.","Bilder suchen findet Bilder: Klicke auf eines, um es in Pointless auf deine Folie zu legen.","「画像を検索」で画像が見つかります。クリックすると Pointless のスライドに入ります。","Szukaj obrazów znajduje zdjęcia: kliknij jedno, aby dodać je do slajdu w Pointless.","이미지 검색으로 사진을 찾을 수 있어요. 하나를 클릭하면 Pointless 슬라이드에 들어가요."
+Write down what you learn while you research.,"Note ce que tu apprends pendant tes recherches.","把研究时学到的内容记下来。","Записывай то, что узнаёшь во время поиска.","Apunta lo que aprendas mientras investigas.","Anote o que você aprende enquanto pesquisa.","Schreib auf, was du bei der Recherche lernst.","調べながら分かったことをメモしましょう。","Zapisuj, czego się dowiadujesz podczas szukania.","조사하면서 알게 된 것을 적어 두세요."
+Copy and paste are off: type your notes yourself.,"Le copier-coller est désactivé : tape tes notes toi-même.","复制粘贴已关闭：请自己输入笔记。","Копирование и вставка отключены: печатай заметки сам.","Copiar y pegar está desactivado: escribe tus notas tú mismo.","Copiar e colar está desativado: digite suas anotações você mesmo.","Kopieren und Einfügen sind aus: Tippe deine Notizen selbst.","コピー＆ペーストは使えません。メモは自分で入力しましょう。","Kopiowanie i wklejanie są wyłączone: pisz notatki sam.","복사와 붙여넣기는 꺼져 있어요. 메모는 직접 입력하세요."
+"During your talk, your phone shows your notes, unless the host turned them off.","Pendant ton exposé, ton téléphone affiche tes notes, sauf si l'hôte les a désactivées.","演讲时，手机会显示你的笔记，除非房主关闭了这个功能。","Во время выступления телефон показывает твои заметки, если хост их не отключил.","Durante tu charla, tu teléfono muestra tus notas, salvo que el anfitrión las haya desactivado.","Durante sua palestra, seu celular mostra suas anotações, a menos que o anfitrião as tenha desativado.","Während deines Vortrags zeigt dein Handy deine Notizen, außer der Host hat sie ausgeschaltet.","発表中はスマホにメモが表示されます（ホストがオフにしていなければ）。","Podczas wystąpienia telefon pokazuje twoje notatki, chyba że host je wyłączył.","발표 중에는 휴대폰에 메모가 보여요. 호스트가 꺼 두지 않았다면요."
+The brief reminds you of the theme and of the subject you have to present.,"La consigne te rappelle le thème et le sujet que tu dois présenter.","任务里写着主题和你要介绍的题目。","Задание напоминает тему и предмет, который тебе нужно представить.","La misión te recuerda la temática y el tema que tienes que presentar.","A missão lembra o tema e o assunto que você tem que apresentar.","Der Auftrag erinnert dich an das Thema und das Stichwort, das du vorstellen musst.","ミッションには、テーマと発表する題材が書かれています。","Zadanie przypomina temat i hasło, które musisz przedstawić.","브리핑에서 테마와 발표할 주제를 다시 볼 수 있어요."
+Closed it? Open it again from its desktop icon.,"Tu l'as fermée ? Rouvre-la depuis son icône sur le bureau.","关掉了？从桌面图标重新打开即可。","Закрыл? Открой снова значком на рабочем столе.","¿La cerraste? Ábrela de nuevo desde su icono en el escritorio.","Fechou? Abra de novo pelo ícone na área de trabalho.","Geschlossen? Öffne ihn wieder über sein Symbol auf dem Desktop.","閉じてしまったら、デスクトップのアイコンからもう一度開けます。","Zamknięte? Otwórz je ponownie ikoną na pulpicie.","닫았나요? 바탕화면 아이콘으로 다시 열 수 있어요."
+"Pointless makes the slides for your talk. New slide adds one, the list on the left shows them all.","Pointless crée les diapos de ton exposé. Nouvelle diapo en ajoute une, la liste à gauche les montre toutes.","Pointless 用来制作演讲的幻灯片。“新建幻灯片”添加一张，左侧列表显示全部。","В Pointless ты делаешь слайды для выступления. «Новый слайд» добавляет слайд, список слева показывает все.","Pointless crea las diapositivas de tu charla. Nueva diapositiva añade una y la lista de la izquierda las muestra todas.","O Pointless faz os slides da sua palestra. Novo slide adiciona um e a lista à esquerda mostra todos.","Mit Pointless machst du die Folien für deinen Vortrag. Neue Folie fügt eine hinzu, die Liste links zeigt alle.","Pointless で発表用のスライドを作ります。「新しいスライド」で追加、左のリストに全部並びます。","Pointless tworzy slajdy do wystąpienia. Nowy slajd dodaje jeden, a lista po lewej pokazuje wszystkie.","Pointless로 발표 슬라이드를 만들어요. 새 슬라이드로 추가하고, 왼쪽 목록에서 모두 볼 수 있어요."
+"Add text puts a text box on the slide. Click it to type, drag it to move it, drag its corner to resize it.","Ajouter du texte pose une zone de texte sur la diapo. Clique dedans pour écrire, fais-la glisser pour la déplacer, tire son coin pour la redimensionner.","“添加文字”会在幻灯片上放一个文本框。点击即可输入，拖动可移动，拖动角落可调整大小。","«Добавить текст» ставит на слайд текстовое поле. Нажми на него, чтобы писать, перетащи, чтобы сдвинуть, потяни за угол, чтобы изменить размер.","Añadir texto pone un cuadro de texto en la diapositiva. Haz clic para escribir, arrástralo para moverlo y tira de su esquina para cambiar su tamaño.","Adicionar texto coloca uma caixa de texto no slide. Clique para escrever, arraste para mover e puxe o canto para redimensionar.","Text hinzufügen legt ein Textfeld auf die Folie. Klicke hinein, um zu schreiben, ziehe es zum Verschieben und ziehe an der Ecke für die Größe.","「テキストを追加」でスライドにテキストボックスを置きます。クリックで入力、ドラッグで移動、角をドラッグでサイズ変更。","Dodaj tekst umieszcza pole tekstowe na slajdzie. Kliknij, aby pisać, przeciągnij, aby przesunąć, pociągnij za róg, aby zmienić rozmiar.","텍스트 추가로 슬라이드에 텍스트 상자를 놓아요. 클릭해서 입력하고, 끌어서 옮기고, 모서리를 끌어 크기를 바꿔요."
+"Add image opens Glouglou: click Search images, then click a picture to put it on your slide.","Ajouter une image ouvre Glouglou : clique sur Rechercher des images, puis sur une image pour la mettre sur ta diapo.","“添加图片”会打开 Glouglou：点击“搜索图片”，再点击一张图片放到幻灯片上。","«Добавить картинку» открывает Glouglou: нажми «Поиск картинок», затем выбери изображение для слайда.","Añadir imagen abre Glouglou: haz clic en Buscar imágenes y luego en una imagen para ponerla en tu diapositiva.","Adicionar imagem abre o Glouglou: clique em Pesquisar imagens e depois em uma imagem para colocá-la no slide.","Bild hinzufügen öffnet Glouglou: Klicke auf Bilder suchen und dann auf ein Bild, um es auf deine Folie zu legen.","「画像を追加」で Glouglou が開きます。「画像を検索」を押して、画像をクリックするとスライドに入ります。","Dodaj obraz otwiera Glouglou: kliknij Szukaj obrazów, a potem obraz, aby dodać go do slajdu.","이미지 추가를 누르면 Glouglou가 열려요. 이미지 검색을 누른 뒤 사진을 클릭하면 슬라이드에 들어가요."
+"Click a text box or a picture: the panel on the right sets its size, its effect and when it appears.","Clique sur une zone de texte ou une image : le panneau de droite règle sa taille, son effet et le moment où elle apparaît.","点击文本框或图片：右侧面板可以设置大小、效果和出现时机。","Нажми на текст или картинку: панель справа задаёт размер, эффект и момент появления.","Haz clic en un cuadro de texto o una imagen: el panel de la derecha ajusta su tamaño, su efecto y cuándo aparece.","Clique em uma caixa de texto ou imagem: o painel à direita define o tamanho, o efeito e quando ela aparece.","Klicke auf ein Textfeld oder ein Bild: Rechts stellst du Größe, Effekt und Erscheinen ein.","テキストボックスや画像をクリックすると、右のパネルでサイズ、効果、表示タイミングを設定できます。","Kliknij pole tekstowe lub obraz: panel po prawej ustawia rozmiar, efekt i moment pojawienia się.","텍스트 상자나 사진을 클릭하면 오른쪽 패널에서 크기, 효과, 등장 시점을 정할 수 있어요."
+"Click the empty slide for its background, its transition and the reveal order. Preview plays it.","Clique sur la diapo vide pour son fond, sa transition et l'ordre d'apparition. Aperçu la joue.","点击幻灯片空白处可设置背景、切换效果和出现顺序。“预览”会播放它。","Нажми на пустое место слайда, чтобы выбрать фон, переход и порядок появления. «Просмотр» его проигрывает.","Haz clic en la diapositiva vacía para su fondo, su transición y el orden de aparición. Vista previa la reproduce.","Clique no slide vazio para o fundo, a transição e a ordem de aparição. Visualizar mostra como fica.","Klicke auf die leere Folie für Hintergrund, Übergang und Reihenfolge. Vorschau spielt sie ab.","スライドの何もない所をクリックすると、背景、切り替え、表示の順番を設定できます。プレビューで再生。","Kliknij pusty slajd, aby ustawić tło, przejście i kolejność pojawiania. Podgląd go odtwarza.","슬라이드 빈 곳을 클릭하면 배경, 전환, 등장 순서를 정할 수 있어요. 미리보기로 재생해요."
+"During your talk, press %s to show the next element, then the next slide.","Pendant ton exposé, appuie sur %s pour montrer l'élément suivant, puis la diapo suivante.","演讲时按 %s 显示下一个元素，然后是下一张幻灯片。","Во время выступления нажимай %s, чтобы показать следующий элемент, а затем следующий слайд.","Durante tu charla, pulsa %s para mostrar el siguiente elemento y luego la siguiente diapositiva.","Durante sua palestra, aperte %s para mostrar o próximo elemento e depois o próximo slide.","Drücke während deines Vortrags %s für das nächste Element, dann für die nächste Folie.","発表中は %s を押すと次の要素、その次は次のスライドが表示されます。","Podczas wystąpienia naciśnij %s, aby pokazać następny element, a potem następny slajd.","발표 중에 %s 키를 누르면 다음 요소, 그다음 슬라이드가 나와요."
+Hack!,Hacker !,黑入！,Взломать!,¡Hackear!,Hackear!,Hacken!,ハック！,Hakuj!,해킹!
+Plug in USB,Brancher la clé,插入U盘,Вставить флешку,Conectar USB,Plugar pendrive,USB-Stick einstecken,USBを挿す,Włóż pendrive,USB 꽂기
+Click a hack to copy it to your USB stick.,Clique sur un hack pour le copier sur ta clé USB.,点击一个黑客攻击，把它拷进你的U盘。,"Нажми на хак, чтобы записать его на флешку.",Haz clic en un hack para copiarlo en tu memoria USB.,Clique em um hack para copiá-lo para o seu pendrive.,"Klicke auf einen Hack, um ihn auf deinen USB-Stick zu kopieren.",ハックをクリックしてUSBメモリにコピーしよう。,"Kliknij hack, żeby wgrać go na pendrive.",해킹을 클릭해 USB 메모리에 복사하세요.
+On your USB stick: %s. Plug it into your target's router in the server room.,"Sur ta clé USB : %s. Branche-la sur le routeur de ta cible, dans la salle des serveurs.",U盘里：%s。把它插到目标在服务器机房里的路由器上。,На флешке: %s. Вставь её в роутер цели в серверной.,"En tu memoria USB: %s. Conéctala al router de tu objetivo, en la sala de servidores.","No seu pendrive: %s. Plugue-o no roteador do seu alvo, na sala de servidores.",Auf deinem USB-Stick: %s. Steck ihn in den Router deines Ziels im Serverraum.,USBメモリの中身：%s。サーバー室にある標的のルーターに挿そう。,Na pendrivie: %s. Włóż go do routera swojego celu w serwerowni.,USB 메모리: %s. 서버실에 있는 대상의 공유기에 꽂으세요.

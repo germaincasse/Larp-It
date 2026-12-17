@@ -1,7 +1,7 @@
 class_name TalkEvents
 extends RefCounted
-## Evenements de la roue, tournee une fois par manche avant le premier expose (EventWheel,
-## sur la carte d'annonce). L'hote tire l'evenement au debut de la manche (Game.round_event,
+## Evenements de la roue, tournee une fois par manche, a son annonce (EventWheel, dans
+## le CDI). L'hote tire l'evenement au debut de la manche (Game.round_event,
 ## index dans DEFS) ; il vaut pour tous les exposes de la manche, et chaque machine en
 ## applique l'effet (stage_phase), sauf Bonus Points, compte par l'hote au vote.
 

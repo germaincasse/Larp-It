@@ -17,6 +17,7 @@ Thumbs.db
 
 # Copies temporaires des DLL que Godot cree pendant que le jeu ou l editeur tourne
 ~*.TMP
+~*.dll
 
 # Cache des scripts Python (outils Blender)
 __pycache__/
@@ -26,3 +27,6 @@ roblox/*.rbxl.lock
 roblox/sourcemap.json
 roblox/*.rbxl
 /roblox
+
+# Plugin MCP Godot AI (outil local, comme dans Divedust)
+/addons/godot_ai

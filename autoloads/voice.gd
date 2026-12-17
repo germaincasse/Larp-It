@@ -532,7 +532,7 @@ func _req_voice(data: PackedByteArray) -> void:
 		return
 	Game.add_stat(sender, "voice")  # paquets de 20 ms : Chatterbox (BonusStars)
 	for id: int in Net.players:
-		if id == sender:
+		if id == sender or not Game.can_hear(id, sender):  # mode equipes : salles privees
 			continue
 		if id == multiplayer.get_unique_id():
 			_play(sender, data)

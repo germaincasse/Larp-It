@@ -1,9 +1,10 @@
 class_name HackConsole
 extends PanelContainer
 ## Ecran du larpeur pendant la recherche : il n'a pas encore son PC, mais il voit en
-## direct les ecrans des autres et peut les saboter. Il clique sur un ecran pour le
-## choisir, puis sur un hack. Un double-clic ouvre l'ecran en grand, a cote des hacks
-## (la place de ses fenetres arrive alors plus souvent).
+## direct les ecrans des autres et prepare ses sabotages. Un clic sur un hack le copie sur sa
+## cle USB ; le hack part quand il branche la cle sur le routeur de sa cible, dans la salle des
+## serveurs (cdi_phase.gd). Un clic sur un ecran le met en avant, un double-clic l'ouvre en
+## grand, a cote des hacks (la place de ses fenetres arrive alors plus souvent).
 ##
 ## Aucune image d'ecran ne voyage : chaque ecran est reconstruit ici (ScreenMirror) a partir
 ## de petits messages (Game.screen_layouts, Game.screen_pages). L'ecran d'un bot est invente
@@ -26,6 +27,8 @@ var _focus_id := 0  ## joueur regarde en grand (0 : la grille de tous les ecrans
 var _sent_hacks: Dictionary = {}
 ## id du joueur -> vrai s'il est assis a son PC (Game.player_moved). Absent : assis.
 var _seated: Dictionary = {}
+## Ce que porte la cle USB, au-dessus des hacks.
+var _usb_label := Label.new()
 
 @onready var _countdown: Label = %Countdown
 @onready var _screens: GridContainer = %Screens
@@ -48,6 +51,16 @@ func _ready() -> void:
 		tile.chosen.connect(_on_target_chosen)
 		tile.opened.connect(_open_focus)
 	_focus_back.gui_input.connect(_on_focus_input)
+	Game.hack_sent.connect(func(target_id: int, hack_id: StringName) -> void:
+		_sent_hacks[target_id] = {"def": Game.catalog.find(hack_id),
+			"until": Time.get_ticks_msec() + int(hack_overlay_min_time * 1000.0)})
+	Game.usb_changed.connect(_refresh_usb)
+	_usb_label.theme_type_variation = &"TermLabel"
+	_usb_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_usb_label.custom_minimum_size.x = 300.0
+	_hacks.add_sibling(_usb_label)
+	_hacks.get_parent().move_child(_usb_label, _hacks.get_index())
+	_refresh_usb()
 	_fill_targets()
 	_fill_hacks()
 
@@ -57,12 +70,16 @@ func _process(_delta: float) -> void:
 	_countdown.text = tr("PC in %d:%02d") % [wait / 60, wait % 60]
 	# PC deja rendu puis repris, ou jamais rendu (larper_window a 0) : plus rien a attendre.
 	_countdown.visible = Game.larper_pc_end < 0.0 and Game.rules.larper_window > 0.0
-	var busy := _target_id in Game.hacked_players
-	var seated := _is_seated(_target_id)
-	for button in _hacks.get_children():
-		(button as HackButton).target_busy = busy
-		(button as HackButton).target_seated = seated
 	_refresh_hack_overlays()
+
+
+func _refresh_usb() -> void:
+	var hack := Game.catalog.find(Game.usb_hack)
+	if hack == null:
+		_usb_label.text = tr("Click a hack to copy it to your USB stick.")
+	else:
+		_usb_label.text = tr("On your USB stick: %s. Plug it into your target's router in the server room.") \
+				% tr(hack.display_name)
 
 
 func _fill_targets() -> void:
@@ -126,13 +143,10 @@ func _highlight_target() -> void:
 
 
 func _on_hack_pressed(hack: HackDef) -> void:
-	if _target_id == 0 or Game.hack_cooldown_left(hack.id) > 0.0 or _target_id in Game.hacked_players:
+	if Game.hack_cooldown_left(hack.id) > 0.0:
 		return
-	if hack.requires_standing and _is_seated(_target_id):
-		return
-	Game.request_hack(_target_id, hack.id)
-	_sent_hacks[_target_id] = {"def": hack, "until": Time.get_ticks_msec() + int(hack_overlay_min_time * 1000.0)}
-	Sfx.play("hack_send")
+	Game.load_usb(hack.id)
+	Sfx.play("ui_click")
 
 
 func _is_seated(player_id: int) -> bool:

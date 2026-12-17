@@ -19,12 +19,14 @@ const SAVE_PATH := "user://profile.cfg"
 ## gardee pour elles dans un profil est ignoree (read_bindings), le nouveau defaut s'applique.
 const REBINDABLE_ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right", &"jump", &"grab", &"throw",
-	&"aim", &"talk_sit", &"radial_menu", &"talk_phone", &"talk_question", &"talk_clear", &"leaderboard",
+	&"aim", &"talk_sit", &"radial_menu", &"talk_phone", &"talk_question", &"talk_clear", &"talk_prev_slide",
+	&"talk_next_slide", &"leaderboard",
 ]
 ## Actions qui ne servent jamais en meme temps : elles peuvent partager une touche (C pour
 ## s'asseoir dans la salle, C pour effacer le tableau sur scene). Absente = sert partout.
 const _ACTION_CONTEXTS: Dictionary = {
 	&"talk_sit": &"walk", &"talk_clear": &"speaker", &"talk_end": &"speaker",
+	&"talk_prev_slide": &"speaker", &"talk_next_slide": &"speaker",
 }
 ## Actions qui partagent volontairement un bouton (code de event_code), la scene tranche selon
 ## ce qu'on fait : l'orateur dessine au clic gauche sauf quand il vise ou tient le logo (grab),

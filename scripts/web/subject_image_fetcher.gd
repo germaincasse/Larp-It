@@ -36,7 +36,7 @@ func fetch(subject: Dictionary, theme: String = "") -> PackedByteArray:
 			continue
 		var image := WebClient.decode_image(reply["body"])
 		if image != null and image.get_width() >= 120 and image.get_height() >= 120:
-			return _to_jpg(image)
+			return to_jpg(image)
 	return PackedByteArray()
 
 
@@ -44,17 +44,33 @@ func _search_image_urls(query: String) -> PackedStringArray:
 	var urls := PackedStringArray()
 	if query.is_empty():
 		return urls
-	var reply := await _web.fetch(
-		"https://www.bing.com/images/search?q=%s&form=HDRSC2&first=1&adlt=strict" % query.uri_encode())
+	var reply := await _web.fetch(bing_images_url(query))
 	if not reply["ok"]:
 		return urls
-	var html := (reply["body"] as PackedByteArray).get_string_from_utf8()
-	var pattern := RegEx.create_from_string("murl&quot;:&quot;(.*?)&quot;")
-	for found in pattern.search_all(html):
-		var url := found.get_string(1).replace("&amp;", "&")
-		if url.begins_with("http") and not url.to_lower().get_extension().begins_with("gif"):
-			urls.append(url)
+	for found in parse_bing_images((reply["body"] as PackedByteArray).get_string_from_utf8()):
+		urls.append(found["url"])
 	return urls
+
+
+## Page de resultats de la recherche d'images (Bing Images, filtre adulte strict).
+static func bing_images_url(query: String) -> String:
+	return "https://www.bing.com/images/search?q=%s&form=HDRSC2&first=1&adlt=strict" % query.uri_encode()
+
+
+## Resultats d'une page Bing Images, dans l'ordre : [{ "url": image en grand, "thumb": vignette
+## (peut etre vide), "title" }]. Chaque resultat porte ses adresses dans l'attribut m="{json}".
+static func parse_bing_images(html: String) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	var json := JSON.new()  # pas JSON.parse_string : un resultat casse ne doit pas remplir le journal d'erreurs
+	for result in RegEx.create_from_string("class=\"iusc\"[^>]*? m=\"([^\"]*)\"").search_all(html):
+		if json.parse(result.get_string(1).replace("&quot;", "\"").replace("&amp;", "&")) != OK or not json.data is Dictionary:
+			continue
+		var data: Dictionary = json.data
+		var url := str(data.get("murl", ""))
+		var thumb := str(data.get("turl", ""))
+		if url.begins_with("http") and not url.to_lower().get_extension().begins_with("gif"):
+			found.append({"url": url, "thumb": thumb if thumb.begins_with("https://") else "", "title": str(data.get("t", ""))})
+	return found
 
 
 func _wikipedia_image_url(title: String) -> String:
@@ -76,12 +92,13 @@ func _wikipedia_image_url(title: String) -> String:
 	return ""
 
 
-func _to_jpg(image: Image) -> PackedByteArray:
+## Image reduite a `max_side` pixels au plus et sur fond blanc, en JPEG compact (envoyee aux autres joueurs).
+static func to_jpg(image: Image, max_side: int = MAX_SIDE, quality: float = JPG_QUALITY) -> PackedByteArray:
 	if image.is_compressed():
 		image.decompress()
 	var largest := maxi(image.get_width(), image.get_height())
-	if largest > MAX_SIDE:
-		var ratio := float(MAX_SIDE) / float(largest)
+	if largest > max_side:
+		var ratio := float(max_side) / float(largest)
 		image.resize(maxi(int(image.get_width() * ratio), 1), maxi(int(image.get_height() * ratio), 1),
 			Image.INTERPOLATE_LANCZOS)
 	# Les images transparentes sont posees sur du blanc (le JPEG n'a pas de transparence).
@@ -90,4 +107,4 @@ func _to_jpg(image: Image) -> PackedByteArray:
 	flat.fill(Color.WHITE)
 	flat.blend_rect(image, Rect2i(Vector2i.ZERO, image.get_size()), Vector2i.ZERO)
 	flat.convert(Image.FORMAT_RGB8)
-	return flat.save_jpg_to_buffer(JPG_QUALITY)
+	return flat.save_jpg_to_buffer(quality)

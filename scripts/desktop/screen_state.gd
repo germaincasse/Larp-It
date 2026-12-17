@@ -4,7 +4,7 @@ extends RefCounted
 ## voyage : le larpeur reconstruit l'ecran avec les vraies fenetres du jeu (ScreenMirror).
 ##
 ## Deux messages :
-##   disposition ("layout") : les trois fenetres (visible, place, taille, ordre), le
+##   disposition ("layout") : les quatre fenetres (visible, place, taille, ordre), le
 ##     defilement du navigateur et le numero de la page affichee. Change souvent, envoyee
 ##     sans garantie d'arrivee, une centaine d'octets (MAX_LAYOUT_BYTES).
 ##   page : barre d'adresse, contenu raccourci de la page, bloc-notes et consigne. Change a
@@ -16,9 +16,10 @@ enum PageKind { HOME, RESULTS, ARTICLE, MESSAGE, LOADING, OFFLINE }
 ## Type d'un bloc de texte d'article (les images ne voyagent pas).
 enum BlockKind { HEADING, TEXT, LIST_ITEM }
 
-## Fenetres decrites, dans cet ordre : navigateur, bloc-notes, consigne.
-const WINDOW_COUNT := 3
-const LAYOUT_VERSION := 1
+## Fenetres decrites, dans cet ordre : navigateur, bloc-notes, consigne, diapositives (Slides :
+## seulement pour les coequipiers du mode equipes, le miroir du larpeur ne l'a pas).
+const WINDOW_COUNT := 4
+const LAYOUT_VERSION := 2
 ## En-tete : version, largeur et hauteur de la zone des fenetres, page, defilement.
 const _HEADER := 5
 ## Par fenetre : visible, rang dans la pile, x, y, largeur, hauteur.

@@ -50,11 +50,11 @@ layout_mode = 2
 focus_mode = 0
 text = "Search"
 
-[node name="LuckyButton" type="Button" parent="Buttons" unique_id=1738024539]
+[node name="ImagesButton" type="Button" parent="Buttons" unique_id=1738024539]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
-text = "I'm Feeling Lucky"
+text = "Search images"
 
 [node name="Notice" type="Label" parent="." unique_id=690669908]
 unique_name_in_owner = true

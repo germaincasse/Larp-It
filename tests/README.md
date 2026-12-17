@@ -26,7 +26,7 @@ fait foi, pas le code de sortie du processus si le resume est absent.
 | `test_tutorial` | `menu.gd` : 8 pages dans les 10 langues, formatage `%` |
 | `test_voice_dsp` | `VoiceDsp` : 1 kHz, 14 kHz, limiteur, nombre d'echantillons |
 | `test_voice_playback` | `Voice` : matelas et retard borne a la lecture, micro illisible par Godot |
-| `test_scoring` | `Game._finish_vote`, `ranking`, `score_of` |
+| `test_scoring` | `Game._finish_vote`, `ranking`, `score_of`, ligne du taux de demasquage (`catch_row`) |
 | `test_vote_slots` | places du vote (`vote_ui._assign`) : classement et accusation independants |
 | `test_args`, `test_profile` | `Args`, `Profile` (codes de touches, valeurs par defaut, XP) |
 | `test_graphics` | `Graphics` : effets coupes en Low et Medium, rendus a l'identique en High ; Auto descend cran par cran |
@@ -37,8 +37,10 @@ fait foi, pas le code de sortie du processus si le resume est absent.
 | `test_rejoin` | retour d'un joueur deconnecte : role, tour de parole, votes, points |
 | `test_breakout` | hack casse-briques : 6 a 12 briques, places au hasard, les memes avec la meme graine |
 | `test_larper_phone` | telephone du larpeur : bip a jauge, buzzer d'un autre, echange de sujets, applis |
-| `test_router` | perte du Wi-Fi : risque selon les hacks recus, un code par joueur, melange et affichage des routeurs, larpeur jamais coupe |
-| `slow_local_game` | parties locales hote + 2 bots jusqu'a FINAL, mode classique et mode complice (seulement avec `--integration`) |
+| `test_router` | perte du Wi-Fi : risque selon les hacks recus, un code par joueur, melange et affichage des routeurs (code et nom), larpeur jamais coupe ; cle USB du larpeur : copiee assis, lancee devant le routeur de la cible, une fois par copie |
+| `test_teams` | mode equipes : paires (trio si impair), salles vocales privees, ecran partage relu, adresses partagees sans reseau local |
+| `test_slides` | application Pointless : diaporama relu (expose, coequipiers), zones dans la diapositive, texte jamais lu comme du BBCode, resultats Bing Images, disposition a quatre fenetres |
+| `slow_local_game` | parties locales hote + 2 bots jusqu'a FINAL, modes classique, complice et equipes (seulement avec `--integration`) |
 | `slow_rejoin_game` | le larpeur coupe puis relance en pleine manche (seulement avec `--integration`) |
 
 ## Ajouter un test

@@ -5,9 +5,10 @@ extends "res://tests/test_case.gd"
 ## Le parcours complet (bot tue puis relance) est dans slow_rejoin_game.gd.
 
 const GAME_STATE := ["phase", "scores", "_stats", "_game_parts", "_larper_history", "_votes", "_larper_id", "speaker_id",
-	"_seats", "_talk_order", "talk_order", "talk_index", "_assignments", "_accomplice_id", "_last_larper_id", "talks", "results",
+	"_seats", "_talk_order", "talk_order", "talk_index", "_assignments", "_accomplice_id", "talks", "results",
 	"debate", "accomplice_round", "_answers", "_answers_done", "_debate_parts", "_debate_suspects", "voted_out",
-	"_round_question", "_round_theme", "is_larper", "subject", "theme", "question", "time_left", "phase_duration"]
+	"_round_question", "_round_theme", "is_larper", "subject", "theme", "question", "time_left", "phase_duration",
+	"teams", "rules"]
 
 var _saved := {}
 var _saved_players := {}
@@ -121,6 +122,8 @@ func test_larper_gets_the_round_back() -> void:
 	var game := autoload("Game")
 	var net := autoload("Net")
 	_begin({1: _player(1, "Host", 0), 2: _player(2, "Ann", 1), 4: _player(4, "Cid", 3)})
+	game.rules = (load(game.RULES_PATH) as GameRules).duplicate()  # larper_window a 0 : sujet cache
+	game.teams = []
 	game.phase = game.Phase.RESEARCH
 	game.accomplice_round = false
 	game._seats = {}
@@ -140,8 +143,16 @@ func test_larper_gets_the_round_back() -> void:
 	eq(game._larper_id, 9, "toujours larpeur")
 	eq(game._talk_order, [1, 9, 2, 4] as Array[int], "il retrouve son tour de parole")
 	var mine: Dictionary = game._private_state(9)
-	ok(mine["larper"] and mine["subject"] == "Emu War", "son role et son sujet lui reviennent")
+	ok(mine["larper"] and mine["subject"] == "", "son role lui revient, pas son sujet pendant la recherche")
 	ok(not game._private_state(2)["larper"], "un autre joueur ne recoit rien du larpeur")
+	game.phase = game.Phase.TALK
+	game.talk_index = 0
+	eq(game._private_state(9)["subject"], "", "toujours rien avant l'annonce de son expose")
+	game.talk_index = 1
+	eq(game._private_state(9)["subject"], "Emu War", "son sujet une fois son expose annonce")
+	game.teams = [[9, 2], [1, 4]]
+	game.phase = game.Phase.RESEARCH
+	eq(game._private_state(9)["subject"], "Emu War", "en equipe, son coequipier le connait : lui aussi")
 	_end()
 
 

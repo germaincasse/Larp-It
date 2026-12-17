@@ -510,7 +510,7 @@ Use the browser on your PC to learn about your subject. Wikipedia is blocked, so
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. The larper[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-The larper watches everyone's screens and fires hacks at them: pop-ups, captchas, gravity... Hang in there. The larper never sees their subject before going on stage. On stage, they have to wing it.
+The larper watches everyone's screens and copies hacks to a USB stick: pop-ups, captchas, gravity... To fire one, they plug it into their target's router in the server room: watch who goes there. The larper never sees their subject before going on stage. On stage, they have to wing it.
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/dices.svg[/img]  [b]4. The wheel[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
@@ -518,7 +518,7 @@ Before the talks, a wheel picks the round's twist out of 50: alien voices, a dea
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/presentation.svg[/img]  [b]5. Talks (%d s each)[/b]
 [center][img width=860]res://assets/images/tutorial/talk.jpg[/img][/center]
-One by one, everyone takes the stage to present their subject. The speaker can draw on the big screen with markers (keys 1 to 8) and check their notes on their phone (F). The audience stands at their podiums and heckles: hold Q to pick a tomato, a rose, a paper ball or a banana, then right click to throw it. Had enough? Left click at your podium to buzz. When the whole audience has buzzed, the talk is over. The speaker earns %d per second for each listener who hasn't buzzed yet.
+One by one, everyone takes the stage to present their subject. The speaker can draw on the big screen with markers (keys 1 to 8) and check their notes on their phone (F). The audience stands at their podiums and heckles: hold Q to pick a tomato, a rose, a paper ball or a banana, then right click to throw it. Had enough? Left click at your podium to buzz. When the whole audience has buzzed, the talk is over. Until then, the speaker earns %d points per second.
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/venetian-mask.svg[/img]  [b]6. Vote[/b]
 [center][img width=860]res://assets/images/tutorial/vote.jpg[/img][/center]

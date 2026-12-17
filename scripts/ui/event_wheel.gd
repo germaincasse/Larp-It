@@ -1,6 +1,6 @@
 class_name EventWheel
 extends Control
-## Roue des evenements (TalkEvents) sur la carte d'annonce d'un expose : elle tourne puis
+## Roue des evenements (TalkEvents) a l'annonce de la manche et sur la carte d'un expose : elle tourne puis
 ## s'arrete sous le repere du haut, sur l'evenement tire par l'hote. Dessinee en code.
 
 signal stopped(index: int)

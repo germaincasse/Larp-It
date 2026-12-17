@@ -25,10 +25,33 @@ const BUZZ_COLUMNS := Net.MAX_PLAYERS
 const BUZZ_BAR_HEIGHT := 150.0
 var _buzz_strip: Control
 var _buzz_row: GridContainer
+## Diapositives de l'orateur (application Pointless) dans la partie blanche, sous le tableau
+## blanc : il dessine par-dessus. Leurs images, decodees une fois par expose.
+const SLIDE_MARGIN := 28.0
+var _slide_view := SlideView.new()
+## La diapositive garde sa forme (SlideDeck.ASPECT), au milieu de la partie blanche.
+var _slide_frame := AspectRatioContainer.new()
+## Par diapositive, l'image de chaque zone (null pour du texte).
+var _slide_textures: Array[Array] = []
+## Diapositive affichee (-1 : aucune) : un clic sur la meme ne rejoue pas sa transition.
+var _shown_slide := -1
 
 
 func _ready() -> void:
 	_build_buzz_row()
+	_slide_frame.ratio = SlideDeck.ASPECT
+	_slide_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_slide_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_slide_frame.offset_left = ($Side as Control).offset_right + SLIDE_MARGIN
+	_slide_frame.offset_top = SLIDE_MARGIN
+	_slide_frame.offset_right = -SLIDE_MARGIN
+	_slide_frame.offset_bottom = -BUZZ_BAR_HEIGHT - SLIDE_MARGIN
+	_slide_frame.add_child(_slide_view)
+	add_child(_slide_frame)
+	move_child(_slide_frame, _whiteboard.get_index())
+	Game.talk_slides_changed.connect(_on_talk_slides)
+	Game.talk_slide_changed.connect(_show_slide.bind(true))
+	_on_talk_slides()
 	Game.phase_changed.connect(_on_phase_changed)
 	Game.buzzers_changed.connect(_refresh_buzzers)
 	Net.players_changed.connect(_refresh_buzzers)
@@ -44,6 +67,7 @@ func _process(_delta: float) -> void:
 
 func _on_phase_changed(phase: Game.Phase) -> void:
 	_refresh_buzzers()
+	_show_slide(false)
 	match phase:
 		Game.Phase.TALK_INTRO:
 			_whiteboard.clear()
@@ -157,3 +181,33 @@ func _buzz_card(id: int, hidden: bool, color: Color) -> Control:
 func _show_idle(text: String) -> void:
 	_idle.visible = true
 	_idle_label.text = text
+
+
+func _on_talk_slides() -> void:
+	_slide_textures.clear()
+	for slide: Dictionary in Game.talk_slides:
+		var textures: Array = []
+		for zone: Dictionary in slide["zones"]:
+			var jpg: PackedByteArray = zone.get("jpg", PackedByteArray())
+			var image := Image.new()
+			var readable := Game.is_safe_jpg(jpg) and image.load_jpg_from_buffer(jpg) == OK
+			textures.append(ImageTexture.create_from_image(image) if readable else null)
+		_slide_textures.append(textures)
+	_shown_slide = -1
+	_show_slide(true)
+
+
+## Diapositive en cours de l'orateur, s'il en a, avec les zones de ses clics deja faits.
+## `animate` : une nouvelle diapositive entre avec sa transition ; sur la meme, les zones qui
+## arrivent jouent leur entree.
+func _show_slide(animate: bool) -> void:
+	var talking := Game.phase in [Game.Phase.TALK_INTRO, Game.Phase.TALK, Game.Phase.JUDGE]
+	var was_visible := _slide_frame.visible
+	_slide_frame.visible = talking and Game.talk_slide < _slide_textures.size()
+	if not _slide_frame.visible:
+		_shown_slide = -1
+	elif was_visible and _shown_slide == Game.talk_slide:
+		_slide_view.set_build(Game.talk_build, animate)
+	else:
+		_shown_slide = Game.talk_slide
+		_slide_view.show_slide(Game.talk_slides[Game.talk_slide], _slide_textures[Game.talk_slide], animate, Game.talk_build)

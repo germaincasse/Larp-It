@@ -1,18 +1,15 @@
 class_name HackButton
 extends Button
-## Un hack dans la console du larpeur. Affiche son temps de recharge.
+## Un hack dans la console du larpeur. Un clic le copie sur sa cle USB (Game.load_usb) : le
+## bouton reste enfonce tant que la cle le porte. Affiche son temps de recharge.
 
 signal hack_pressed(definition: HackDef)
 
 var definition: HackDef
-## La cible choisie subit deja un hack (mis a jour par la console).
-var target_busy := false
-## La cible choisie est assise a son PC (mis a jour par la console) : les hacks
-## HackDef.requires_standing ne peuvent pas partir.
-var target_seated := true
 
 
 func _ready() -> void:
+	toggle_mode = true  # enfonce : le hack est sur la cle
 	pressed.connect(func() -> void: hack_pressed.emit(definition))
 
 
@@ -31,6 +28,7 @@ func _process(_delta: float) -> void:
 
 func _refresh() -> void:
 	var left := Game.hack_cooldown_left(definition.id)
-	disabled = left > 0.0 or target_busy or (definition.requires_standing and target_seated)
+	disabled = left > 0.0
+	set_pressed_no_signal(Game.usb_hack == definition.id)
 	var hack_name := tr(definition.display_name)
 	text = hack_name if left <= 0.0 else "%s (%d s)" % [hack_name, ceili(left)]

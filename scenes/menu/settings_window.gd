@@ -24,7 +24,8 @@ const KEYS := [
 	[&"move_forward", "Move forward"], [&"move_back", "Move back"], [&"move_left", "Move left"],
 	[&"move_right", "Move right"], [&"jump", "Jump"], [&"grab", "Interact"], [&"throw", "Throw"],
 	[&"aim", "Aim"], [&"talk_sit", "Sit down"], [&"radial_menu", "Item wheel"], [&"talk_phone", "Phone"],
-	[&"talk_question", "Raise hand"], [&"talk_clear", "Clear board"], [&"leaderboard", "Leaderboard"],
+	[&"talk_question", "Raise hand"], [&"talk_clear", "Clear board"], [&"talk_prev_slide", "Previous slide"],
+	[&"talk_next_slide", "Next slide"], [&"leaderboard", "Leaderboard"],
 ]
 
 ## Onglets : nom et couleur de la pastille.

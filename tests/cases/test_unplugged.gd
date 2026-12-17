@@ -6,7 +6,9 @@ extends "res://tests/test_case.gd"
 const BROWSER_SCENE := "res://scenes/desktop/browser/browser.tscn"
 const ARTICLE_URL := "http://www.example.com/article"
 const OTHER_URL := "http://www.example.com/autre"
-const STATE := ["phase", "_larper_id", "_srv_seated", "_srv_hacked", "_srv_hack_ready", "_srv_hack_global_ready"]
+const ROOM_SCENE := "res://scenes/world/server_room.tscn"
+const STATE := ["phase", "_larper_id", "_srv_seated", "_srv_hacked", "_srv_hack_ready", "_srv_hack_global_ready",
+	"_srv_positions", "_srv_usb", "wifi_routers"]
 
 
 func test_unplugged_in_catalog() -> void:
@@ -28,27 +30,36 @@ func test_host_refuses_seated_target() -> void:
 	var saved := {}
 	for name in STATE:
 		saved[name] = game.get(name)
-		if saved[name] is Dictionary:
-			saved[name] = (saved[name] as Dictionary).duplicate(true)
+		if saved[name] is Dictionary or saved[name] is Array:
+			saved[name] = saved[name].duplicate(true)
 	var saved_players: Dictionary = net.players
 	var me: int = game.multiplayer.get_unique_id()
+	var room := (load(ROOM_SCENE) as PackedScene).instantiate() as ServerRoom
+	(Engine.get_main_loop() as SceneTree).root.add_child(room)
 	game.phase = game.Phase.RESEARCH
 	game._larper_id = me
 	game._srv_hacked = {}
 	game._srv_hack_ready = {}
 	game._srv_hack_global_ready = 0
-	game._srv_seated = {}
+	# Le larpeur, debout devant le routeur de la cible, la cle chargee d'Unplugged.
+	game.wifi_routers.assign([2])
+	game._srv_usb = "unplugged"
+	game._srv_seated = {me: false}
+	game._srv_positions = {me: room.routers[0].global_position}
 	net.players = {me: {"id": me, "name": "Larper", "bot": true}, 2: {"id": 2, "name": "Expert", "bot": true}}
-	game._req_hack(2, "unplugged")
+	game._req_hack(2, 0)
 	ok(not game._srv_hacked.has(2), "cible jamais vue bouger : consideree assise, hack refuse")
-	game._srv_seated = {2: true}
-	game._req_hack(2, "unplugged")
+	game._srv_seated[2] = true
+	game._req_hack(2, 0)
 	ok(not game._srv_hacked.has(2), "cible assise : hack refuse")
 	ok(not game._srv_hack_ready.has("unplugged"), "un refus ne consomme pas la recharge")
+	eq(game._srv_usb, "unplugged", "un refus garde le hack sur la cle")
+	room.free()
 	# Seul dans la partie : le relais du mouvement ne part vers personne.
 	net.players = {me: {"id": me, "name": "Larper", "bot": true}}
 	game._req_move(Vector3(1.0, 0.0, 1.0), 0.0, 0.0, false)
 	eq(game._srv_seated.get(me), false, "debout retenu par l'hote")
+	eq(game._srv_positions.get(me), Vector3(1.0, 0.0, 1.0), "sa place aussi (routeur a portee ?)")
 	game._req_move(Vector3.ZERO, 0.0, 0.0, true)
 	eq(game._srv_seated.get(me), true, "assis retenu par l'hote")
 	for name in STATE:

@@ -3,7 +3,11 @@ extends Node3D
 ## Un des routeurs caches dans la salle des serveurs (ServerRoom). Son ecran affiche toujours le
 ## temps avant le prochain melange (Game.wifi_shuffle_left). Un appui sur son bouton (cdi_phase.gd)
 ## montre quelques secondes, chez soi seulement, le code du Wi-Fi d'un joueur, dans la couleur de
-## ce joueur. Au melange, chaque routeur passe a un autre joueur et l'ecran se cache.
+## ce joueur, et son nom au-dessus. Au melange, chaque routeur passe a un autre joueur et l'ecran
+## se cache. Le larpeur y branche sa cle USB pour hacker ce joueur (cdi_phase.gd).
+
+## Groupe de tous les routeurs : l'hote y retrouve celui ou le larpeur dit etre (Game._at_router).
+const GROUP := &"wifi_routers"
 
 @export var idle_color := Color(0.25, 1.0, 0.45)
 ## Secondes pendant lesquelles le code reste affiche apres un appui.
@@ -25,9 +29,16 @@ var _press: Tween
 @onready var _leds: MeshInstance3D = $Model/WifiRouter/Leds
 @onready var _button: Node3D = $Model/WifiRouter/Button
 @onready var _button_rest: Vector3 = _button.position
+## Nom du joueur, juste au-dessus du boitier (l'ecran n'a la place que du code et du chrono).
+@onready var _name: Label3D = _code.duplicate()
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
+	_name.position.y = 0.175
+	_name.font_size = 52
+	_name.outline_size = 12
+	add_child(_name)
 	# Le materiau des voyants change de couleur : chaque routeur a le sien.
 	_leds.material_override = _leds.material_override.duplicate()
 	Game.wifi_changed.connect(_refresh)
@@ -82,6 +93,8 @@ func _refresh() -> void:
 	var code := str(Game.wifi_codes.get(id, "")).left(Game.WIFI_PASSWORD_LENGTH)
 	_code.text = "%s %s" % [code.left(3), code.substr(3)] if is_revealed() else "- - -"
 	_code.modulate = color
+	_name.text = Net.player_name(id) if is_revealed() else ""
+	_name.modulate = color
 	_light.light_color = color
 	_light.visible = is_revealed()
 	var material := _leds.material_override as StandardMaterial3D

@@ -14,6 +14,7 @@ const MOUSE_LEFT_ICON := preload("res://assets/icons/lucide/mouse-left.svg")
 const MOUSE_RIGHT_ICON := preload("res://assets/icons/lucide/mouse-right.svg")
 const MOUSE_ICON := preload("res://assets/icons/lucide/mouse.svg")
 const HAND_ICON := preload("res://assets/icons/lucide/hand.svg")
+const SLIDES_ICON := preload("res://assets/icons/lucide/presentation.svg")
 ## Ambre du bandeau de question (main, chrono).
 const QUESTION_COLOR := Office.AMBER_TEXT
 
@@ -58,10 +59,13 @@ var _logo_held := false
 var _question_banner: Control
 var _question_text: Label
 var _question_clock: Label
+## Orateur avec des diapositives (application Pointless) : touches precedente et suivante, "Slide 2/5".
+var _slides_pill: Control
 
 
 func _ready() -> void:
 	_build_question_banner()
+	_build_slides_pill()
 	Game.phase_changed.connect(func(_phase: Game.Phase) -> void: _refresh())
 	var discs := _markers.get_children()
 	for i in mini(discs.size(), Whiteboard.MARKER_COLORS.size()):
@@ -81,6 +85,9 @@ func _refresh_keys() -> void:
 	# Pas de rappel pour marcher, sauter ou liberer la souris : commandes classiques, la
 	# barre ne garde que ce qui est propre a la conference (retour du 2026-12-01).
 	($SpeakerHud/Tools/Clear/HBox/Key/Label as Label).text = key_label(&"talk_clear")
+	var slide_keys := _slides_pill.get_node(^"HBox")
+	(slide_keys.get_child(0).get_child(0) as Label).text = key_label(&"talk_prev_slide")
+	(slide_keys.get_child(1).get_child(0) as Label).text = key_label(&"talk_next_slide")
 	# Finir l'expose : a cote du chrono, en haut. Le telephone porte son propre rappel (Phone).
 	($SpeakerHud/Top/End/HBox/Key/Label as Label).text = key_label(&"talk_end")
 	_update_hint()
@@ -325,3 +332,21 @@ func show_face_splat(color: Color, seconds: float) -> void:
 	_splat_tween.tween_interval(seconds)
 	_splat_tween.tween_property(_face_splat, "modulate:a", 0.0, splat_fade_time)
 	_splat_tween.tween_callback(_face_splat.hide)
+
+
+## Pastille des diapositives, copiee sur celle d'Effacer (une touche de plus) : cachee sans diaporama.
+func _build_slides_pill() -> void:
+	_slides_pill = ($SpeakerHud/Tools/Clear as Control).duplicate()
+	var key := _slides_pill.get_node(^"HBox/Key")
+	key.add_sibling(key.duplicate())
+	(_slides_pill.get_node(^"HBox/Icon") as TextureRect).texture = SLIDES_ICON
+	(_slides_pill.get_node(^"HBox/Action") as Label).auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	$SpeakerHud/Tools.add_child(_slides_pill)
+	Game.talk_slides_changed.connect(_refresh_slides)
+	Game.talk_slide_changed.connect(_refresh_slides)
+	_refresh_slides()
+
+
+func _refresh_slides() -> void:
+	_slides_pill.visible = not Game.talk_slides.is_empty()
+	(_slides_pill.get_node(^"HBox/Action") as Label).text = tr("Slide %d/%d") % [Game.talk_slide + 1, Game.talk_slides.size()]

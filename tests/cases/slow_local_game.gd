@@ -1,7 +1,8 @@
 extends "res://tests/test_case.gd"
 ## Integration : une partie locale complete (1 manche, chronos "--fast", hote + 2 bots, tous
 ## sans fenetre) jusqu'a l'ecran de fin, sans erreur de script dans les journaux : une fois en
-## mode classique (chaque hack y fait perdre le Wi-Fi), une fois en mode "Larper + Accomplice".
+## mode classique (chaque hack y fait perdre le Wi-Fi), une fois en mode "Larper + Accomplice",
+## une fois en mode "Teams".
 ## Dure environ 2 minutes par partie. Les bots lisent de vrais articles sur internet pendant la
 ## recherche : sans reseau la partie va quand meme au bout (pages vides), seul le temps change.
 ## Lance par `tests/run.sh --integration` (ce fichier est ignore sans cette option).
@@ -53,11 +54,27 @@ func test_accomplice_game_with_bots_reaches_the_end_screen() -> void:
 	_play("accomplice_", 302, ["--accomplice"], ["WRITE", "ANSWERS", "INTRO", "DEBATE", "VOTE", "RESULTS", "FINAL"])
 
 
+func test_team_game_with_bots_reaches_the_end_screen() -> void:
+	var host_log := _play("teams_", 304, ["--teams"], ["INTRO", "RESEARCH", "TALK_INTRO", "TALK", "VOTE", "RESULTS", "FINAL"])
+	eq(_phases(host_log).count("TALK"), 3, "chacun fait son expose, meme en equipe")
+	# 3 joueurs : une seule equipe de trois, donc le meme sujet pour tous, larpeur compris.
+	var subjects := {}
+	for who in ["host", "bot1", "bot2"]:
+		for line in _read(_log_dir().path_join("teams_%s.log" % who)).split("\n"):
+			if line.begins_with("[brief] "):
+				subjects[line.get_slice("sujet=", 1).strip_edges()] = true
+	eq(subjects.size(), 1, "sujets differents dans l'equipe : %s" % str(subjects.keys()))
+
+
+func _log_dir() -> String:
+	var temp := OS.get_environment("TEMP")
+	return (temp if not temp.is_empty() else OS.get_cache_dir()).path_join("larpit_test_logs")
+
+
 ## Joue une partie avec les arguments `extra` en plus pour tous, verifie qu'elle passe par les
 ## phases `wanted` dans cet ordre et sans erreur. Rend le journal de l'hote.
 func _play(prefix: String, port_offset: int, extra: PackedStringArray, wanted: PackedStringArray) -> String:
-	var temp := OS.get_environment("TEMP")
-	var dir := (temp if not temp.is_empty() else OS.get_cache_dir()).path_join("larpit_test_logs")
+	var dir := _log_dir()
 	DirAccess.make_dir_recursive_absolute(dir)
 	var logs := {}
 	for who: String in ["host", "bot1", "bot2"]:
