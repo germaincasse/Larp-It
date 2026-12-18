@@ -2,7 +2,7 @@ class_name PhoneApps
 extends VBoxContainer
 ## (larpeur) Applis de son telephone pendant les exposes, habillees comme la console de hack
 ## (HackConsole) : Swap echange les sujets de deux joueurs qui n'ont pas encore parle (pour rendre
-## un autre suspect), Marsek (le PC diffuse sur le telephone) le tourne (Phone.set_sideways) pour chercher son sujet sur son
+## un autre suspect), PC (diffuse sur le telephone) le tourne (Phone.set_sideways) pour chercher son sujet sur son
 ## ordinateur, tant qu'il reste de la batterie (Game.phone_battery). Le dock du bas change d'appli,
 ## a la souris ou avec les touches 1 a 3 (press_key), et montre ce qui reste a utiliser ; dans Notes,
 ## c'est Phone qui affiche les notes a la place de la page.
@@ -18,7 +18,7 @@ enum App { SWAP, PC, NOTES }
 ## Nom, icone et couleur de chaque appli dans le dock.
 const DOCK: Array[Dictionary] = [
 	{"name": "Swap", "icon": preload("res://assets/icons/lucide/arrow-right-left.svg"), "color": Color("#16775c")},
-	{"name": "Marsek", "icon": preload("res://assets/icons/lucide/laptop.svg"), "color": Color("#2c6fd1")},
+	{"name": "PC", "icon": preload("res://assets/icons/lucide/laptop.svg"), "color": Color("#2c6fd1")},
 	{"name": "Notes", "icon": preload("res://assets/icons/lucide/sticky-note.svg"), "color": Color("#f59a0b")},
 ]
 const USED_ICON := preload("res://assets/icons/lucide/circle-check.svg")

@@ -327,7 +327,7 @@ func start_session() -> void:
 func start_phone_session() -> void:
 	if DisplayServer.get_name() != "headless" and not Args.has("bot"):
 		HiddenBrowser.start()
-	# Flux du PC vers le telephone (Marsek) : l'ecran seul, sans le cadre du laptop.
+	# Flux du PC vers le telephone : l'ecran seul, sans le cadre du laptop.
 	for frame: Control in [$Bezel, $Webcam, $WebcamLed]:
 		frame.visible = false
 	$Bezel.screen = null
