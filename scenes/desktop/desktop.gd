@@ -336,7 +336,11 @@ func start_phone_session() -> void:
 	browser.wikipedia_unlocked = true
 	_brief_window.open()
 	_browser_window.open()
-	browser.go_home()
+	# Son sujet deja cherche sur Glouglou : la batterie ne part pas a le taper.
+	if Game.subject.strip_edges().is_empty():
+		browser.go_home()
+	else:
+		browser.search(Game.subject)
 
 
 ## L'ecran repart en entier vers le larpeur, meme s'il n'a pas change.
