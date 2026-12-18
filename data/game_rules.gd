@@ -16,6 +16,9 @@ extends Resource
 ## Pendant les exposes, le telephone montre les notes du joueur. Decoche par l'hote : les
 ## orateurs parlent sans notes (le telephone garde l'heure et les defis de la roue).
 @export var phone_notes: bool = true
+## Application Pointless : diapositives faites pendant la recherche, montrees sur l'ecran geant
+## pendant l'expose. Case "Slides" du lobby ; decoche : ni Pointless ni recherche d'images.
+@export var slides: bool = false
 ## Mode "Larper + Accomplice", choisi dans le lobby, tout sur la scene TEDx, sans PC ni
 ## exposes : chacun ecrit une question ("Pokemon prefere ?"), une est
 ## tiree (jamais celle du larpeur, qui ne la voit pas). Tous sauf le larpeur y tapent des reponses
@@ -107,9 +110,9 @@ extends Resource
 @export var wifi_drop_chance_max: float = 0.6
 @export var wifi_drop_delay_min: float = 4.0
 @export var wifi_drop_delay_max: float = 12.0
-## Telephone du larpeur pendant les exposes : secondes de bip (censure de l'orateur) dans la jauge
-## pleine, et secondes pour la remplir quand elle est vide.
-@export var bleep_time: float = 3.0
-@export var bleep_refill_time: float = 25.0
+## Telephone du larpeur pendant les exposes : secondes de batterie, pour toute la manche, pour le
+## tenir tourne et chercher son sujet sur son PC (Phone). Sans plafond, le larpeur qui passe
+## dernier aurait plusieurs minutes de recherche, et celui qui passe en premier aucune.
+@export var larper_phone_time: float = 60.0
 ## Temps entre deux melanges des codes entre les routeurs de la salle des serveurs (leur chrono).
 @export_range(5.0, 120.0) var wifi_shuffle_time: float = 30.0

@@ -2,13 +2,15 @@ extends "res://tests/test_case.gd"
 ## Perte du Wi-Fi (scenes/hacks/wifi_drop) : plus un joueur se fait hacker, plus il risque de la
 ## subir, lui seul ; le larpeur n'y peut rien ; chaque joueur a son code, montre par des routeurs
 ## qui changent de joueur regulierement. Le larpeur copie un hack sur sa cle USB a son bureau et le
-## lance depuis le routeur de sa cible.
+## lance depuis le routeur de sa cible : ce routeur fait des etincelles, et la pastille de la cle
+## (cdi_phase) disparait.
 
 const BROWSER_SCENE := "res://scenes/desktop/browser/browser.tscn"
 const ROOM_SCENE := "res://scenes/world/server_room.tscn"
+const CDI_SCRIPT := "res://scenes/phases/cdi_phase.gd"
 const STATE := ["phase", "_larper_id", "is_larper", "_srv_seated", "_srv_hacked", "_srv_hack_ready", "_srv_hack_global_ready",
 	"time_left", "phase_duration", "wifi_codes", "wifi_routers", "wifi_connected", "_srv_hits", "_srv_drop_at", "_srv_offline", "_stats",
-	"_srv_positions", "_srv_usb"]
+	"_srv_positions", "_srv_usb", "usb_hack"]
 const RULES := ["wifi_drop_chance_per_hack", "wifi_drop_chance_max"]
 
 var _saved := {}
@@ -107,9 +109,16 @@ func test_usb_goes_from_desk_to_the_targets_router() -> void:
 	game._req_hack(5, 0)
 	ok(not game._srv_hacked.has(5), "le routeur 0 montre le code d'un autre joueur")
 	game._srv_positions[me] = at_router + Vector3(0.0, 1.5, 0.0)  # le routeur est en hauteur : la distance compte au sol
+	var zapped: Array[int] = []
+	var listen := func(router_index: int) -> void: zapped.append(router_index)
+	game.router_hacked.connect(listen)
 	game._req_hack(5, 1)
+	game.router_hacked.disconnect(listen)
 	ok(game._srv_hacked.has(5), "devant le routeur de la cible : le hack part")
 	eq(game._srv_usb, "", "la cle est videe")
+	eq(zapped, [1] as Array[int], "tous apprennent quel routeur a servi")
+	ok(_sparks(room.routers[1]) > 0, "ce routeur fait des etincelles")
+	eq(_sparks(room.routers[0]), 0, "pas les autres")
 	game._srv_hacked.clear()
 	game._req_hack(5, 1)
 	ok(not game._srv_hacked.has(5), "une copie, un hack")
@@ -118,6 +127,46 @@ func test_usb_goes_from_desk_to_the_targets_router() -> void:
 	game._req_usb("wizz")
 	eq(game._srv_usb, "", "pas de copie pendant sa recharge")
 	room.free()
+	_end()
+
+
+func _sparks(router: Node) -> int:
+	return router.find_children("*", "CPUParticles3D", false, false).size()
+
+
+func test_zap_is_heard_only_in_the_server_room() -> void:
+	var room := _add_room()
+	var sfx := autoload("Sfx")
+	var heard := func() -> int: return sfx.find_children("*", "AudioStreamPlayer3D", false, false).size()
+	var camera := Camera3D.new()
+	room.add_child(camera)
+	camera.make_current()
+	camera.global_position = room.to_global(Vector3(room.half_size + 3.0, 1.6, 0.0))
+	var before: int = heard.call()
+	room.routers[0].zap()
+	eq(heard.call(), before, "de la salle des PC : on ne l'entend pas")
+	camera.global_position = room.routers[0].global_position + Vector3.UP
+	room.routers[0].zap()
+	eq(heard.call(), before + 1, "dans la salle des serveurs : le gresillement")
+	room.free()
+
+
+func test_usb_pill_shows_only_while_the_larper_walks_with_a_hack() -> void:
+	var game := autoload("Game")
+	_begin()
+	var cdi: GDScript = load(CDI_SCRIPT)
+	game.is_larper = true
+	game.usb_hack = &"wizz"
+	eq((cdi.usb_pill_hack(true) as HackDef).id, &"wizz", "debout, cle pleine : la pastille montre son hack")
+	eq(cdi.usb_pill_hack(false), null, "assis : la console le dit deja")
+	game.usb_hack = &""
+	eq(cdi.usb_pill_hack(true), null, "cle vide (hack lance) : plus de pastille")
+	game.usb_hack = &"wizz"
+	game.is_larper = false
+	eq(cdi.usb_pill_hack(true), null, "seul le larpeur la voit")
+	game.is_larper = true
+	game.phase = game.Phase.TALK
+	eq(cdi.usb_pill_hack(true), null, "hors recherche : rien")
 	_end()
 
 

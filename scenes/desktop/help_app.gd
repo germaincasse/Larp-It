@@ -9,7 +9,6 @@ const TOPICS := [
 	{"title": "Edgelord", "icon": "res://assets/icons/apps/browser.svg", "steps": [
 		"Edgelord is your web browser. Search on Glouglou to find pages about your subject.",
 		"Click a result to read the page. The arrows go back and forward, the house goes home.",
-		"Search images finds pictures: click one to put it on your slide in Pointless.",
 	]},
 	{"title": "Notes", "icon": "res://assets/icons/apps/notes.svg", "steps": [
 		"Write down what you learn while you research.",
@@ -44,6 +43,8 @@ func _ready() -> void:
 	_list.fixed_icon_size = Vector2i(28, 28)
 	_list.add_theme_font_size_override("font_size", 17)
 	for topic: Dictionary in TOPICS:
+		if topic["title"] == "Pointless" and not Game.slides_on():
+			continue  # dernier de TOPICS : les index de la liste restent ceux de TOPICS
 		_list.add_item(topic["title"], load(topic["icon"]) as Texture2D)
 	_list.item_selected.connect(_show)
 	add_child(_list)

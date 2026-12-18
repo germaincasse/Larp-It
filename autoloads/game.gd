@@ -38,6 +38,8 @@ signal hack_cooldowns_changed
 signal hack_sent(target_id: int, hack_id: StringName)
 ## (larpeur) sa cle USB a change (usb_hack) : hack copie a son bureau, ou cle videe par un hack lance.
 signal usb_changed
+## Un hack vient de partir par le routeur `router_index` (rang dans wifi_routers) : il fait des etincelles chez tous.
+signal router_hacked(router_index: int)
 ## (larpeur) la place des fenetres d'un joueur vient d'arriver (voir screen_layouts).
 signal screen_layout_received(player_id: int)
 ## (larpeur) le contenu de l'ecran d'un joueur vient d'arriver (voir screen_pages).
@@ -61,8 +63,8 @@ signal speaker_mp3_received(stream: AudioStreamMP3)
 signal item_thrown(player_id: int, item_id: StringName, origin: Vector3, velocity: Vector3)
 ## Un message arrive dans le chat du direct (plus tard : chat Twitch).
 signal chat_message(author: String, text: String, color: Color)
-## Un joueur sort ou range son telephone pendant un expose.
-signal phone_updated(player_id: int, raised: bool)
+## Un joueur sort ou range son telephone pendant un expose, ou le tourne (le larpeur sur son PC).
+signal phone_updated(player_id: int, raised: bool, sideways: bool)
 ## Un spectateur vient de buzzer (Game.buzzed).
 signal buzzers_changed
 ## Un spectateur leve ou baisse la main pour poser une question (voir asker).
@@ -70,8 +72,6 @@ signal question_changed
 ## (RESEARCH) Codes ou routeurs changes (wifi_codes, wifi_routers), ou le joueur local a perdu
 ## ou retrouve le Wi-Fi (wifi_connected).
 signal wifi_changed
-## (TALK) Le bip de censure sur la voix de l'orateur commence ou s'arrete (voir bleeping).
-signal bleep_changed
 ## Un joueur deconnecte est revenu dans la partie sous un nouvel id de pair.
 signal player_returned(old_id: int, new_id: int)
 ## (mode equipes) Ecran partage recu d'un coequipier : "cursor" (Vector2 de 0 a 1, negatif s'il
@@ -159,12 +159,9 @@ const WIFI_ROUTERS := 20
 ## Distance au sol (m) entre le larpeur et un routeur pour que l'hote accepte le hack de sa cle :
 ## la portee de la main (CdiPhase.pick_reach) plus le retard des positions recues.
 const USB_REACH := 3.0
-## Pouvoirs du telephone du larpeur pendant les exposes, une fois par manche chacun : buzzer avec
-## le buzzer d'un autre, echanger les sujets de deux joueurs. Le bip, lui, a une jauge (bleep_charge).
-const POWER_BUZZ := &"buzz"
+## Pouvoir du telephone du larpeur pendant les exposes, une fois par manche : echanger les sujets
+## de deux joueurs.
 const POWER_SWAP := &"swap"
-## Jauge minimale pour lancer un bip : en dessous, on n'entendrait qu'un clic.
-const BLEEP_MIN_CHARGE := 0.08
 ## Sources de points, dans l'ordre ou les ecrans de resultats les devoilent (results["parts"],
 ## game_parts) : reponses tapees (mode complice), classement des votants, secondes d'expose sans buzz, defis de la roue,
 ## larpeur demasque, joueurs dupes et bonus du larpeur, etoiles bonus de fin de partie.
@@ -200,11 +197,6 @@ var asker := 0
 var question_left: Dictionary = {}
 ## Spectateurs qui ont buzze pendant l'expose en cours (un buzz ne s'annule pas).
 var buzzed: Array[int] = []
-## (TALK) Le larpeur censure l'orateur : un bip remplace sa voix chez tout le monde.
-var bleeping := false
-## Jauge du bip, de 0 a 1 : elle se vide pendant le bip et se remplit sinon. Chaque machine la
-## calcule pareil a partir de bleeping ; seuls l'hote et le larpeur s'en servent.
-var bleep_charge := 1.0
 ## (hote) Points de buzzer gagnes par chaque orateur pendant la manche, ajoutes au vote.
 var _buzz_points: Dictionary = {}
 ## (hote) Secondes de lumieres rouges restantes avant l'expose suivant, une fois tout le public buzze.
@@ -300,6 +292,11 @@ var hack_global_ready_at := 0
 var usb_hack: StringName = &""
 ## (larpeur) joueurs qui subissent deja un hack : on ne peut pas les hacker en plus.
 var hacked_players: Array = []
+## (larpeur) Batterie de son telephone tourne en ordinateur (Phone), de 0 a 1 : elle se vide en
+## rules.larper_phone_time secondes de PC, pour toute la manche.
+## shortcut: tenue par le larpeur seul (l'hote ne la connait pas), pleine s'il revient en pleine manche ; a passer
+## chez l'hote si un client modifie s'en sert pour chercher plus longtemps.
+var phone_battery := 1.0
 ## (larpeur) pouvoirs du telephone (POWER_*) deja utilises pendant la manche.
 var powers_used: Array[StringName] = []
 ## (larpeur) id du joueur -> derniere place de ses fenetres (ScreenState.read_layout).
@@ -369,6 +366,7 @@ var _default_cooldowns: Dictionary = {}  ## id du hack -> recharge d'origine (ha
 var _host_profanity_filter := true  ## (client) rules.profanity_filter de l'hote, recu par _rpc_config
 var _host_lobby_public := false  ## (client) salon ouvert au matchmaking, recu par _rpc_config
 var _host_mode := Mode.CLASSIC  ## (client) mode de jeu de l'hote, recu par _rpc_config
+var _host_slides := false  ## (client) rules.slides de l'hote, recu par _rpc_config
 var _host_phone_notes := true  ## (client) rules.phone_notes de l'hote, recu avec la phase INTRO
 ## (hote) identifiant de la partie en cours, tire au lancement et envoye avec FINAL.
 var _game_id := 0
@@ -404,6 +402,8 @@ func _ready() -> void:
 	if Args.has("accomplice") or Args.has("teams") or Args.has("classic"):
 		rules.accomplice_mode = Args.has("accomplice")
 		rules.team_mode = Args.has("teams") and not rules.accomplice_mode
+	if Args.has("slides"):  # tests : application Pointless
+		rules.slides = true
 	if Args.has("wifi-drops"):  # tests : chaque hack fait perdre le Wi-Fi
 		rules.wifi_drop_chance_per_hack = 1.0
 		rules.wifi_drop_chance_max = 1.0
@@ -430,12 +430,6 @@ func _process(delta: float) -> void:
 				start_game()
 	if phase == Phase.LOBBY or time_left <= 0.0:
 		return
-	if bleeping:
-		bleep_charge = maxf(bleep_charge - delta / rules.bleep_time, 0.0)
-		if Net.is_host() and (bleep_charge <= 0.0 or is_buzzed_out()):
-			_rpc_bleep.rpc(false)
-	else:
-		bleep_charge = minf(bleep_charge + delta / rules.bleep_refill_time, 1.0)
 	# Buzze : le chrono de l'expose s'arrete (talk_time reste juste), l'hote enchaine apres le delai.
 	if is_buzzed_out():
 		if Net.is_host():
@@ -668,7 +662,7 @@ func host_continue() -> void:
 ## (hote) regle le nombre de manches depuis le lobby.
 func set_rounds(count: int) -> void:
 	if Net.is_host() and phase == Phase.LOBBY:
-		_rpc_config.rpc(clampi(count, 1, 10), rules.profanity_filter, is_lobby_public(), game_mode())
+		_rpc_config.rpc(clampi(count, 1, 10), rules.profanity_filter, is_lobby_public(), game_mode(), rules.slides)
 
 
 ## (hote) mode de jeu choisi dans le lobby : classique, "Larper + Accomplice" ou "Teams".
@@ -677,7 +671,7 @@ func set_game_mode(mode: Mode) -> void:
 		rules.accomplice_mode = mode == Mode.ACCOMPLICE
 		rules.team_mode = mode == Mode.TEAMS
 		_save_settings()
-		_rpc_config.rpc(rounds_total, rules.profanity_filter, is_lobby_public(), mode)
+		_rpc_config.rpc(rounds_total, rules.profanity_filter, is_lobby_public(), mode, rules.slides)
 
 
 ## Le mode de jeu du salon, tel que l'hote l'a choisi (les invites l'apprennent par _rpc_config).
@@ -689,6 +683,19 @@ func game_mode() -> Mode:
 
 func accomplice_mode_on() -> bool:
 	return game_mode() == Mode.ACCOMPLICE
+
+
+## (hote) case "Slides" du lobby : application Pointless et diapositives des exposes.
+func set_slides(enabled: bool) -> void:
+	if Net.is_host() and phase == Phase.LOBBY:
+		rules.slides = enabled
+		_save_settings()
+		_rpc_config.rpc(rounds_total, rules.profanity_filter, is_lobby_public(), game_mode(), rules.slides)
+
+
+## Application Pointless dans cette partie (rules.slides de l'hote).
+func slides_on() -> bool:
+	return rules.slides if not Net.is_active() or Net.is_host() else _host_slides
 
 
 ## (hote) choisit son role pour les prochaines manches, pour tester avec des bots.
@@ -909,7 +916,7 @@ func is_lobby_public() -> bool:
 func set_lobby_public(public: bool) -> void:
 	SteamService.set_lobby_public(public)
 	if Net.is_host():
-		_rpc_config.rpc(rounds_total, rules.profanity_filter, public, game_mode())
+		_rpc_config.rpc(rounds_total, rules.profanity_filter, public, game_mode(), rules.slides)
 
 
 ## (dev, hote) Scene de test des buzzers : seul l'orateur local peut finir l'expose avant
@@ -943,19 +950,16 @@ func buzz() -> void:
 	_req_buzz.rpc_id(1)
 
 
-## (larpeur) Vrai quand son telephone a les applis de sabotage : pendant les exposes.
+## (larpeur) Vrai quand son telephone a ses applis (Swap, PC) : pendant les exposes.
 func has_phone_powers() -> bool:
 	return is_larper and phase == Phase.TALK
 
 
-## (larpeur) Commence ou arrete de censurer l'orateur.
-func set_bleep(on: bool) -> void:
-	_req_bleep.rpc_id(1, on)
-
-
-## (larpeur, une fois par manche) Buzze avec le buzzer d'un autre spectateur.
-func buzz_for(player_id: int) -> void:
-	_req_buzz_for.rpc_id(1, player_id)
+## (larpeur) Peut tourner son telephone pour chercher son sujet sur son PC : pendant les exposes
+## des autres avant le sien, tant qu'il a de la batterie. Pas en equipe : il a deja cherche.
+func can_research_on_phone() -> bool:
+	return has_phone_powers() and phone_battery > 0.0 and talk_order.find(Net.local_id()) > talk_index \
+		and teammates().is_empty()
 
 
 ## (larpeur, une fois par manche) Echange les sujets de deux joueurs, pas leurs notes.
@@ -1015,9 +1019,9 @@ func send_throw(item_id: StringName, origin: Vector3, velocity: Vector3) -> void
 	_req_throw.rpc_id(1, String(item_id), origin, velocity)
 
 
-## Previent les autres que le joueur local sort (ou range) son telephone.
-func send_phone(raised: bool) -> void:
-	_req_phone.rpc_id(1, raised)
+## Previent les autres que le joueur local sort (ou range) son telephone, et s'il le tient tourne.
+func send_phone(raised: bool, sideways: bool = false) -> void:
+	_req_phone.rpc_id(1, raised, sideways)
 
 
 ## Ajoute un message au chat du direct, sur cette machine seulement.
@@ -1031,7 +1035,7 @@ func post_chat(author: String, text: String, color: Color = Color.WHITE) -> void
 # =============================================================================
 
 func on_player_joined(id: int) -> void:
-	_rpc_config.rpc_id(id, rounds_total, rules.profanity_filter, is_lobby_public(), game_mode())
+	_rpc_config.rpc_id(id, rounds_total, rules.profanity_filter, is_lobby_public(), game_mode(), rules.slides)
 
 
 ## `spectator` : il ne jouait pas la manche (elimine, ou revenu trop tard), il n'y a pas de place a garder.
@@ -1141,9 +1145,9 @@ func _private_state(id: int) -> Dictionary:
 	var larper := id == _larper_id and phase != Phase.WRITE
 	var mine: Dictionary = _assignments.get(id, {}) if phase not in [Phase.WRITE, Phase.ANSWERS] else {}
 	var covers := accomplice_round and id == _accomplice_id and phase != Phase.ANSWERS
-	# Larpeur sans equipe ni PC (voir _start_round) : pas de sujet avant l'annonce de son expose.
+	# Larpeur sans equipe ni PC (voir _start_round) : pas de sujet avant le debut des exposes.
 	if larper and not accomplice_round and teams.is_empty() and rules.larper_window <= 0.0 \
-			and (phase in [Phase.INTRO, Phase.RESEARCH] or _talk_order.find(id) > talk_index):
+			and phase in [Phase.INTRO, Phase.RESEARCH]:
 		mine = {}
 	var state := {
 		"larper": larper,
@@ -1165,7 +1169,7 @@ func _private_state(id: int) -> Dictionary:
 			cooldowns[hack_id] = maxi(int(_srv_hack_ready[hack_id]) - now, 0)
 		state.merge({"unlocked": _larper_unlock_sent, "cooldowns": cooldowns,
 			"global_cooldown": maxi(_srv_hack_global_ready - now, 0), "hacked": _srv_hacked.keys(),
-			"powers": _srv_powers_used.keys(), "bleep": bleep_charge, "usb": _srv_usb})
+			"powers": _srv_powers_used.keys(), "usb": _srv_usb})
 	return state
 
 
@@ -1349,7 +1353,7 @@ func set_profanity_filter(enabled: bool, save: bool = true) -> void:
 	else:
 		config_changed.emit()
 	if Net.is_host():
-		_rpc_config.rpc(rounds_total, enabled, is_lobby_public(), game_mode())
+		_rpc_config.rpc(rounds_total, enabled, is_lobby_public(), game_mode(), rules.slides)
 
 
 ## Notes sur le telephone pendant les exposes. Les invites l'apprennent avec la phase
@@ -1396,6 +1400,7 @@ func _save_settings() -> void:
 	cfg.set_value("topics", "expert_mode", not rules.player_topics)
 	cfg.set_value("chat", "profanity_filter", rules.profanity_filter)
 	cfg.set_value("talk", "phone_notes", rules.phone_notes)
+	cfg.set_value("talk", "slides", rules.slides)
 	cfg.set_value("topics", "accomplice_mode", rules.accomplice_mode)
 	cfg.set_value("topics", "team_mode", rules.team_mode)
 	cfg.save(SETTINGS_PATH)
@@ -1421,6 +1426,7 @@ func _load_settings() -> void:
 	rules.player_topics = not bool(cfg.get_value("topics", "expert_mode", not rules.player_topics))
 	rules.profanity_filter = bool(cfg.get_value("chat", "profanity_filter", rules.profanity_filter))
 	rules.phone_notes = bool(cfg.get_value("talk", "phone_notes", rules.phone_notes))
+	rules.slides = bool(cfg.get_value("talk", "slides", rules.slides))
 	rules.accomplice_mode = bool(cfg.get_value("topics", "accomplice_mode", rules.accomplice_mode))
 	rules.team_mode = bool(cfg.get_value("topics", "team_mode", rules.team_mode)) and not rules.accomplice_mode
 
@@ -1550,9 +1556,10 @@ func _start_round(index: int) -> void:
 	_talk_order = ids.duplicate()
 	_talk_order.shuffle()
 
-	# Le larpeur ne decouvre son sujet qu'a l'annonce de son expose : il ne peut pas le chercher
-	# ailleurs (son telephone) pendant qu'il hacke. Sauf en equipe (son coequipier verrait qu'il ne
-	# le connait pas) et si l'hote lui rend son PC (larper_window) pour le chercher. Voir aussi _private_state.
+	# Le larpeur ne decouvre son sujet qu'au debut des exposes (_on_phase_timeout) : il ne peut pas le
+	# chercher ailleurs (son telephone) pendant qu'il hacke. Ensuite, il le cherche sur son telephone
+	# tourne, au vu de tous (Phone). Sauf en equipe (son coequipier verrait qu'il ne le connait pas) et
+	# si l'hote lui rend son PC (larper_window) pour le chercher. Voir aussi _private_state.
 	var hide_larper_subject := made_teams.is_empty() and rules.larper_window <= 0.0
 	for id in ids:
 		var hidden := id == _larper_id and hide_larper_subject
@@ -1567,7 +1574,7 @@ func _start_round(index: int) -> void:
 	_set_phase(Phase.INTRO, rules.intro_time, {
 		"round": index, "rounds": rules.rounds, "scores": scores,
 		"larper_window": rules.larper_window, "larper_at": pc_at, "lang": content_lang, "event": wheel.pick_random(), "wheel": wheel,
-		"phone_notes": rules.phone_notes, "teams": made_teams,
+		"phone_notes": rules.phone_notes, "teams": made_teams, "phone_time": rules.larper_phone_time,
 	})
 	_fetch_images()
 
@@ -1731,6 +1738,11 @@ func _on_phase_timeout() -> void:
 		Phase.DEBATE:
 			_start_debate_vote()
 		Phase.RESEARCH:
+			# Le larpeur decouvre son sujet : il peut le chercher sur son telephone tourne (Phone)
+			# pendant les exposes des autres.
+			var larper_assignment: Dictionary = _assignments.get(_larper_id, {})
+			if Net.players.has(_larper_id) and not larper_assignment.is_empty():
+				_rpc_larper_topic.rpc_id(_larper_id, str(larper_assignment["name"]), str(larper_assignment["wiki"]))
 			talk_index = -1
 			_start_next_talk()
 		Phase.TALK_INTRO:
@@ -2154,12 +2166,13 @@ func _relay(except_id: int, method: StringName, args: Array) -> void:
 # =============================================================================
 
 @rpc("authority", "call_local", "reliable")
-func _rpc_config(new_rounds: int, profanity_filter: bool, lobby_public: bool, mode: int) -> void:
+func _rpc_config(new_rounds: int, profanity_filter: bool, lobby_public: bool, mode: int, slides_enabled: bool) -> void:
 	rounds_total = new_rounds
 	rules.rounds = new_rounds
 	_host_profanity_filter = profanity_filter
 	_host_lobby_public = lobby_public
 	_host_mode = clampi(mode, 0, Mode.size() - 1) as Mode
+	_host_slides = slides_enabled
 	config_changed.emit()
 
 
@@ -2191,7 +2204,7 @@ func _rpc_brief(larper: bool, theme_name: String, subject_name: String, wiki_tit
 	usb_hack = &""
 	hacked_players = []
 	powers_used.clear()
-	bleep_charge = 1.0
+	phone_battery = 1.0
 	screen_layouts = {}
 	screen_pages = {}
 	_hack_busy_sent = false
@@ -2206,6 +2219,14 @@ func _rpc_larper_unlock(theme_name: String, subject_name: String, wiki_title: St
 	subject = clean_text(subject_name)
 	subject_wiki = clean_text(wiki_title)
 	larper_unlocked = true
+	brief_changed.emit()
+
+
+## (larpeur) Son sujet, au debut des exposes (voir _on_phase_timeout).
+@rpc("authority", "call_local", "reliable")
+func _rpc_larper_topic(subject_name: String, wiki_title: String) -> void:
+	subject = clean_text(subject_name)
+	subject_wiki = clean_text(wiki_title)
 	brief_changed.emit()
 
 
@@ -2243,6 +2264,7 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 			rules.larper_window = float(data["larper_window"])
 			larper_pc_at = float(data.get("larper_at", rules.larper_window))
 			_host_phone_notes = bool(data.get("phone_notes", true))
+			rules.larper_phone_time = float(data.get("phone_time", rules.larper_phone_time))
 			accomplice_round = bool(data.get("accomplice", false))
 			larper_pc_end = -1.0
 			_reset_wifi()
@@ -2311,7 +2333,6 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 	if asker != 0:
 		asker = 0
 		question_changed.emit()
-	_set_bleeping(false)
 	phase_changed.emit(phase)
 
 
@@ -2346,7 +2367,6 @@ func _restore_private(me: Dictionary) -> void:
 	larper_unlocked = bool(me.get("unlocked", false))
 	hacked_players = me.get("hacked", [])
 	powers_used.assign(me.get("powers", []))
-	bleep_charge = float(me.get("bleep", 1.0))
 	var now := Time.get_ticks_msec()
 	hack_ready_at.clear()
 	var cooldowns: Dictionary = me.get("cooldowns", {})
@@ -2531,6 +2551,11 @@ func _rpc_hack_ack(hack_id: String, cooldown: float, global_cooldown: float, tar
 
 
 @rpc("authority", "call_local", "reliable")
+func _rpc_router_hacked(router_index: int) -> void:
+	router_hacked.emit(router_index)
+
+
+@rpc("authority", "call_local", "reliable")
 func _rpc_usb(hack_id: String) -> void:
 	usb_hack = StringName(hack_id)
 	usb_changed.emit()
@@ -2608,8 +2633,8 @@ func _rpc_throw(player_id: int, item_id: String, origin: Vector3, velocity: Vect
 
 
 @rpc("authority", "call_local", "reliable")
-func _rpc_phone(player_id: int, raised: bool) -> void:
-	phone_updated.emit(player_id, raised)
+func _rpc_phone(player_id: int, raised: bool, sideways: bool) -> void:
+	phone_updated.emit(player_id, raised, sideways)
 
 
 ## Main levee (player_id) ou baissee (0). Le chrono et les temps de question de l'hote
@@ -2658,6 +2683,7 @@ func _req_hack(target_id: int, router_index: int) -> void:
 	_set_hacked(target_id, true)
 	_rpc_hack.rpc_id(target_id, hack_id, randi())
 	_rpc_hack_ack.rpc_id(sender, hack_id, def.cooldown, rules.hack_global_cooldown, target_id)
+	_rpc_router_hacked.rpc(router_index)
 	add_stat(sender, "hacks_sent")
 	add_stat(target_id, "hacks_received")
 	_roll_wifi_drop(target_id)
@@ -2923,7 +2949,7 @@ func _req_stroke(points: PackedVector2Array, color_index: int, width: float, beg
 
 @rpc("any_peer", "call_local", "reliable", 5)
 func _req_talk_slides(deck: Array) -> void:
-	if not multiplayer.is_server() or _sender() != speaker_id or phase not in [Phase.TALK_INTRO, Phase.TALK] \
+	if not multiplayer.is_server() or not rules.slides or _sender() != speaker_id or phase not in [Phase.TALK_INTRO, Phase.TALK] \
 			or is_flooding(speaker_id, &"talk_slides", 2):
 		return
 	var clean: Variant = SlideDeckScript.clean(deck, true)
@@ -3077,30 +3103,7 @@ func _check_all_buzzed() -> void:
 		_buzz_out_left = rules.buzz_out_delay  # _process passe a la suite apres le delai
 
 
-# --- Telephone du larpeur (applis de sabotage, PhoneApps) ---
-
-## Bip de censure : le larpeur tient le bouton, la jauge se vide (_process l'arrete a 0).
-@rpc("any_peer", "call_local", "reliable")
-func _req_bleep(on: bool) -> void:
-	# L'arret n'est jamais filtre : le bip continuerait, bouton relache.
-	if not multiplayer.is_server() or _sender() != _larper_id or on == bleeping or (on and is_flooding(_sender(), &"bleep", 10)):
-		return
-	if on and (phase != Phase.TALK or is_buzzed_out() or bleep_charge < BLEEP_MIN_CHARGE):
-		return
-	_rpc_bleep.rpc(on)
-
-
-@rpc("authority", "call_local", "reliable")
-func _rpc_bleep(on: bool) -> void:
-	_set_bleeping(on)
-
-
-func _set_bleeping(on: bool) -> void:
-	if on == bleeping:
-		return
-	bleeping = on
-	bleep_changed.emit()
-
+# --- Telephone du larpeur (applis Swap et PC, PhoneApps) ---
 
 ## (hote) Le larpeur peut utiliser ce pouvoir maintenant : pendant un expose, une fois par manche.
 func _can_use_power(sender: int, power: StringName) -> bool:
@@ -3116,18 +3119,6 @@ func _use_power(sender: int, power: StringName) -> void:
 func _rpc_power_used(power: String) -> void:
 	powers_used.append(StringName(power))
 	hack_cooldowns_changed.emit()
-
-
-## Le buzzer d'un autre spectateur : un vrai buzz, que rien ne distingue du sien.
-@rpc("any_peer", "call_local", "reliable")
-func _req_buzz_for(player_id: int) -> void:
-	if not multiplayer.is_server():
-		return
-	var sender := _sender()
-	if player_id == sender or player_id not in unbuzzed() or not _can_use_power(sender, POWER_BUZZ):
-		return
-	_use_power(sender, POWER_BUZZ)
-	_accept_buzz(player_id)
 
 
 ## Deux joueurs qui n'ont pas encore parle echangent leurs sujets. Ils gardent leurs notes, et ne
@@ -3200,12 +3191,12 @@ func _req_throw(item_id: String, origin: Vector3, velocity: Vector3) -> void:
 
 
 @rpc("any_peer", "call_local", "reliable")
-func _req_phone(raised: bool) -> void:
+func _req_phone(raised: bool, sideways: bool) -> void:
 	if not multiplayer.is_server():
 		return
 	var sender := _sender()
 	if Net.players.has(sender):
-		_relay(sender, &"_rpc_phone", [sender, raised])
+		_relay(sender, &"_rpc_phone", [sender, raised, raised and sideways])
 
 
 # =============================================================================
@@ -3294,7 +3285,6 @@ func _decode_image(bytes: PackedByteArray) -> Texture2D:
 
 
 func _reset_round_state() -> void:
-	_set_bleeping(false)
 	is_larper = false
 	accomplice_of = 0
 	larper_topic = ""

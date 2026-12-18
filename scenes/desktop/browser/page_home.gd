@@ -18,6 +18,7 @@ func _ready() -> void:
 	_query.text_submitted.connect(func(text: String) -> void: search_requested.emit(text))
 	_search_button.pressed.connect(func() -> void: search_requested.emit(_query.text))
 	_images_button.pressed.connect(func() -> void: images_requested.emit(_query.text))
+	_images_button.visible = Game.slides_on()  # les images ne servent qu'aux diapositives
 
 
 func set_branding(logo_bbcode: String, tagline: String, search_label: String, notice: String) -> void:

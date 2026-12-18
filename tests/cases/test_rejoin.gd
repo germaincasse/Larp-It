@@ -147,9 +147,7 @@ func test_larper_gets_the_round_back() -> void:
 	ok(not game._private_state(2)["larper"], "un autre joueur ne recoit rien du larpeur")
 	game.phase = game.Phase.TALK
 	game.talk_index = 0
-	eq(game._private_state(9)["subject"], "", "toujours rien avant l'annonce de son expose")
-	game.talk_index = 1
-	eq(game._private_state(9)["subject"], "Emu War", "son sujet une fois son expose annonce")
+	eq(game._private_state(9)["subject"], "Emu War", "les exposes ont commence : son sujet, pour le chercher sur son telephone")
 	game.teams = [[9, 2], [1, 4]]
 	game.phase = game.Phase.RESEARCH
 	eq(game._private_state(9)["subject"], "Emu War", "en equipe, son coequipier le connait : lui aussi")

@@ -1,11 +1,13 @@
 extends "res://tests/test_case.gd"
-## Telephone du larpeur pendant les exposes : bip a jauge, buzzer d'un autre, echange de sujets
-## (Game, cote hote) et ses applis (Phone, PhoneApps). Hors ligne : on pose l'etat de l'hote, on
-## appelle les demandes comme si elles venaient du joueur local, puis on remet tout.
+## Telephone du larpeur pendant les exposes : echange de sujets (Game, cote hote), sujet decouvert au
+## debut des exposes, et ses applis (Phone, PhoneApps), dont le PC sur le telephone tourne. Hors
+## ligne : on pose l'etat de l'hote, on appelle les demandes comme si elles venaient du joueur
+## local, puis on remet tout.
 
-const STATE := ["phase", "_larper_id", "is_larper", "speaker_id", "speaker_subject", "subject", "talk_order", "_talk_order",
-	"talk_index", "_assignments", "_images", "buzzed", "_srv_powers_used", "powers_used", "bleeping", "bleep_charge", "time_left",
-	"accomplice_round", "asker", "_round_theme", "_srv_relay_counts"]
+const STATE := ["phase", "_larper_id", "is_larper", "speaker_id", "speaker_subject", "subject", "subject_wiki", "talk_order",
+	"_talk_order", "talk_index", "talk_count", "_assignments", "_images", "buzzed", "_srv_powers_used", "powers_used",
+	"phone_battery", "time_left", "phase_duration", "speaker_image", "talk_slides", "talk_slide", "talk_build",
+	"accomplice_round", "asker", "_round_theme", "_srv_relay_counts", "notes"]
 
 var _saved := {}
 var _saved_players := {}
@@ -47,8 +49,7 @@ func _begin(larper_is_me: bool = true) -> Node:
 	game.buzzed.clear()
 	game._srv_powers_used = {}
 	game.powers_used.clear()
-	game.bleeping = false
-	game.bleep_charge = 1.0
+	game.phone_battery = 1.0
 	game.time_left = 60.0
 	return game
 
@@ -93,53 +94,98 @@ func test_swapped_speaker_is_told_on_stage() -> void:
 	_end()
 
 
-func test_buzz_with_someone_elses_buzzer() -> void:
-	var game := _begin()
-	game._req_buzz_for(13)
-	game._req_buzz_for(_me)
-	ok(game.buzzed.is_empty(), "ni l'orateur, ni soi")
-	game._req_buzz_for(14)
-	eq(game.buzzed, [14] as Array[int], "son buzzer est enfonce")
-	game._req_buzz_for(15)
-	eq(game.buzzed, [14] as Array[int], "une seule fois par manche")
-	_end()
-
-
 func test_only_the_larper_during_a_talk() -> void:
 	var game := _begin(false)
-	game._req_buzz_for(14)
 	game._req_swap_subjects(14, 15)
-	game._req_bleep(true)
-	ok(game.buzzed.is_empty() and game._assignments[14]["name"] == "s14" and not game.bleeping, "un autre joueur : refuse")
+	eq(game._assignments[14]["name"], "s14", "un autre joueur : refuse")
 	game._larper_id = _me
 	game.phase = game.Phase.VOTE
-	game._req_buzz_for(14)
 	game._req_swap_subjects(14, 15)
-	game._req_bleep(true)
-	ok(game.buzzed.is_empty() and game._assignments[14]["name"] == "s14" and not game.bleeping, "hors d'un expose : refuse")
+	eq(game._assignments[14]["name"], "s14", "hors d'un expose : refuse")
 	_end()
 
 
-func test_bleep_gauge() -> void:
+func test_larper_learns_subject_when_talks_begin() -> void:
 	var game := _begin()
-	game._req_bleep(true)
-	ok(game.bleeping, "le bip commence")
-	game._process(game.rules.bleep_time / 2.0)
-	near(game.bleep_charge, 0.5, 0.01, "la jauge se vide")
-	game._process(game.rules.bleep_time)
-	ok(not game.bleeping, "vide : le bip s'arrete seul, meme bouton tenu")
-	game._req_bleep(true)
-	ok(not game.bleeping, "vide : pas de nouveau bip")
-	game._process(game.rules.bleep_refill_time / 2.0)
-	near(game.bleep_charge, 0.5, 0.01, "elle se remplit lentement")
-	for i in 15:
-		game._req_bleep(true)
-		game._req_bleep(false)
-		ok(not game.bleeping, "bouton relache, meme en tapotant tres vite")
-	game._srv_relay_counts = {}
-	game._req_bleep(true)
-	game._rpc_phase(game.Phase.JUDGE, 5.0, {})
-	ok(not game.bleeping, "l'expose finit : plus de bip")
+	game.phase = game.Phase.RESEARCH
+	game.subject = ""
+	game.subject_wiki = ""
+	game._images.clear()  # l'annonce du premier expose n'a pas d'image a decoder
+	eq(game._private_state(_me)["subject"], "", "recherche : pas de sujet, meme revenu apres une coupure")
+	game._on_phase_timeout()
+	eq(game.phase, game.Phase.TALK_INTRO, "premier expose annonce")
+	eq([game.subject, game.subject_wiki], ["s%d" % _me, "w%d" % _me], "les exposes commencent : il decouvre son sujet")
+	eq(game._private_state(_me)["subject"], "s%d" % _me, "et le retrouve s'il revient avant son expose")
+	_end()
+
+
+func test_pc_turns_the_phone_until_the_battery_is_empty() -> void:
+	var game := _begin()
+	var phone := (load("res://scenes/talk/phone.tscn") as PackedScene).instantiate() as Phone
+	(Engine.get_main_loop() as SceneTree).root.add_child(phone)
+	var turns: Array[bool] = []
+	phone.sideways_changed.connect(func(on: bool) -> void: turns.append(on))
+	phone.refresh()
+	phone.set_raised(true, false)
+	ok(phone.press_key(1), "touche 2 : PC")
+	if ok(phone.sideways and phone._desktop != null and phone._desktop.is_visible_in_tree(), "le telephone tourne : son PC"):
+		ok(not phone._desktop._console.visible and phone._desktop.browser.wikipedia_unlocked, "sans console de hack, Wikipedia ouvert")
+		ok(phone.screen_rect().has_point(phone.clamp_cursor(Vector2(-500, 99999))), "la souris reste dans le telephone tourne")
+	var exits: Array[bool] = []
+	phone.exit_requested.connect(func() -> void: exits.append(true))
+	phone._close.pressed.emit()
+	eq(exits.size(), 1, "bouton Close : StagePhase range le telephone")
+	phone._process(game.rules.larper_phone_time / 2.0)
+	near(game.phone_battery, 0.5, 0.01, "la batterie se vide")
+	phone.set_raised(false, false)
+	ok(not phone.sideways, "range : il n'est plus tourne")
+	phone._process(game.rules.larper_phone_time)
+	near(game.phone_battery, 0.5, 0.01, "range : la batterie ne bouge pas")
+	phone.set_raised(true, false)
+	ok(not phone.sideways, "ressorti : droit")
+	phone.set_sideways(true)
+	ok(phone.sideways and phone._desktop.visible, "la touche pour tourner : son PC")
+	phone._process(game.rules.larper_phone_time)
+	ok(not phone.sideways, "vide : le telephone se remet droit")
+	phone._apps._process(0.0)
+	phone.press_key(1)
+	ok(not phone.sideways and phone._apps._dock_buttons[PhoneApps.App.PC].disabled, "plus de batterie : le PC ne s'ouvre plus")
+	phone.set_sideways(true)
+	ok(phone.sideways and not phone._desktop.visible and phone._land_scroll.is_visible_in_tree(), "la touche le tourne encore : ses notes en grand (meme si Swap est ouvert)")
+	phone.set_sideways(false)
+	eq(turns, [true, false, true, false, true, false] as Array[bool], "les autres l'apprennent a chaque fois")
+	game.phone_battery = 1.0
+	ok(game.can_research_on_phone(), "avec de la batterie, avant son expose : le PC")
+	game.talk_index = game.talk_order.find(_me)
+	ok(not game.can_research_on_phone(), "son expose : plus de PC")
+	phone.free()
+	_end()
+
+
+## Tout le monde peut tourner son telephone (bluff) : les autres y voient leurs notes en grand.
+func test_anyone_turns_the_phone_to_bluff() -> void:
+	var game := _begin(false)
+	var phone := (load("res://scenes/talk/phone.tscn") as PackedScene).instantiate() as Phone
+	(Engine.get_main_loop() as SceneTree).root.add_child(phone)
+	game.notes = "Emus won"
+	phone.set_sideways(true)
+	ok(not phone.sideways, "range : il ne tourne pas")
+	phone.set_raised(true, false)
+	phone.set_sideways(true)
+	if ok(phone.sideways and phone._desktop == null, "tourne, sans PC"):
+		ok(phone._notes_page.is_visible_in_tree() and "Emus won" in phone._land_columns[0].text, "ses notes en grand")
+		ok(not phone._close.visible and not phone._battery.visible, "ni bouton Close (pas de souris), ni batterie")
+		phone._fill_columns("a\nb\nc\nd\ne")
+		eq([phone._land_columns[0].text, phone._land_columns[1].text], ["a\nb\nc", "d\ne"], "deux colonnes, coupees a mi-hauteur")
+		phone._fill_columns("x".repeat(200) + "\nb\nc\nd")
+		eq(phone._land_columns[1].text, "b\nc\nd", "une longue ligne compte pour plusieurs rangees")
+		phone._fill_columns("a\n\nb\nc\nd\ne")
+		eq([phone._land_columns[0].text, phone._land_columns[1].text], ["a", "b\nc\nd\ne"], "plutot entre deux paragraphes")
+	phone._process(5.0)
+	eq(game.phone_battery, 1.0, "pas de batterie a vider")
+	phone.set_raised(false, false)
+	ok(not phone.sideways, "range : droit")
+	phone.free()
 	_end()
 
 
@@ -154,8 +200,8 @@ func test_phone_apps_only_for_the_larper() -> void:
 	var apps := phone._apps
 	if ok(apps != null and apps.visible, "applis du larpeur"):
 		phone.set_raised(true, false)
-		ok(phone.press_key(2), "touche 3 : Swap")
-		ok(apps._pages[PhoneApps.App.SWAP].visible and not apps._pages[PhoneApps.App.BLEEP].visible and not phone._scroll.visible, "une appli a la fois")
+		ok(phone.press_key(0), "touche 1 : Swap")
+		ok(apps._pages[PhoneApps.App.SWAP].visible and not phone._scroll.visible and not phone.sideways, "une appli a la fois")
 		ok(apps._swap_button.disabled, "pas d'echange sans deux joueurs")
 		for id: int in [14, _me, 15]:
 			apps._pick(id)
@@ -166,22 +212,8 @@ func test_phone_apps_only_for_the_larper() -> void:
 		apps._swap_button.pressed.emit()
 		eq(game._assignments[15]["name"], "s%d" % _me, "l'echange part")
 		ok(apps._swap_button.disabled and apps._picked.is_empty(), "puis l'appli se ferme pour la manche")
-		ok(apps._used_marks[PhoneApps.App.SWAP].visible and not apps._used_marks[PhoneApps.App.BUZZ].visible, "cochee dans le dock")
-		ok(phone.press_key(1), "touche 2 : Buzz")
-		var target := apps._candidates(PhoneApps.App.BUZZ)[0]
-		(apps._pickers[PhoneApps.App.BUZZ]["list"].get_child(0) as Button).pressed.emit()
-		eq(game.buzzed, [target] as Array[int], "un seul clic buzze")
-		Input.action_press(PhoneApps.BLEEP_KEY)
-		phone.press_key(0)
-		apps._process(0.0)
-		ok(game.bleeping, "touche 1 : bip")
-		Input.action_release(PhoneApps.BLEEP_KEY)
-		apps._process(0.0)
-		ok(not game.bleeping, "touche relachee : le bip s'arrete aussitot")
-		apps._bleep_button.button_down.emit()
-		apps._process(0.0)
-		ok(not game.bleeping, "bouton deja relache : rien ne continue")
-		ok(not phone.press_key(4), "touche 5 : pas pour le telephone")
+		ok(apps._used_marks[PhoneApps.App.SWAP].visible, "cochee dans le dock")
+		ok(not phone.press_key(3), "touche 4 : pas pour le telephone")
 		phone.show_notes()
 		ok(phone._scroll.visible and not apps._page_holder.visible, "retour aux notes")
 	var inside := phone.clamp_cursor(Vector2(-500, 99999))
@@ -193,8 +225,8 @@ func test_phone_apps_only_for_the_larper() -> void:
 	_end()
 
 
-## La souris arrive au milieu du telephone, sur le bouton du bip : le clic droit doit traverser
-## les boutons jusqu'a StagePhase, qui range le telephone.
+## La souris arrive sur un bouton du telephone : le clic droit doit traverser les boutons jusqu'a
+## StagePhase, qui range le telephone.
 func test_right_click_goes_through_the_apps() -> void:
 	var game := _begin()
 	var root := (Engine.get_main_loop() as SceneTree).root
@@ -205,7 +237,7 @@ func test_right_click_goes_through_the_apps() -> void:
 		await (Engine.get_main_loop() as SceneTree).process_frame
 	var catcher := ClickCatcher.new()
 	root.add_child(catcher)
-	for control: Control in [phone._apps._bleep_button, phone._apps._dock_buttons[PhoneApps.App.SWAP]]:
+	for control: Control in [phone._apps._swap_button, phone._apps._dock_buttons[PhoneApps.App.SWAP]]:
 		catcher.seen = 0
 		for pressed: bool in [true, false]:
 			var click := InputEventMouseButton.new()
@@ -215,7 +247,7 @@ func test_right_click_goes_through_the_apps() -> void:
 			click.global_position = click.position
 			root.push_input(click, true)
 		eq(catcher.seen, 2, "clic droit avale par %s" % control)
-	ok(not game.bleeping, "le clic droit ne censure pas")
+	ok(game.powers_used.is_empty(), "le clic droit n'echange rien")
 	catcher.free()
 	phone.free()
 	_end()
@@ -248,8 +280,8 @@ func test_phone_apps_fit_in_every_language() -> void:
 	for code: String in ["en", "fr", "zh_CN", "ru", "es", "pt_BR", "de", "ja", "pl", "ko"]:
 		TranslationServer.set_locale(code)
 		phone.refresh()
-		phone._apps._refresh_pickers()
-		for app in [PhoneApps.App.BLEEP, PhoneApps.App.BUZZ, PhoneApps.App.SWAP]:
+		phone._apps._refresh_swap()
+		for app in [PhoneApps.App.SWAP]:
 			phone._apps.open(app)
 			for i in 4:
 				await (Engine.get_main_loop() as SceneTree).process_frame

@@ -48,6 +48,8 @@ const LEAN_MAX: float = 0.12
 const PHONE_PITCH: float = -0.6
 const PHONE_LEAN: float = 0.12
 const PHONE_TIME: float = 0.25
+## Telephone tourne (set_phone_sideways) : lumiere de l'ecran en plus (1.5 : 2,5 fois plus forte).
+const PHONE_SIDEWAYS_GLOW: float = 1.5
 ## Main levee (set_hand_raised) : duree de la montee, amplitude et vitesse du balancement.
 const HAND_RAISE_TIME: float = 0.35
 const HAND_WAVE: float = 0.25
@@ -208,6 +210,11 @@ var _phone_on: bool = false
 # 0 = telephone range, 1 = sorti : anime la sortie et le mouvement de tete.
 var _phone_blend: float = 0.0
 var _phone_tween: Tween
+# 0 = telephone droit, 1 = tourne a l'horizontale (set_phone_sideways).
+var _phone_side: float = 0.0
+var _side_tween: Tween
+var _phone_basis: Basis
+var _phone_glow_energy: float
 # 0 = main baissee, 1 = levee (set_hand_raised).
 var _hand_blend: float = 0.0
 var _hand_tween: Tween
@@ -263,6 +270,8 @@ func _ready() -> void:
 	add_to_group(&"avatars")
 	_eye_local = (_body.transform * _head.transform).affine_inverse() * _camera_point.position
 	_phone_base = _phone.position
+	_phone_basis = _phone.basis
+	_phone_glow_energy = _phone_glow.light_energy
 	_phone_pivot_base = _phone_pivot.position
 	if _mic != null:
 		_mic_base = _mic.transform
@@ -391,6 +400,25 @@ func set_phone_visible(shown: bool) -> void:
 		return
 	_phone_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_phone_tween.tween_method(_set_phone_blend, _phone_blend, target, PHONE_TIME)
+
+
+## Telephone tourne a l'horizontale, ecran plus lumineux : le larpeur cherche son sujet sur son PC
+## (Phone). C'est fait pour se voir de loin.
+func set_phone_sideways(on: bool) -> void:
+	var target := 1.0 if on else 0.0
+	if _side_tween != null:
+		_side_tween.kill()
+		_side_tween = null
+	if not is_node_ready() or not is_inside_tree() or Engine.is_editor_hint():
+		_phone_side = target
+		_apply_rig()
+		return
+	if _phone_side == target:
+		return
+	_side_tween = create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_side_tween.tween_method(func(p: float) -> void:
+		_phone_side = p
+		_apply_rig(), _phone_side, target, PHONE_TIME)
 
 
 ## Main gauche levee (une question pour l'orateur) : le bras monte et la main s'agite un peu.
@@ -897,6 +925,9 @@ func _apply_rig() -> void:
 
 	_body.transform = Transform3D(body_basis, Vector3(0.0, lift, 0.0))
 	_phone.position = _phone_base + Vector3(0.0, -PHONE_STOW_DROP * (1.0 - _phone_blend), 0.0)
+	# Tourne autour de la normale de son ecran (+Z, voir PHONE_GLOW_OFFSET).
+	_phone.basis = _phone_basis * Basis(Vector3.BACK, PI / 2.0 * _phone_side)
+	_phone_glow.light_energy = _phone_glow_energy * (1.0 + PHONE_SIDEWAYS_GLOW * _phone_side)
 	_phone.visible = _body_visible and _phone_blend > 0.0
 	_phone_glow.visible = _phone.visible
 	# Pantin : la tete et le telephone suivent le corps simule (_follow_ragdoll).

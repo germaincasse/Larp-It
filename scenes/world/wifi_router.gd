@@ -4,16 +4,24 @@ extends Node3D
 ## temps avant le prochain melange (Game.wifi_shuffle_left). Un appui sur son bouton (cdi_phase.gd)
 ## montre quelques secondes, chez soi seulement, le code du Wi-Fi d'un joueur, dans la couleur de
 ## ce joueur, et son nom au-dessus. Au melange, chaque routeur passe a un autre joueur et l'ecran
-## se cache. Le larpeur y branche sa cle USB pour hacker ce joueur (cdi_phase.gd).
+## se cache. Le larpeur y branche sa cle USB pour hacker ce joueur (cdi_phase.gd) : le routeur fait
+## alors des etincelles chez tous (zap).
 
 ## Groupe de tous les routeurs : l'hote y retrouve celui ou le larpeur dit etre (Game._at_router).
 const GROUP := &"wifi_routers"
+const SPARKS: Array[Color] = [Color(1.0, 1.0, 1.0), Color(1.0, 0.8, 0.1), Color(0.2, 0.75, 1.0)]
+## Depart des etincelles, devant l'ecran (le routeur regarde vers -Z).
+const SPARK_SPOT := Vector3(0.0, 0.06, -0.12)
 
 @export var idle_color := Color(0.25, 1.0, 0.45)
 ## Secondes pendant lesquelles le code reste affiche apres un appui.
 @export var reveal_time: float = 6.0
 ## Enfoncement du bouton, en metres (repere du modele).
 @export var button_travel: float = 0.016
+## Couleur des voyants et de la lumiere qui clignotent quand un hack part (zap).
+@export var zap_color := Color(0.55, 0.85, 1.0)
+## Secondes de clignotement apres un hack.
+@export var zap_time: float = 0.8
 
 ## Rang dans Game.wifi_routers, donne par ServerRoom.
 var index := -1
@@ -21,6 +29,7 @@ var _owner_id := 0
 var _reveal_left := 0.0
 var _shown_seconds := -1
 var _press: Tween
+var _zap: Tween
 
 @onready var _model: Node3D = $Model
 @onready var _code: Label3D = $Code
@@ -42,6 +51,9 @@ func _ready() -> void:
 	# Le materiau des voyants change de couleur : chaque routeur a le sien.
 	_leds.material_override = _leds.material_override.duplicate()
 	Game.wifi_changed.connect(_refresh)
+	Game.router_hacked.connect(func(router_index: int) -> void:
+		if router_index == index:
+			zap())
 	Net.players_changed.connect(_refresh)
 	_refresh()
 
@@ -78,6 +90,38 @@ func press() -> void:
 
 func is_revealed() -> bool:
 	return _reveal_left > 0.0 and _owner_id != 0
+
+
+## Un hack vient de partir par ce routeur : gerbe d'etincelles, voyants, lumiere et ecran qui
+## clignotent, gresillement (entendu seulement dans la salle des serveurs). Peu d'etincelles en Low.
+func zap() -> void:
+	var room := owner as ServerRoom
+	var camera := get_viewport().get_camera_3d()
+	if room != null and camera != null and room.is_inside(camera.global_position):
+		Sfx.play_at("death_glitch", global_position, 0.0, 1.4)
+	var count := 12 if Profile.graphics_level() == Graphics.LOW else 40
+	var sparks := Burst.spawn(self, to_global(SPARK_SPOT), SPARKS, count, 4.0, -9.0, 0.018, 0.4)
+	sparks.direction = Vector3.FORWARD
+	sparks.spread = 75.0
+	if _zap != null:
+		_zap.kill()
+	_zap = create_tween()
+	_zap.tween_method(_flicker, 0.0, 1.0, zap_time)
+	_zap.tween_callback(func() -> void:
+		_code.visible = true
+		_timer.visible = true
+		_refresh())
+
+
+func _flicker(_progress: float) -> void:
+	var on := randf() < 0.55
+	_light.visible = on
+	_light.light_color = zap_color
+	_code.visible = randf() < 0.5
+	_timer.visible = randf() < 0.5
+	var material := _leds.material_override as StandardMaterial3D
+	material.albedo_color = zap_color if on else Color.BLACK
+	material.emission = zap_color if on else Color.BLACK
 
 
 func set_aimed(aimed: bool) -> void:

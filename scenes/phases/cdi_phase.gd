@@ -75,6 +75,7 @@ const ROUTER_ICON := preload("res://assets/icons/lucide/router.svg")
 const THROW_ICON := preload("res://assets/icons/lucide/send.svg")
 const PLUG_ICON := preload("res://assets/icons/lucide/plug.svg")
 const HACK_ICON := preload("res://assets/icons/lucide/zap.svg")
+const USB_ICON := preload("res://assets/icons/lucide/usb.svg")
 ## (larpeur) L'ecran du joueur dont le routeur porte sa cle USB, en haut a droite.
 const PIP_SCENE := preload("res://scenes/desktop/hack_console/hack_target_tile.tscn")
 ## Parties de son poste (noeuds du modele pc_station.glb) sur lesquelles un clic fait s'asseoir.
@@ -174,6 +175,9 @@ var _wheel: EventWheel
 var _event_name: Label
 var _event_text: Label
 var _pc_call := Label.new()
+## (larpeur, debout) Sa cle USB et le hack copie dessus, en bas a gauche, jusqu'a ce qu'il parte.
+var _usb_pill: PanelContainer
+var _usb_name: Label
 
 
 func _ready() -> void:
@@ -192,6 +196,7 @@ func _ready() -> void:
 	stand_pill.mouse_entered.connect(func() -> void: stand_pill.modulate = Color(1.15, 1.15, 1.15))
 	stand_pill.mouse_exited.connect(func() -> void: stand_pill.modulate = Color.WHITE)
 	_build_mail()
+	_build_usb_pill()
 	# Larpeur debout quand son PC se libere : ses secondes ne partent qu'une fois assis.
 	_pc_call.text = "Your PC is free: sit down to research your subject!"
 	_pc_call.theme_type_variation = &"HudTitle"
@@ -748,6 +753,10 @@ func _process(delta: float) -> void:
 		_band_clock.text = "%d:%02d" % [seconds / 60, seconds % 60]
 		OfficeBand.warn(_band_clock, seconds <= 10)
 	_update_timer_pill()
+	var usb := usb_pill_hack(_walking)
+	_usb_pill.visible = usb != null
+	if usb != null:
+		_usb_name.text = usb.display_name  # traduit par le label
 	if not _walking:
 		return
 	# Un champ de texte a le clavier (lobby, reglages) : les lettres ne font pas marcher.
@@ -782,6 +791,50 @@ func _update_timer_pill() -> void:
 	var clock := _desktop.get_node("%Clock") as Label
 	_timer_text.text = clock.text
 	Office.tint(_timer_text, clock.get_theme_color("font_color"))
+
+
+## Hack a montrer sur la pastille de la cle USB (null : pas de pastille). Seul le larpeur debout en
+## recherche la voit : assis, la console de hack dit deja ce que porte sa cle.
+static func usb_pill_hack(walking: bool) -> HackDef:
+	if not walking or not Game.is_larper or Game.phase != Game.Phase.RESEARCH:
+		return null
+	return Game.catalog.find(Game.usb_hack)
+
+
+## Pastille de la cle USB, faite comme TimerPill mais en bas a gauche.
+func _build_usb_pill() -> void:
+	_usb_pill = PanelContainer.new()
+	_usb_pill.theme = _walk_hud.theme
+	_usb_pill.theme_type_variation = &"HudPill"
+	_usb_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_usb_pill.visible = false
+	var row := Office.hbox(10)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_usb_pill.add_child(row)
+	var icon := TextureRect.new()
+	icon.texture = USB_ICON
+	icon.self_modulate = Color(0.106, 0.118, 0.141)
+	icon.custom_minimum_size = Vector2(34, 34)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(icon)
+	var lines := Office.vbox(0)
+	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(lines)
+	var kicker := Label.new()
+	kicker.text = "USB stick"
+	kicker.theme_type_variation = &"HudSmall"
+	kicker.add_theme_font_size_override("font_size", 15)
+	lines.add_child(kicker)
+	_usb_name = Label.new()
+	_usb_name.theme_type_variation = &"HudLabel"
+	_usb_name.add_theme_font_size_override("font_size", 22)
+	lines.add_child(_usb_name)
+	_usb_pill.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 24)
+	_usb_pill.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_walk_hud.add_sibling(_usb_pill)
 
 
 ## Pastilles d'aide et contours, d'apres ce que le joueur peut faire la ou il vise. Clic

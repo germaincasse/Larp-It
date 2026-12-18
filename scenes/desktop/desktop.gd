@@ -5,7 +5,8 @@ extends Control
 ## Experts : un bureau avec le navigateur, le bloc-notes et la consigne.
 ## Larpeur : la console de hack en plein ecran, sauf pendant la fenetre (a un moment au
 ## hasard) ou l'hote lui rend son PC (Game.larper_unlocked) : le meme bureau que les
-## autres avec Wikipedia debloque, puis retour a la console.
+## autres avec Wikipedia debloque, puis retour a la console. Pendant les exposes, ce bureau
+## revient sur son telephone tourne (Phone, start_phone_session).
 ##
 ## Les hacks recus arrivent ici (Game.hack_received) : les effets "OVERLAY" sont
 ## ajoutes dans `hack_layer`, les effets "PAGE" sont confies au navigateur.
@@ -212,6 +213,7 @@ func _add_slides_app() -> void:
 	icon.text = "Pointless"
 	icon.icon = SLIDES_ICON
 	icon.pressed.connect(_slides_window.open)
+	icon.visible = Game.slides_on()  # la fenetre existe toujours : ScreenState compte quatre fenetres
 	_icon_brief.add_sibling(icon)
 	browser.image_picked.connect(func(url: String, thumb: String) -> void:
 		_slides_window.open()
@@ -315,6 +317,18 @@ func start_session() -> void:
 	browser.wikipedia_unlocked = Game.is_larper
 	if waiting_larper:
 		return
+	_brief_window.open()
+	_browser_window.open()
+	browser.go_home()
+
+
+## (larpeur, pendant les exposes) Le meme bureau sur son telephone tourne (Phone) : sans console de
+## hack, Wikipedia ouvert, pour chercher le sujet qu'il vient de decouvrir.
+func start_phone_session() -> void:
+	if DisplayServer.get_name() != "headless" and not Args.has("bot"):
+		HiddenBrowser.start()
+	_console.visible = false
+	browser.wikipedia_unlocked = true
 	_brief_window.open()
 	_browser_window.open()
 	browser.go_home()

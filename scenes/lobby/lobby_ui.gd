@@ -17,6 +17,8 @@ const MODES := ["Classic", "Larper + Accomplice", "Teams"]  ## dans l'ordre de G
 var _bar: OfficeBar
 var _band: OfficeBand
 var _mode: Button
+## Case "Slides" : application Pointless (Game.set_slides), cachee en mode complice (ni PC ni exposes).
+var _slides: Button
 var _rounds: Button
 var _lang: Button
 var _ready_count: Label
@@ -72,6 +74,7 @@ func _build() -> void:
 	add_child(_band)
 	_mode = _band.add_button_cell("Mode")
 	_rounds = _band.add_button_cell("Rounds")
+	_slides = _band.add_button_cell("Slides")
 	_lang = _band.add_button_cell("Language")
 	_ready_count = _band.add_dark_cell("Ready")
 	var mode_menu := _menu(_mode)
@@ -88,6 +91,12 @@ func _build() -> void:
 	rounds_menu.index_pressed.connect(func(index: int) -> void:
 		Sfx.play("ui_click")
 		Game.set_rounds(index + 1))
+	var slides_menu := _menu(_slides)
+	slides_menu.add_item(tr("On"))
+	slides_menu.add_item(tr("Off"))
+	slides_menu.index_pressed.connect(func(index: int) -> void:
+		Sfx.play("ui_click")
+		Game.set_slides(index == 0))
 	var lang_menu := _menu(_lang)
 	for code in Profile.LANGUAGES:
 		lang_menu.add_item(str(SettingsWindow.LANGUAGE_NAMES.get(code, code)))
@@ -459,8 +468,10 @@ func _refresh() -> void:
 	# Bandeau : reglable par l'hote seulement, les autres le voient.
 	OfficeBand.button_value(_mode).text = tr(MODES[Game.game_mode()])
 	OfficeBand.button_value(_rounds).text = str(Game.rounds_total)
+	OfficeBand.button_value(_slides).text = tr("On") if Game.slides_on() else tr("Off")
+	_slides.get_parent().visible = not Game.accomplice_mode_on()
 	OfficeBand.button_value(_lang).text = str(SettingsWindow.LANGUAGE_NAMES.get(Net.lobby_lang, Net.lobby_lang))
-	for cell: Button in [_mode, _rounds, _lang]:
+	for cell: Button in [_mode, _rounds, _slides, _lang]:
 		OfficeBand.set_editable(cell, is_host)
 	_notify_settings()
 
@@ -505,13 +516,13 @@ func _notify(ids: Array[int]) -> void:
 	_known_ids = ids.duplicate()
 
 
-## Notification quand l'hote change le mode, les manches ou la langue (pas au premier affichage).
+## Notification quand l'hote change le mode, les manches, les diapositives ou la langue (pas au premier affichage).
 func _notify_settings() -> void:
 	var host := Net.player_name(1)
-	var cells: Array[Button] = [_mode, _rounds, _lang]
-	var formats: Array[String] = [tr("changed the mode to %s"), tr("set the rounds to %s"), tr("changed the language to %s")]
+	var cells: Array[Button] = [_mode, _rounds, _slides, _lang]
+	var formats: Array[String] = [tr("changed the mode to %s"), tr("set the rounds to %s"), tr("set the slides to %s"), tr("changed the language to %s")]
 	# Valeurs brutes : changer la langue de l'interface ne doit pas declencher de notification.
-	var values: Array[String] = [str(Game.game_mode()), str(Game.rounds_total), Net.lobby_lang]
+	var values: Array[String] = [str(Game.game_mode()), str(Game.rounds_total), str(Game.slides_on()), Net.lobby_lang]
 	for i in cells.size():
 		if not _known_settings.is_empty() and values[i] != _known_settings[i]:
 			_toasts.push(host, formats[i] % OfficeBand.button_value(cells[i]).text)

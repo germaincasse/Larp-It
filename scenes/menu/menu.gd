@@ -510,7 +510,7 @@ Use the browser on your PC to learn about your subject. Wikipedia is blocked, so
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]3. The larper[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]
-The larper watches everyone's screens and copies hacks to a USB stick: pop-ups, captchas, gravity... To fire one, they plug it into their target's router in the server room: watch who goes there. The larper never sees their subject before going on stage. On stage, they have to wing it.
+The larper watches everyone's screens and copies hacks to a USB stick: pop-ups, captchas, gravity... To fire one, they plug it into their target's router in the server room: watch who goes there. The larper only learns their subject when the talks begin. During the others' talks, they can turn their phone sideways to look it up on their PC, but everyone can see them do it.
 
 [img width=44 height=44 color=#1b1e24]res://assets/icons/lucide/dices.svg[/img]  [b]4. The wheel[/b]
 [center][img width=860]res://assets/images/tutorial/wheel.jpg[/img][/center]
