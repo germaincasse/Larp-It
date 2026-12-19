@@ -8,6 +8,7 @@ extends Node3D
 ##   hats_front.png, hats_side.png  tous les chapeaux, de face et de profil
 ##   emojis_front.png, emojis_three_quarter.png  tous les emojis sans chapeau
 ## Option `--emoji=ID` : tete portee pour les planches de chapeaux (grin par defaut).
+## Option `--closeup=ID` : seulement closeup.png, gros plan de ce chapeau ("-" = aucun).
 
 ## Cotes de la camera autour du centre de la tete : (azimut en degres, 0 = face).
 const VIEWS: Array[float] = [0.0, 90.0, 35.0]
@@ -79,6 +80,10 @@ func _capture(folder: String) -> void:
 	# L'avatar fige sur la premiere image de son clip : toutes les cases sont comparables.
 	(_avatar.get_node(^"Model/Avatar/Body/Stickman/AnimationPlayer") as AnimationPlayer).pause()
 	var emoji := Args.get_str("emoji", Emojis.DEFAULT)
+	if Args.has("closeup"):
+		await _closeup(folder, StringName(Args.get_str("closeup")), emoji)
+		get_tree().quit()
+		return
 	var hat_names: Array[String] = []
 	for hat in _hats:
 		hat_names.append(hat)
@@ -102,6 +107,23 @@ func _capture(folder: String) -> void:
 		_avatar.emoji = id
 		_aim(50.0))
 	get_tree().quit()
+
+
+## Gros plan d'un chapeau ("-" = aucun) : closeup.png, la tete puis le cou sous quatre angles.
+func _closeup(folder: String, hat: StringName, emoji: String) -> void:
+	var views: Array[String] = []
+	for target in ["head", "neck"]:
+		for azimuth in [0, 60, 120, 180]:
+			views.append("%s %d" % [target, azimuth])
+	await _sheet(folder.path_join("closeup.png"), views, func(view: String) -> void:
+		_avatar.emoji = emoji
+		_avatar.set_hat(&"" if hat == &"-" else hat)
+		var parts := view.split(" ")
+		var azimuth := deg_to_rad(float(parts[1]))
+		var neck := parts[0] == "neck"
+		var target := _head.global_position + Vector3(0.0, -0.2 if neck else AIM_LIFT * 0.5, 0.0)
+		var direction := Vector3(-sin(azimuth), 0.15 if neck else 0.25, -cos(azimuth)).normalized()
+		_camera.look_at_from_position(target + direction * (1.3 if neck else 1.8), target))
 
 
 ## Une case par element : `setup` prepare la vue, la case est recadree au centre.

@@ -16,7 +16,7 @@ extends CharacterBody3D
 @export var jump_speed: float = 5.2
 ## Pesanteur, en m/s par seconde.
 @export var gravity: float = 14.0
-## Hauteur des yeux au-dessus des pieds, en metres (la tete de l'avatar est a 1.74 m).
+## Hauteur des yeux au-dessus des pieds, en metres (CameraPoint de l'avatar : 1.74 m).
 @export var eye_height: float = 1.74
 ## En dessous de cette hauteur, le joueur est sorti du decor : on le remet a son depart.
 @export var fall_limit: float = -15.0

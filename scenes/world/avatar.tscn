@@ -39,7 +39,7 @@ mesh = null
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -0.057)
 
 [node name="Head" parent="Model/Avatar/Body" index="1" unique_id=518498950]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.74, 0.03)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.69, 0.03)
 mesh = null
 
 [node name="EmojiHead" type="MeshInstance3D" parent="Model/Avatar/Body/Head" index="0" unique_id=1406210161]

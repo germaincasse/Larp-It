@@ -88,6 +88,10 @@ const MIC_PITCH_FOLLOW: float = 0.4
 ## Volume du bonhomme pour les objets qu'on lui lance : une boule pour la tete, et trois
 ## boules empilees pour le corps (hauteurs au-dessus des pieds, en metres).
 const HEAD_RADIUS: float = 0.27
+## Le cou et la tete du bonhomme (os Neck) sont ecrases en un point remonte de NECK_LIFT
+## metres dans la boule emoji : le haut du buste file en cou jusque dans la boule au lieu
+## de finir en couvercle plat sous le menton.
+const NECK_LIFT: float = 0.1
 const BODY_RADIUS: float = 0.24
 const BODY_HEIGHTS: PackedFloat32Array = [0.4, 0.85, 1.25]
 ## Pantin (ragdoll) quand il est renverse (set_ragdoll) : os simules -> os ou s'arrete leur
@@ -229,6 +233,9 @@ var _stickman_base: Vector3
 var _neck_bone: int = -1
 # Ecart entre l'os du cou et la boule emoji (Head), lu dans la scene au repos.
 var _head_offset: Vector3
+# Position de l'os Neck dans son parent : au repos, et remontee de NECK_LIFT (pose ecrasee).
+var _neck_rest_position: Vector3
+var _neck_lifted_position: Vector3
 var _ragdoll: PhysicalBoneSimulator3D
 var _ragdoll_on: bool = false
 # Pendant la chute : micro dans le repere de la main droite, pivot du telephone dans celui
@@ -279,6 +286,10 @@ func _ready() -> void:
 	_stickman_base = _stickman.position
 	_neck_bone = _skeleton.find_bone(&"Neck")
 	_head_offset = _head.position - _bone_in_body(_skeleton.get_bone_global_rest(_neck_bone).origin)
+	_neck_rest_position = _skeleton.get_bone_rest(_neck_bone).origin
+	var neck_length := (_bone_in_body(_skeleton.get_bone_global_rest(_neck_bone).origin)
+			- _bone_in_body(_skeleton.get_bone_global_rest(_skeleton.get_bone_parent(_neck_bone)).origin)).length()
+	_neck_lifted_position = _neck_rest_position * (1.0 + NECK_LIFT / neck_length)
 	# L'import du .fbx (sans animations) laisse une bibliotheque vide a sa place.
 	if _anim.has_animation_library(&""):
 		_anim.remove_animation_library(&"")
@@ -579,14 +590,15 @@ func _apply_animation() -> void:
 
 ## Apres chaque application du clip : la boule emoji suit le cou, puis les bras du micro
 ## ou du clavier sont reorientes. Le cou et la tete du bonhomme (lies a l'os Neck) sont
-## ecrases : la boule emoji les remplace.
+## ecrases en un point dans la boule emoji (NECK_LIFT) : la boule les remplace.
 func _after_animation() -> void:
 	# Pantin : la hauteur est figee, les os simules sont places dans le repere du squelette.
 	if not _ragdoll_on:
 		_foot_lift = _floor_lift() if _pose == &"stand" else 0.0
 	_stickman.position = _stickman_base + Vector3(0.0, _foot_lift, 0.0) + (SIT_STICKMAN_OFFSET if _pose == &"sit" else Vector3.ZERO)
 	_skeleton.set_bone_pose_scale(_neck_bone, Vector3.ONE * 0.01)
-	_head.position = _bone_in_body(_skeleton.get_bone_global_pose(_neck_bone).origin) + _head_offset
+	_skeleton.set_bone_pose_position(_neck_bone, _neck_lifted_position)
+	_head.position = _bone_in_body(_neck_pose().origin) + _head_offset
 	_update_eyes()
 	var aims := _typing_aims() if _typing and _pose == &"sit" else {}
 	# Pantin : le micro suit la main (_follow_ragdoll), pas l'inverse.
@@ -727,7 +739,7 @@ func _follow_ragdoll() -> void:
 	if not _ragdoll_on:
 		return
 	var to_body := _stickman.transform * _skeleton.transform
-	var neck := _skeleton.get_bone_global_pose(_neck_bone)
+	var neck := _neck_pose()
 	var rest := _skeleton.get_bone_global_rest(_neck_bone)
 	var turn := (to_body.basis * neck.basis.orthonormalized() * rest.basis.orthonormalized().inverse() * to_body.basis.inverse()).orthonormalized()
 	_head.transform = Transform3D(turn, to_body * neck.origin + turn * _head_offset)
@@ -737,6 +749,14 @@ func _follow_ragdoll() -> void:
 	_phone_glow.global_position = _phone.global_transform * PHONE_GLOW_OFFSET
 	if _mic != null:
 		_mic.global_transform = _bone_world(_skeleton.find_bone(&"RightHand")) * _mic_in_hand
+
+
+## Os Neck (espace du squelette) a sa place de repos dans son parent, sans NECK_LIFT :
+## c'est sur lui que la boule emoji se cale.
+func _neck_pose() -> Transform3D:
+	var neck := _skeleton.get_bone_global_pose(_neck_bone)
+	neck.origin = _skeleton.get_bone_global_pose(_skeleton.get_bone_parent(_neck_bone)) * _neck_rest_position
+	return neck
 
 
 ## Point de l'espace du squelette ramene dans le repere de Body (parent de Head).

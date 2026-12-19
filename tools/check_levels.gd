@@ -11,7 +11,7 @@ func _initialize() -> void:
 	assert(Cosmetics.next_level_xp(Cosmetics.LEVEL_XP.size()) == -1)
 	assert(Cosmetics.hat_level("") == 1)
 	assert(Cosmetics.hat_level("inconnu") > Cosmetics.LEVEL_XP.size())
-	assert(Cosmetics.hats_between(1, 3) == (["party", "beanie"] as Array[String]))
+	assert(Cosmetics.hats_between(1, 3) == (["cap", "party"] as Array[String]))
 	for i in range(1, Cosmetics.LEVEL_XP.size()):
 		assert(Cosmetics.LEVEL_XP[i] > Cosmetics.LEVEL_XP[i - 1], "LEVEL_XP doit croitre")
 	# Chaque chapeau de la table existe sous Hats dans avatar.glb, et inversement.
