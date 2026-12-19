@@ -60,6 +60,11 @@ var thrower_id := 0
 var crowd: ChatterCrowd
 ## Vrai : aucun son (lancer, impact). Pour le fond du menu principal ; a regler avant launch().
 var muted := false
+## Dernier impact, lisible pendant `landed` : ce qui a ete touche dans le decor (null sur un
+## bonhomme), le point touche et la vitesse de l'objet juste avant.
+var hit_collider: Object
+var hit_point := Vector3.ZERO
+var hit_velocity := Vector3.ZERO
 
 var _velocity := Vector3.ZERO
 var _targets: Array[Avatar] = []
@@ -127,6 +132,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _hit(point: Vector3, normal: Vector3, avatar: Avatar, on_head: bool, collider: Object = null) -> void:
+	hit_collider = collider
+	hit_point = point
+	hit_velocity = _velocity
 	landed.emit(self, avatar, on_head)
 	if not definition.hit_sounds.is_empty():
 		_play(definition.hit_sounds[randi() % definition.hit_sounds.size()], -3.0)

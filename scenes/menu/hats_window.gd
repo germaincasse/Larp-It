@@ -1,6 +1,7 @@
 class_name HatsWindow
 extends OsWindow
-## Personnalisation du joueur, ouverte par le bouton Customise du dock (menu principal) :
+## Personnalisation du joueur, version en liste (remplacee dans le menu par CustomiseWindow,
+## en carrousels ; gardee de cote, visible dans la galerie UI) :
 ## niveau et barre d'XP, tete (emoji) et couleur du joueur, liste des chapeaux (les
 ## verrouilles affichent leur niveau), apercu 3D de l'avatar coiffe du chapeau choisi, et
 ## bouton pour le porter.

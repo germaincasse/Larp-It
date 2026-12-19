@@ -14,7 +14,7 @@ const _ICONS := "res://assets/icons/lucide/%s.svg"
 @onready var _match_window: LobbyBrowser = %MatchWindow
 @onready var _friends_window: OsWindow = %FriendsWindow
 @onready var _friends_list: FriendList = %FriendsList
-@onready var _hats_window: HatsWindow = %HatsWindow
+@onready var _customise_window: CustomiseWindow = %CustomiseWindow
 @onready var _tutorial_window: OsWindow = %TutorialWindow
 @onready var _tutorial_text: RichTextLabel = %TutorialText
 @onready var _tutorial_prev: Button = %TutorialPrev
@@ -48,8 +48,11 @@ var _twitch_dismissed := false
 
 func _ready() -> void:
 	_build()
-	# La fenetre des parametres passe au-dessus de tout ce qui vient d'etre construit.
+	# La fenetre des parametres passe au-dessus de tout ce qui vient d'etre construit, et
+	# les petits hacks du menu (MenuGlitches) au-dessus d'elle.
 	move_child(_settings_window, -1)
+	move_child(%Glitches, -1)
+	(%Glitches as MenuGlitches).locale_flipped.connect(_refresh_profile)
 	SteamService.avatar_loaded.connect(_on_avatar_loaded)
 	SteamService.request_avatar(SteamService.steam_id)
 	_refresh_profile()
@@ -379,12 +382,18 @@ func _set_status(text: String) -> void:
 
 
 ## Ctrl+P (cache, aussi en release) : montre ou cache la partie locale et les bots, pour
-## tester une version Steam sans deuxieme compte.
+## tester une version Steam sans deuxieme compte. Ctrl+H (cache, hors release) : un des
+## petits hacks du menu tout de suite (MenuGlitches.play_next).
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if key != null and key.pressed and not key.echo and key.keycode == KEY_P and key.is_command_or_control_pressed():
+	if key == null or not key.pressed or key.echo or not key.is_command_or_control_pressed():
+		return
+	if key.keycode == KEY_P:
 		_show_local_play(not _solo.visible)
 		Sfx.play("ui_click")
+		get_viewport().set_input_as_handled()
+	elif key.keycode == KEY_H and OS.is_debug_build():
+		(%Glitches as MenuGlitches).play_next()
 		get_viewport().set_input_as_handled()
 
 
@@ -440,7 +449,7 @@ func _open_settings() -> void:
 
 func _open_hats() -> void:
 	Sfx.play("ui_click")
-	_hats_window.open()
+	_customise_window.open()
 
 
 func _on_host_steam() -> void:

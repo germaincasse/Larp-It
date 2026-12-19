@@ -1,7 +1,7 @@
 class_name ColorGrid
 extends GridContainer
 ## Grille de pastilles de la palette des joueurs (Net.PLAYER_COLORS), meme grille dans le lobby
-## (LookPanel) et dans la collection de chapeaux du menu (HatsWindow). La Nieme pastille de la
+## (LookPanel) et dans la personnalisation du menu (CustomiseWindow). La Nieme pastille de la
 ## scene est la Nieme couleur de la palette : une couleur se designe par son index.
 
 ## Une pastille libre a ete cliquee. Le parent decide (l'hote valide dans le lobby).

@@ -292,6 +292,11 @@ func _build_windows(page: VBoxContainer) -> void:
 		"Confirm dialog": func() -> void:
 			ConfirmDialog.ask(self, tr("Leave the game?"), tr("Leave"), func() -> void: _toasts.push("Gallery", "Confirmed")),
 		"Customise": func() -> void:
+			var window: Node = load("res://scenes/menu/customise_window.tscn").instantiate()
+			add_child(window)
+			window.call("open"),
+		# Version precedente (liste), gardee de cote.
+		"Customise (list)": func() -> void:
 			var window: Node = load("res://scenes/menu/hats_window.tscn").instantiate()
 			add_child(window)
 			window.call("open"),

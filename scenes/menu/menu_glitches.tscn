@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/menu/menu_glitches.gd" id="1_script"]
+[ext_resource type="Shader" path="res://assets/shaders/screen_glitch.gdshader" id="2_tear"]
+[ext_resource type="PackedScene" path="res://scenes/hacks/maxwell/spinning_cat.tscn" id="3_cat"]
+[ext_resource type="PackedScene" path="res://scenes/hacks/popup_storm/ad_popup.tscn" id="4_ad"]
+[ext_resource type="PackedScene" path="res://scenes/hacks/wizz/wizz_window.tscn" id="5_wizz"]
+[ext_resource type="PackedScene" path="res://scenes/hacks/reset_home/error_dialog.tscn" id="6_error"]
+[ext_resource type="PackedScene" path="res://scenes/hacks/download_car/download_window.tscn" id="7_download"]
+[ext_resource type="Shader" path="res://scenes/hacks/modem_56k/modem_image_reveal.gdshader" id="8_modem"]
+
+[sub_resource type="ShaderMaterial" id="tear_material"]
+shader = ExtResource("2_tear")
+shader_parameter/strength = 0.8
+shader_parameter/seed = 0.0
+shader_parameter/bands = 22.0
+
+[node name="MenuGlitches" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+ad_scene = ExtResource("4_ad")
+wizz_scene = ExtResource("5_wizz")
+error_scene = ExtResource("6_error")
+download_scene = ExtResource("7_download")
+cat_scene = ExtResource("3_cat")
+modem_shader = ExtResource("8_modem")
+
+[node name="Windows" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Cats" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Tear" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+material = SubResource("tear_material")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

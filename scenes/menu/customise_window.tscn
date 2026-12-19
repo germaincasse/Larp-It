@@ -1,0 +1,423 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bqvh3hoxjm8xj" path="res://scenes/desktop/os_window.tscn" id="1_window"]
+[ext_resource type="Script" path="res://scenes/menu/customise_window.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://scenes/world/avatar.tscn" id="3_avatar"]
+[ext_resource type="PackedScene" uid="uid://bwbhws14kuwte" path="res://scenes/lobby/color_grid.tscn" id="4_grid"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/chevron-left.svg" id="5_left"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/chevron-right.svg" id="6_right"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/lock.svg" id="7_lock"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/ban.svg" id="8_ban"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="StyleBoxFlat" id="arrow_normal"]
+bg_color = Color(0.105882, 0.117647, 0.141176, 0.72)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+
+[sub_resource type="StyleBoxFlat" id="arrow_hover"]
+bg_color = Color(0.105882, 0.117647, 0.141176, 0.9)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+
+[sub_resource type="StyleBoxFlat" id="arrow_pressed"]
+bg_color = Color(0.94902, 0.639216, 0.105882, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+
+[sub_resource type="StyleBoxEmpty" id="none"]
+
+[sub_resource type="StyleBoxFlat" id="badge"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(0.105882, 0.117647, 0.141176, 0.85)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="CustomiseWindow" instance=ExtResource("1_window")]
+offset_right = 1000.0
+offset_bottom = 780.0
+script = ExtResource("2_script")
+title = "Customise"
+resizable = false
+
+[node name="Rows" type="VBoxContainer" parent="VBox/Content" index="0"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="VBox/Content/Rows" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="LevelLabel" type="Label" parent="VBox/Content/Rows/Header" index="0"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+theme_type_variation = &"Heading1"
+text = "Level 1"
+
+[node name="XpBar" type="ProgressBar" parent="VBox/Content/Rows/Header" index="1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+show_percentage = false
+
+[node name="XpLabel" type="Label" parent="VBox/Content/Rows/Header" index="2"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+text = "0 / 400 XP"
+
+[node name="CountLabel" type="Label" parent="VBox/Content/Rows/Header" index="3"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"SmallLabel"
+text = "1 / 28 hats"
+
+[node name="Stage" type="Control" parent="VBox/Content/Rows" index="1"]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="View" type="SubViewportContainer" parent="VBox/Content/Rows/Stage" index="0"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch = true
+
+[node name="Viewport" type="SubViewport" parent="VBox/Content/Rows/Stage/View" index="0"]
+own_world_3d = true
+transparent_bg = true
+handle_input_locally = false
+msaa_3d = 2
+size = Vector2i(952, 642)
+render_target_update_mode = 4
+
+[node name="Environment" type="WorldEnvironment" parent="VBox/Content/Rows/Stage/View/Viewport" index="0"]
+environment = SubResource("env")
+
+[node name="Light" type="DirectionalLight3D" parent="VBox/Content/Rows/Stage/View/Viewport" index="1"]
+transform = Transform3D(1, 0, 0, 0, 0.7071, 0.7071, 0, -0.7071, 0.7071, 0, 3, 2)
+light_energy = 1.2
+
+[node name="Camera" type="Camera3D" parent="VBox/Content/Rows/Stage/View/Viewport" index="2"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.72, 2.7)
+fov = 34.0
+
+[node name="Avatar" parent="VBox/Content/Rows/Stage/View/Viewport" index="3" instance=ExtResource("3_avatar")]
+unique_name_in_owner = true
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+display_name = ""
+
+[node name="Neighbors" type="Node3D" parent="VBox/Content/Rows/Stage/View/Viewport" index="4"]
+unique_name_in_owner = true
+
+[node name="Caption" type="VBoxContainer" parent="VBox/Content/Rows/Stage" index="1"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 4.0
+offset_right = 200.0
+offset_bottom = 90.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="HatName" type="Label" parent="VBox/Content/Rows/Stage/Caption" index="0"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+theme_type_variation = &"Heading1"
+text = "Cap"
+horizontal_alignment = 1
+
+[node name="HatLock" type="PanelContainer" parent="VBox/Content/Rows/Stage/Caption" index="1"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("badge")
+
+[node name="HBox" type="HBoxContainer" parent="VBox/Content/Rows/Stage/Caption/HatLock" index="0"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Rows/Stage/Caption/HatLock/HBox" index="0"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("7_lock")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HatLockLevel" type="Label" parent="VBox/Content/Rows/Stage/Caption/HatLock/HBox" index="1"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "Level 12"
+
+[node name="HatLeft" type="Button" parent="VBox/Content/Rows/Stage" index="2"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 150.0
+offset_bottom = 130.0
+mouse_default_cursor_shape = 2
+focus_mode = 0
+flat = true
+
+[node name="Empty" type="TextureRect" parent="VBox/Content/Rows/Stage/HatLeft" index="0"]
+modulate = Color(0.427451, 0.447059, 0.501961, 0.6)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -26.0
+offset_top = -26.0
+offset_right = 26.0
+offset_bottom = 26.0
+mouse_filter = 2
+texture = ExtResource("8_ban")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Lock" type="PanelContainer" parent="VBox/Content/Rows/Stage/HatLeft" index="1"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -34.0
+offset_top = -32.0
+offset_right = 34.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("badge")
+
+[node name="HBox" type="HBoxContainer" parent="VBox/Content/Rows/Stage/HatLeft/Lock" index="0"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Rows/Stage/HatLeft/Lock/HBox" index="0"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("7_lock")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Level" type="Label" parent="VBox/Content/Rows/Stage/HatLeft/Lock/HBox" index="1"]
+auto_translate_mode = 2
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 17
+text = "12"
+
+[node name="HatRight" type="Button" parent="VBox/Content/Rows/Stage" index="3"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 150.0
+offset_bottom = 130.0
+mouse_default_cursor_shape = 2
+focus_mode = 0
+flat = true
+
+[node name="Empty" type="TextureRect" parent="VBox/Content/Rows/Stage/HatRight" index="0"]
+modulate = Color(0.427451, 0.447059, 0.501961, 0.6)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -26.0
+offset_top = -26.0
+offset_right = 26.0
+offset_bottom = 26.0
+mouse_filter = 2
+texture = ExtResource("8_ban")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Lock" type="PanelContainer" parent="VBox/Content/Rows/Stage/HatRight" index="1"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -34.0
+offset_top = -32.0
+offset_right = 34.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("badge")
+
+[node name="HBox" type="HBoxContainer" parent="VBox/Content/Rows/Stage/HatRight/Lock" index="0"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Icon" type="TextureRect" parent="VBox/Content/Rows/Stage/HatRight/Lock/HBox" index="0"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("7_lock")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Level" type="Label" parent="VBox/Content/Rows/Stage/HatRight/Lock/HBox" index="1"]
+auto_translate_mode = 2
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 17
+text = "12"
+
+[node name="FaceLeft" type="TextureButton" parent="VBox/Content/Rows/Stage" index="4"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 84.0
+offset_bottom = 84.0
+mouse_default_cursor_shape = 2
+focus_mode = 0
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="FaceRight" type="TextureButton" parent="VBox/Content/Rows/Stage" index="5"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 84.0
+offset_bottom = 84.0
+mouse_default_cursor_shape = 2
+focus_mode = 0
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="HatPrev" type="Button" parent="VBox/Content/Rows/Stage" index="6"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 64.0
+offset_bottom = 64.0
+mouse_default_cursor_shape = 2
+focus_mode = 0
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_pressed_color = Color(1, 1, 1, 1)
+theme_override_constants/icon_max_width = 34
+theme_override_styles/normal = SubResource("arrow_normal")
+theme_override_styles/hover = SubResource("arrow_hover")
+theme_override_styles/pressed = SubResource("arrow_pressed")
+theme_override_styles/hover_pressed = SubResource("arrow_pressed")
+theme_override_styles/focus = SubResource("none")
+icon = ExtResource("5_left")
+icon_alignment = 1
+
+[node name="HatNext" type="Button" parent="VBox/Content/Rows/Stage" index="7"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 64.0
+offset_bottom = 64.0
+mouse_default_cursor_shape = 2
+focus_mode = 0
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_pressed_color = Color(1, 1, 1, 1)
+theme_override_constants/icon_max_width = 34
+theme_override_styles/normal = SubResource("arrow_normal")
+theme_override_styles/hover = SubResource("arrow_hover")
+theme_override_styles/pressed = SubResource("arrow_pressed")
+theme_override_styles/hover_pressed = SubResource("arrow_pressed")
+theme_override_styles/focus = SubResource("none")
+icon = ExtResource("6_right")
+icon_alignment = 1
+
+[node name="FacePrev" type="Button" parent="VBox/Content/Rows/Stage" index="8"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 64.0
+offset_bottom = 64.0
+mouse_default_cursor_shape = 2
+focus_mode = 0
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_pressed_color = Color(1, 1, 1, 1)
+theme_override_constants/icon_max_width = 34
+theme_override_styles/normal = SubResource("arrow_normal")
+theme_override_styles/hover = SubResource("arrow_hover")
+theme_override_styles/pressed = SubResource("arrow_pressed")
+theme_override_styles/hover_pressed = SubResource("arrow_pressed")
+theme_override_styles/focus = SubResource("none")
+icon = ExtResource("5_left")
+icon_alignment = 1
+
+[node name="FaceNext" type="Button" parent="VBox/Content/Rows/Stage" index="9"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 64.0
+offset_bottom = 64.0
+mouse_default_cursor_shape = 2
+focus_mode = 0
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/icon_pressed_color = Color(1, 1, 1, 1)
+theme_override_constants/icon_max_width = 34
+theme_override_styles/normal = SubResource("arrow_normal")
+theme_override_styles/hover = SubResource("arrow_hover")
+theme_override_styles/pressed = SubResource("arrow_pressed")
+theme_override_styles/hover_pressed = SubResource("arrow_pressed")
+theme_override_styles/focus = SubResource("none")
+icon = ExtResource("6_right")
+icon_alignment = 1
+
+[node name="ColorGrid" parent="VBox/Content/Rows/Stage" index="10" instance=ExtResource("4_grid")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -110.0
+offset_right = 0.0
+offset_bottom = 0.0
+grow_horizontal = 0
+grow_vertical = 0
