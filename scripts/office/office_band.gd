@@ -86,7 +86,7 @@ static func button_value(button: Button) -> Label:
 ## Case sombre a valeur verte (chrono, compte des prets) ; toujours la derniere.
 func add_dark_cell(caption: String, value := "") -> Label:
 	var cell := _cell(caption, DARK_CAPTION)
-	var style := Office.box(Office.INK, 0, Color.TRANSPARENT, 0, Vector2(27, 15))
+	var style := Office.box(Office.STRIP, 0, Color.TRANSPARENT, 0, Vector2(27, 15))
 	style.corner_radius_top_right = 16
 	style.corner_radius_bottom_right = 16
 	if _row.get_child_count() == 1:

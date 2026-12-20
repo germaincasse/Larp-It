@@ -147,12 +147,9 @@ func player_color(id: int) -> Color:
 	return PLAYER_COLORS[player_color_index(id)]
 
 
-## Couleur du joueur pour du texte sur les panneaux clairs : assombrie tant qu'elle est trop pale.
+## Couleur du joueur pour du texte sur les panneaux (voir Office.readable).
 func player_text_color(id: int) -> Color:
-	var color := player_color(id)
-	while color.get_luminance() > 0.42:
-		color = color.darkened(0.1)
-	return color
+	return DarkMode.Kit.readable(player_color(id))
 
 
 ## Index de la couleur du joueur dans PLAYER_COLORS (0 s'il n'est pas dans la partie).

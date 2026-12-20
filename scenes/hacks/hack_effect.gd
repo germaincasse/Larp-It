@@ -24,6 +24,10 @@ var rng := RandomNumberGenerator.new()
 var _cleaned := false
 
 
+func _init() -> void:
+	add_to_group(&"keep_colors")  # une brique blanche reste blanche en mode sombre (voir DarkMode)
+
+
 ## Appele par le jeu juste avant l'ajout dans l'arbre de scene.
 func setup(p_desktop: Desktop, p_browser: Browser, p_definition: HackDef, hack_seed: int) -> void:
 	desktop = p_desktop

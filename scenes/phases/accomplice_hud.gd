@@ -257,7 +257,7 @@ func _build_role() -> void:
 	_role_answer.max_lines_visible = 2
 	_role_answer.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	answer.add_child(_role_answer)
-	var strip := Office.panel(Office.box(Office.INK, 15, Color.TRANSPARENT, 0, Vector2(27, 21)))
+	var strip := Office.panel(Office.box(Office.STRIP, 15, Color.TRANSPARENT, 0, Vector2(27, 21)))
 	column.add_child(strip)
 	var line := Office.hbox(18)
 	strip.add_child(line)
@@ -268,7 +268,7 @@ func _build_role() -> void:
 	icon.custom_minimum_size = Vector2(33, 33)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	line.add_child(icon)
-	_role_note = _text("", 25, 600, Office.WHITE)
+	_role_note = _text("", 25, 600, Office.ON_COLOR)
 	_role_note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_child(_role_note)
 
@@ -386,13 +386,14 @@ func _on_phase_changed(phase: Game.Phase) -> void:
 		Game.Phase.WRITE:
 			_band.add_cell("Step", "Ask a question")
 			_clock = _band.add_dark_cell("Left")
-			_dock.add_hint("Enter", tr("Send"))
+			if not Gamepad.active:  # a la manette, Entree est sur le clavier de Steam
+				_dock.add_hint("Enter", tr("Send"))
 			_fill_write()
 		Game.Phase.ANSWERS:
 			if not Game.is_larper:
 				_tally = _band.add_cell("Your answers")
 			_clock = _band.add_dark_cell("Left")
-			if not Game.is_larper:  # le larpeur ne tape rien
+			if not Game.is_larper and not Gamepad.active:  # le larpeur ne tape rien
 				_dock.add_hint("Enter", tr("Add answer"))
 			_fill_answers()
 		Game.Phase.INTRO:

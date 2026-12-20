@@ -18,7 +18,13 @@ func _ready() -> void:
 	_query.text_submitted.connect(func(text: String) -> void: search_requested.emit(text))
 	_search_button.pressed.connect(func() -> void: search_requested.emit(_query.text))
 	_images_button.pressed.connect(func() -> void: images_requested.emit(_query.text))
-	_images_button.visible = Game.slides_on()  # les images ne servent qu'aux diapositives
+	_refresh_images_button()
+	Game.config_changed.connect(_refresh_images_button)  # l'hote coche Slides dans le salon, ou cette page existe deja
+
+
+## Les images ne servent qu'aux diapositives.
+func _refresh_images_button() -> void:
+	_images_button.visible = Game.slides_on()
 
 
 func set_branding(logo_bbcode: String, tagline: String, search_label: String, notice: String) -> void:

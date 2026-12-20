@@ -185,6 +185,27 @@ func test_unreadable_mic_falls_back_to_system_then_none() -> void:
 	voice._unreadable_mics.clear()
 
 
+## Un casque debranche puis rebranche resservait seulement au prochain lancement du jeu.
+func test_silent_mic_comes_back_but_unreadable_one_does_not() -> void:
+	var voice := autoload("Voice")
+	voice._unreadable_mics = {"Casque": false, "Reseau de micros": true}
+	ok(not voice.is_mic_readable("Casque"), "ecarte sur le moment")
+	ok(voice.is_mic_usable("Casque"), "mais on peut le rechoisir")
+	ok(not voice.is_mic_usable("Reseau de micros"), "illisible : grise")
+	voice.retry_mics()
+	eq(voice._unreadable_mics, {"Reseau de micros": true}, "nouvel essai du casque seulement")
+	voice._unreadable_mics.clear()
+
+
+## Un gain de 0 rendait muet un micro affiche allume.
+func test_zero_mic_gain_is_repaired() -> void:
+	var p: Node = ProfileScript.new()
+	p._read_only = true
+	p.set_mic_gain(0.0)
+	eq(p.mic_gain, p.MIN_MIC_GAIN, "le curseur ne descend pas a 0")
+	p.free()
+
+
 ## GodotSteam rend un tampon plus grand que le son : le reste ne doit pas etre joue.
 func test_steam_sound_is_cut_to_its_real_size() -> void:
 	var data := PackedByteArray([0, 64, 0, 192, 255, 127, 255, 127])

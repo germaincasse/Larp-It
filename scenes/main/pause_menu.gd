@@ -17,6 +17,7 @@ var _items := {}  ## "leave" / "quit" -> Button
 var _confirm: PanelContainer
 var _confirm_text: Label
 var _confirm_button: Button
+var _back: Button
 var _asking := ""
 
 
@@ -67,7 +68,8 @@ func _ready() -> void:
 	column.add_child(list_pad)
 	var list := Office.vbox(3)
 	list_pad.add_child(list)
-	list.add_child(_item("Back to the room", Office.GREEN, "play", "Esc", _close))
+	_back = _item("Back to the room", Office.GREEN, "play", "Esc", _close)
+	list.add_child(_back)
 	list.add_child(_item("Settings", Office.SLATE, "settings", "", func() -> void:
 		Sfx.play("ui_click")
 		_ask("")
@@ -157,6 +159,7 @@ func _on_confirmed() -> void:
 func _refresh_player() -> void:
 	var id := Net.local_id()
 	_name.text = Net.player_name(id)
+	(_back.get_child(0) as Label).text = "B" if Gamepad.active else "Esc"
 	_avatar.add_theme_stylebox_override("panel", Office.box(Net.player_color(id), 60))
 	PlayerPicture.put(_avatar, id)
 	_role.text = "%s · %s" % [tr("Host") if Net.is_host() else tr("Player"),

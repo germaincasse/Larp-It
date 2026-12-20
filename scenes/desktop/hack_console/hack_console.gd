@@ -1,6 +1,6 @@
 class_name HackConsole
 extends PanelContainer
-## Ecran du larpeur pendant la recherche : il n'a pas encore son PC, mais il voit en
+## Application Hacks du larpeur, dans une fenetre de son bureau (Desktop) : il voit en
 ## direct les ecrans des autres et peut les saboter. Il clique sur un ecran pour le choisir,
 ## puis sur un hack, qui part aussitot. Un double-clic ouvre l'ecran en grand, a cote des hacks
 ## (la place de ses fenetres arrive alors plus souvent).
@@ -57,8 +57,8 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	var wait := ceili(maxf(Game.time_left - Game.larper_pc_at, 0.0))
-	_countdown.text = tr("PC in %d:%02d") % [wait / 60, wait % 60]
-	# PC deja rendu puis repris, ou jamais rendu (larper_window a 0) : plus rien a attendre.
+	_countdown.text = "Edgelord: %d:%02d" % [wait / 60, wait % 60]
+	# Navigateur deja rendu puis repris, ou jamais rendu (larper_window a 0) : plus rien a attendre.
 	_countdown.visible = Game.larper_pc_end < 0.0 and Game.rules.larper_window > 0.0
 	var busy := _target_id in Game.hacked_players
 	var seated := _is_seated(_target_id)

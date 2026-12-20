@@ -188,7 +188,7 @@ func in_office() -> void:
 
 ## Un PC en plein ecran, recherche en cours, article ouvert. Renvoie le bureau.
 func at_desk(larper := false) -> Desktop:
-	brief(larper, "Creatures of the deep", "Blobfish")
+	brief(larper, "Creatures of the deep", "" if larper else "Blobfish")
 	round_intro()
 	for id in ids():
 		Net.players[id]["bot"] = larper and id != ME  # ecrans animes dans la console du larpeur

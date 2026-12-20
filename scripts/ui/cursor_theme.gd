@@ -29,6 +29,15 @@ func apply(color := BLUE) -> void:
 		Input.set_custom_mouse_cursor(tinted(entry.texture, color).get_image(), entry.shape, Vector2(entry.hotspot))
 
 
+## Curseurs invisibles : a la manette, le jeu dessine le sien (autoload Gamepad). Sur Steam Deck, celui
+## du systeme reste cache tant qu'aucune vraie souris ne bouge.
+func hide() -> void:
+	var blank := Image.create_empty(16, 16, false, Image.FORMAT_RGBA8)
+	for entry: CursorShape in shapes:
+		if entry != null:
+			Input.set_custom_mouse_cursor(blank, entry.shape)
+
+
 ## Rend au systeme toutes les formes que ce theme avait remplacees.
 func clear() -> void:
 	for entry: CursorShape in shapes:

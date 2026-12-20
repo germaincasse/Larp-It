@@ -8,7 +8,7 @@ var _row: HBoxContainer
 
 func _init() -> void:
 	theme = Office.theme()
-	var style := Office.box(Office.BAR, 18, Office.BORDER, 2, Vector2(9, 9))
+	var style := Office.box(Office.PANEL, 18, Office.BORDER, 2, Vector2(9, 9))
 	add_theme_stylebox_override("panel", style)
 	set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH

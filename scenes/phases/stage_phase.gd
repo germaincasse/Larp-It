@@ -598,8 +598,6 @@ func _dress(avatar: Avatar, id: int) -> void:
 	avatar.display_name = "" if vpn else Net.player_name(id)
 	avatar.set_hat(&"" if vpn else StringName(Net.player_hat(id)))
 	avatar.emoji = Net.player_emoji(id)
-	# Debat du mode complice : la reponse que chacun defend, au-dessus de son nom.
-	avatar.answer = str(Game.debate_subjects.get(id, "")) if Game.phase == Game.Phase.DEBATE and not vpn else ""
 
 
 ## Spectateurs Twitch : la salle se remplit dans l'ordre d'arrivee (ceux qui ont deja ecrit,
@@ -1100,12 +1098,16 @@ func _refresh_stands() -> void:
 	for stand in _stands:
 		stand.set_player(Color.WHITE, false)
 		stand.set_buzzed(false)
+		stand.set_answer("")
 	for id: int in _stand_by_id:
 		if not Net.players.has(id):
 			continue
 		var stand: BuzzerStand = _stand_by_id[id]
 		stand.set_player(colors.get(id, Net.player_color(id)), talking)
 		stand.set_buzzed(id in Game.buzzed)
+		# Debat du mode complice : la reponse que chacun defend, face au cercle.
+		if Game.phase == Game.Phase.DEBATE:
+			stand.set_answer(str(Game.debate_subjects.get(id, "")))
 
 
 ## Le spectateur local peut buzzer : pas encore fait, a son pupitre, et le viseur sur le
@@ -1184,7 +1186,7 @@ func _phone_exit_pressed(event: InputEvent) -> bool:
 	var button := event as InputEventMouseButton
 	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_RIGHT:
 		return true
-	if event is InputEventKey and event.is_action_pressed(&"talk_phone"):
+	if button == null and event.is_action_pressed(&"talk_phone"):
 		var focus := get_viewport().gui_get_focus_owner()
 		return not (focus is LineEdit or focus is TextEdit)
 	return false
@@ -1542,8 +1544,10 @@ func _on_item_thrown(player_id: int, item_id: StringName, origin: Vector3, veloc
 ## local barbouille son ecran un moment.
 func _on_projectile_landed(projectile: Projectile, avatar: Avatar, on_head: bool) -> void:
 	if projectile.definition.gift:
-		if avatar != null:
-			_on_gift(projectile, avatar)
+		# Le pupitre arrete aussi les roses lancees au joueur derriere (voir _stand_occupant).
+		var receiver := avatar if avatar != null else _stand_occupant(projectile)
+		if receiver != null:
+			_on_gift(projectile, receiver)
 		return
 	# L'hote fait voler tous les objets : il compte les coups pour les etoiles bonus.
 	if Net.is_host() and Game.phase == Game.Phase.TALK and avatar != null and avatar.player_id != 0:
@@ -1589,16 +1593,16 @@ func _stand_occupant(projectile: Projectile) -> Avatar:
 	return null
 
 
-## Une rose ne renverse personne. Sur l'orateur pendant son expose : des coeurs, et des points a la
-## premiere rose de chaque spectateur (l'hote les compte, tous voient le meme vol). Sur un autre
-## joueur, qui ne peut rien gagner : pas de coeurs (retour du playtest du 2026-12-18).
+## Une rose ne renverse personne : des coeurs sur tous ceux qu'elle touche. Sur l'orateur pendant son
+## expose, en plus, des points a la premiere rose de chaque spectateur (l'hote les compte, tous
+## voient le meme vol).
 func _on_gift(projectile: Projectile, avatar: Avatar) -> void:
-	if avatar != _speaker_avatar or Game.phase != Game.Phase.TALK or _death != null:
-		return
 	var hearts: Array[Color] = [Color("#ff4d6d"), Color("#ff8fa3"), Color("#ff2e63")]
 	var burst := Burst.spawn(_projectile_root, projectile.global_position, hearts, 12, 2.2, 1.2, 0.2, 1.4,
 			preload("res://assets/icons/heart.svg"))
 	burst.spread = 60.0
+	if avatar != _speaker_avatar or Game.phase != Game.Phase.TALK or _death != null:
+		return
 	if _crowd != null:
 		_crowd.cheer(extra_cheers)
 	if projectile.thrower_id == 0 or projectile.thrower_id in _gift_from:
@@ -2090,7 +2094,7 @@ func _build_intro_card() -> void:
 	topic.add_child(lead)
 	_intro_subject = Office.label("", 30, 700, Color("FACC15"))
 	_intro_subject.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_intro_subject.add_theme_stylebox_override("normal", Office.box(Office.INK, 9, Color.TRANSPARENT, 0, Vector2(18, 4)))
+	_intro_subject.add_theme_stylebox_override("normal", Office.box(Office.STRIP, 9, Color.TRANSPARENT, 0, Vector2(18, 4)))
 	_intro_subject.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_intro_subject.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	topic.add_child(_intro_subject)

@@ -56,6 +56,7 @@ var _editor := TextEdit.new()
 
 
 func _init() -> void:
+	add_to_group(&"keep_colors")  # les fonds et textes sont choisis par le joueur (voir DarkMode)
 	clip_contents = true
 	editable = false
 	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # texte des joueurs

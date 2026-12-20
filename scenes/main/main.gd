@@ -29,6 +29,7 @@ const SEARCH_MUSIC: PackedStringArray = ["search_music_1", "search_music_2", "se
 const LARPER_MUSIC: PackedStringArray = ["larper_music_1", "larper_music_2", "larper_music_3"]
 
 var _cursor_color := Color.TRANSPARENT  ## couleur des curseurs en place
+var _cursor_hidden := false  ## la manette a son propre curseur
 var _current_scene: PackedScene
 var _switching := false
 var _music := ""  ## piste en cours, "" si aucune
@@ -43,6 +44,7 @@ var _music := ""  ## piste en cours, "" si aucune
 func _ready() -> void:
 	_update_cursors()
 	Net.players_changed.connect(_update_cursors)
+	Profile.bindings_changed.connect(_update_cursors)  # manette prise ou posee
 	Profile.changed.connect(_update_cursors)
 	_toast.visible = false
 	_fade.color.a = 0.0
@@ -82,6 +84,15 @@ func _exit_tree() -> void:
 ## Reglage "System cursor" (Profile.system_cursor) : le curseur du systeme, sans theme.
 func _update_cursors() -> void:
 	if cursor_theme == null:
+		return
+	if Gamepad.active != _cursor_hidden:
+		_cursor_hidden = Gamepad.active
+		_cursor_color = Color.TRANSPARENT
+		if _cursor_hidden:
+			cursor_theme.hide()
+		else:
+			cursor_theme.clear()
+	if _cursor_hidden:
 		return
 	if Profile.system_cursor:
 		if _cursor_color != Color.TRANSPARENT:

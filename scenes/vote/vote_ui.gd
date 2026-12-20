@@ -251,7 +251,7 @@ func _choice_button(text: String, width: int, accuse: bool) -> Button:
 	for state in ["pressed", "hover_pressed"]:
 		button.add_theme_stylebox_override(state, pressed)
 	var text_color := Office.RED_TEXT if accuse else Office.INK
-	var on_color := Office.WHITE if accuse else Office.GREEN_INK
+	var on_color := Office.ON_COLOR if accuse else Office.GREEN_INK
 	button.add_theme_color_override("font_color", text_color)
 	button.add_theme_color_override("font_hover_color", text_color)
 	button.add_theme_color_override("font_pressed_color", on_color)
@@ -440,7 +440,7 @@ func _refresh() -> void:
 			suspect.text = tr("Accused") if accused else tr("Accuse")
 		else:
 			suspect.text = tr(suspect_word + ("!" if accused else "?"))
-		var bg := Office.RED_SOFT if accused else Office.WHITE if rank >= 0 or Game.debate else Color("FAFAFB")
+		var bg := Office.RED_SOFT if accused else Office.WHITE if rank >= 0 or Game.debate else Office.WHITE.lerp(Office.PANEL, 0.5)
 		var line := Office.RED if accused and Game.debate else Office.RED_LINE if accused else Office.RULE if Game.debate else Office.RULE_LIGHT
 		(row.panel as PanelContainer).add_theme_stylebox_override("panel",
 			Office.box(bg, 15 if Game.debate else 12, line, 2, Vector2(15, 15) if Game.debate else Vector2(12, 0)))

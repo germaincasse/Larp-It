@@ -152,13 +152,6 @@ const SPEAKING_LOUD := Color(0.85, 1.0, 0.88)
 		if is_node_ready():
 			_name_label.text = value
 
-## (debat du mode complice) Reponse que le joueur defend, au-dessus de son nom ("" : rien).
-@export var answer: String = "":
-	set(value):
-		answer = value
-		if is_node_ready():
-			_apply_answer()
-
 ## Pose appliquee au chargement (&"stand" ou &"sit") : les avatars sont poses dans les
 ## scenes (postes, sieges, scene TED), pas instancies par code.
 @export var initial_pose: StringName = &"stand":
@@ -209,7 +202,6 @@ static var _sole_weights: PackedFloat32Array
 @onready var _phone_pivot: Node3D = $Model/Avatar/Body/PhonePivot
 @onready var _phone: Node3D = $Model/Avatar/Body/PhonePivot/Phone
 @onready var _name_label: Label3D = $NameLabel
-@onready var _answer_label: Label3D = $NameLabel/Answer
 @onready var _camera_point: Marker3D = $CameraPoint
 @onready var _phone_glow: OmniLight3D = $PhoneGlow
 @onready var _speaking_icon: Sprite3D = $SpeakingIcon
@@ -308,7 +300,6 @@ func _ready() -> void:
 	# memorise leur etat : on l'applique maintenant.
 	_phone_blend = 1.0 if _phone_on else 0.0
 	_name_label.text = display_name
-	_apply_answer()
 	_apply_color()
 	_apply_hat()
 	_apply_body_visibility()
@@ -973,11 +964,6 @@ func _apply_rig() -> void:
 		_phone_glow.position = _body.transform * (_phone_pivot.transform * (_phone.transform * PHONE_GLOW_OFFSET))
 	_name_lift = lift
 	_name_label.position = _name_base + Vector3(0.0, lift + _name_offset, 0.0)
-
-
-func _apply_answer() -> void:
-	_answer_label.text = answer
-	_answer_label.visible = not answer.is_empty()
 
 
 ## Etiquette du nom (pour NameTags, qui evite que deux noms se chevauchent a l'ecran).

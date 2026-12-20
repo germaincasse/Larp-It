@@ -291,6 +291,17 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
+[node name="Key" type="PanelContainer" parent="UI/TalkHud/SpeakerHud/Tools/Draw/HBox" unique_id=1972294661]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"HudKey"
+
+[node name="Label" type="Label" parent="UI/TalkHud/SpeakerHud/Tools/Draw/HBox/Key" unique_id=1104174323]
+layout_mode = 2
+theme_type_variation = &"HudKeyLabel"
+text = "RT"
+
 [node name="Mouse" type="TextureRect" parent="UI/TalkHud/SpeakerHud/Tools/Draw/HBox" unique_id=1402624714]
 self_modulate = Color(0.106, 0.118, 0.141, 1)
 custom_minimum_size = Vector2(34, 34)

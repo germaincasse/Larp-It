@@ -18,10 +18,10 @@ hack_button_scene = ExtResource("2_button")
 
 [node name="Margin" type="MarginContainer" parent="." unique_id=1323660820]
 layout_mode = 2
-theme_override_constants/margin_left = 30
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 30
-theme_override_constants/margin_bottom = 100
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 0
 
 [node name="VBox" type="VBoxContainer" parent="Margin" unique_id=1444535615]
 layout_mode = 2
@@ -30,29 +30,16 @@ theme_override_constants/separation = 8
 [node name="Header" type="HBoxContainer" parent="Margin/VBox" unique_id=1404699807]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="Margin/VBox/Header" unique_id=1957746784]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"TermTitle"
-text = "LARP-OS"
-
 [node name="Countdown" type="Label" parent="Margin/VBox/Header" unique_id=485830457]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"TermTitle"
-text = "PC in 2:30"
-
-[node name="DesktopButton" type="Button" parent="Margin/VBox/Header" unique_id=61459406]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-focus_mode = 0
-text = "Desktop"
+theme_type_variation = &"TermTitle"
 
 [node name="Columns" type="HBoxContainer" parent="Margin/VBox" unique_id=291164201]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 30
+theme_override_constants/separation = 16
 
 [node name="Screens" type="GridContainer" parent="Margin/VBox/Columns" unique_id=2083440558]
 unique_name_in_owner = true
@@ -125,13 +112,13 @@ horizontal_alignment = 1
 text_overrun_behavior = 3
 
 [node name="HacksColumn" type="VBoxContainer" parent="Margin/VBox/Columns" unique_id=1174029545]
-custom_minimum_size = Vector2(470, 0)
+custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 
 [node name="Hacks" type="VBoxContainer" parent="Margin/VBox/Columns/HacksColumn" unique_id=770486654]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 4
 
 [node name="EmptyNotice" type="Label" parent="Margin/VBox/Columns/HacksColumn" unique_id=524543522]
 unique_name_in_owner = true

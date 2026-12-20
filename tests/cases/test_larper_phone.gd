@@ -135,7 +135,7 @@ func test_pc_turns_the_phone_until_the_battery_is_empty() -> void:
 	phone.set_raised(true, false)
 	ok(phone.press_key(0), "touche 1 : PC (Swap retire)")
 	if ok(phone.sideways and phone._desktop != null and phone._desktop.is_visible_in_tree(), "le telephone tourne : son PC"):
-		ok(not phone._desktop._console.visible and phone._desktop.browser.wikipedia_unlocked, "sans console de hack, Wikipedia ouvert")
+		ok(not phone._desktop._hacks_window.visible and phone._desktop.browser.wikipedia_unlocked, "sans console de hack, Wikipedia ouvert")
 		ok(phone.screen_rect().has_point(phone.clamp_cursor(Vector2(-500, 99999))), "la souris reste dans le telephone tourne")
 	var exits: Array[bool] = []
 	phone.exit_requested.connect(func() -> void: exits.append(true))
@@ -316,4 +316,61 @@ func test_phone_apps_fit_in_every_language() -> void:
 			ok(need.x <= room.x and need.y <= room.y, "%s, appli %d : il faut %s, il y a %s" % [code, app, need, room])
 	TranslationServer.set_locale(locale)
 	phone.free()
+	_end()
+
+
+## Pendant la recherche, le larpeur a le meme PC que les autres : l'application Hacks en plus, le
+## navigateur en moins (sauf pendant la fenetre ou l'hote le lui rend).
+func test_larper_research_pc() -> void:
+	var game := _begin()
+	game.phase = game.Phase.RESEARCH
+	var was_unlocked: bool = game.larper_unlocked
+	game.larper_unlocked = false
+	var desktop: Control = (load("res://scenes/desktop/desktop.tscn") as PackedScene).instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(desktop)
+	desktop.start_session()
+	desktop._process(0.0)
+	ok(desktop._hacks_window.visible and desktop._icon_hacks.visible, "larpeur : application Hacks ouverte")
+	ok(not desktop._browser_window.visible and not desktop._icon_browser.visible, "larpeur : pas de navigateur")
+	ok(desktop._brief_window.visible and desktop._icon_notepad.visible and desktop._icon_brief.visible, "larpeur : le reste du PC")
+	game.larper_unlocked = true
+	desktop._on_brief_changed()
+	desktop._process(0.0)
+	ok(desktop._browser_window.visible and desktop._icon_browser.visible, "PC rendu : le navigateur revient")
+	game.larper_unlocked = false
+	desktop._on_brief_changed()
+	desktop._process(0.0)
+	ok(not desktop._icon_browser.visible and desktop._icon_hacks.visible, "fenetre finie : plus de navigateur")
+	game.is_larper = false
+	desktop.start_session()
+	desktop._process(0.0)
+	ok(not desktop._hacks_window.visible and not desktop._icon_hacks.visible, "expert : pas d'application Hacks")
+	ok(desktop._browser_window.visible and desktop._icon_browser.visible, "expert : le navigateur")
+	desktop.free()
+	game.larper_unlocked = was_unlocked
+	_end()
+
+
+## Le bureau existe des le salon : Slides coche ensuite par l'hote doit y mettre Pointless, chez le
+## larpeur comme chez les autres.
+func test_slides_turned_on_in_the_lobby_reach_the_larper_pc() -> void:
+	var game := _begin()
+	var had_slides: bool = game.rules.slides
+	game.rules.slides = false
+	var desktop: Control = (load("res://scenes/desktop/desktop.tscn") as PackedScene).instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(desktop)
+	desktop._process(0.0)
+	ok(not desktop._icon_slides.visible, "Slides decoche : pas de Pointless")
+	game.rules.slides = true
+	game.config_changed.emit()
+	game.phase = game.Phase.RESEARCH
+	desktop.start_session()
+	desktop._process(0.0)
+	ok(desktop._icon_slides.visible, "larpeur : icone Pointless")
+	desktop._icon_slides.pressed.emit()
+	ok(desktop._slides_window.visible, "et elle ouvre Pointless")
+	eq(desktop.help._list.item_count, desktop.help.TOPICS.size(), "l'aide explique Pointless")
+	ok(desktop.browser._page_home._images_button.visible, "Glouglou cherche des images")
+	desktop.free()
+	game.rules.slides = had_slides
 	_end()

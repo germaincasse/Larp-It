@@ -43,7 +43,7 @@ corner_radius_bottom_left = 8
 [sub_resource type="StyleBoxEmpty" id="none"]
 
 [node name="HackTargetTile" type="Button" unique_id=574603458]
-custom_minimum_size = Vector2(380, 244)
+custom_minimum_size = Vector2(300, 205)
 offset_right = 380.0
 offset_bottom = 244.0
 tooltip_text = "Double-click to enlarge"

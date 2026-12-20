@@ -38,7 +38,7 @@ func test_defaults() -> void:
 	eq(p.color_index(), -1, "pas de couleur preferee")
 	for volume in ["master_volume", "music_volume", "sfx_volume", "voice_volume"]:
 		ok(p.get(volume) >= 0.0 and p.get(volume) <= 1.0, "%s dans 0..1" % volume)
-	ok(p.mic_gain >= 0.0 and p.mic_gain <= 4.0, "mic_gain dans 0..4")
+	ok(p.mic_gain >= p.MIN_MIC_GAIN and p.mic_gain <= p.MAX_MIC_GAIN, "mic_gain borne, jamais 0")
 	ok(p.field_of_view >= 50.0 and p.field_of_view <= 110.0, "champ de vision dans les bornes de son reglage")
 	ok(p.mouse_sensitivity >= 0.2 and p.mouse_sensitivity <= 3.0, "sensibilite dans les bornes de son reglage")
 	eq(p.active_twitch_channel(), "", "pas de chaine Twitch sans mode Twitch")
@@ -136,3 +136,14 @@ func test_key_conflicts_are_refused_without_saving() -> void:
 	eq(other, &"move_forward", "une touche prise par une action du meme contexte est refusee")
 	ok(p.key_conflict(&"move_back", KEY_F24) == &"", "touche libre")
 	p.free()
+
+
+## Fenetre des Parametres liberee (changement de scene) : Profile ne garde aucune connexion vers elle.
+func test_settings_window_leaves_no_listener() -> void:
+	var profile := autoload("Profile")
+	var before: int = profile.changed.get_connections().size()
+	var window: Node = load("res://scenes/menu/settings_window.tscn").instantiate()
+	profile.get_tree().root.add_child(window)
+	ok(profile.changed.get_connections().size() > before, "la fenetre ecoute le profil")
+	window.free()
+	eq(profile.changed.get_connections().size(), before, "plus rien apres sa liberation")

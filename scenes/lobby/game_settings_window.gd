@@ -9,7 +9,7 @@ extends OfficeWindow
 const RULES_PATH := "res://data/game_rules.tres"
 ## Durees listees par mode : [regle, libelle].
 const CLASSIC_TIMERS := [["write_time", "Writing topics"], ["intro_time", "Theme announcement"],
-	["research_time", "Research"], ["larper_window", "Larper gets their PC back"],
+	["research_time", "Research"], ["larper_window", "Larper gets Edgelord"],
 	["talk_intro_time", "Next speaker announcement"], ["talk_time", "Talk"],
 	["judge_time", "Challenge judging"], ["vote_time", "Vote"], ["results_time", "Results"]]
 const ACCOMPLICE_TIMERS := [["write_time", "Writing questions"], ["answers_time", "Answers"],

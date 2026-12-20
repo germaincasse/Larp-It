@@ -45,8 +45,8 @@ extends Resource
 ## Phase de recherche sur les PC. 300 (au lieu de 180, playtest du 2026-12-18) ; finie plus
 ## tot quand tout le monde a clique Ready (Game.research_ready).
 @export var research_time: float = 300.0
-## Temps laisse au larpeur sur son PC pendant la recherche, avec tout internet. 0 (par defaut,
-## retour du test du 2026-12-06) : il ne recupere jamais son PC et improvise sur scene.
+## Temps pendant lequel le PC du larpeur a le navigateur, pendant la recherche. 0 (par defaut,
+## retour du test du 2026-12-06) : il ne l'a jamais et improvise sur scene.
 @export var larper_window: float = 0.0
 ## Annonce de l'orateur suivant (et roue des evenements, TalkEvents).
 @export var talk_intro_time: float = 7.0

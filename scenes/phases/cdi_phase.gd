@@ -186,7 +186,7 @@ func _ready() -> void:
 	stand_pill.mouse_exited.connect(func() -> void: stand_pill.modulate = Color.WHITE)
 	_build_mail()
 	# Larpeur debout quand son PC se libere : ses secondes ne partent qu'une fois assis.
-	_pc_call.text = "Your PC is free: sit down to research your subject!"
+	_pc_call.text = "You have Edgelord: sit down to research your subject!"
 	_pc_call.theme_type_variation = &"HudTitle"
 	_pc_call.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_pc_call.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_KEEP_SIZE, 120)
@@ -402,9 +402,9 @@ func _build_mail() -> void:
 	_brief_subject.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_brief_subject.max_lines_visible = 2
 	inside.add_child(_brief_subject)
-	var strip := Office.panel(Office.box(Office.INK, 15, Color.TRANSPARENT, 0, Vector2(27, 21)))
+	var strip := Office.panel(Office.box(Office.STRIP, 15, Color.TRANSPARENT, 0, Vector2(27, 21)))
 	column.add_child(strip)
-	_brief_note = Office.label("", 25, 600, Office.WHITE)
+	_brief_note = Office.label("", 25, 600, Office.ON_COLOR)
 	_brief_note.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_brief_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	strip.add_child(_brief_note)

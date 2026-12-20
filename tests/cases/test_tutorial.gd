@@ -20,8 +20,8 @@ func _expected_pages() -> int:
 ## reglages de l'utilisateur).
 func _format_args() -> Array:
 	var r := load("res://data/game_rules.tres") as GameRules
-	return [r.write_time, r.research_time,
-		r.challenge_vote_points, r.talk_time, r.buzz_points_per_second,
+	return [r.write_time, r.challenge_vote_points,
+		r.research_time, r.talk_time, r.buzz_points_per_second,
 		r.rank_points[0], r.rank_points[1], r.rank_points[2],
 		r.found_larper_points, r.larper_fooled_points, r.larper_survive_bonus, BonusStars.POINTS,
 		r.rounds, r.min_players, autoload("Net").MAX_PLAYERS]

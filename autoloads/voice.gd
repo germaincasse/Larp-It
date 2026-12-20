@@ -109,7 +109,9 @@ var _mic_active := false
 var _mic_silent := 0.0
 ## Micro demande a AudioServer (AudioServer.input_device ne suit qu'un instant plus tard).
 var _mic_device := "Default"
-## Micros que Godot ne sait pas lire (MicErrorWatch, muets), par nom d'appareil -> true.
+## Micros ecartes, par nom d'appareil -> true si Godot ne saura jamais les lire (MicErrorWatch),
+## false s'ils se sont tus ou n'ont pas voulu s'ouvrir : un casque debranche puis rebranche resservira
+## (retry_mics), au lieu de rester perdu jusqu'au prochain lancement du jeu.
 var _unreadable_mics: Dictionary = {}
 ## Aucun micro lisible par Godot : c'est Steam qui enregistre, ou personne si Steam est absent.
 var _steam_mic := false
@@ -170,7 +172,7 @@ func _ready() -> void:
 	Net.players_changed.connect(_sync_players)
 	# Le micro ne s'ouvre qu'en partie : au menu, Windows ne le montre plus comme ecoute, et un
 	# casque Bluetooth garde sa bonne qualite de son.
-	Net.session_started.connect(_apply_enabled)
+	Net.session_started.connect(retry_mics)
 	Net.session_ended.connect(func(_reason: String) -> void:
 		_sync_players()
 		_apply_enabled())
@@ -193,6 +195,9 @@ func _apply_enabled() -> void:
 		return
 	var device := _usable_mic()
 	if device != "" and _mic_device != device:
+		# Ferme d'abord, rouvert plus bas : changer de micro ouvert renvoyait jusqu'a MAX_BACKLOG de
+		# vieux son (Godot repart du debut de son tampon sans le dire a get_input_frames).
+		_close_mic()
 		_mic_device = device
 		AudioServer.input_device = device
 	for entry: Dictionary in _remote.values():
@@ -225,7 +230,16 @@ func _usable_mic() -> String:
 	return "Default" if is_mic_readable("Default") else ""
 
 
-## Faux si Godot n'a pas su lire ce micro depuis le lancement.
+## Oublie les micros ecartes qui peuvent revenir, et rouvre le bon : debut de partie, micro choisi
+## dans les Parametres.
+func retry_mics() -> void:
+	for device: String in _unreadable_mics.keys():
+		if not _unreadable_mics[device]:
+			_unreadable_mics.erase(device)
+	_apply_enabled()
+
+
+## Faux si ce micro est ecarte en ce moment.
 func is_mic_readable(device: String) -> bool:
 	return not _unreadable_mics.has(device)
 
@@ -233,12 +247,13 @@ func is_mic_readable(device: String) -> bool:
 ## Faux si choisir ce micro ne servirait a rien (les Parametres le grisent). Celui du systeme
 ## passe par Steam quand Godot ne le lit pas.
 func is_mic_usable(device: String) -> bool:
-	return is_mic_readable(device) or (device == "Default" and SteamService.available)
+	return not _unreadable_mics.get(device, false) or (device == "Default" and SteamService.available)
 
 
 func _open_mic() -> void:
 	var err := AudioServer.set_input_device_active(true)
 	if err != OK:
+		AudioServer.set_input_device_active(false)  # sinon l'essai suivant passe pour deja ouvert
 		_drop_mic("impossible a ouvrir (%s)" % error_string(err))
 		return
 	_mic_active = true
@@ -255,13 +270,13 @@ func _close_mic() -> void:
 
 
 func _on_mic_unreadable() -> void:
-	_drop_mic("illisible par Godot")
+	_drop_mic("illisible par Godot", true)
 
 
-## Ecarte le micro en cours jusqu'a la fin du jeu, le ferme, et essaie le suivant (celui du
-## systeme, puis Steam) apres MIC_RETRY_DELAY.
-func _drop_mic(reason: String) -> void:
-	_unreadable_mics[_mic_device] = true
+## Ecarte le micro en cours (`forever` : jusqu'a la fin du jeu, voir _unreadable_mics), le ferme, et
+## essaie le suivant (celui du systeme, puis Steam) apres MIC_RETRY_DELAY.
+func _drop_mic(reason: String, forever := false) -> void:
+	_unreadable_mics[_mic_device] = forever
 	_close_mic()
 	print("[voice] micro %s, ignore : %s" % [reason, _mic_device])
 	await get_tree().create_timer(MIC_RETRY_DELAY).timeout

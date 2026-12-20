@@ -69,6 +69,9 @@ func is_available() -> bool:
 ## touche M reste M. Les autres actions, liees a une position, prennent la lettre du clavier du
 ## joueur (comme TalkHud.key_label, que l'autoload n'appelle pas : voir les class_name en headless).
 func key_label(action: StringName) -> String:
+	var pad := Gamepad.label(action)
+	if pad != "":
+		return pad
 	for event in InputMap.action_get_events(action):
 		var key := event as InputEventKey
 		if key == null:

@@ -23,7 +23,7 @@ fait foi, pas le code de sortie du processus si le resume est absent.
 | Fichier | Couvre |
 |---|---|
 | `test_translations` | `ui.csv` / `hacks.csv` : 10 colonnes, cellules pleines, formats, cles en conflit, `.translation` a jour |
-| `test_tutorial` | `menu.gd` : 8 pages dans les 10 langues, formatage `%` |
+| `test_tutorial` | `menu.gd` : 9 pages dans les 10 langues, formatage `%` |
 | `test_voice_dsp` | `VoiceDsp` : 1 kHz, 14 kHz, limiteur, nombre d'echantillons |
 | `test_voice_playback` | `Voice` : matelas et retard borne a la lecture, micro illisible par Godot |
 | `test_scoring` | `Game._finish_vote`, `ranking`, `score_of`, ligne du taux de demasquage (`catch_row`) |

@@ -17,14 +17,14 @@ func _init(app := "") -> void:
 	set_anchors_preset(Control.PRESET_TOP_WIDE)
 	custom_minimum_size.y = 54
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var style := Office.box(Office.BAR, 0, Office.BORDER, 0, Vector2(21, 0))
+	var style := Office.box(Office.PANEL, 0, Office.BORDER, 0, Vector2(21, 0))
 	style.border_width_bottom = 2
 	add_theme_stylebox_override("panel", style)
 	var row := Office.hbox(21)
 	add_child(row)
 
 	_chip = Office.label("LARP_OS", 19, 600, Office.GREEN)
-	_chip.add_theme_stylebox_override("normal", Office.box(Office.INK, 7, Color.TRANSPARENT, 0, Vector2(12, 2)))
+	_chip.add_theme_stylebox_override("normal", Office.box(Office.STRIP, 7, Color.TRANSPARENT, 0, Vector2(12, 2)))
 	_chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(_chip)
 	app_label = Office.label(app, 20, 600)
@@ -74,7 +74,7 @@ func set_detail(text: String) -> void:
 ## Puce LARP_OS verte (menu Echap ouvert) au lieu de noire.
 func set_chip_active(active: bool) -> void:
 	_chip.add_theme_color_override("font_color", Office.GREEN_INK if active else Office.GREEN)
-	_chip.add_theme_stylebox_override("normal", Office.box(Office.GREEN if active else Office.INK, 7, Color.TRANSPARENT, 0, Vector2(12, 2)))
+	_chip.add_theme_stylebox_override("normal", Office.box(Office.GREEN if active else Office.STRIP, 7, Color.TRANSPARENT, 0, Vector2(12, 2)))
 
 
 ## Bouton blanc a texte rouge de la barre (Leave).

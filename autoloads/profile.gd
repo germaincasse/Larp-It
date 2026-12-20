@@ -91,12 +91,16 @@ var show_fps: bool = false
 ## Curseur du systeme au lieu des curseurs du jeu : repli si les curseurs du jeu visent mal
 ## (Proton, Linux, ecrans a grande echelle). Playtest 2026-12.
 var system_cursor: bool = false
+var dark_mode: bool = false
 ## Chat vocal : le micro est ouvert (voir l'autoload Voice).
 var voice_enabled: bool = true
 ## Micro choisi (AudioServer.get_input_device_list), "Default" = celui du systeme.
 var mic_device: String = "Default"
-## Gain du micro avant envoi : 1 = tel quel.
+## Gain du micro avant envoi : 1 = tel quel. Jamais 0 : le micro restait muet alors que le jeu
+## l'affichait allume (pour le couper, il y a la touche toggle_mute).
 var mic_gain: float = 1.0
+const MIN_MIC_GAIN := 0.25
+const MAX_MIC_GAIN := 4.0
 ## Volume des voix des autres joueurs, de 0 (coupe) a MAX_VOICE_VOLUME (1 = tel quel).
 var voice_volume: float = 1.0
 ## Retour du test du 2026-12-18 : certains joueurs s'entendaient trop peu. Jusqu'a 200 % (+6 dB),
@@ -281,6 +285,12 @@ func set_system_cursor(enabled: bool) -> void:
 	save()
 
 
+## Applique par DarkMode (signal changed, emis par save).
+func set_dark_mode(enabled: bool) -> void:
+	dark_mode = enabled
+	save()
+
+
 func set_voice_enabled(enabled: bool) -> void:
 	voice_enabled = enabled
 	save()
@@ -294,7 +304,7 @@ func set_mic_device(device: String) -> void:
 
 
 func set_mic_gain(value: float) -> void:
-	mic_gain = clampf(value, 0.0, 4.0)
+	mic_gain = clampf(value, MIN_MIC_GAIN, MAX_MIC_GAIN)
 	save()
 
 
@@ -593,6 +603,7 @@ func save() -> void:
 	cfg.set_value("settings", "field_of_view", field_of_view)
 	cfg.set_value("settings", "show_fps", show_fps)
 	cfg.set_value("settings", "system_cursor", system_cursor)
+	cfg.set_value("settings", "dark_mode", dark_mode)
 	cfg.set_value("settings", "voice_enabled", voice_enabled)
 	cfg.set_value("settings", "mic_device", mic_device)
 	cfg.set_value("settings", "mic_gain", mic_gain)
@@ -645,9 +656,13 @@ func _load() -> void:
 	field_of_view = clampf(float(cfg.get_value("settings", "field_of_view", field_of_view)), 50.0, 110.0)
 	show_fps = bool(cfg.get_value("settings", "show_fps", show_fps))
 	system_cursor = bool(cfg.get_value("settings", "system_cursor", system_cursor))
+	dark_mode = bool(cfg.get_value("settings", "dark_mode", dark_mode))
 	voice_enabled = bool(cfg.get_value("settings", "voice_enabled", voice_enabled))
 	mic_device = str(cfg.get_value("settings", "mic_device", mic_device))
-	mic_gain = clampf(float(cfg.get_value("settings", "mic_gain", mic_gain)), 0.0, 4.0)
+	var saved_gain := float(cfg.get_value("settings", "mic_gain", mic_gain))
+	# Sous le minimum : gain mis a 0 par la molette en faisant defiler les Parametres (playtest
+	# 2026-12). Ces micros etaient muets : ils reprennent le gain normal.
+	mic_gain = minf(saved_gain, MAX_MIC_GAIN) if saved_gain >= MIN_MIC_GAIN else 1.0
 	voice_volume = clampf(float(cfg.get_value("settings", "voice_volume", voice_volume)), 0.0, MAX_VOICE_VOLUME)
 	twitch_channel = str(cfg.get_value("settings", "twitch_channel", ""))
 	# Ancien profil sans ce reglage : mode actif s'il avait deja une chaine.

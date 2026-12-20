@@ -11,7 +11,7 @@ extends RichTextLabel
 
 
 func _ready() -> void:
-	add_theme_stylebox_override("normal", Office.box(Color(0.961, 0.965, 0.973, 0.96), 15, Office.BORDER, 2, Vector2(18, 12)))
+	add_theme_stylebox_override("normal", Office.box(Color(Office.PANEL, 0.96), 15, Office.BORDER, 2, Vector2(18, 12)))
 	add_theme_color_override("default_color", Office.INK)
 	add_theme_font_override("normal_font", Office.font(400))
 	add_theme_font_override("bold_font", Office.font(600))
@@ -21,16 +21,12 @@ func _ready() -> void:
 ## chaine Twitch de l'auteur, devant son nom (quand plusieurs chaines sont lues).
 func setup(author: String, message: String, color: Color = Color.WHITE, emotes: Dictionary = {},
 		icon: Texture2D = null) -> void:
-	# Un nom trop pale serait illisible sur la carte claire : on l'assombrit.
-	var readable := color
-	while readable.get_luminance() > 0.42:
-		readable = readable.darkened(0.1)
 	clear()
 	if icon != null:
 		add_image(icon, emote_height, emote_height)
 		add_text(" ")
 	push_bold()
-	push_color(readable)
+	push_color(Office.readable(color))
 	add_text(author)
 	pop()
 	pop()

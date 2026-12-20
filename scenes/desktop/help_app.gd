@@ -20,12 +20,12 @@ const TOPICS := [
 		"Closed it? Open it again from its desktop icon.",
 	]},
 	{"title": "Pointless", "icon": "res://assets/icons/apps/slides.svg", "steps": [
-		"Pointless makes the slides for your talk. New slide adds one, the list on the left shows them all.",
+		"Pointless makes the slide for your talk. You only get one, so make it count.",
 		"Add text puts a text box on the slide. Click it to type, drag it to move it, drag its corner to resize it.",
 		"Add image opens Glouglou: click Search images, then click a picture to put it on your slide.",
 		"Click a text box or a picture: the panel on the right sets its size, its effect and when it appears.",
 		"Click the empty slide for its background, its transition and the reveal order. Preview plays it.",
-		{"text": "During your talk, press %s to show the next element, then the next slide.", "key": "talk_next_slide"},
+		{"text": "During your talk, press %s to show the next element.", "key": "talk_next_slide"},
 	]},
 ]
 
@@ -42,10 +42,6 @@ func _ready() -> void:
 	_list.focus_mode = Control.FOCUS_NONE
 	_list.fixed_icon_size = Vector2i(28, 28)
 	_list.add_theme_font_size_override("font_size", 17)
-	for topic: Dictionary in TOPICS:
-		if topic["title"] == "Pointless" and not Game.slides_on():
-			continue  # dernier de TOPICS : les index de la liste restent ceux de TOPICS
-		_list.add_item(topic["title"], load(topic["icon"]) as Texture2D)
 	_list.item_selected.connect(_show)
 	add_child(_list)
 	var page := Office.vbox(18)
@@ -65,7 +61,17 @@ func _ready() -> void:
 	scroll.add_child(_steps)
 	page.add_child(scroll)
 	add_child(page)
-	_show(0)
+	_fill_list()
+	Game.config_changed.connect(_fill_list)  # l'hote coche Slides dans le salon, ou ce bureau existe deja
+
+
+func _fill_list() -> void:
+	_list.clear()
+	for topic: Dictionary in TOPICS:
+		if topic["title"] == "Pointless" and not Game.slides_on():
+			continue  # dernier de TOPICS : les index de la liste restent ceux de TOPICS
+		_list.add_item(topic["title"], load(topic["icon"]) as Texture2D)
+	_show(mini(_topic, _list.item_count - 1))
 
 
 func _notification(what: int) -> void:
@@ -94,7 +100,7 @@ func _show(index: int) -> void:
 		var badge := Office.panel(Office.box(Office.BLUE, 15, Color.TRANSPARENT, 0, Vector2(0, 2)))
 		badge.custom_minimum_size = Vector2(30, 30)
 		badge.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		var number := Office.label(str(i + 1), 15, 800, Office.WHITE)
+		var number := Office.label(str(i + 1), 15, 800, Office.ON_COLOR)
 		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		badge.add_child(number)
 		line.add_child(badge)

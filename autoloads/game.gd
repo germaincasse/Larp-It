@@ -270,11 +270,11 @@ var question := ""
 ## (mode complice, ANSWERS) reponses tapees par le joueur local, et s'il a valide.
 var my_answers: PackedStringArray = []
 var answers_sent := false
-## (larpeur) vrai pendant la fenetre ou il a son PC (rules.larper_window secondes).
+## (larpeur) vrai pendant la fenetre ou son PC a le navigateur (rules.larper_window secondes).
 var larper_unlocked := false
-## time_left auquel le larpeur recupere son PC, tire au hasard a chaque manche par l'hote.
+## time_left auquel le larpeur recupere le navigateur, tire au hasard a chaque manche par l'hote.
 var larper_pc_at := 0.0
-## time_left auquel le larpeur rend son PC ; -1 tant qu'il ne s'est pas assis devant.
+## time_left auquel le larpeur perd le navigateur ; -1 tant qu'il ne s'est pas assis devant.
 var larper_pc_end := -1.0
 var _pc_start_asked := false
 ## Notes prises dans le bloc-notes, relues pendant l'expose.
@@ -576,12 +576,12 @@ static func make_teams(ids: Array[int]) -> Array:
 	return made
 
 
-## Vrai quand le joueur local a un PC utilisable (les experts toujours, le larpeur pendant sa fenetre).
+## Vrai quand le PC du joueur local a le navigateur (les experts toujours, le larpeur pendant sa fenetre).
 func has_computer() -> bool:
 	return not is_larper or larper_unlocked
 
 
-## Vrai pendant les rules.larper_window secondes ou le larpeur est sur son PC (lancees quand il s'assoit).
+## Vrai pendant les rules.larper_window secondes ou le larpeur a le navigateur (lancees quand il s'assoit).
 func larper_has_pc() -> bool:
 	return phase == Phase.RESEARCH and larper_pc_end >= 0.0 and time_left > larper_pc_end
 
@@ -1790,7 +1790,7 @@ func _send_larper_slide_image(bytes: PackedByteArray) -> void:
 		_rpc_larper_slide_image.rpc_id(_larper_id, jpg)
 
 
-## Rend (on) ou reprend (off) son PC au larpeur ; hors fenetre il repasse sur la console de hack.
+## Rend (on) ou reprend (off) le navigateur au larpeur ; le reste de son PC, il l'a toujours.
 func _set_larper_pc(on: bool) -> void:
 	_larper_unlock_sent = on
 	if not Net.players.has(_larper_id):

@@ -34,6 +34,9 @@ var _role: OptionButton
 
 
 func _ready() -> void:
+	if Args.has("dark"):  # captures en mode sombre, sans toucher au profil
+		Profile.dark_mode = true
+		Profile.changed.emit()
 	theme = Office.theme()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var background := ColorRect.new()
@@ -424,7 +427,7 @@ static func _capture_all(folder: String) -> void:
 			continue
 		rules.set("accomplice_mode", entry[1] == "Larper + Accomplice")
 		rules.set("player_topics", entry[1] != "Expert Mode (drawn topics)")
-		var error: String = await MockGame.start(entry[2], entry[3], Args.get_int("bots", 7), entry[4])
+		var error: String = await MockGame.start(entry[2], entry[3], Args.get_int("bots", 7), entry[4], Args.get_int("port", 24815))
 		if not error.is_empty():
 			print("CAPTURE skipped ", file, ": ", error)
 			continue

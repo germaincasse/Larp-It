@@ -42,7 +42,7 @@ planned release date, support contact, content survey.
 | Platforms | Windows (64-bit) |
 | Players | Multi-player, Online PvP |
 | Genres | Casual, Indie |
-| Controller support | None (keyboard and mouse) |
+| Controller support | Full controller support (Xbox controllers), once the build with the `Gamepad` autoload is online |
 | Support contact | TO CONFIRM (email or website, required) |
 | Legal line | TO CONFIRM, optional, for example `(c) 2026 <studio>` |
 
@@ -51,6 +51,20 @@ German, Spanish (Spain), Portuguese (Brazil), Polish, Russian, Japanese, Korean,
 Simplified Chinese.
 
 Tags: Social Deduction, Party Game, Comedy, Funny, Online PvP.
+
+## Steam Deck review
+
+"Verified" is given by Valve after its own review, not by the build. Rules and process:
+https://partner.steamgames.com/doc/steamhardware/compat
+
+- Steam Input: leave the default template on "Gamepad". The game reads the pad itself and
+  shows its buttons (`autoloads/gamepad.gd`).
+- What the build does on a Deck (Steam sets `SteamDeck=1`): pad prompts from the first
+  screen, no text under 12 px at 1280x800, Steam's on-screen keyboard on every text field.
+- To check on a real Deck before asking: every screen with the pad only, the on-screen
+  keyboard, voice chat with the built-in mic, frame rate on stage with 8 players.
+- To simulate the prompts and text size on a PC: set the environment variable
+  `SteamDeck=1` before starting the game.
 
 ## System requirements (proposal, not tested on low-end hardware)
 

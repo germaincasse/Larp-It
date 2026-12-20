@@ -3,10 +3,10 @@ extends Control
 ## Le bureau du laptop du joueur pendant la phase de recherche.
 ##
 ## Experts : un bureau avec le navigateur, le bloc-notes et la consigne.
-## Larpeur : la console de hack en plein ecran, sauf pendant la fenetre (a un moment au
-## hasard) ou l'hote lui rend son PC (Game.larper_unlocked) : le meme bureau que les
-## autres avec Wikipedia debloque, puis retour a la console. Pendant les exposes, ce bureau
-## revient sur son telephone tourne (Phone, start_phone_session).
+## Larpeur : le meme bureau, avec en plus l'application Hacks (HackConsole) et sans le
+## navigateur, sauf pendant la fenetre (a un moment au hasard) ou l'hote le lui rend
+## (Game.larper_unlocked). Pendant les exposes, ce bureau revient en entier sur son telephone
+## tourne (Phone, start_phone_session).
 ##
 ## Les hacks recus arrivent ici (Game.hack_received) : les effets "OVERLAY" sont
 ## ajoutes dans `hack_layer`, les effets "PAGE" sont confies au navigateur.
@@ -44,6 +44,7 @@ const CURSOR_TEXTURE := preload("res://assets/ui/cursors/arrow.svg")
 const CURSOR_HOTSPOT := Vector2(6, 3)
 const SLIDES_ICON := preload("res://assets/icons/apps/slides.svg")
 const HELP_ICON := preload("res://assets/icons/apps/help.svg")
+const HACK_ICON := preload("res://assets/icons/apps/hack.svg")
 
 var browser: Browser
 ## Application Pointless : les diapositives de l'expose.
@@ -75,6 +76,11 @@ var _deck_dirty := false
 var _deck_wait := 0.0
 var _slides_window: OsWindow = (preload("res://scenes/desktop/os_window.tscn") as PackedScene).instantiate()
 var _help_window: OsWindow = (preload("res://scenes/desktop/os_window.tscn") as PackedScene).instantiate()
+var _hacks_window: OsWindow = (preload("res://scenes/desktop/os_window.tscn") as PackedScene).instantiate()
+var _console: HackConsole = (preload("res://scenes/desktop/hack_console/hack_console.tscn") as PackedScene).instantiate()
+## (larpeur, pendant la recherche) Son PC n'a pas le navigateur : il ne peut pas chercher son sujet.
+var _browser_locked := false
+var _icon_slides: Button
 
 @onready var hack_layer: Control = %HackLayer
 @onready var windows: Control = %Windows
@@ -82,15 +88,13 @@ var _help_window: OsWindow = (preload("res://scenes/desktop/os_window.tscn") as 
 @onready var _browser_window: OsWindow = %BrowserWindow
 @onready var _notepad_window: OsWindow = %NotepadWindow
 @onready var _brief_window: OsWindow = %BriefWindow
-@onready var _console: HackConsole = %HackConsole
 @onready var _unlock_banner: Control = %UnlockBanner
 @onready var _clock: Label = %Clock
 @onready var _icon_browser: Button = %IconBrowser
 @onready var _icon_notepad: Button = %IconNotepad
 @onready var _icon_brief: Button = %IconBrief
-## Larpeur pendant sa fenetre : va et vient entre son bureau et la console de hack.
+## (larpeur) Son application Hacks.
 @onready var _icon_hacks: Button = %IconHacks
-@onready var _console_desktop: Button = _console.get_node(^"%DesktopButton")
 @onready var _screen: Control = %Screen
 @onready var _start_button: Button = %StartButton
 @onready var _start_menu: Control = %StartMenu
@@ -109,8 +113,7 @@ func _ready() -> void:
 	_icon_browser.pressed.connect(_browser_window.open)
 	_icon_notepad.pressed.connect(_notepad_window.open)
 	_icon_brief.pressed.connect(_brief_window.open)
-	_icon_hacks.pressed.connect(_show_console.bind(true))
-	_console_desktop.pressed.connect(_show_console.bind(false))
+	_add_hacks_app()
 	Game.hack_received.connect(_on_hack_received)
 	Game.brief_changed.connect(_on_brief_changed)
 	# Peut-etre le larpeur, qui a tout oublie en revenant : tout le monde renvoie son ecran.
@@ -147,20 +150,18 @@ func _process(delta: float) -> void:
 		_share_screen(delta)
 	if _in_team():
 		_share_with_team(delta)
-	_team_layer.visible = not _console.visible
+	_team_layer.visible = not _browser_locked
 	for entry: Array in _team_cursors.values():
 		var arrow := entry[0] as Control
 		arrow.position = arrow.position.lerp(entry[1] * _screen.size - CURSOR_HOTSPOT, 1.0 - exp(-team_cursor_smoothing * delta))
-	var larper_pc := Game.is_larper and Game.larper_unlocked
-	var larper_slides := _larper_slides_only()
-	_icon_hacks.visible = larper_pc or larper_slides
-	_console_desktop.visible = larper_pc or larper_slides
-	# Larpeur sans son PC, en mode diapos : seulement Pointless (il ne connait pas son sujet).
-	for icon: Control in [_icon_browser, _icon_notepad, _icon_brief]:
-		icon.visible = not larper_slides
-	if larper_pc and is_visible_in_tree():
+	_icon_hacks.visible = Game.is_larper and Game.phase == Game.Phase.RESEARCH
+	_icon_browser.visible = not _browser_locked
+	# Relu ici : ce bureau existe des le salon, avant que l'hote coche Slides. La fenetre, elle,
+	# existe toujours : ScreenState compte quatre fenetres.
+	_icon_slides.visible = Game.slides_on()
+	if Game.is_larper and Game.larper_unlocked and is_visible_in_tree():
 		Game.larper_sat_down()
-	# Larpeur sur son PC : l'horloge montre le temps qu'il lui reste avant de le rendre.
+	# Larpeur avec le navigateur : l'horloge montre le temps qu'il lui reste avant de le rendre.
 	var left := Game.time_left - Game.larper_pc_end if Game.is_larper and Game.larper_has_pc() else Game.time_left
 	var seconds := ceili(left)
 	_clock.text = "%d:%02d" % [seconds / 60, seconds % 60]
@@ -173,8 +174,7 @@ func _process(delta: float) -> void:
 
 ## L'ecran se reconstruit chez le larpeur (ScreenMirror) a partir de petits messages : seuls
 ## les experts humains en envoient, pendant la recherche, tant que le bureau est sous leurs
-## yeux (le larpeur peut revenir a la console meme pendant sa fenetre). Le larpeur invente lui-meme
-## l'ecran des bots (BotScreenSim) : rien ne part d'un bot.
+## yeux. Le larpeur invente lui-meme l'ecran des bots (BotScreenSim) : rien ne part d'un bot.
 func _shares_screen() -> bool:
 	return Game.phase == Game.Phase.RESEARCH and not Game.is_larper and not Args.has("bot") \
 		and is_visible_in_tree()
@@ -220,13 +220,12 @@ func _add_slides_app() -> void:
 	_slides_window.size = Vector2(1360, 740)
 	_slides_window.get_node(^"%Content").add_child(slides)
 	windows.add_child(_slides_window)
-	var icon := _icon_brief.duplicate() as Button
-	icon.unique_name_in_owner = false
-	icon.text = "Pointless"
-	icon.icon = SLIDES_ICON
-	icon.pressed.connect(_slides_window.open)
-	icon.visible = Game.slides_on()  # la fenetre existe toujours : ScreenState compte quatre fenetres
-	_icon_brief.add_sibling(icon)
+	_icon_slides = _icon_brief.duplicate() as Button
+	_icon_slides.unique_name_in_owner = false
+	_icon_slides.text = "Pointless"
+	_icon_slides.icon = SLIDES_ICON
+	_icon_slides.pressed.connect(_slides_window.open)
+	_icon_brief.add_sibling(_icon_slides)
 	browser.image_picked.connect(func(url: String, thumb: String) -> void:
 		_slides_window.open()
 		slides.add_image(url, thumb))
@@ -236,7 +235,7 @@ func _add_slides_app() -> void:
 		_browser_window.open()
 		if not browser.current_url.begins_with(Browser.GLOUGLOU_IMAGES):
 			browser.go_home())
-	_add_help_app(icon)
+	_add_help_app(_icon_slides)
 
 
 ## Fenetre et icone de l'aide, faites comme celles de Pointless (pas dans _window_list : ni
@@ -257,6 +256,20 @@ func _add_help_app(after: Button) -> void:
 	slides.help_requested.connect(func() -> void:
 		help.show_topic("Pointless")
 		_help_window.open())
+
+
+## (larpeur) Fenetre de la console de hack : une application comme les autres, ni partagee entre
+## coequipiers ni montree a personne (pas dans _window_list).
+func _add_hacks_app() -> void:
+	_hacks_window.title = "Hacks"
+	_hacks_window.icon = HACK_ICON
+	_hacks_window.size = Vector2(1400, 780)
+	var content := _hacks_window.get_node(^"%Content") as MarginContainer
+	for side in ["left", "top", "right", "bottom"]:
+		content.add_theme_constant_override("margin_" + side, 0 if side == "top" else 8)
+	content.add_child(_console)
+	windows.add_child(_hacks_window)
+	_icon_hacks.pressed.connect(_hacks_window.open)
 
 
 ## Les fenetres, dans l'ordre des messages d'ecran (ScreenState) : navigateur, bloc-notes,
@@ -324,15 +337,19 @@ func start_session() -> void:
 	# Le navigateur cache met une seconde ou deux a demarrer : on le lance des maintenant.
 	if DisplayServer.get_name() != "headless" and not Args.has("bot"):
 		HiddenBrowser.start()
-	var waiting_larper := Game.is_larper and not Game.larper_unlocked
-	_console.visible = waiting_larper
+	_browser_locked = Game.is_larper and not Game.larper_unlocked
 	# Wikipedia ouvert a tous (playtest du 2026-12-18 : la recherche est deja assez dure).
 	browser.wikipedia_unlocked = true
-	if waiting_larper:
-		return
 	_brief_window.open()
-	_browser_window.open()
-	browser.go_home()
+	if _browser_locked:
+		_browser_window.hide()
+	else:
+		_browser_window.open()
+		browser.go_home()
+	if Game.is_larper:
+		_hacks_window.open()
+	else:
+		_hacks_window.hide()
 
 
 ## (larpeur, pendant les exposes) Le meme bureau sur son telephone tourne (Phone) : sans console de
@@ -345,7 +362,6 @@ func start_phone_session() -> void:
 		frame.visible = false
 	$Bezel.screen = null
 	_screen.set_offsets_preset(Control.PRESET_FULL_RECT)
-	_console.visible = false
 	browser.wikipedia_unlocked = true
 	_brief_window.open()
 	_browser_window.open()
@@ -365,31 +381,19 @@ func _forget_sent_screen() -> void:
 
 
 func _on_brief_changed() -> void:
-	if Game.is_larper and Game.larper_unlocked and _console.visible:
+	if Game.is_larper and Game.larper_unlocked and _browser_locked:
 		_unlock_larper()
-	elif Game.is_larper and not Game.larper_unlocked and not _console.visible \
+	elif Game.is_larper and not Game.larper_unlocked and not _browser_locked \
 			and Game.phase == Game.Phase.RESEARCH:
-		# Fenetre finie : retour a la console de hack jusqu'a la fin de la recherche.
-		_console.visible = true
+		# Fenetre finie : plus de navigateur jusqu'a la fin de la recherche.
+		_browser_locked = true
+		_browser_window.close()
 		Sfx.play("hack_recv", -4.0)
 
 
-func _show_console(on: bool) -> void:
-	Sfx.play("ui_click")
-	_console.visible = on
-	if not on and _larper_slides_only():
-		_slides_window.open()
-
-
-## (larpeur, mode diapos) Pendant la recherche, sans son PC : il quitte sa console seulement pour
-## finir sa diapositive autour de l'image de son sujet (Pointless), rien d'autre.
-func _larper_slides_only() -> bool:
-	return Game.is_larper and not Game.larper_unlocked and Game.slides_on() and Game.phase == Game.Phase.RESEARCH
-
-
-## Le larpeur recupere son PC : il decouvre son sujet et Wikipedia s'ouvre.
+## Le larpeur recupere le navigateur : il decouvre son sujet et Wikipedia s'ouvre.
 func _unlock_larper() -> void:
-	_console.visible = false
+	_browser_locked = false
 	Sfx.play("ui_startup")
 	browser.wikipedia_unlocked = true
 	_brief_window.open()
@@ -436,7 +440,7 @@ func _share_with_team(delta: float) -> void:
 		return
 	_team_timer = team_interval
 	# Sa souris de 0 a 1 sur l'ecran ; hors de l'ecran ou debout dans la salle : cachee chez les autres.
-	# Le larpeur sur sa console envoie la sienne aussi : son coequipier ne doit pas le deviner.
+	# Le larpeur sans navigateur envoie la sienne aussi : son coequipier ne doit pas le deviner.
 	var cursor := -Vector2.ONE
 	if is_visible_in_tree() and _screen.size.x > 0.0 and _screen.size.y > 0.0:
 		var at := _screen.get_local_mouse_position() / _screen.size
@@ -452,8 +456,8 @@ func _share_with_team(delta: float) -> void:
 		_deck_dirty = false
 		_deck_wait = 0.25
 		Game.send_team_screen(&"deck", Game.slides)
-	if _console.visible:
-		return  # ses fenetres sont cachees : il suit celles des autres sans rien imposer
+	if _browser_locked:
+		return  # sans navigateur, ses fenetres fermeraient celui de son coequipier
 	# Defilement compare en pixels : une page qui finit de charger change le pourcentage sans
 	# que personne n'ait bouge, et ne doit pas ramener l'autre en arriere.
 	var key := _team_key_now()
@@ -488,8 +492,8 @@ func _on_team_screen(player_id: int, kind: StringName, value: Variant) -> void:
 
 ## Les fenetres prennent la place de celles du coequipier, a l'echelle de cet ecran.
 func _apply_team_layout(layout: Dictionary) -> void:
-	if layout.is_empty():
-		return
+	if layout.is_empty() or _browser_locked:
+		return  # larpeur sans navigateur : celui du coequipier ne doit pas s'ouvrir chez lui
 	var ratio := windows.size / Vector2(layout["area"])
 	var states: Array = layout["windows"]
 	var list := _window_list()
@@ -520,7 +524,7 @@ func _show_team_cursor(player_id: int, at: Vector2) -> void:
 		var arrow := TextureRect.new()
 		arrow.texture = CursorTheme.tinted(CURSOR_TEXTURE, Net.player_color(player_id))
 		arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var tag := Office.label(Net.player_name(player_id), 18, 600, Office.WHITE)
+		var tag := Office.label(Net.player_name(player_id), 18, 600, Office.ON_COLOR)
 		tag.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		tag.add_theme_stylebox_override("normal", Office.box(Net.player_text_color(player_id), 9, Color.TRANSPARENT, 0, Vector2(9, 2)))
 		tag.position = Vector2(36, 40)

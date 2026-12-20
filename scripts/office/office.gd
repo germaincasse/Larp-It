@@ -3,39 +3,84 @@ class_name Office
 ## Couleurs, theme construit en code et petites briques (textes, boites, boutons, pastilles).
 ## Les maquettes font 1280x720, le jeu 1920x1080 : toutes leurs tailles sont multipliees par 1.5.
 
-const INK := Color("1B1E24")
-const MUTED := Color("4D5562")
-const GREY := Color("6B7280")
-const SUBTLE := Color("9AA3B0")
-const BORDER := Color("BFC4CC")
-const RULE := Color("D5D8DE")
-const RULE_LIGHT := Color("E6E8EC")
-const PANEL := Color("F5F6F8")
-const BAR := Color(0.961, 0.965, 0.973)  # opaque : les noms 3D et la barre de dessous ne transparaissent pas
-const WHITE := Color.WHITE
+## Couleurs neutres, [claire, sombre] (reglage "Dark mode", voir l'autoload DarkMode). WHITE est le
+## fond des cartes et des boutons ; un texte pose sur une couleur vive ou sur STRIP prend ON_COLOR.
+const PALETTE := {
+	"INK": ["1B1E24", "E8EAEE"],
+	"MUTED": ["4D5562", "A9B1BD"],
+	"GREY": ["6B7280", "8F98A5"],
+	"SUBTLE": ["9AA3B0", "6D7683"],
+	"BORDER": ["BFC4CC", "4A5160"],
+	"RULE": ["D5D8DE", "3D4350"],
+	"RULE_LIGHT": ["E6E8EC", "353A46"],
+	"PANEL": ["F5F6F8", "1D2027"],
+	"WHITE": ["FFFFFF", "262A33"],
+	"STRIP": ["1B1E24", "0E1014"],
+	"GREEN_TEXT": ["0E7A36", "4ADE80"],
+	"GREEN_SOFT": ["E9F9EF", "17382A"],
+	"RED_TEXT": ["C21F2C", "FF7B84"],
+	"RED_SOFT": ["FDECEE", "43242B"],
+	"RED_LINE": ["F3B4BA", "7A3A43"],
+	"AMBER_TEXT": ["8A5A00", "F5BE5B"],
+	"AMBER_SOFT": ["FFF4E0", "3B2F19"],
+	"AMBER_LINE": ["F2C77A", "7A5D28"],
+	"SWITCH_OFF": ["C9CDD4", "4D5360"],
+}
+static var INK := Color(PALETTE["INK"][0])
+static var MUTED := Color(PALETTE["MUTED"][0])
+static var GREY := Color(PALETTE["GREY"][0])
+static var SUBTLE := Color(PALETTE["SUBTLE"][0])
+static var BORDER := Color(PALETTE["BORDER"][0])
+static var RULE := Color(PALETTE["RULE"][0])
+static var RULE_LIGHT := Color(PALETTE["RULE_LIGHT"][0])
+static var PANEL := Color(PALETTE["PANEL"][0])
+static var WHITE := Color(PALETTE["WHITE"][0])
+static var STRIP := Color(PALETTE["STRIP"][0])  # bandeaux et pastilles sombres, dans les deux modes
+static var GREEN_TEXT := Color(PALETTE["GREEN_TEXT"][0])
+static var GREEN_SOFT := Color(PALETTE["GREEN_SOFT"][0])
+static var RED_TEXT := Color(PALETTE["RED_TEXT"][0])
+static var RED_SOFT := Color(PALETTE["RED_SOFT"][0])
+static var RED_LINE := Color(PALETTE["RED_LINE"][0])
+static var AMBER_TEXT := Color(PALETTE["AMBER_TEXT"][0])
+static var AMBER_SOFT := Color(PALETTE["AMBER_SOFT"][0])
+static var AMBER_LINE := Color(PALETTE["AMBER_LINE"][0])
+static var SWITCH_OFF := Color(PALETTE["SWITCH_OFF"][0])
+
+const ON_COLOR := Color.WHITE
 const GREEN := Color("1FCB5A")
-const GREEN_TEXT := Color("0E7A36")
 const GREEN_INK := Color("06200F")
-const GREEN_SOFT := Color("E9F9EF")
 const RED := Color("E5333F")
-const RED_TEXT := Color("C21F2C")
-const RED_SOFT := Color("FDECEE")
-const RED_LINE := Color("F3B4BA")
 const AMBER := Color("F2A31B")
-const AMBER_TEXT := Color("8A5A00")
-const AMBER_SOFT := Color("FFF4E0")
-const AMBER_LINE := Color("F2C77A")
 const BLUE := Color("3D7BFF")
 const SLATE := Color("5B6472")
 const PINK := Color("EC4899")
 const TWITCH := Color("9146FF")
-const SWITCH_OFF := Color("C9CDD4")
 
 const _INTER := preload("res://assets/fonts/Inter-Variable.ttf")
 const _WGHT := 2003265652  ## etiquette OpenType "wght"
 
 static var _theme: Theme
 static var _fonts := {}
+
+
+## Passe la palette en sombre ou en clair. Les noeuds deja faits sont repeints par DarkMode.
+static func set_dark(on: bool) -> void:
+	var kit: GDScript = load("res://scripts/office/office.gd")
+	for key: String in PALETTE:
+		kit.set(key, Color(PALETTE[key][int(on)]))
+	if _theme != null:
+		_neutral_icons(_theme)
+
+
+## Couleur lisible en texte sur les panneaux : assombrie en clair, eclaircie en sombre.
+static func readable(color: Color) -> Color:
+	if INK.get_luminance() > 0.5:
+		while color.get_luminance() < 0.35:
+			color = color.lightened(0.1)
+	else:
+		while color.get_luminance() > 0.42:
+			color = color.darkened(0.1)
+	return color
 
 
 ## Inter a la graisse voulue ; `tabular` aligne les chiffres (horloges, compteurs).
@@ -268,14 +313,14 @@ static func theme() -> Theme:
 	_button_type(t, "Button", box(WHITE, 12, BORDER, 2, Vector2(21, 10)), Color("EEF0F3"), Color("E2E5EA"), INK, 600)
 	t.set_stylebox("focus", "Button", focus)
 	_button_type(t, "Primary", box(GREEN, 12, GREEN, 0, Vector2(27, 12)), Color("33D66B"), Color("18B04D"), GREEN_INK, 700)
-	_button_type(t, "Danger", box(RED, 12, RED, 0, Vector2(24, 10)), Color("EC4A55"), Color("C92A35"), WHITE, 700)
+	_button_type(t, "Danger", box(RED, 12, RED, 0, Vector2(24, 10)), Color("EC4A55"), Color("C92A35"), ON_COLOR, 700)
 	_button_type(t, "Ghost", box(Color.TRANSPARENT, 15, SWITCH_OFF, 2, Vector2(21, 10)), Color(1, 1, 1, 0.5), Color(1, 1, 1, 0.8), INK, 600)
 	_button_type(t, "Flat", box(Color.TRANSPARENT, 12, Color.TRANSPARENT, 0, Vector2(18, 8)), RULE_LIGHT, RULE, INK, 600)
 	_button_type(t, "Nav", box(Color.TRANSPARENT, 12, Color.TRANSPARENT, 0, Vector2(18, 8)), RULE_LIGHT, GREEN_SOFT, INK, 600)
 	t.set_color("font_pressed_color", "Nav", GREEN_TEXT)
 	t.set_color("font_hover_pressed_color", "Nav", GREEN_TEXT)
 	t.set_color("icon_pressed_color", "Nav", GREEN_TEXT)
-	_button_type(t, "Strip", box(Color.TRANSPARENT, 0, Color.TRANSPARENT, 0, Vector2(27, 15)), Color(0, 0, 0, 0.04), Color(0, 0, 0, 0.08), INK, 700)
+	_button_type(t, "Strip", box(Color.TRANSPARENT, 0, Color.TRANSPARENT, 0, Vector2(27, 15)), Color(INK, 0.04), Color(INK, 0.08), INK, 700)
 
 	# Champs.
 	var field := box(WHITE, 12, BORDER, 2, Vector2(15, 10))
@@ -295,7 +340,6 @@ static func theme() -> Theme:
 	# Listes deroulantes et leur menu.
 	_button_type(t, "OptionButton", box(WHITE, 12, BORDER, 2, Vector2(15, 8)), Color("F7F8FA"), Color("EEF0F3"), INK, 400)
 	t.set_stylebox("focus", "OptionButton", focus)
-	t.set_icon("arrow", "OptionButton", svg("<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='#4D5562' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>"))
 	t.set_constant("arrow_margin", "OptionButton", 12)
 	t.set_stylebox("panel", "PopupMenu", box(WHITE, 12, BORDER, 2, Vector2(6, 6)))
 	t.set_stylebox("hover", "PopupMenu", box(GREEN_SOFT, 8))
@@ -310,13 +354,10 @@ static func theme() -> Theme:
 
 	# Interrupteurs (CheckButton) : piste verte ou grise, rond blanc.
 	var on := svg(_switch_svg("#1FCB5A", 45))
-	var off := svg(_switch_svg("#C9CDD4", 18))
 	for state in ["checked", "checked_mirrored"]:
 		t.set_icon(state, "CheckButton", on)
 		t.set_icon(state + "_disabled", "CheckButton", on)
-	for state in ["unchecked", "unchecked_mirrored"]:
-		t.set_icon(state, "CheckButton", off)
-		t.set_icon(state + "_disabled", "CheckButton", off)
+	_neutral_icons(t)
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
 		t.set_stylebox(state, "CheckButton", StyleBoxEmpty.new())
 	t.set_color("font_color", "CheckButton", INK)
@@ -350,12 +391,21 @@ static func theme() -> Theme:
 	t.set_stylebox("fill", "ProgressBar", box(GREEN, 9))
 	t.set_color("font_color", "ProgressBar", INK)  # le pourcentage, blanc par defaut sur fond clair
 
-	t.set_stylebox("panel", "TooltipPanel", box(INK, 9, Color.TRANSPARENT, 0, Vector2(12, 8)))
-	t.set_color("font_color", "TooltipLabel", WHITE)
+	t.set_stylebox("panel", "TooltipPanel", box(STRIP, 9, Color.TRANSPARENT, 0, Vector2(12, 8)))
+	t.set_color("font_color", "TooltipLabel", ON_COLOR)
 	t.set_font_size("font_size", "TooltipLabel", 18)
 
 	_theme = t
 	return t
+
+
+## Icones dessinees dans une couleur neutre : refaites quand on change de mode.
+static func _neutral_icons(t: Theme) -> void:
+	t.set_icon("arrow", "OptionButton", svg("<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='#%s' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>" % MUTED.to_html(false)))
+	var off := svg(_switch_svg("#" + SWITCH_OFF.to_html(false), 18))
+	for state in ["unchecked", "unchecked_mirrored"]:
+		t.set_icon(state, "CheckButton", off)
+		t.set_icon(state + "_disabled", "CheckButton", off)
 
 
 static func _switch_svg(track: String, knob_x: int) -> String:

@@ -15,8 +15,6 @@ const MOUSE_RIGHT_ICON := preload("res://assets/icons/lucide/mouse-right.svg")
 const MOUSE_ICON := preload("res://assets/icons/lucide/mouse.svg")
 const HAND_ICON := preload("res://assets/icons/lucide/hand.svg")
 const SLIDES_ICON := preload("res://assets/icons/lucide/presentation.svg")
-## Ambre du bandeau de question (main, chrono).
-const QUESTION_COLOR := Office.AMBER_TEXT
 
 ## Taille de la pastille du feutre choisi, et des autres, en pixels.
 @export var marker_size_selected: float = 38.0
@@ -90,6 +88,8 @@ func _refresh_keys() -> void:
 	# Pas de rappel pour marcher, sauter ou liberer la souris : commandes classiques, la
 	# barre ne garde que ce qui est propre a la conference (retour du 2026-12-01).
 	($SpeakerHud/Tools/Clear/HBox/Key/Label as Label).text = key_label(&"talk_clear")
+	show_binding(&"talk_draw", $SpeakerHud/Tools/Draw/HBox/Key, $SpeakerHud/Tools/Draw/HBox/Mouse)
+	($SpeakerHud/Tools/MarkersChip/HBox/Key/Label as Label).text = "← →" if Gamepad.active else "1-8"
 	var slide_keys := _slides_pill.get_node(^"HBox")
 	(slide_keys.get_child(0).get_child(0) as Label).text = key_label(&"talk_prev_slide")
 	(slide_keys.get_child(1).get_child(0) as Label).text = key_label(&"talk_next_slide")
@@ -149,6 +149,9 @@ func _refresh() -> void:
 
 ## Lettre de la touche d'une action sur le clavier du joueur ("C" pour talk_sit en QWERTY).
 static func key_label(action: StringName) -> String:
+	var pad := Gamepad.label(action)
+	if pad != "":
+		return pad
 	for event in InputMap.action_get_events(action):
 		var key := event as InputEventKey
 		if key != null and key.physical_keycode != KEY_NONE:
@@ -191,13 +194,14 @@ static func code_name(code: int) -> String:
 static func show_binding(action: StringName, key: Control, mouse: TextureRect) -> void:
 	var events := InputMap.action_get_events(action)
 	var code := Profile.event_code(events[0]) if not events.is_empty() else 0
-	var icon := mouse_icon(code)
+	var pad := Gamepad.label(action)
+	var icon := mouse_icon(code) if pad == "" else null
 	mouse.visible = icon != null
 	key.visible = icon == null
 	if icon != null:
 		mouse.texture = icon
 	else:
-		(key.get_child(0) as Label).text = code_name(code)
+		(key.get_child(0) as Label).text = pad if pad != "" else code_name(code)
 
 
 ## Montre (ou cache) le rappel de la touche pour buzzer.

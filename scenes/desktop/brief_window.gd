@@ -19,7 +19,8 @@ func _ready() -> void:
 
 
 func refresh() -> void:
-	show_brief(Game.theme, Game.subject)
+	# Larpeur : il ne decouvre son sujet qu'au debut des exposes.
+	show_brief(Game.theme, "???" if Game.is_larper and Game.subject.is_empty() else Game.subject)
 
 
 func show_brief(theme_name: String, subject_name: String) -> void:

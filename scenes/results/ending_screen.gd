@@ -128,7 +128,8 @@ func _add_column(podium: HBoxContainer, id: int, place: String, color: Color) ->
 	block.add_theme_stylebox_override("panel", style)
 	block.clip_contents = true
 	column.add_child(block)
-	var number := Office.label(place, 48, 800)
+	var number := Office.label(place, 48, 800, Color(Office.PALETTE["INK"][0]))
+	number.add_to_group(&"keep_colors")  # les marches ont les memes couleurs en mode sombre
 	number.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	number.offset_top = 24
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

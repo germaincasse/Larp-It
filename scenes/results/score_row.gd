@@ -5,11 +5,6 @@ extends HBoxContainer
 ## mesure que les cases se remplissent. Le tableau pilote l'animation, la ligne ne fait
 ## qu'afficher.
 
-const POSITIVE := Color(0.075, 0.525, 0.235)
-const NEGATIVE := Color(0.761, 0.122, 0.173)
-## Case a zero : un point discret plutot qu'un "+0", pour que l'oeil aille aux vrais points.
-const EMPTY := Color(0.106, 0.118, 0.141, 0.22)
-
 var player_id := 0
 ## Score avant les points devoiles (debut de la manche ; 0 pour toute la partie).
 var start_total := 0
@@ -101,10 +96,10 @@ func _write(label: Label, value: int) -> void:
 		return
 	if value == 0:
 		label.text = "·"
-		label.add_theme_color_override("font_color", EMPTY)
+		label.add_theme_color_override("font_color", Color(Office.INK, 0.22))  # un point discret plutot qu'un "+0"
 	else:
 		label.text = "%+d" % value
-		label.add_theme_color_override("font_color", POSITIVE if value > 0 else NEGATIVE)
+		label.add_theme_color_override("font_color", Office.GREEN_TEXT if value > 0 else Office.RED_TEXT)
 
 
 ## Rebond d'un element de l'interface (jamais d'un objet du monde).

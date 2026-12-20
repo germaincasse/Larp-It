@@ -41,6 +41,7 @@ var _twitch_mode: CheckButton
 var _twitch_row: Control
 var _twitch: LineEdit
 var _show_fps: CheckButton
+var _voice: CheckButton
 var _key_buttons := {}  ## action -> Button
 var _key_message: Label
 var _reset_keys: Button
@@ -197,6 +198,7 @@ func _build_general(page: VBoxContainer) -> void:
 	language.select(maxi(Profile.LANGUAGES.find(Profile.language), 0))
 	language.item_selected.connect(_on_language_selected)
 	rows.add_child(Office.setting_row("Language", language))
+	rows.add_child(Office.setting_row("Dark mode", _switch(Profile.dark_mode, Profile.set_dark_mode)))
 	rows.add_child(Office.setting_row("Fullscreen", _switch(Profile.fullscreen, Profile.set_fullscreen)))
 	var graphics := _select(330)
 	for quality in ["Auto", "Low", "Medium", "High"]:  # ordre de Profile.graphics, a partir de -1
@@ -237,38 +239,41 @@ func _build_audio(page: VBoxContainer) -> void:
 	_section(page, "Voice chat")
 	var voice_rows := _group(page)
 	var mic := _select(360)
-	var devices := AudioServer.get_input_device_list()
-	for device in devices:
-		mic.add_item(tr("System default") if device == "Default" else device)
-	# Le micro vraiment ouvert, et grises ceux qui ne servent a rien (Voice.is_mic_usable).
+	# Liste relue a chaque ouverture : un casque branche apres le lancement du jeu y apparait. Le
+	# micro vraiment ouvert est choisi, et grises ceux qui ne servent a rien (Voice.is_mic_usable).
+	var devices: Array[String] = []
 	var refresh_mics := func() -> void:
+		devices.assign(AudioServer.get_input_device_list())
+		mic.clear()
 		for i in devices.size():
+			mic.add_item(tr("System default") if devices[i] == "Default" else devices[i])
 			mic.set_item_disabled(i, not Voice.is_mic_usable(devices[i]))
-		mic.select(maxi(devices.find(AudioServer.input_device), 0))
+		if not devices.is_empty():
+			mic.select(maxi(devices.find(AudioServer.input_device), 0))
 	refresh_mics.call()
 	mic.get_popup().about_to_popup.connect(refresh_mics)
-	mic.item_selected.connect(func(index: int) -> void: Profile.set_mic_device(devices[index]))
+	mic.item_selected.connect(func(index: int) -> void:
+		Profile.set_mic_device(devices[index])
+		Voice.retry_mics())
 	var mic_row := Office.setting_row("Microphone", mic)
-	var gain_row := Office.setting_row("Mic gain", _slider(0, 4, 0.05, Profile.mic_gain, Profile.set_mic_gain, "%.1f×", 1.0), "", true)
+	var gain_row := Office.setting_row("Mic gain", _slider(Profile.MIN_MIC_GAIN, Profile.MAX_MIC_GAIN, 0.05, Profile.mic_gain, Profile.set_mic_gain, "%.1f×", 1.0), "", true)
 	# Sans chat vocal, le micro, son gain et le volume des voix (plus rien n'est joue) sont grises.
 	var dim_voice := func(enabled: bool) -> void:
 		for row: Control in [mic_row, gain_row, voice_volume_row]:
 			row.modulate.a = 1.0 if enabled else 0.4
-	var voice := _switch(Profile.voice_enabled, func(enabled: bool) -> void:
+	_voice = _switch(Profile.voice_enabled, func(enabled: bool) -> void:
 		Profile.set_voice_enabled(enabled)
 		dim_voice.call(enabled))
 	dim_voice.call(Profile.voice_enabled)
 	# Le reglage change aussi ailleurs : touche toggle_mute (Voice.toggle_mute), ou l'autre fenetre
 	# des Parametres (menu, menu pause, construites une fois). Un interrupteur reste sur "coupe"
 	# alors que le chat vocal tournait (test du 2026-12-18).
+	# Passer par _voice lie la fonction a la fenetre : Profile, un autoload, oublie la connexion avec elle.
 	Profile.changed.connect(func() -> void:
-		# Fenetre deja liberee (changement de scene) : Profile, un autoload, garde la connexion.
-		if not is_instance_valid(voice):
-			return
-		if voice.button_pressed != Profile.voice_enabled:
-			voice.set_pressed_no_signal(Profile.voice_enabled)
+		if _voice.button_pressed != Profile.voice_enabled:
+			_voice.set_pressed_no_signal(Profile.voice_enabled)
 			dim_voice.call(Profile.voice_enabled))
-	voice_rows.add_child(Office.setting_row("Voice chat", voice))
+	voice_rows.add_child(Office.setting_row("Voice chat", _voice))
 	voice_rows.add_child(mic_row)
 	voice_rows.add_child(gain_row)
 
@@ -388,6 +393,8 @@ func _slider(low: float, high: float, step: float, value: float, setter: Callabl
 	slider.custom_minimum_size = Vector2(360, 36)
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.focus_mode = Control.FOCUS_NONE
+	# La molette fait defiler la page : sur un curseur, elle en changeait la valeur (gain du micro a 0).
+	slider.scrollable = false
 	line.add_child(slider)
 	var label := Office.label("", 21, 600)
 	label.add_theme_font_override("font", Office.font(600, true))
@@ -458,6 +465,13 @@ func _refresh_keys() -> void:
 		var button: Button = _key_buttons[action]
 		var waiting := action == _listening
 		var code := Profile.bound_key(action)
+		# A la manette : ses boutons, fixes (Steam Input sait les changer).
+		var pad := Gamepad.label(action)
+		button.disabled = pad != ""
+		if pad != "":
+			button.icon = null
+			button.text = pad
+			continue
 		var icon: Texture2D = null if waiting else TalkHud.mouse_icon(code)
 		button.set_pressed_no_signal(waiting)
 		button.icon = icon
@@ -471,6 +485,8 @@ func _update_key_message() -> void:
 	if _conflict_text != "":
 		_key_message.text = _conflict_text
 		_key_message.add_theme_color_override("font_color", Office.RED_TEXT)
+	elif Gamepad.active:
+		_key_message.text = ""
 	else:
 		_key_message.text = tr("Press a key") if _listening != &"" else tr("Click a key, then press the new one.")
 		_key_message.add_theme_color_override("font_color", Office.MUTED)

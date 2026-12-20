@@ -6,7 +6,6 @@
 [ext_resource type="PackedScene" uid="uid://fquqacfd30f3" path="res://scenes/desktop/browser_window.tscn" id="5_browser"]
 [ext_resource type="PackedScene" path="res://scenes/desktop/notepad_window.tscn" id="6_notepad"]
 [ext_resource type="PackedScene" uid="uid://ds43uaim5bdpf" path="res://scenes/desktop/brief_window.tscn" id="7_brief"]
-[ext_resource type="PackedScene" path="res://scenes/desktop/hack_console/hack_console.tscn" id="8_console"]
 [ext_resource type="Texture2D" uid="uid://cfm1qye8xm18a" path="res://assets/icons/apps/browser.svg" id="9_icon_browser"]
 [ext_resource type="Texture2D" uid="uid://n01uqebbslei" path="res://assets/icons/apps/notes.svg" id="10_icon_notepad"]
 [ext_resource type="Texture2D" uid="uid://8n2xncvavamp" path="res://assets/icons/apps/brief.svg" id="11_icon_brief"]
@@ -245,11 +244,6 @@ offset_top = 14.0
 offset_right = 1292.0
 offset_bottom = 842.0
 center_on_open = false
-
-[node name="HackConsole" parent="Screen" unique_id=1270343439 instance=ExtResource("8_console")]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
 
 [node name="Taskbar" type="PanelContainer" parent="Screen" unique_id=541635728]
 layout_mode = 1

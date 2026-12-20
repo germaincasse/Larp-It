@@ -1,7 +1,8 @@
 class_name BuzzerStand
 extends StaticBody3D
 ## Pupitre d'un spectateur devant la scene : un gros buzzer rouge sur le dessus, qui
-## s'allume quand le joueur a buzze, avec un grand X en haut de la face avant.
+## s'allume quand le joueur a buzze, avec un grand X en haut de la face avant. Debat du mode
+## complice : la reponse que le joueur defend prend la place du X (set_answer).
 ## Construit en code par la salle de conference (stage_phase), un par place de joueur.
 
 const SIZE := Vector3(0.6, 1.0, 0.4)
@@ -17,10 +18,17 @@ const BODY_DARKEN := 0.35
 ## modifier une copie par pupitre.
 const BUZZER_IDLE := preload("res://assets/materials/buzzer_idle.tres")
 const BUZZER_LIT := preload("res://assets/materials/buzzer_lit.tres")
+## Reponse : feuille blanche plus large que le pupitre (m), lue d'un bout a l'autre du cercle, et
+## taille des lettres selon la longueur du texte (Game.MAX_TOPIC_LENGTH = 60).
+const SHEET_SIZE := Vector2(1.0, 0.56)
+const SHEET_PIXEL := 0.001
+const SHEET_FONTS: Array[Vector2i] = [Vector2i(12, 180), Vector2i(26, 135), Vector2i(60, 95)]
 
 var _body: MeshInstance3D
 var _buzzer: MeshInstance3D
 var _bars: Array[MeshInstance3D] = []
+var _sheet: MeshInstance3D
+var _answer: Label3D
 
 
 func _init() -> void:
@@ -56,6 +64,27 @@ func _init() -> void:
 		bar.rotation_degrees.z = angle
 		add_child(bar)
 		_bars.append(bar)
+	var sheet_mesh := QuadMesh.new()
+	sheet_mesh.size = SHEET_SIZE
+	var paper := StandardMaterial3D.new()
+	paper.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paper.albedo_color = Color(0.93, 0.93, 0.9)
+	sheet_mesh.material = paper
+	_sheet = MeshInstance3D.new()
+	_sheet.mesh = sheet_mesh
+	_sheet.position = Vector3(0.0, SIZE.y * 0.68, SIZE.z / 2.0 + 0.03)
+	add_child(_sheet)
+	_answer = Label3D.new()
+	_answer.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # ecrit par un joueur
+	_answer.font = Office.font(700)
+	_answer.pixel_size = SHEET_PIXEL
+	_answer.width = (SHEET_SIZE.x - 0.06) / SHEET_PIXEL
+	_answer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_answer.modulate = Color("1B1E24")
+	_answer.outline_size = 0
+	_answer.position.z = 0.004
+	_sheet.add_child(_answer)
+	set_answer("")
 	set_buzzed(false)
 
 
@@ -74,6 +103,20 @@ func set_player(color: Color, used: bool) -> void:
 	visible = used
 	collision_layer = 1 if used else 0
 	_body.set_instance_shader_parameter(&"tint", color.darkened(BODY_DARKEN))
+
+
+## Debat du mode complice : la reponse que le joueur defend, sur la face avant ("" : le X).
+func set_answer(text: String) -> void:
+	_sheet.visible = not text.is_empty()
+	for bar in _bars:
+		bar.visible = text.is_empty()
+	if text == _answer.text:
+		return
+	_answer.text = text
+	for step in SHEET_FONTS:
+		_answer.font_size = step.y
+		if text.length() <= step.x:
+			break
 
 
 func set_buzzed(on: bool) -> void:

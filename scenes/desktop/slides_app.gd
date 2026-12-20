@@ -148,6 +148,7 @@ func _build_panel() -> Control:
 		swatch.focus_mode = Control.FOCUS_NONE
 		swatch.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		swatch.pressed.connect(func() -> void: _edit_slide("bg", i))
+		swatch.add_to_group(&"keep_colors")
 		_swatches.append(swatch)
 		swatch_row.add_child(swatch)
 	_field(_slide_options, "Background", swatch_row)
@@ -156,6 +157,7 @@ func _build_panel() -> Control:
 	var order := Office.vbox(6)
 	var hint := Office.label("Each click during your talk shows the next step.", 13, 500, Office.GREY)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.custom_minimum_size.x = PANEL_WIDTH - 28  # largeur du panneau : a 0, une lettre par ligne etirait la fenetre sous la barre des taches
 	order.add_child(hint)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL

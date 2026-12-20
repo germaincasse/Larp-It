@@ -77,6 +77,8 @@ var skipped_lobbies: Dictionary = {}
 var lost_lobby_id := 0
 
 var _steam: Object = null
+## Clavier a l'ecran de Steam ouvert (show_keyboard).
+var keyboard_open := false
 ## Succes deja debloques dans Steam (nom d'API -> vrai) : on ne les redemande pas.
 var _achieved: Dictionary = {}
 ## Recherche en cours : partie rapide (lobby_search_done) ou liste (lobby_list_received).
@@ -116,10 +118,19 @@ func _ready() -> void:
 	_steam.avatar_loaded.connect(_on_avatar_loaded)
 	_steam.lobby_match_list.connect(_on_lobby_match_list)
 	_steam.user_stats_received.connect(_on_user_stats_received)
+	_steam.floating_gamepad_text_input_dismissed.connect(func() -> void: keyboard_open = false)
 	_force_relay()
 	_read_launch_arguments()
 	_init_text_filter()
 	print("Steam pret.")
+
+
+## Clavier a l'ecran de Steam (Steam Deck, Big Picture), pose a cote de `area` (pixels de la fenetre).
+## Ailleurs, Steam repond non et rien ne s'ouvre.
+func show_keyboard(area: Rect2, multiline: bool) -> void:
+	if available:
+		keyboard_open = _steam.showFloatingGamepadTextInput(int(multiline), int(area.position.x), int(area.position.y),
+			int(area.size.x), int(area.size.y))
 
 
 # --- Filtre de texte ----------------------------------------------------------
