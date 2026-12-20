@@ -7,6 +7,8 @@ extends OsWindow
 ## tombe dessus ; un chapeau verrouille se montre sur l'avatar, avec son cadenas, sans etre
 ## porte. La couleur reste une grille de pastilles, dans le coin en bas a droite. Niveau et
 ## XP en haut.
+## Meme fenetre dans le salon (bouton Customise de LobbyUI) : chaque choix part aussi a l'hote
+## (Net.request_look), qui refuse une couleur deja portee ; celles des autres sont barrees.
 ## Version precedente, en liste : HatsWindow (hats_window.tscn), gardee de cote.
 
 ## Ecart entre l'element choisi et ses voisins, position des fleches (metres dans la scene
@@ -89,12 +91,15 @@ func _ready() -> void:
 	_hat_slots[1].pressed.connect(_step_hat.bind(1))
 	_face_slots[0].pressed.connect(_step_face.bind(-1))
 	_face_slots[1].pressed.connect(_step_face.bind(1))
-	# Hors partie, aucune couleur n'est prise : l'hote ne la refusera qu'en salon, si un
-	# autre joueur la porte deja.
+	# Hors partie, aucune couleur n'est prise. En salon, l'hote refuse celle d'un autre joueur : la
+	# liste des joueurs qui revient remet alors la bonne (_on_players_changed).
 	_colors.color_picked.connect(func(index: int) -> void:
 		Profile.set_color_index(index)
 		_avatar.player_color = Profile.look_color()
-		_colors.show_state(index))
+		_show_face()
+		_colors.show_state(index, _taken_colors())
+		_send_look(index))
+	Net.players_changed.connect(_on_players_changed)
 	opened.connect(refresh)
 	set_process(false)
 
@@ -113,8 +118,8 @@ func refresh() -> void:
 		if Profile.owns_hat(hat_id):
 			owned += 1
 	_count.text = tr("%d / %d hats") % [owned, Cosmetics.HATS.size()]
-	_avatar.player_color = Profile.look_color()
-	_colors.show_state(Profile.color_index())  # -1 (pas encore choisie) : aucune cochee
+	_avatar.player_color = _look_color()
+	_colors.show_state(_color_index(), _taken_colors())  # -1 (pas encore choisie) : aucune cochee
 	_avatar.rotation.y = PI
 	_head_rest = _head.global_transform
 	_hat_index = maxi(_hat_ids.find(Profile.hat), 0)
@@ -130,6 +135,48 @@ func refresh() -> void:
 func close() -> void:
 	super()
 	set_process(false)
+
+
+# -----------------------------------------------------------------------------
+# Salon : la couleur portee vient de l'hote, les choix lui sont envoyes
+# -----------------------------------------------------------------------------
+
+func _in_session() -> bool:
+	return Net.is_active() and Net.players.has(Net.local_id())
+
+
+func _color_index() -> int:
+	return Net.player_color_index(Net.local_id()) if _in_session() else Profile.color_index()
+
+
+func _look_color() -> Color:
+	return Net.player_color(Net.local_id()) if _in_session() else Profile.look_color()
+
+
+## Couleurs portees par les autres joueurs du salon (aucune hors partie).
+func _taken_colors() -> Array[int]:
+	var taken: Array[int] = []
+	if _in_session():
+		for id: int in Net.players:
+			if id != Net.local_id():
+				taken.append(Net.player_color_index(id))
+	return taken
+
+
+## En salon, le choix part a l'hote (`color_index` -1 : couleur inchangee).
+func _send_look(color_index := -1) -> void:
+	if _in_session():
+		Net.request_look(color_index, Profile.hat, Profile.emoji)
+
+
+## Arrivees, departs, couleur refusee : pastilles et avatar a jour, fenetre ouverte.
+func _on_players_changed() -> void:
+	if not visible or not _in_session():
+		return
+	_colors.show_state(_color_index(), _taken_colors())
+	if _avatar.player_color != _look_color():
+		_avatar.player_color = _look_color()
+		_show_face()
 
 
 func _process(delta: float) -> void:
@@ -164,6 +211,7 @@ func _show_hat() -> void:
 	var owned := Profile.owns_hat(hat_id)
 	if owned and hat_id != Profile.hat:
 		Profile.set_hat(hat_id)
+		_send_look()
 	_hat_name.text = tr(Cosmetics.hat_name(hat_id))
 	# Couleur de rarete, sauf "commun" (gris : il aurait l'air desactive).
 	if owned and not hat_id.is_empty() and Cosmetics.hat_rarity(hat_id) != Cosmetics.Rarity.COMMON:
@@ -225,11 +273,13 @@ func _show_face() -> void:
 	var face_id := _face_ids[_face_index]
 	if face_id != Profile.emoji:
 		Profile.set_emoji(face_id)
+		_send_look()
 	_avatar.emoji = face_id
 	for side in 2:
 		var neighbor_id := _face_ids[posmod(_face_index + (side * 2 - 1), _face_ids.size())]
-		_face_slots[side].texture_normal = Emojis.texture(neighbor_id)
-		_face_slots[side].tooltip_text = tr(Emojis.emoji_name(neighbor_id))
+		# Le visage tel que sur la tete (boule a la couleur du joueur), sans nom (playtest 2026-12).
+		_face_slots[side].texture_normal = Emojis.face_texture(neighbor_id)
+		_face_slots[side].self_modulate = Color(_avatar.player_color, 1.0)
 	_place()
 
 

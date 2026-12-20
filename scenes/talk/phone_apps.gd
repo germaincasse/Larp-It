@@ -1,8 +1,8 @@
 class_name PhoneApps
 extends VBoxContainer
 ## (larpeur) Applis de son telephone pendant les exposes, habillees comme la console de hack
-## (HackConsole) : Swap echange les sujets de deux joueurs qui n'ont pas encore parle (pour rendre
-## un autre suspect), PC (diffuse sur le telephone) le tourne (Phone.set_sideways) pour chercher son sujet sur son
+## (HackConsole) : Swap (cache pour l'instant, Game.rules.subject_swap) echange les sujets de deux joueurs
+## qui n'ont pas encore parle (pour rendre un autre suspect), PC (diffuse sur le telephone) le tourne (Phone.set_sideways) pour chercher son sujet sur son
 ## ordinateur, tant qu'il reste de la batterie (Game.phone_battery). Le dock du bas change d'appli,
 ## a la souris ou avec les touches 1 a 3 (press_key), et montre ce qui reste a utiliser ; dans Notes,
 ## c'est Phone qui affiche les notes a la place de la page.
@@ -28,7 +28,7 @@ const DOCK_STATES: Array[StringName] = [&"normal", &"hover", &"pressed", &"hover
 ## Vert de la console de hack.
 const GREEN := Color(0.3, 1.0, 0.55)
 
-var app := App.SWAP
+var app := App.NOTES
 
 var _pages: Array[Control] = []  ## une par App ; null pour PC et Notes
 var _page_holder: PanelContainer
@@ -76,9 +76,19 @@ func open(new_app: App) -> void:
 	app_changed.emit()
 
 
-## Touche 1 a 3 (`slot` de 0 a 2) : ouvre l'appli.
+## Applis du dock, dans l'ordre des touches : Swap est retire pour l'instant (Game.rules.subject_swap).
+static func shown_apps() -> Array[App]:
+	var apps: Array[App] = [App.PC, App.NOTES]
+	if Game.rules.subject_swap:
+		apps.push_front(App.SWAP)
+	return apps
+
+
+## Touche 1, 2... (`slot` a partir de 0) : ouvre l'appli de cette place dans le dock.
 func press_key(slot: int) -> void:
-	open(slot as App)
+	var apps := shown_apps()
+	if slot >= 0 and slot < apps.size():
+		open(apps[slot])
 
 
 func _process(_delta: float) -> void:
@@ -265,7 +275,8 @@ func _build_dock() -> void:
 		column.add_child(button)
 		_dock_buttons.append(button)
 		# Sa touche dans un coin, et une coche dans l'autre une fois utilisee.
-		var key := _dock_label(str(i + 1))
+		column.visible = i in shown_apps()
+		var key := _dock_label(str(shown_apps().find(i) + 1))
 		key.position = Vector2(7, 1)
 		button.add_child(key)
 		var mark := TextureRect.new()

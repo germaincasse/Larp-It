@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("1_def")
 id = &"banana"
-display_name = "Banana"
+display_name = "Banana peel"
 icon = ExtResource("2_icon")
 model = ExtResource("3_model")
 speed = 13.0
@@ -17,3 +17,4 @@ loft = 8.0
 stay_time = 15.0
 face_splat_time = 0.0
 hit_sounds = PackedStringArray("thud_soft")
+slippery = true

@@ -192,9 +192,16 @@ func _keep_reachable() -> void:
 func _on_handle_input(event: InputEvent, edges: Vector2i) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 		_resize_from = Rect2(position, size)
-		_resize_mouse = get_global_mouse_position()
+		_resize_mouse = _parent_mouse()
 	elif event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
-		_resize_to(edges, get_global_mouse_position() - _resize_mouse)
+		_resize_to(edges, _parent_mouse() - _resize_mouse)
+
+
+## Souris dans le repere du bureau parent : le bord suit la souris meme sur un bureau reduit
+## (PC du telephone), ou la position globale irait trop vite.
+func _parent_mouse() -> Vector2:
+	var parent_item := get_parent() as CanvasItem
+	return parent_item.get_local_mouse_position() if parent_item != null else get_global_mouse_position()
 
 
 ## Redimensionne a partir du rectangle de depart : le bord saisi suit la souris, le bord

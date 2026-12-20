@@ -82,7 +82,6 @@ const ZOOMIES := &"zoomies"
 const RAGDOLL := &"ragdoll_hits"
 const SNAIL := &"snail_pace"
 const CLONES := &"clones"
-const HAT_SWAP := &"hat_swap"
 # --- Temps ---
 const OVERTIME := &"overtime"
 const SPONSOR_COLOR := Color("#f15bb5")
@@ -120,7 +119,7 @@ const DEFS: Array[Dictionary] = [
 	{"id": MONOCHROME, "name": "Monochrome", "text": "Only one marker color", "color": Color("#2d3436")},
 	{"id": BLIND_ARTIST, "name": "Blind Artist", "text": "The speaker can't see the screen", "color": Color("#00b894")},
 	{"id": QUICK_WIPE, "name": "Quick Wipe", "text": "The screen wipes itself every 4 seconds", "color": Color("#00cec9")},
-	{"id": SCRAMBLED, "name": "Scrambled Notes", "text": "The words of your notes are shuffled", "color": Color("#fdcb6e")},
+	{"id": SCRAMBLED, "name": "Scrambled Notes", "text": "Your notes are out of order", "color": Color("#fdcb6e")},
 	{"id": MIRROR_NOTES, "name": "Mirror Notes", "text": "Your notes are written backwards", "color": Color("#74b9ff")},
 	{"id": HALF_NOTES, "name": "Half Notes", "text": "Only the first half of your notes is left", "color": Color("#a29bfe")},
 	{"id": FORBIDDEN, "name": "Forbidden Word", "text": "One word is banned, the audience knows which", "color": Color("#c0392b")},
@@ -139,7 +138,6 @@ const DEFS: Array[Dictionary] = [
 	{"id": RAGDOLL, "name": "Ragdoll Hits", "text": "A hit on the head knocks the speaker over", "color": Color("#ff5252")},
 	{"id": SNAIL, "name": "Snail Pace", "text": "The speaker walks very slowly", "color": Color("#218c74")},
 	{"id": CLONES, "name": "Clones", "text": "Everyone wears the speaker's color", "color": Color("#33d9b2")},
-	{"id": HAT_SWAP, "name": "Hat Swap", "text": "Everyone's hats are shuffled", "color": Color("#706fd3")},
 	{"id": OVERTIME, "name": "Overtime", "text": "Talks last 1.5 times longer", "color": Color("#227093")},
 	{"id": LARPER_CHOICE, "name": "Larper's Choice", "text": "The larper secretly picks the event", "color": Color("#3a3a4a")},
 ]
@@ -339,16 +337,52 @@ static func notes_text(notes: String, seed: int) -> String:
 			lines[i] = lines[i].reverse()
 		return "\n".join(lines)
 	if active(SCRAMBLED):
-		var words := notes.split(" ", false)
-		var rng := RandomNumberGenerator.new()
-		rng.seed = seed
-		for i in range(words.size() - 1, 0, -1):  # Fisher-Yates : Array.shuffle ne prend pas de graine
-			var j := rng.randi_range(0, i)
-			var word := words[i]
-			words[i] = words[j]
-			words[j] = word
-		return " ".join(words)
+		return scrambled(notes, seed)
 	return notes
+
+
+## Scrambled Notes : les paragraphes (sinon les lignes, sinon les phrases) dans le desordre, chacun
+## intact. Mots melanges, les notes ne servaient plus a rien (playtest du 2026-12-18) : on doit
+## encore y retrouver ce qu'on cherche. Le meme ordre partout pour la meme graine.
+static func scrambled(notes: String, seed: int) -> String:
+	var lines := notes.split("\n\n", false)
+	var joiner := "\n\n"
+	if lines.size() < 2:
+		lines = notes.split("\n", false)
+		joiner = "\n"
+	if lines.size() < 2:
+		lines = _sentences(notes)
+		joiner = " "
+	if lines.size() < 2:
+		return notes
+	var order := lines.duplicate()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	for i in range(order.size() - 1, 0, -1):  # Fisher-Yates : Array.shuffle ne prend pas de graine
+		var j := rng.randi_range(0, i)
+		var piece := order[i]
+		order[i] = order[j]
+		order[j] = piece
+	if order == lines:  # tombe dans l'ordre : on decale d'un cran, il faut que ca se voie
+		order.append(order[0])
+		order.remove_at(0)
+	return joiner.join(order)
+
+
+## Les phrases d'un texte, ponctuation comprise (". ", "! ", "? ", "; ").
+static func _sentences(text: String) -> PackedStringArray:
+	var pieces := PackedStringArray()
+	var start := 0
+	for i in text.length():
+		if text[i] in [".", "!", "?", ";"] and (i + 1 >= text.length() or text[i + 1] == " "):
+			var piece := text.substr(start, i + 1 - start).strip_edges()
+			if not piece.is_empty():
+				pieces.append(piece)
+			start = i + 1
+	var rest := text.substr(start).strip_edges()
+	if not rest.is_empty():
+		pieces.append(rest)
+	return pieces
 
 
 ## Larper's Choice : ce que le larpeur peut choisir, les autres parts de la roue de la manche
@@ -387,7 +421,7 @@ static func vpn_colors(ids: Array[int], round_index: int) -> Dictionary:
 
 
 ## Chaque joueur prend la place d'un autre (decalage tire pour la manche, le meme partout).
-## Renvoie id -> id de l'autre. Sert au VPN (couleurs) et a Hat Swap (chapeaux).
+## Renvoie id -> id de l'autre. Sert au VPN (couleurs).
 static func swapped(ids: Array[int], round_index: int) -> Dictionary:
 	var sorted := ids.duplicate()
 	sorted.sort()

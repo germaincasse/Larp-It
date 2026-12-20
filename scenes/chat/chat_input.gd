@@ -40,6 +40,12 @@ func open() -> void:
 	clear()
 	grab_focus()
 	edit()
+	if not has_focus():
+		# Colonne du chat encore cachee (aucun message) : la scene l'affiche juste apres l'appel.
+		(func() -> void:
+			if _open:
+				grab_focus()
+				edit()).call_deferred()
 	TextChat.typing = true
 
 

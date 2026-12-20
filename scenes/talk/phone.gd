@@ -121,7 +121,7 @@ func show_notes() -> void:
 ## Touche 1 a 3, telephone sorti et droit : change d'appli. Faux si elle n'est pas pour lui.
 ## Tourne, les touches ne changent rien (elles ne choisissent pas non plus d'objet a lancer).
 func press_key(slot: int) -> bool:
-	if not has_apps() or slot < 0 or slot >= PhoneApps.DOCK.size():
+	if not has_apps() or slot < 0 or slot >= PhoneApps.shown_apps().size():
 		return false
 	if not sideways:
 		_apps.press_key(slot)

@@ -2,7 +2,8 @@
 
 [ext_resource type="Script" uid="uid://m5uo78u10kqy" path="res://scenes/results/score_row.gd" id="1_script"]
 [ext_resource type="Material" path="res://assets/ui/circle_material.tres" id="2_circle"]
-[ext_resource type="Texture2D" uid="uid://crm2cv4j152ag" path="res://assets/emojis/1F600.png" id="3_emoji"]
+[ext_resource type="Material" path="res://assets/ui/face_icon_material.tres" id="20_face"]
+[ext_resource type="Texture2D" path="res://assets/emojis/faces/grin.png" id="21_face_grin"]
 
 [node name="ScoreRow" type="HBoxContainer" unique_id=1198691161]
 offset_right = 1140.0
@@ -29,10 +30,13 @@ color = Color(1, 0.3, 0.3, 1)
 
 [node name="Emoji" type="TextureRect" parent="." unique_id=1416107255]
 unique_name_in_owner = true
+self_modulate = Color(1, 0.3, 0.3, 1)
+material = ExtResource("20_face")
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 size_flags_vertical = 4
-texture = ExtResource("3_emoji")
+texture_filter = 4
+texture = ExtResource("21_face_grin")
 expand_mode = 1
 stretch_mode = 5
 

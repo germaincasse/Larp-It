@@ -17,4 +17,4 @@ bbcode_enabled = true
 text = "A paragraph of the page."
 fit_content = true
 scroll_active = false
-selection_enabled = true
+selection_enabled = false

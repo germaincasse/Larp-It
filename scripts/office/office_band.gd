@@ -4,6 +4,8 @@ extends PanelContainer
 ## Chaque case : legende en petites capitales, valeur en gras, sans filet entre elles.
 
 const DARK_CAPTION := Color("9AA3B0")
+## Haut du bandeau quand il n'y a pas de barre LARP_OS au-dessus (en jeu, depuis le playtest 2026-12).
+const TOP_WITHOUT_BAR := 20.0
 
 var _row: HBoxContainer
 
@@ -13,7 +15,7 @@ func _init() -> void:
 	add_theme_stylebox_override("panel", Office.floating())
 	set_anchors_preset(Control.PRESET_CENTER_TOP)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
-	offset_top = 78
+	offset_top = 78  # sous la barre LARP_OS (OfficeBar) ; TOP_WITHOUT_BAR sans elle
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_row = Office.hbox(0)
 	add_child(_row)
@@ -100,6 +102,21 @@ func add_dark_cell(caption: String, value := "") -> Label:
 ## Valeur du chrono en rouge quand il reste peu de temps.
 static func warn(value: Label, hurry: bool) -> void:
 	Office.tint(value, Color("FF5A63") if hurry else Office.GREEN)
+
+
+## Chrono arrete (main levee pendant un expose) : la legende devient "Paused" et la valeur,
+## ambre, clignote doucement (retour du playtest 2026-12 : on ne voyait pas le chrono bloque).
+## Apres warn, qui remet la couleur normale.
+static func pause(value: Label, paused: bool) -> void:
+	var caption := value.get_parent().get_child(0) as Label
+	if not caption.has_meta(&"caption"):
+		caption.set_meta(&"caption", caption.text)
+	var shown := "Paused" if paused else str(caption.get_meta(&"caption"))
+	if caption.text != shown:
+		caption.text = shown
+	value.modulate.a = 0.65 + 0.35 * cos(Time.get_ticks_msec() * 0.006) if paused else 1.0
+	if paused:
+		Office.tint(value, Office.AMBER)
 
 
 func clear() -> void:

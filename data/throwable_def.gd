@@ -29,6 +29,8 @@ extends Resource
 ## Cadeau : au lieu de renverser qui il touche, il fait des coeurs et rapporte
 ## GameRules.rose_points a l'orateur (une fois par spectateur et par expose).
 @export var gift: bool = false
+## Peau de banane : posee au sol, elle fait glisser et tomber qui marche dessus (une fois).
+@export var slippery: bool = false
 ## Tache laissee a l'impact : de preference un Decal (projete selon -Y, voir
 ## scenes/talk/tomato_splat.tscn), sinon un modele a plat, normale vers +Y. Vide : l'objet reste pose
 ## la ou il est tombe.

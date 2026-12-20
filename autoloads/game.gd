@@ -36,9 +36,7 @@ signal hack_received(hack_id: StringName, hack_seed: int)
 signal hack_cooldowns_changed
 ## (larpeur) l'hote a accepte un hack sur `target_id` (la console le montre sur son ecran).
 signal hack_sent(target_id: int, hack_id: StringName)
-## (larpeur) sa cle USB a change (usb_hack) : hack copie a son bureau, ou cle videe par un hack lance.
-signal usb_changed
-## Un hack vient de partir par le routeur `router_index` (rang dans wifi_routers) : il fait des etincelles chez tous.
+## Un hack vient de toucher le joueur du routeur `router_index` (rang dans wifi_routers) : il fait des etincelles chez tous.
 signal router_hacked(router_index: int)
 ## (larpeur) la place des fenetres d'un joueur vient d'arriver (voir screen_layouts).
 signal screen_layout_received(player_id: int)
@@ -69,6 +67,8 @@ signal phone_updated(player_id: int, raised: bool, sideways: bool)
 signal buzzers_changed
 ## Un spectateur leve ou baisse la main pour poser une question (voir asker).
 signal question_changed
+## (RESEARCH) La liste des joueurs prets (research_ready) a change.
+signal research_ready_changed
 ## (RESEARCH) Codes ou routeurs changes (wifi_codes, wifi_routers), ou le joueur local a perdu
 ## ou retrouve le Wi-Fi (wifi_connected).
 signal wifi_changed
@@ -80,6 +80,8 @@ signal team_screen(player_id: int, kind: StringName, value: Variant)
 ## Diaporama de l'expose en cours (talk_slides) recu, ou diapositive affichee (talk_slide) changee.
 signal talk_slides_changed
 signal talk_slide_changed
+## (larpeur, mode diapos) L'image de son sujet est arrivee (larper_slide_image) : Pointless la pose.
+signal larper_slide_image_changed
 
 ## JUDGE, ANSWERS et DEBATE sont en fin d'enum pour ne pas decaler les autres valeurs (comme WRITE).
 enum Phase { LOBBY, INTRO, RESEARCH, TALK_INTRO, TALK, VOTE, RESULTS, FINAL, WRITE, JUDGE, ANSWERS, DEBATE }
@@ -99,6 +101,10 @@ const THROWABLES_PATH := "res://data/throwable_catalog.tres"
 const QUESTIONS_PATH := "res://data/accomplice_questions.json"
 ## Mode complice : reponses gardees par joueur au plus.
 const MAX_ANSWERS := 12
+## Delai mini (s) entre deux brouillons envoyes a l'hote (send_draft).
+const DRAFT_INTERVAL := 0.25
+## Tout le monde est pret en recherche : il ne reste plus que ce temps (s), le temps de le voir.
+const READY_END_TIME := 3.0
 const MAX_STROKE_POINTS := 96
 ## Les joueurs ne sortent pas de la salle de conference : au-dela de cette distance du
 ## centre (en metres), une position recue est ignoree.
@@ -145,6 +151,9 @@ const SEAT_TIME := 3.0
 const START_COUNTDOWN := 5.0
 ## Temps de question de chaque spectateur par expose, en secondes (chrono de l'expose arrete).
 const QUESTION_TIME := 60.0
+## Delai avant qu'un spectateur releve la main apres l'avoir baissee, en secondes : pas de
+## main qui clignote pour geler le chrono (retour du playtest du 2026-12).
+const QUESTION_COOLDOWN := 3.0
 ## Secondes pendant lesquelles un joueur deconnecte compte encore dans la manche du mode complice :
 ## sans lui (le larpeur surtout), elle finirait au vote et dirait a tous qui il etait.
 const RETURN_GRACE := 90.0
@@ -156,9 +165,6 @@ const WIFI_DROP_PATH := "res://data/wifi_drop.tres"
 const WIFI_PASSWORD_LENGTH := 6
 ## Routeurs caches dans la salle des serveurs (scenes/world/server_room.tscn) : au moins un par joueur.
 const WIFI_ROUTERS := 20
-## Distance au sol (m) entre le larpeur et un routeur pour que l'hote accepte le hack de sa cle :
-## la portee de la main (CdiPhase.pick_reach) plus le retard des positions recues.
-const USB_REACH := 3.0
 ## Pouvoir du telephone du larpeur pendant les exposes, une fois par manche : echanger les sujets
 ## de deux joueurs.
 const POWER_SWAP := &"swap"
@@ -195,6 +201,8 @@ var round_event := 0
 var asker := 0
 ## Secondes de question restantes a chaque spectateur pour l'expose en cours (absent : QUESTION_TIME).
 var question_left: Dictionary = {}
+## Moment (Time.get_ticks_msec) ou chaque spectateur a baisse la main, pour QUESTION_COOLDOWN.
+var _hand_down_at: Dictionary = {}
 ## Spectateurs qui ont buzze pendant l'expose en cours (un buzz ne s'annule pas).
 var buzzed: Array[int] = []
 ## (hote) Points de buzzer gagnes par chaque orateur pendant la manche, ajoutes au vote.
@@ -222,6 +230,9 @@ var accomplice_round := false
 var debate := false
 ## (DEBATE) joueur elimine au vote d'avant, 0 au premier debat de la manche.
 var voted_out := 0
+## (DEBATE) id -> reponse a defendre de chaque joueur encore en jeu (le larpeur : la fausse),
+## affichee au-dessus de sa tete pendant le debat (retour du playtest 2026-12).
+var debate_subjects: Dictionary = {}
 ## Langue des sujets et de la recherche pour toute la partie : c'est celle de l'hote.
 var content_lang := "en"
 var results: Dictionary = {}
@@ -272,6 +283,10 @@ var notes := ""
 ## expose. En mode equipes, le meme pour toute l'equipe (Desktop le partage).
 var slides: Array = []
 var slide_images: Dictionary = {}
+## (larpeur, mode diapos) Image de son sujet en JPEG d'expose, envoyee par l'hote pendant la
+## recherche : il ne connait pas son sujet, mais il en voit l'image et finit sa diapositive
+## autour (retour du playtest 2026-12). Vide : pas encore arrivee, ou pas larpeur.
+var larper_slide_image := PackedByteArray()
 ## Diaporama de l'orateur (SlideDeck.clean avec "jpg"), diapositive a l'ecran geant et clics
 ## deja faits dessus (ses zones apparaissent clic apres clic, voir SlideDeck "step").
 var talk_slides: Array = []
@@ -287,11 +302,10 @@ var topic_sent := false
 ## (larpeur) id de hack -> instant (Time.get_ticks_msec) ou il redevient disponible.
 var hack_ready_at: Dictionary = {}
 var hack_global_ready_at := 0
-## (larpeur) hack copie sur sa cle USB a son bureau (&"" : cle vide). Il ne part qu'une fois la cle
-## branchee sur le routeur de sa cible : le trajet jusqu'a la salle des serveurs sert de recharge.
-var usb_hack: StringName = &""
 ## (larpeur) joueurs qui subissent deja un hack : on ne peut pas les hacker en plus.
 var hacked_players: Array = []
+## (RESEARCH) Joueurs qui ont clique Ready : quand tous le sont, la recherche finit (READY_END_TIME).
+var research_ready: Array = []
 ## (larpeur) Batterie de son telephone tourne en ordinateur (Phone), de 0 a 1 : elle se vide en
 ## rules.larper_phone_time secondes de PC, pour toute la manche.
 ## shortcut: tenue par le larpeur seul (l'hote ne la connait pas), pleine s'il revient en pleine manche ; a passer
@@ -335,16 +349,20 @@ var _challenge_points: Dictionary = {}
 var _larper_unlock_sent := false
 var _round_theme := ""  ## nom du theme de la manche en cours
 var _written: Dictionary = {}  ## (mode player_topics) id de l'auteur -> sujet ecrit
+## (WRITE, ANSWERS) id -> ce que le joueur tape sans l'avoir encore envoye (Entree non pressee) :
+## compte a la fin du chrono (playtest du 2026-12-18 : il ne faut pas avoir a valider).
+var _drafts: Dictionary = {}
+## (client) brouillon a envoyer a l'hote, et delai avant le prochain envoi (send_draft).
+var _draft_text := ""
+var _draft_dirty := false
+var _draft_wait := 0.0
 var _pending_round := 0  ## manche qui commencera apres WRITE
 var _srv_hack_ready: Dictionary = {}
 var _srv_hack_global_ready := 0
 var _srv_hacked: Dictionary = {}  ## id des joueurs qui subissent un hack en ce moment
+var _srv_ready: Dictionary = {}  ## (RESEARCH) id des joueurs qui ont clique Ready
 ## id du joueur -> vrai s'il est assis a son PC (dernier _req_move). Absent : assis.
 var _srv_seated: Dictionary = {}
-## id du joueur -> ses pieds (Vector3) au dernier _req_move : le larpeur est-il devant le routeur ?
-var _srv_positions: Dictionary = {}
-## Hack sur la cle USB du larpeur ("" : vide). Voir usb_hack.
-var _srv_usb := ""
 ## (RESEARCH) Wi-Fi : hacks recus pendant cette recherche, instant (ms) prevu d'une perte, et
 ## joueurs qui n'ont pas encore retape le code (id -> valeur).
 var _srv_hits: Dictionary = {}
@@ -416,6 +434,11 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_draft_wait -= delta
+	if _draft_dirty and _draft_wait <= 0.0 and phase in [Phase.WRITE, Phase.ANSWERS] and Net.is_active():
+		_draft_dirty = false
+		_draft_wait = DRAFT_INTERVAL
+		_req_draft.rpc_id(1, _draft_text)
 	if phase == Phase.RESEARCH and not is_larper:
 		var busy := _hacks_pending > 0 or get_tree().get_first_node_in_group(&"active_hacks") != null
 		if busy != _hack_busy_sent:
@@ -745,21 +768,29 @@ func hack_def(hack_id: StringName) -> HackDef:
 	return catalog.find(hack_id)
 
 
+## (WRITE : sujet ou question ; ANSWERS : reponse en cours) ce que le joueur local tape, sans
+## l'envoyer : l'hote le prend a la fin du chrono s'il n'a rien valide. Envoye au plus toutes les
+## DRAFT_INTERVAL s (_process).
+func send_draft(text: String) -> void:
+	if text != _draft_text:
+		_draft_text = text
+		_draft_dirty = true
+
+
+## (RESEARCH) Pret ou plus pret : quand tous les joueurs le sont, la recherche finit.
+func set_research_ready(on: bool) -> void:
+	_req_research_ready.rpc_id(1, on)
+
+
 ## (mode player_topics) envoie le sujet ecrit par le joueur local.
 func submit_topic(text: String) -> void:
 	topic_sent = true
 	_req_topic.rpc_id(1, text)
 
 
-## (larpeur, assis a son bureau) copie un hack sur sa cle USB, a la place du precedent.
-func load_usb(hack_id: StringName) -> void:
-	_req_usb.rpc_id(1, String(hack_id))
-
-
-## (larpeur, debout devant le routeur `router_index`) lance le hack de sa cle sur `target_id`, le
-## joueur dont ce routeur montre le code : l'hote refuse si le routeur est passe a un autre.
-func request_hack(target_id: int, router_index: int) -> void:
-	_req_hack.rpc_id(1, target_id, router_index)
+## (larpeur) lance le hack `hack_id` sur `target_id`, depuis sa console (HackConsole).
+func request_hack(target_id: int, hack_id: StringName) -> void:
+	_req_hack.rpc_id(1, target_id, String(hack_id))
 
 
 ## (expert) envoie la place de ses fenetres (ScreenState.make_layout). L'hote la transmet
@@ -940,6 +971,13 @@ func question_time_left(player_id: int) -> float:
 	return float(question_left.get(player_id, QUESTION_TIME))
 
 
+## Secondes avant que `player_id` puisse relever la main (QUESTION_COOLDOWN), 0 s'il peut.
+func question_cooldown_left(player_id: int) -> float:
+	if not _hand_down_at.has(player_id):
+		return 0.0
+	return maxf(QUESTION_COOLDOWN - (Time.get_ticks_msec() - int(_hand_down_at[player_id])) / 1000.0, 0.0)
+
+
 ## Le joueur local (spectateur) leve la main (le chrono s'arrete) ou la baisse.
 func ask_question(raise: bool) -> void:
 	_req_question.rpc_id(1, raise)
@@ -950,7 +988,7 @@ func buzz() -> void:
 	_req_buzz.rpc_id(1)
 
 
-## (larpeur) Vrai quand son telephone a ses applis (Swap, PC) : pendant les exposes.
+## (larpeur) Vrai quand son telephone a ses applis (PC) : pendant les exposes.
 func has_phone_powers() -> bool:
 	return is_larper and phase == Phase.TALK
 
@@ -1169,7 +1207,7 @@ func _private_state(id: int) -> Dictionary:
 			cooldowns[hack_id] = maxi(int(_srv_hack_ready[hack_id]) - now, 0)
 		state.merge({"unlocked": _larper_unlock_sent, "cooldowns": cooldowns,
 			"global_cooldown": maxi(_srv_hack_global_ready - now, 0), "hacked": _srv_hacked.keys(),
-			"powers": _srv_powers_used.keys(), "usb": _srv_usb})
+			"powers": _srv_powers_used.keys()})
 	return state
 
 
@@ -1182,7 +1220,6 @@ func transfer_player(old_id: int, new_id: int) -> void:
 		_rename_key(table, old_id, new_id)
 	_srv_hacked.erase(old_id)  # son ecran repart de zero
 	_srv_seated.erase(old_id)
-	_srv_positions.erase(old_id)
 	_debate_suspects = _renamed(_debate_suspects, old_id, new_id)
 	_votes = _renamed(_votes, old_id, new_id)
 	_larper_history = _renamed(_larper_history, old_id, new_id)
@@ -1197,6 +1234,7 @@ func transfer_player(old_id: int, new_id: int) -> void:
 func _rename_public(old_id: int, new_id: int) -> void:
 	_rename_key(scores, old_id, new_id)
 	_rename_key(question_left, old_id, new_id)
+	_rename_key(debate_subjects, old_id, new_id)
 	for drawings in Whiteboard.album:
 		_rename_key(drawings, old_id, new_id)
 	talks = talks.map(func(talk: Dictionary) -> Dictionary:
@@ -1253,6 +1291,7 @@ func _public_state() -> Dictionary:
 		"image": _images.get(speaker_id, PackedByteArray()), "talks": talks, "picks": vote_picks,
 		"results": results, "buzzed": buzzed, "phone_notes": rules.phone_notes,
 		"accomplice": accomplice_round, "debate": debate, "out": voted_out,
+		"debate_subjects": debate_subjects,
 		"asker": asker, "question_left": question_left,
 		"slides": talk_slides, "slide": talk_slide, "build": talk_build,
 		"wifi": wifi_codes, "routers": wifi_routers,
@@ -1476,6 +1515,7 @@ func _begin_round(index: int) -> void:
 		return
 	Net.end_spectating()  # les joueurs revenus ecrivent eux aussi
 	_seats.clear()
+	_drafts.clear()
 	_written.clear()
 	_pending_round = index
 	_set_phase(Phase.WRITE, SEAT_TIME + rules.write_time, {"round": index, "rounds": rules.rounds,
@@ -1485,6 +1525,28 @@ func _begin_round(index: int) -> void:
 func _check_all_written() -> void:
 	if phase == Phase.WRITE and active_ids().all(func(id: int) -> bool: return _written.has(id)):
 		_after_write()
+
+
+## (fin du chrono de WRITE) Qui n'a pas valide son sujet (ou sa question) avec Entree ou le bouton
+## garde ce qu'il avait tape (playtest du 2026-12-18).
+func _take_drafts() -> void:
+	for id: int in _drafts:
+		if not _written.has(id) and id in active_ids():
+			_written[id] = _drafts[id]
+	_drafts.clear()
+
+
+## (fin de ANSWERS) La reponse en cours de frappe, pas encore ajoutee avec Entree, compte aussi.
+func _take_answer_drafts() -> void:
+	for id: int in _drafts:
+		if id == _larper_id or id not in active_ids():
+			continue
+		var list: Array = _answers.get(id, [])
+		var draft := str(_drafts[id])
+		if draft not in list and list.size() < MAX_ANSWERS:
+			list.append(draft)
+			_answers[id] = list
+	_drafts.clear()
 
 
 func _start_round(index: int) -> void:
@@ -1506,10 +1568,9 @@ func _start_round(index: int) -> void:
 	_srv_hack_global_ready = 0
 	_srv_hacked.clear()
 	_srv_seated.clear()
-	_srv_positions.clear()
-	_srv_usb = ""
 	_larper_unlock_sent = false
 	_srv_powers_used.clear()
+	_srv_ready.clear()
 	_srv_watched_id = 0
 	_srv_hits.clear()
 	_srv_drop_at.clear()
@@ -1621,6 +1682,7 @@ func _start_accomplice_round(index: int) -> void:
 	_answers.clear()
 	_answers_done.clear()
 	_assignments.clear()
+	_drafts.clear()
 	_accomplice_id = 0
 	_pick_larper(ids)
 	var authors := _written.keys().filter(func(id: int) -> bool: return id != _larper_id and id in ids)
@@ -1649,6 +1711,7 @@ static func fallback_question(lang: String) -> String:
 ## une autre de ses reponses, ou celle de quelqu'un d'autre). Sans reponse du tout : la question.
 ## Chaque reponse tapee rapporte rules.answer_points.
 func _finish_answers() -> void:
+	_take_answer_drafts()
 	# Les absents attendus ont un sujet eux aussi (le larpeur compris) : ils le trouvent en revenant.
 	var ids := active_ids()
 	ids.append_array(_expected_back())
@@ -1709,6 +1772,22 @@ func _fetch_images() -> void:
 		for id: int in _assignments:
 			if _assignments[id]["name"] == assignment["name"]:
 				_images[id] = bytes
+				if id == _larper_id and slides_on() and not accomplice_round:
+					_send_larper_slide_image(bytes)
+
+
+## (mode diapos) L'image du sujet du larpeur, reduite au format d'une image de diapositive.
+func _send_larper_slide_image(bytes: PackedByteArray) -> void:
+	if not Net.players.has(_larper_id) or bytes.is_empty():
+		return
+	var image := Image.new()
+	if image.load_jpg_from_buffer(bytes) != OK:
+		return
+	var jpg := SubjectImageFetcher.to_jpg(image, SlideDeckScript.IMAGE_SIDE, SlideDeckScript.IMAGE_QUALITY)
+	if jpg.size() > SlideDeckScript.MAX_IMAGE_BYTES:
+		jpg = SubjectImageFetcher.to_jpg(image, SlideDeckScript.IMAGE_SIDE * 3 / 4, 0.5)
+	if jpg.size() <= SlideDeckScript.MAX_IMAGE_BYTES:
+		_rpc_larper_slide_image.rpc_id(_larper_id, jpg)
 
 
 ## Rend (on) ou reprend (off) son PC au larpeur ; hors fenetre il repasse sur la console de hack.
@@ -1726,6 +1805,7 @@ func _set_larper_pc(on: bool) -> void:
 func _on_phase_timeout() -> void:
 	match phase:
 		Phase.WRITE:
+			_take_drafts()
 			_after_write()
 		Phase.INTRO:
 			if accomplice_round:
@@ -1850,7 +1930,10 @@ func _check_all_voted() -> void:
 ## (mode complice) Debat en cercle entre les joueurs encore en jeu (les elimines sont
 ## spectateurs). `out` : elimine au vote d'avant, annonce a tous.
 func _start_debate(out: int = 0) -> void:
-	_set_phase(Phase.DEBATE, rules.debate_time, {"out": out})
+	var subjects := {}
+	for id in active_ids():
+		subjects[id] = str((_assignments.get(id, {}) as Dictionary).get("name", ""))
+	_set_phase(Phase.DEBATE, rules.debate_time, {"out": out, "subjects": subjects})
 
 
 ## (mode complice) Fin du debat : chacun designe le larpeur (le larpeur, son complice).
@@ -2183,6 +2266,14 @@ func _rpc_countdown(seconds: float) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
+func _rpc_larper_slide_image(jpg: PackedByteArray) -> void:
+	if not is_larper or jpg.size() > SlideDeckScript.MAX_IMAGE_BYTES or not is_safe_jpg(jpg):
+		return
+	larper_slide_image = jpg
+	larper_slide_image_changed.emit()
+
+
+@rpc("authority", "call_local", "reliable")
 func _rpc_brief(larper: bool, theme_name: String, subject_name: String, wiki_title: String,
 		accomplice_of_id: int, larper_topic_name: String, question_text: String) -> void:
 	is_larper = larper
@@ -2199,9 +2290,9 @@ func _rpc_brief(larper: bool, theme_name: String, subject_name: String, wiki_tit
 	slides = []
 	slide_images = {}
 	has_voted = false
+	larper_slide_image = PackedByteArray()
 	hack_ready_at.clear()
 	hack_global_ready_at = 0
-	usb_hack = &""
 	hacked_players = []
 	powers_used.clear()
 	phone_battery = 1.0
@@ -2293,6 +2384,11 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 		Phase.DEBATE:
 			speaker_id = 0  # tout le monde est public : tout le monde peut buzzer
 			voted_out = int(data.get("out", 0))
+			debate_subjects.clear()
+			var subjects: Variant = data.get("subjects", {})
+			if subjects is Dictionary:
+				for id: Variant in subjects:
+					debate_subjects[int(id)] = clean_text(str(subjects[id]))
 		Phase.VOTE:
 			speaker_id = 0
 			talks = data["talks"]
@@ -2324,6 +2420,10 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 	if phase == Phase.LOBBY and new_phase != Phase.LOBBY:
 		start_countdown = 0.0
 		Sfx.play("game_start")
+	_draft_text = ""  # nouvelle phase : rien de tape
+	if new_phase == Phase.RESEARCH:
+		research_ready = []
+	_draft_dirty = false
 	talk_gain = data.get("gain", {})
 	phase = new_phase
 	time_left = duration
@@ -2373,7 +2473,6 @@ func _restore_private(me: Dictionary) -> void:
 	for hack_id: Variant in cooldowns:
 		hack_ready_at[StringName(str(hack_id))] = now + int(cooldowns[hack_id])
 	hack_global_ready_at = now + int(me.get("global_cooldown", 0))
-	usb_hack = StringName(str(me.get("usb", "")))
 	# Coupe sans quitter le jeu : ses notes sont encore la.
 	if not subject.is_empty() and _lost_notes.get("subject", "") == subject:
 		notes = str(_lost_notes["notes"])
@@ -2401,6 +2500,11 @@ func _rpc_rejoin(state: Dictionary) -> void:
 	accomplice_round = bool(state.get("accomplice", false))
 	debate = bool(state.get("debate", false))
 	voted_out = int(state.get("out", 0))
+	debate_subjects.clear()
+	var state_subjects: Variant = state.get("debate_subjects", {})
+	if state_subjects is Dictionary:
+		for id: Variant in state_subjects:
+			debate_subjects[int(id)] = clean_text(str(state_subjects[id]))
 	talk_index = int(state.get("talk_index", 0))
 	talk_count = int(state.get("talk_count", 0))
 	talk_order.assign(state.get("talk_order", []))
@@ -2540,25 +2644,17 @@ func _rpc_hacked_players(ids: Array) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _rpc_hack_ack(hack_id: String, cooldown: float, global_cooldown: float, target_id: int) -> void:
-	var now := Time.get_ticks_msec()
-	hack_ready_at[StringName(hack_id)] = now + int(cooldown * 1000.0)
-	hack_global_ready_at = now + int(global_cooldown * 1000.0)
-	usb_hack = &""  # le hack est parti : la cle est vide
-	hack_cooldowns_changed.emit()
-	hack_sent.emit(target_id, StringName(hack_id))
-	usb_changed.emit()
-
-
-@rpc("authority", "call_local", "reliable")
 func _rpc_router_hacked(router_index: int) -> void:
 	router_hacked.emit(router_index)
 
 
 @rpc("authority", "call_local", "reliable")
-func _rpc_usb(hack_id: String) -> void:
-	usb_hack = StringName(hack_id)
-	usb_changed.emit()
+func _rpc_hack_ack(hack_id: String, cooldown: float, global_cooldown: float, target_id: int) -> void:
+	var now := Time.get_ticks_msec()
+	hack_ready_at[StringName(hack_id)] = now + int(cooldown * 1000.0)
+	hack_global_ready_at = now + int(global_cooldown * 1000.0)
+	hack_cooldowns_changed.emit()
+	hack_sent.emit(target_id, StringName(hack_id))
 
 
 ## Ce qui arrive est relu comme si l'hote pouvait se tromper : nombres bornes, textes recoupes.
@@ -2637,10 +2733,21 @@ func _rpc_phone(player_id: int, raised: bool, sideways: bool) -> void:
 	phone_updated.emit(player_id, raised, sideways)
 
 
+## Joueurs prets (bouton Ready de la barre des taches) et chrono de recherche raccourci (left < 0 : inchange).
+@rpc("authority", "call_local", "reliable")
+func _rpc_research_ready(ids: Array, left: float) -> void:
+	research_ready = ids
+	if left >= 0.0:
+		time_left = minf(time_left, left)
+	research_ready_changed.emit()
+
+
 ## Main levee (player_id) ou baissee (0). Le chrono et les temps de question de l'hote
 ## remplacent ceux de chacun : tout le monde reste d'accord.
 @rpc("authority", "call_local", "reliable")
 func _rpc_question(player_id: int, talk_left: float, left: Dictionary) -> void:
+	if asker != 0 and asker != player_id:
+		_hand_down_at[asker] = Time.get_ticks_msec()
 	time_left = talk_left
 	question_left = left.duplicate()
 	asker = player_id
@@ -2658,32 +2765,30 @@ func _rpc_achievement(api_name: String) -> void:
 # =============================================================================
 
 @rpc("any_peer", "call_local", "reliable")
-func _req_hack(target_id: int, router_index: int) -> void:
+func _req_hack(target_id: int, hack_id: String) -> void:
 	if not multiplayer.is_server():
 		return
 	var sender := _sender()
 	if phase != Phase.RESEARCH or sender != _larper_id:
 		return
-	var hack_id := _srv_usb
 	var def := catalog.find(StringName(hack_id))
 	if def == null:
-		return  # cle vide : le hack se copie d'abord, a son bureau (_req_usb)
+		return
 	if target_id == sender or not Net.players.has(target_id) or _srv_hacked.has(target_id) or is_spectator(target_id):
 		return
-	if not _at_router(sender, target_id, router_index):
-		return  # un client modifie ne hacke ni depuis son bureau, ni par le routeur d'un autre joueur
 	if def.requires_standing and bool(_srv_seated.get(target_id, true)):
-		return  # la pastille du routeur ne le propose pas, mais un client modifie pourrait insister
+		return  # la console ne le propose pas, mais un client modifie pourrait insister
 	var now := Time.get_ticks_msec()
 	if now < _srv_hack_global_ready or now < int(_srv_hack_ready.get(hack_id, 0)):
 		return
-	_srv_usb = ""
 	_srv_hack_ready[hack_id] = now + int(def.cooldown * 1000.0)
 	_srv_hack_global_ready = now + int(rules.hack_global_cooldown * 1000.0)
 	_set_hacked(target_id, true)
 	_rpc_hack.rpc_id(target_id, hack_id, randi())
 	_rpc_hack_ack.rpc_id(sender, hack_id, def.cooldown, rules.hack_global_cooldown, target_id)
-	_rpc_router_hacked.rpc(router_index)
+	for router_index in wifi_routers.size():  # les routeurs qui montrent son code font des etincelles
+		if wifi_routers[router_index] == target_id:
+			_rpc_router_hacked.rpc(router_index)
 	add_stat(sender, "hacks_sent")
 	add_stat(target_id, "hacks_received")
 	_roll_wifi_drop(target_id)
@@ -2706,6 +2811,36 @@ func _req_topic(text: String) -> void:
 func _clean_written(text: String) -> String:
 	var clean := text.replace("\n", " ").replace("[", "(").replace("]", ")").strip_edges().left(MAX_TOPIC_LENGTH)
 	return Profanity.clean(clean) if filters_profanity() else clean
+
+
+## (WRITE, ANSWERS) ce que le joueur tape sans l'avoir valide (send_draft) : garde pour la fin du chrono.
+@rpc("any_peer", "call_local", "reliable")
+func _req_draft(text: String) -> void:
+	var sender := _sender()
+	if not multiplayer.is_server() or phase not in [Phase.WRITE, Phase.ANSWERS] or is_spectator(sender):
+		return
+	if phase == Phase.ANSWERS and (sender == _larper_id or _answers_done.has(sender)):
+		return
+	var clean := _clean_written(text)
+	if clean.is_empty():
+		_drafts.erase(sender)
+	else:
+		_drafts[sender] = clean
+
+
+## (RESEARCH) Un joueur est pret (bouton Ready du bureau) ou ne l'est plus. Tous prets, larpeur
+## compris : il ne reste que READY_END_TIME s (playtest du 2026-12-18).
+@rpc("any_peer", "call_local", "reliable")
+func _req_research_ready(on: bool) -> void:
+	var sender := _sender()
+	if not multiplayer.is_server() or phase != Phase.RESEARCH or is_spectator(sender) or not Net.players.has(sender):
+		return
+	if on:
+		_srv_ready[sender] = true
+	else:
+		_srv_ready.erase(sender)
+	var everyone := active_ids().all(func(id: int) -> bool: return _srv_ready.has(id))
+	_rpc_research_ready.rpc(_srv_ready.keys(), READY_END_TIME if everyone and time_left > READY_END_TIME else -1.0)
 
 
 ## (mode complice, WRITE) question d'un joueur : l'une d'elles sera celle de la manche.
@@ -2735,35 +2870,6 @@ func _req_answers(answers: PackedStringArray, done: bool) -> void:
 	if done:
 		_answers_done[sender] = true
 		_check_all_answered()
-
-
-## (hote) Vrai si `id` est debout a portee du routeur `router_index`, et que ce routeur montre en ce
-## moment le code de `target_id`.
-func _at_router(id: int, target_id: int, router_index: int) -> bool:
-	if router_index < 0 or router_index >= wifi_routers.size() or wifi_routers[router_index] != target_id:
-		return false
-	if bool(_srv_seated.get(id, true)) or not _srv_positions.has(id):
-		return false
-	for router: WifiRouter in get_tree().get_nodes_in_group(WifiRouter.GROUP):
-		if router.index == router_index:
-			var gap: Vector3 = router.global_position - (_srv_positions[id] as Vector3)
-			return Vector2(gap.x, gap.z).length() <= USB_REACH
-	return false
-
-
-## (larpeur -> hote) copie un hack sur sa cle. Seulement assis a son bureau : sinon il chargerait
-## sa cle devant le routeur, et le trajet ne servirait plus de recharge.
-@rpc("any_peer", "call_local", "reliable")
-func _req_usb(hack_id: String) -> void:
-	if not multiplayer.is_server():
-		return
-	var sender := _sender()
-	if phase != Phase.RESEARCH or sender != _larper_id or not bool(_srv_seated.get(sender, true)):
-		return
-	if catalog.find(StringName(hack_id)) == null or Time.get_ticks_msec() < int(_srv_hack_ready.get(hack_id, 0)):
-		return
-	_srv_usb = hack_id
-	_rpc_usb.rpc_id(sender, hack_id)
 
 
 ## (expert -> hote) "j'ai un hack actif" / "je n'en ai plus".
@@ -2993,7 +3099,6 @@ func _req_move(position: Vector3, yaw: float, pitch: float, seated: bool) -> voi
 	if not Net.players.has(sender) or not position.is_finite() or position.length() > MAX_ROAM_DISTANCE:
 		return
 	_srv_seated[sender] = seated  # retenu meme si le relais est ecrete : _req_hack s'y fie
-	_srv_positions[sender] = position
 	if is_finite(yaw) and is_finite(pitch):
 		_relay(sender, &"_rpc_move", [sender, position, yaw, clampf(pitch, -PI / 2.0, PI / 2.0), seated])
 
@@ -3069,7 +3174,7 @@ func _req_question(raise: bool) -> void:
 			_rpc_question.rpc(0, time_left, question_left)
 		return
 	if phase != Phase.TALK or asker != 0 or sender not in audience() or is_buzzed_out() \
-			or time_left <= 0.0 or question_time_left(sender) <= 0.0:
+			or time_left <= 0.0 or question_time_left(sender) <= 0.0 or question_cooldown_left(sender) > 0.0:
 		return
 	_rpc_question.rpc(sender, time_left, question_left)
 
@@ -3130,7 +3235,7 @@ func _req_swap_subjects(first_id: int, second_id: int) -> void:
 		return
 	var sender := _sender()
 	var waiting := swappable_ids()
-	if first_id == second_id or first_id not in waiting or second_id not in waiting or not _can_use_power(sender, POWER_SWAP):
+	if not rules.subject_swap or first_id == second_id or first_id not in waiting or second_id not in waiting or not _can_use_power(sender, POWER_SWAP):
 		return
 	_use_power(sender, POWER_SWAP)
 	var first: Dictionary = _assignments[first_id]
@@ -3168,7 +3273,10 @@ func _req_throw(item_id: String, origin: Vector3, velocity: Vector3) -> void:
 	# Resultats : tout le monde (elimines compris) peut lancer des tomates au larpeur demasque.
 	var at_larper := phase == Phase.RESULTS and item_id == "tomato" and Net.players.has(sender) \
 		and sender != int(results.get("larper", 0)) and not bool(results.get("survived", false))
-	if not at_larper and (phase != Phase.TALK or not Net.players.has(sender) or sender == speaker_id or is_spectator(sender)):
+	# Debat du mode complice : pas d'orateur, chacun peut viser les autres (playtest 2026-12).
+	var debating := phase == Phase.DEBATE
+	if not at_larper and ((phase != Phase.TALK and not debating) or not Net.players.has(sender) \
+			or (sender == speaker_id and not debating) or is_spectator(sender)):
 		return
 	if throwables == null or throwables.find(StringName(item_id)) == null or not TalkEvents.item_allowed(StringName(item_id)):
 		return
@@ -3185,7 +3293,7 @@ func _req_throw(item_id: String, origin: Vector3, velocity: Vector3) -> void:
 	if now - int(_srv_last_throw.get(sender, -100_000)) < int(interval * 1000.0):
 		return
 	_srv_last_throw[sender] = now
-	if item_id == "rose":
+	if item_id == "rose" and phase == Phase.TALK:
 		add_stat(sender, "roses")
 	_relay(sender, &"_rpc_throw", [sender, item_id, origin, velocity.limit_length(MAX_THROW_SPEED)])
 

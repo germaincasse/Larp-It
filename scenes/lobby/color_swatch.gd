@@ -2,7 +2,7 @@
 class_name ColorSwatch
 extends Button
 ## Une pastille de ColorGrid : disque de couleur, anneau blanc quand c'est la couleur du
-## joueur, disque terni et croix quand un autre joueur la porte deja.
+## joueur, disque terni et croix noire quand un autre joueur la porte deja.
 
 ## Couleur du disque. Posee dans la scene de la grille pour qu'elle ressemble deja au jeu dans
 ## l'editeur ; en jeu, ColorGrid la reprend de Net.PLAYER_COLORS.

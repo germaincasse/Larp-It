@@ -207,6 +207,7 @@ func _build_general(page: VBoxContainer) -> void:
 	rows.add_child(Office.setting_row("V-Sync", _switch(Profile.vsync, Profile.set_vsync)))
 	_show_fps = _switch(Profile.show_fps, Profile.set_show_fps)
 	rows.add_child(Office.setting_row("Show FPS", _show_fps))
+	rows.add_child(Office.setting_row("System cursor", _switch(Profile.system_cursor, Profile.set_system_cursor)))
 	var fps := _select(330)
 	for limit in FPS_LIMITS:
 		fps.add_item(tr("Unlimited") if limit == 0 else str(limit))
@@ -228,8 +229,10 @@ func _build_audio(page: VBoxContainer) -> void:
 	rows.add_child(Office.setting_row("Master volume", master))
 	rows.add_child(Office.setting_row("Music", _slider(0, 1, 0.05, Profile.music_volume, Profile.set_music_volume, "%d%%", 100.0)))
 	rows.add_child(Office.setting_row("Sounds", sounds))
-	rows.add_child(Office.setting_row("Voice volume",
-		_slider(0, 1, 0.05, Profile.voice_volume, Profile.set_voice_volume, "%d%%", 100.0), "", true))
+	# Jusqu'a 200 % : des joueurs s'entendaient trop peu (test du 2026-12-18).
+	var voice_volume_row := Office.setting_row("Voice volume",
+		_slider(0, Profile.MAX_VOICE_VOLUME, 0.05, Profile.voice_volume, Profile.set_voice_volume, "%d%%", 100.0), "", true)
+	rows.add_child(voice_volume_row)
 
 	_section(page, "Voice chat")
 	var voice_rows := _group(page)
@@ -247,14 +250,24 @@ func _build_audio(page: VBoxContainer) -> void:
 	mic.item_selected.connect(func(index: int) -> void: Profile.set_mic_device(devices[index]))
 	var mic_row := Office.setting_row("Microphone", mic)
 	var gain_row := Office.setting_row("Mic gain", _slider(0, 4, 0.05, Profile.mic_gain, Profile.set_mic_gain, "%.1f×", 1.0), "", true)
-	# Sans chat vocal, le micro et son gain sont grises.
+	# Sans chat vocal, le micro, son gain et le volume des voix (plus rien n'est joue) sont grises.
 	var dim_voice := func(enabled: bool) -> void:
-		for row: Control in [mic_row, gain_row]:
+		for row: Control in [mic_row, gain_row, voice_volume_row]:
 			row.modulate.a = 1.0 if enabled else 0.4
 	var voice := _switch(Profile.voice_enabled, func(enabled: bool) -> void:
 		Profile.set_voice_enabled(enabled)
 		dim_voice.call(enabled))
 	dim_voice.call(Profile.voice_enabled)
+	# Le reglage change aussi ailleurs : touche toggle_mute (Voice.toggle_mute), ou l'autre fenetre
+	# des Parametres (menu, menu pause, construites une fois). Un interrupteur reste sur "coupe"
+	# alors que le chat vocal tournait (test du 2026-12-18).
+	Profile.changed.connect(func() -> void:
+		# Fenetre deja liberee (changement de scene) : Profile, un autoload, garde la connexion.
+		if not is_instance_valid(voice):
+			return
+		if voice.button_pressed != Profile.voice_enabled:
+			voice.set_pressed_no_signal(Profile.voice_enabled)
+			dim_voice.call(Profile.voice_enabled))
 	voice_rows.add_child(Office.setting_row("Voice chat", voice))
 	voice_rows.add_child(mic_row)
 	voice_rows.add_child(gain_row)

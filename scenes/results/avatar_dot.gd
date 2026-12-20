@@ -39,7 +39,7 @@ func _ready() -> void:
 
 func set_player(player_id: int) -> void:
 	disc_color = Net.player_color(player_id)
-	_emoji.texture = Emojis.texture(Net.player_emoji(player_id))
+	FaceIcon.put_player(_emoji, player_id)
 	_emoji.visible = true
 
 

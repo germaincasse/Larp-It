@@ -73,11 +73,6 @@ const MUSIC_ICON := preload("res://assets/icons/lucide/volume-2.svg")
 const SIT_ICON := preload("res://assets/icons/lucide/armchair.svg")
 const ROUTER_ICON := preload("res://assets/icons/lucide/router.svg")
 const THROW_ICON := preload("res://assets/icons/lucide/send.svg")
-const PLUG_ICON := preload("res://assets/icons/lucide/plug.svg")
-const HACK_ICON := preload("res://assets/icons/lucide/zap.svg")
-const USB_ICON := preload("res://assets/icons/lucide/usb.svg")
-## (larpeur) L'ecran du joueur dont le routeur porte sa cle USB, en haut a droite.
-const PIP_SCENE := preload("res://scenes/desktop/hack_console/hack_target_tile.tscn")
 ## Parties de son poste (noeuds du modele pc_station.glb) sur lesquelles un clic fait s'asseoir.
 const SEAT_PARTS: Array[StringName] = [&"Chair", &"Laptop", &"LaptopLid"]
 ## Assis au PC, les fleches font se lever (pas les lettres de deplacement : on tape au clavier).
@@ -112,9 +107,6 @@ var _held_basis := Basis.IDENTITY
 var _lit_prop: MovableProp
 ## Routeur dont le contour est allume, de meme.
 var _lit_router: WifiRouter
-## (larpeur) Routeur ou sa cle USB est branchee (null : nulle part), et l'ecran de son joueur.
-var _usb_router: WifiRouter
-var _pip: HackTargetTile
 ## Maillages de son poste qui font s'asseoir (SEAT_PARTS), et le poste auquel ils appartiennent.
 var _seat_meshes: Array[MeshInstance3D] = []
 var _seat_meshes_slot := -1
@@ -175,9 +167,6 @@ var _wheel: EventWheel
 var _event_name: Label
 var _event_text: Label
 var _pc_call := Label.new()
-## (larpeur, debout) Sa cle USB et le hack copie dessus, en bas a gauche, jusqu'a ce qu'il parte.
-var _usb_pill: PanelContainer
-var _usb_name: Label
 
 
 func _ready() -> void:
@@ -196,7 +185,6 @@ func _ready() -> void:
 	stand_pill.mouse_entered.connect(func() -> void: stand_pill.modulate = Color(1.15, 1.15, 1.15))
 	stand_pill.mouse_exited.connect(func() -> void: stand_pill.modulate = Color.WHITE)
 	_build_mail()
-	_build_usb_pill()
 	# Larpeur debout quand son PC se libere : ses secondes ne partent qu'une fois assis.
 	_pc_call.text = "Your PC is free: sit down to research your subject!"
 	_pc_call.theme_type_variation = &"HudTitle"
@@ -205,15 +193,6 @@ func _ready() -> void:
 	_pc_call.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_pc_call.visible = false
 	_walk_hud.add_sibling(_pc_call)
-	Game.screen_layout_received.connect(func(id: int) -> void:
-		if _pip_mirror(id) != null:
-			_pip.mirror.apply_layout(Game.screen_layouts[id]))
-	Game.screen_page_received.connect(func(id: int) -> void:
-		if _pip_mirror(id) != null:
-			_pip.mirror.apply_page(Game.screen_pages[id]))
-	Game.hack_frame_received.connect(func(id: int, jpg: PackedByteArray, cursor: Vector2) -> void:
-		if _pip_mirror(id) != null and id in Game.hacked_players:
-			_pip.mirror.show_frame(jpg, cursor))
 	# Numero de chaque meuble mobile (rendus mobiles par la salle), le meme chez tous : ordre de l'arbre.
 	for prop: MovableProp in get_tree().get_nodes_in_group(&"movable_props"):
 		prop.index = _props.size()
@@ -275,7 +254,7 @@ func _notification(what: int) -> void:
 func _apply_phase(phase: Game.Phase) -> void:
 	_lobby_ui.visible = phase == Game.Phase.LOBBY
 	_intro.visible = phase == Game.Phase.INTRO  # WRITE : la carte arrive une fois assis (_fill_write)
-	_bar.visible = phase in [Game.Phase.WRITE, Game.Phase.INTRO] and not Game.is_spectating()
+	_bar.visible = false  # plus de barre LARP_OS en jeu (playtest 2026-12) : Echap pour quitter
 	_topic_input.visible = phase == Game.Phase.WRITE
 	_suggestions.visible = phase == Game.Phase.WRITE
 	# Chaque phase commence avec tout le monde a son poste.
@@ -325,6 +304,7 @@ func _build_mail() -> void:
 	_bar.visible = false
 	_intro.add_sibling(_bar)
 	_band = OfficeBand.new()
+	_band.offset_top = OfficeBand.TOP_WITHOUT_BAR
 	_intro.add_child(_band)
 
 	_topic_window = _mail_window("New topic", Office.BLUE, "notebook-pen")
@@ -354,7 +334,8 @@ func _build_mail() -> void:
 	_topic_input.add_theme_stylebox_override("read_only", Office.box(Office.PANEL, 12, Office.RULE, 2, Vector2(21, 0)))
 	_topic_input.text_submitted.connect(_send_topic)
 	_topic_input.text_changed.connect(func(text: String) -> void:
-		_topic_count.text = "%d / %d" % [text.length(), Game.MAX_TOPIC_LENGTH])
+		_topic_count.text = "%d / %d" % [text.length(), Game.MAX_TOPIC_LENGTH]
+		Game.send_draft(text))  # pas besoin d'Entree : l'hote le prend a la fin du chrono
 	_mail_row(rows, "Topic", _topic_input, 114, true)
 
 	var foot := _topic_window.footer()
@@ -594,7 +575,6 @@ func _set_walking(walking: bool) -> void:
 		_light_prop(null)
 		_light_seat(false)
 		_light_router(null)
-		_unplug()
 		_room.server_room.show_beacon(false)
 		_router_arrow.hide()
 		_drop(Vector3.ZERO)
@@ -748,15 +728,11 @@ func _process(delta: float) -> void:
 	_camera.fov = Profile.field_of_view - 10.0  # le CDI garde ses 10 deg de moins que la scene (60 contre 70)
 	_update_own_head()
 	_pc_call.visible = _walking and Game.is_larper and Game.larper_unlocked and Game.larper_pc_end < 0.0
-	if _bar.visible and _band_clock != null:
+	if Game.phase in [Game.Phase.WRITE, Game.Phase.INTRO] and _band_clock != null:
 		var seconds := ceili(Game.time_left)
 		_band_clock.text = "%d:%02d" % [seconds / 60, seconds % 60]
 		OfficeBand.warn(_band_clock, seconds <= 10)
 	_update_timer_pill()
-	var usb := usb_pill_hack(_walking)
-	_usb_pill.visible = usb != null
-	if usb != null:
-		_usb_name.text = usb.display_name  # traduit par le label
 	if not _walking:
 		return
 	# Un champ de texte a le clavier (lobby, reglages) : les lettres ne font pas marcher.
@@ -772,7 +748,6 @@ func _process(delta: float) -> void:
 	if _camera_tween == null or not _camera_tween.is_running():
 		_camera.global_transform = _walking_camera()
 	_carry()
-	_update_usb()
 	_update_pills()
 	_update_router_arrow()
 	_play_steps(delta)
@@ -791,50 +766,6 @@ func _update_timer_pill() -> void:
 	var clock := _desktop.get_node("%Clock") as Label
 	_timer_text.text = clock.text
 	Office.tint(_timer_text, clock.get_theme_color("font_color"))
-
-
-## Hack a montrer sur la pastille de la cle USB (null : pas de pastille). Seul le larpeur debout en
-## recherche la voit : assis, la console de hack dit deja ce que porte sa cle.
-static func usb_pill_hack(walking: bool) -> HackDef:
-	if not walking or not Game.is_larper or Game.phase != Game.Phase.RESEARCH:
-		return null
-	return Game.catalog.find(Game.usb_hack)
-
-
-## Pastille de la cle USB, faite comme TimerPill mais en bas a gauche.
-func _build_usb_pill() -> void:
-	_usb_pill = PanelContainer.new()
-	_usb_pill.theme = _walk_hud.theme
-	_usb_pill.theme_type_variation = &"HudPill"
-	_usb_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_usb_pill.visible = false
-	var row := Office.hbox(10)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_usb_pill.add_child(row)
-	var icon := TextureRect.new()
-	icon.texture = USB_ICON
-	icon.self_modulate = Color(0.106, 0.118, 0.141)
-	icon.custom_minimum_size = Vector2(34, 34)
-	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(icon)
-	var lines := Office.vbox(0)
-	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(lines)
-	var kicker := Label.new()
-	kicker.text = "USB stick"
-	kicker.theme_type_variation = &"HudSmall"
-	kicker.add_theme_font_size_override("font_size", 15)
-	lines.add_child(kicker)
-	_usb_name = Label.new()
-	_usb_name.theme_type_variation = &"HudLabel"
-	_usb_name.add_theme_font_size_override("font_size", 22)
-	lines.add_child(_usb_name)
-	_usb_pill.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 24)
-	_usb_pill.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_walk_hud.add_sibling(_usb_pill)
 
 
 ## Pastilles d'aide et contours, d'apres ce que le joueur peut faire la ou il vise. Clic
@@ -860,12 +791,6 @@ func _update_pills() -> void:
 	elif grabbable != null:
 		_grab_icon.texture = GRAB_ICON
 		_grab_text.text = tr("Grab")
-	elif router != null and _can_fire(router):
-		_grab_icon.texture = HACK_ICON
-		_grab_text.text = tr("Hack!")
-	elif router != null and router.is_revealed() and _can_plug(router):
-		_grab_icon.texture = PLUG_ICON
-		_grab_text.text = tr("Plug in USB")
 	elif router != null:
 		_grab_icon.texture = ROUTER_ICON
 		_grab_text.text = tr("Press")
@@ -1243,8 +1168,7 @@ func _update_router_arrow() -> void:
 
 
 ## (bots, captures) Va directement dans la salle des serveurs et appuie sur un routeur au code de
-## `owner_id` (0 : le sien). Le larpeur qui porte un hack se place devant : l'hote verifie qu'il
-## est a portee avant d'accepter son Game.request_hack.
+## `owner_id` (0 : le sien).
 ## Renvoie le rang du routeur dans Game.wifi_routers, -1 si aucun ne montre ce joueur.
 func go_to_router(owner_id: int = 0) -> int:
 	if not _walking:
@@ -1256,91 +1180,15 @@ func go_to_router(owner_id: int = 0) -> int:
 	for router in _room.server_room.routers:
 		if router.get_owner_id() != wanted:
 			continue
-		if _can_plug(router):
-			var front := router.global_position - router.global_basis.z.normalized() * 0.8
-			_walker.set_active(true, Vector3(front.x, spot.global_position.y, front.z), spot.global_rotation.y)
 		router.press()
 		return router.index
 	return -1
 
 
-# --- Cle USB du larpeur ------------------------------------------------------------
-
-## Le larpeur porte un hack (copie a son bureau) et `router` montre le code d'un autre joueur.
-func _can_plug(router: WifiRouter) -> bool:
-	return Game.is_larper and Game.usb_hack != &"" and router.get_owner_id() not in [0, Net.local_id()]
-
-
-## La cle est branchee sur `router` et son hack peut partir sur le joueur du routeur (un hack
-## HackDef.requires_standing attend qu'il soit debout, comme l'hote).
-func _can_fire(router: WifiRouter) -> bool:
-	if router != _usb_router or not _can_plug(router):
-		return false
-	var hack := Game.catalog.find(Game.usb_hack)
-	var seated := bool((_remote.get(router.get_owner_id(), {}) as Dictionary).get("seated", true))
-	return hack != null and not (hack.requires_standing and seated)
-
-
-## Clic sur un routeur : son bouton, puis son code et son nom s'affichent. Le larpeur qui porte un
-## hack peut alors y brancher sa cle d'un second clic (l'ecran du joueur du routeur s'ouvre en haut
-## a droite), et lancer le hack d'un troisieme.
+## Clic sur un routeur : son bouton, puis son code et son nom s'affichent. Les hacks partent de la
+## console du larpeur (HackConsole) : la salle des serveurs ne sert qu'aux codes Wi-Fi.
 func _use_router(router: WifiRouter) -> void:
-	if _can_fire(router):
-		Game.request_hack(router.get_owner_id(), router.index)
-		Sfx.play("hack_send")
-	elif router.is_revealed() and _can_plug(router):
-		_usb_router = router
-		_show_pip(router.get_owner_id())
-		Sfx.play_at("ui_click", router.global_position)
-	else:
-		router.press()
-
-
-## Cle branchee : elle se debranche quand le larpeur s'eloigne, et l'ecran suit le joueur du
-## routeur, qui change au melange. Apres le hack (cle vide), l'ecran reste : on le regarde agir.
-func _update_usb() -> void:
-	if _usb_router == null:
-		return
-	var gap := _usb_router.global_position - _walker.global_position
-	var owner_id := _usb_router.get_owner_id()
-	if Vector2(gap.x, gap.z).length() > Game.USB_REACH or owner_id in [0, Net.local_id()]:
-		_unplug()
-		return
-	if owner_id != _pip.player_id:
-		_show_pip(owner_id)
-	_pip.set_standing(not bool((_remote.get(owner_id, {}) as Dictionary).get("seated", true)))
-
-
-func _show_pip(player_id: int) -> void:
-	if _pip == null:
-		_pip = PIP_SCENE.instantiate() as HackTargetTile
-		_pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		_pip.custom_minimum_size = Vector2(560.0, 360.0)
-		_walk_hud.add_sibling(_pip)
-		_pip.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
-	_pip.set_player(player_id)
-	if _pip.ensure_mirror() and _pip_mirror(player_id) != null:
-		if Game.screen_layouts.has(player_id):
-			_pip.mirror.apply_layout(Game.screen_layouts[player_id])
-		if Game.screen_pages.has(player_id):
-			_pip.mirror.apply_page(Game.screen_pages[player_id])
-	Game.watch_screen(player_id)  # ses fenetres arrivent plus souvent, et le hack en images
-
-
-func _unplug() -> void:
-	if _usb_router == null:
-		return
-	_usb_router = null
-	_pip.hide()
-	Game.watch_screen(0)
-
-
-## L'ecran reconstruit de `player_id` dans la petite fenetre, s'il y est (un bot n'envoie rien :
-## son ecran est invente sur place, BotScreenSim).
-func _pip_mirror(player_id: int) -> ScreenMirror:
-	if _pip == null or not _pip.visible or _pip.player_id != player_id or _pip.is_bot():
-		return null
-	return _pip.mirror
+	router.press()
 
 
 ## (bots) Retourne s'asseoir.

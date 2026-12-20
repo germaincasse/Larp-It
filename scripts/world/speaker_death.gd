@@ -915,7 +915,7 @@ static func _stick_figure(center: Vector2) -> Array[PackedVector2Array]:
 ## Il glisse sur une peau de banane, s'envole et traverse l'ecran geant : il y laisse sa silhouette.
 func _banana() -> void:
 	const PEEL := Vector3(0.0, 0.0, -0.1)
-	var peel := _prop(preload("res://assets/models/banana.glb").instantiate(), 0.28)
+	var peel := _prop(preload("res://assets/models/banana.glb").instantiate(), 0.45)  # peau de 0.115 m de haut : environ 1.1 m de large, comme avant
 	var screen := _screen_center()
 	var hole := Vector3(clampf(global_position.x, -6.0, 6.0), screen.y - 0.6, screen.z - 0.08) - global_position
 	var upright := _avatar.global_basis

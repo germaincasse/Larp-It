@@ -4,6 +4,8 @@
 [ext_resource type="Material" path="res://assets/ui/circle_material.tres" id="9_circle"]
 [ext_resource type="Texture2D" uid="uid://jhmqcrp8kflf" path="res://assets/icons/lucide/volume-2.svg" id="10_speaking"]
 [ext_resource type="Texture2D" uid="uid://b5mbddg4gai2o" path="res://assets/icons/lucide/circle-check.svg" id="11_ready"]
+[ext_resource type="Material" path="res://assets/ui/face_icon_material.tres" id="20_face"]
+[ext_resource type="Texture2D" path="res://assets/emojis/faces/grin.png" id="21_face_grin"]
 
 [node name="PlayerRow" type="HBoxContainer" unique_id=283988461]
 offset_right = 570.0
@@ -21,9 +23,13 @@ color = Color(1, 0.3, 0.3, 1)
 
 [node name="Emoji" type="TextureRect" parent="." unique_id=697735535]
 unique_name_in_owner = true
+self_modulate = Color(1, 0.3, 0.3, 1)
+material = ExtResource("20_face")
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 size_flags_vertical = 4
+texture_filter = 4
+texture = ExtResource("21_face_grin")
 expand_mode = 1
 stretch_mode = 5
 

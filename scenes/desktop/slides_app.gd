@@ -25,6 +25,9 @@ const HINT := "Click a text box to type in it. Images: click Search images on Gl
 const SWATCH := Vector2(28, 28)
 const TOOL_FONT := 15
 const PANEL_WIDTH := 260
+## (larpeur, mode diapos) Adresse de l'image de son sujet dans Game.slide_images : pas une
+## vraie adresse, l'image vient de l'hote (Game.larper_slide_image).
+const LARPER_IMAGE := "larper://subject"
 
 var _current := 0
 var _refreshing := false
@@ -64,6 +67,7 @@ func _ready() -> void:
 	add_child(_web)
 	_build()
 	Game.brief_changed.connect(_refresh.bind(false))  # nouvelle manche : nouveau diaporama
+	Game.larper_slide_image_changed.connect(_place_larper_image)
 	visibility_changed.connect(func() -> void:
 		if is_visible_in_tree():
 			_refresh(false))
@@ -100,6 +104,7 @@ func _build() -> void:
 	for node: Control in [_list, _tool(_new_button), _tool(_delete_slide)]:
 		left.add_child(node)
 	body.add_child(left)
+	left.visible = SlideDeck.MAX_SLIDES > 1  # une seule diapositive : pas de liste
 
 	# Diapositive, a la forme de la partie blanche de l'ecran geant, au milieu d'un plan de travail gris.
 	var frame := AspectRatioContainer.new()
@@ -318,6 +323,26 @@ func _preview() -> void:
 		_view.set_build(build, true)
 
 
+## (larpeur) Il ne connait pas son sujet, mais en voit l'image : elle arrive d'office sur sa
+## diapositive (une fois), il ecrit autour (retour du playtest 2026-12).
+func _place_larper_image() -> void:
+	if not Game.is_larper or Game.larper_slide_image.is_empty():
+		return
+	Game.slide_images[LARPER_IMAGE] = Game.larper_slide_image
+	_textures.erase(LARPER_IMAGE)
+	var zones: Array = _deck()[0]["zones"]
+	for zone: Dictionary in zones:
+		if str(zone.get("image", "")) == LARPER_IMAGE:
+			_changed()
+			return
+	if zones.size() >= SlideDeck.MAX_ZONES:
+		zones.remove_at(zones.size() - 1)
+	var picture := _texture(LARPER_IMAGE)
+	var ratio := float(picture.get_width()) / picture.get_height() if picture != null else 1.0
+	zones.append(SlideDeck.image_zone(LARPER_IMAGE, ratio))
+	_changed()
+
+
 func _image_count() -> int:
 	var count := 0
 	for slide: Dictionary in _deck():
@@ -430,6 +455,8 @@ func _refresh(animate: bool) -> void:
 		_appears.select(int(zone["step"]))
 		_entrance.select(int(zone["enter"]))
 	_add_text.disabled = (slide["zones"] as Array).size() >= SlideDeck.MAX_ZONES
+	# Larpeur sans son PC : pas de navigateur pour chercher des images, il a celle de son sujet.
+	_add_image.visible = not (Game.is_larper and not Game.larper_unlocked)
 	_new_button.disabled = deck.size() >= SlideDeck.MAX_SLIDES
 	_refreshing = false
 

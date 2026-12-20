@@ -4,6 +4,9 @@ extends Node
 ## les panneaux de verre (Glass.STYLES, sauf les OsWindow qui ont leur propre ouverture)
 ## rebondissent en apparaissant, en cascade quand plusieurs arrivent dans la meme image.
 ## Seulement l'echelle, jamais modulate : le verre ne suit pas modulate.
+## Les boutons bougent par offset_transform_scale en "visuel seulement" : leur zone de clic ne
+## change jamais. Avant, un bouton ecrase au clic annulait le clic si la souris bougeait d'un
+## pixel pres du bord (pave tactile, Steam Deck : retour du playtest 2026-12).
 
 ## Gain au survol en pixels de largeur : un bouton large ne gonfle pas plus qu'un petit.
 const HOVER_PX := 12.0
@@ -29,20 +32,34 @@ func _on_node_added(node: Node) -> void:
 
 
 func _hook_button(button: BaseButton) -> void:
-	_center_pivot(button)
-	var base := button.scale
+	button.offset_transform_enabled = true
+	button.offset_transform_visual_only = true
+	if button.pivot_offset != Vector2.ZERO:  # la scene a choisi son point de pivot
+		button.offset_transform_pivot_ratio = Vector2.ZERO
+		button.offset_transform_pivot = button.pivot_offset
+	else:
+		button.offset_transform_pivot = Vector2.ZERO
+		button.offset_transform_pivot_ratio = Vector2(0.5, 0.5)
 	var hover := func() -> float: return minf(HOVER_MAX, 1.0 + HOVER_PX / maxf(button.size.x, 1.0))
 	button.mouse_entered.connect(func() -> void:
 		if not button.disabled:
-			_scale_to(button, base * hover.call(), 0.18, Tween.TRANS_BACK))
-	button.mouse_exited.connect(func() -> void: _scale_to(button, base, 0.2, Tween.TRANS_BACK))
-	button.button_down.connect(func() -> void: _scale_to(button, base * PRESS, 0.06, Tween.TRANS_QUAD))
+			_press_to(button, hover.call(), 0.18, Tween.TRANS_BACK))
+	button.mouse_exited.connect(func() -> void: _press_to(button, 1.0, 0.2, Tween.TRANS_BACK))
+	button.button_down.connect(func() -> void: _press_to(button, PRESS, 0.06, Tween.TRANS_QUAD))
 	button.button_up.connect(func() -> void:
-		_scale_to(button, base * (hover.call() if button.is_hovered() else 1.0), 0.45, Tween.TRANS_ELASTIC))
+		_press_to(button, hover.call() if button.is_hovered() else 1.0, 0.45, Tween.TRANS_ELASTIC))
 	# Cache en plein clic (la fenetre se ferme) : il ne doit pas revenir ecrase.
 	button.visibility_changed.connect(func() -> void:
 		_kill(button)
-		button.scale = base)
+		button.offset_transform_scale = Vector2.ONE)
+
+
+## Echelle visuelle d'un bouton (offset_transform_scale) : sa zone de clic ne bouge pas.
+func _press_to(button: BaseButton, factor: float, time: float, trans: Tween.TransitionType) -> void:
+	_kill(button)
+	var tween := button.create_tween().set_trans(trans).set_ease(Tween.EASE_OUT)
+	tween.tween_property(button, "offset_transform_scale", Vector2(factor, factor), time)
+	button.set_meta(&"ui_tween", tween)
 
 
 func _hook_panel(panel: Control) -> void:
@@ -86,4 +103,6 @@ func _kill(control: Control) -> void:
 ## Grossit depuis le centre, sauf si la scene a deja choisi son point de pivot.
 func _center_pivot(control: Control) -> void:
 	if control.pivot_offset == Vector2.ZERO:
-		control.resized.connect(func() -> void: control.pivot_offset = control.size / 2.0)
+		var center := func() -> void: control.pivot_offset = control.size / 2.0
+		control.resized.connect(center)
+		center.call()  # taille deja connue : resized est parti avant node_added

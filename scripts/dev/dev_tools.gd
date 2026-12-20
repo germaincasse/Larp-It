@@ -29,7 +29,6 @@ var _bot_timer := 0.0
 var _bot_hack_timer := 0.0
 var _bot_phone_up := false
 var _bot_at_router := false  ## debout dans la salle des serveurs, a lire le code (_bot_fix_wifi)
-var _bot_hacking := false  ## (bot larpeur) un hack en route : cle, routeur, retour (_bot_hack_run)
 var _shot_wifi := true  ## (--shots) dernier etat du Wi-Fi capture
 var _bots_seen := 0
 var _fake_chat_timer := 0.0
@@ -177,7 +176,7 @@ func _fake_chat(delta: float) -> void:
 func _bot_research() -> void:
 	if Game.is_larper and not Game.larper_unlocked:
 		# Un bot larpeur ne mitraille pas : un hack de temps en temps seulement.
-		if _bot_hack_timer > 0.0 or _bot_hacking:
+		if _bot_hack_timer > 0.0:
 			return
 		_bot_hack_timer = _bot_rng.randf_range(bot_hack_interval.x, bot_hack_interval.y)
 		var targets := Net.player_ids().filter(func(id: int) -> bool:
@@ -193,21 +192,9 @@ func _bot_research() -> void:
 	_bot_browse()
 
 
-## Un hack de bot larpeur fait comme un joueur : le hack sur sa cle a son bureau, la cle sur le
-## routeur de sa cible, puis retour au bureau. Une seconde entre chaque : la cle (Game.usb_hack),
-## puis sa place devant le routeur (Game.send_move) arrivent avant l'etape suivante.
+## Un hack de bot larpeur part de sa console, comme pour un joueur.
 func _bot_hack_run(hack: HackDef, target_id: int) -> void:
-	_bot_hacking = true
-	Game.load_usb(hack.id)
-	await get_tree().create_timer(1.0).timeout
-	var room := get_tree().root.find_child("CdiPhase", true, false)
-	var router := int(room.call(&"go_to_router", target_id)) if room != null and Game.usb_hack == hack.id else -1
-	if router >= 0:
-		await get_tree().create_timer(1.0).timeout
-		Game.request_hack(target_id, router)
-		if is_instance_valid(room):
-			room.call(&"go_back_to_seat")
-	_bot_hacking = false
+	Game.request_hack(target_id, hack.id)
 
 
 ## Un bot expert se sert vraiment de son bureau, pour que le larpeur le voie faire :
@@ -301,7 +288,7 @@ func _bot_sabotage() -> void:
 	if _bot_rng.randf() > bot_power_chance:
 		return
 	var waiting := Game.swappable_ids()
-	if waiting.size() >= 2 and Game.POWER_SWAP not in Game.powers_used:
+	if Game.rules.subject_swap and waiting.size() >= 2 and Game.POWER_SWAP not in Game.powers_used:
 		waiting.shuffle()
 		Game.swap_subjects(waiting[0], waiting[1])
 

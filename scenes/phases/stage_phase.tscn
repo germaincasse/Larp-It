@@ -21,6 +21,8 @@
 [ext_resource type="Texture2D" uid="uid://cxr2jplw0vmqs" path="res://assets/icons/lucide/mouse-left.svg" id="24_mouse_left"]
 [ext_resource type="Texture2D" uid="uid://ss135uaxsml1" path="res://assets/icons/lucide/mouse-right.svg" id="25_mouse_right"]
 [ext_resource type="Texture2D" uid="uid://m8wpny6bdooi" path="res://assets/icons/lucide/send.svg" id="26_send"]
+[ext_resource type="Material" path="res://assets/ui/face_icon_material.tres" id="40_face_material"]
+[ext_resource type="Texture2D" path="res://assets/emojis/faces/grin.png" id="41_face_grin"]
 
 [sub_resource type="CapsuleShape3D" id="walker_capsule"]
 radius = 0.25
@@ -175,9 +177,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -96.0
-offset_top = 196.0
+offset_top = 138.0
 offset_right = 96.0
-offset_bottom = 262.0
+offset_bottom = 204.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
@@ -698,7 +700,64 @@ stretch_mode = 5
 [node name="Action" type="Label" parent="UI/TalkHud/Prompts/QuestionPill/HBox" unique_id=241490651]
 layout_mode = 2
 theme_type_variation = &"HudLabel"
-text = "Ask the speaker"
+text = "Raise hand"
+
+[node name="QuestionBanner" type="CenterContainer" parent="UI/TalkHud" unique_id=1648203911]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 134.0
+offset_bottom = 218.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Pill" type="PanelContainer" parent="UI/TalkHud/QuestionBanner" unique_id=1203948571]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudPill"
+
+[node name="HBox" type="HBoxContainer" parent="UI/TalkHud/QuestionBanner/Pill" unique_id=902117345]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Hand" type="TextureRect" parent="UI/TalkHud/QuestionBanner/Pill/HBox" unique_id=1739920456]
+self_modulate = Color(0.541, 0.353, 0, 1)
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+pivot_offset = Vector2(23, 40)
+texture = ExtResource("22_hand")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Face" type="TextureRect" parent="UI/TalkHud/QuestionBanner/Pill/HBox" unique_id=377465120]
+self_modulate = Color(1, 0.3, 0.3, 1)
+material = ExtResource("40_face_material")
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture_filter = 4
+texture = ExtResource("41_face_grin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Text" type="Label" parent="UI/TalkHud/QuestionBanner/Pill/HBox" unique_id=1290564837]
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+theme_override_font_sizes/font_size = 28
+text = "Player has a question"
+
+[node name="Clock" type="Label" parent="UI/TalkHud/QuestionBanner/Pill/HBox" unique_id=1977312055]
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+theme_override_colors/font_color = Color(0.541, 0.353, 0, 1)
+theme_override_font_sizes/font_size = 28
+text = "0:42"
 
 [node name="Phone" parent="UI/TalkHud" unique_id=796013449 instance=ExtResource("9_phone")]
 unique_name_in_owner = true

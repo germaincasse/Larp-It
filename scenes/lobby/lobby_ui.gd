@@ -2,9 +2,9 @@ extends Control
 ## Salle d'attente, maquettes B-Lobby / B-Lobby-8 : barre "Larp Messenger" (en ligne, Leave),
 ## bandeau du haut (mode, manches, langue : listes pour l'hote ; nombre de prets), fenetre
 ## "In this meeting" a droite (8 places, etats HOST / READY / NOT READY, exclusion pour
-## l'hote ; Pret, ou reglages + Start pour l'hote), "Your look" en bas a gauche (couleur,
-## chapeau, tete), notifications en haut a gauche, touches utiles en bas.
-## Construit en code (kit Office) ; la scene garde les fenetres Invite et Game settings.
+## l'hote ; Pret, ou reglages + Start pour l'hote), bouton Customise en bas a gauche (meme
+## fenetre que le menu), notifications en haut a gauche, touches utiles en bas.
+## Construit en code (kit Office) ; la scene garde les fenetres Invite, Game settings et Customise.
 
 const SEATS := 8
 const _ICONS := "res://assets/icons/lucide/%s.svg"
@@ -13,6 +13,7 @@ const MODES := ["Classic", "Larper + Accomplice", "Teams"]  ## dans l'ordre de G
 @onready var _invite_window: OsWindow = %InviteWindow
 @onready var _friends_list: FriendList = %FriendsList
 @onready var _game_settings_window: GameSettingsWindow = %GameSettingsWindow
+@onready var _customise_window: CustomiseWindow = %CustomiseWindow
 
 var _bar: OfficeBar
 var _band: OfficeBand
@@ -35,10 +36,6 @@ var _ready_button: Button
 var _role_row: Control
 var _role_buttons: Array[Button] = []
 var _wait: Label
-var _swatches: Array[Button] = []
-var _hat_option: OptionButton
-var _hat_ids: Array[String] = []
-var _face_option: OptionButton
 
 var _last_count_second := -1
 ## Pour les notifications : joueurs et prets vus au dernier rafraichissement.
@@ -52,15 +49,12 @@ func _ready() -> void:
 	_build()
 	move_child(_invite_window, -1)
 	move_child(_game_settings_window, -1)
+	move_child(_customise_window, -1)
 	%InviteSelectedButton.pressed.connect(_invite_selected_friend)
 	%OverlayButton.pressed.connect(SteamService.open_invite_overlay)
 	Net.players_changed.connect(_refresh)
-	Net.players_changed.connect(_show_look)
 	Net.lobby_lang_changed.connect(_on_lobby_lang_changed)
 	Game.config_changed.connect(_refresh)
-	Profile.changed.connect(_fill_hats)
-	_fill_hats()
-	_show_look()
 	_refresh()
 
 
@@ -106,7 +100,7 @@ func _build() -> void:
 
 	_toasts = OfficeToasts.new()
 	add_child(_toasts)
-	add_child(_build_look())
+	add_child(_build_customise_button())
 	add_child(_build_meeting())
 
 
@@ -292,7 +286,7 @@ func _build_seat() -> Control:
 func _seat_button(glyph: String, tooltip: String) -> Button:
 	var button := Office.button("", "", load(_ICONS % glyph))
 	button.tooltip_text = tooltip
-	button.custom_minimum_size = Vector2(42, 42)
+	button.custom_minimum_size = Vector2(46, 46)
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.add_theme_constant_override("icon_max_width", 21)
@@ -309,118 +303,23 @@ func _seat_button(glyph: String, tooltip: String) -> Button:
 	return button
 
 
-## Panneau "Your look" : pastilles de la palette (prises : ternies et barrees), chapeau, tete.
-## Chaque choix part a l'hote (Net.request_look), qui refuse une couleur deja portee.
-func _build_look() -> Control:
-	var window := OfficeWindow.new("Your look", Office.GREEN)
-	window.icon.visible = false
-	window.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	window.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	window.offset_left = 24
-	window.offset_right = 24 + 450
-	window.offset_bottom = -93  # pastilles chat / micro coupe en dessous (ChatOverlay)
-	var pad := Office.margin(18, 18)
-	window.body.add_child(pad)
-	var column := Office.vbox(15)
-	pad.add_child(column)
-	var grid := GridContainer.new()
-	grid.columns = 8
-	grid.add_theme_constant_override("h_separation", 9)
-	grid.add_theme_constant_override("v_separation", 9)
-	column.add_child(grid)
-	for i in Net.PLAYER_COLORS.size():
-		var swatch := Office.button("")
-		swatch.custom_minimum_size = Vector2(42, 42)
-		swatch.add_theme_font_size_override("font_size", 18)
-		swatch.add_theme_font_override("font", Office.font(700))
-		swatch.pressed.connect(_on_color_picked.bind(i))
-		grid.add_child(swatch)
-		_swatches.append(swatch)
-
-	_hat_option = _look_option(column, "Hat")
-	_hat_option.item_selected.connect(func(index: int) -> void:
+## Bouton du coin en bas a gauche : la meme fenetre de personnalisation que dans le menu
+## (CustomiseWindow, carrousels), qui envoie chaque choix a l'hote (playtest 2026-12 : la
+## liste "Your look" du salon ne ressemblait pas au menu).
+func _build_customise_button() -> Button:
+	# Pastille ambre et baguette, comme le bouton Customise du dock du menu.
+	var button := Office.button(tr("Customise"), "", Office.square_icon(Office.AMBER, 30, preload("res://assets/icons/lucide/wand-sparkles.svg")))
+	button.theme = Office.theme()
+	Office.keep_icon_colors(button)
+	button.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	button.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	button.offset_left = 24
+	button.offset_bottom = -93  # pastilles chat / micro coupe en dessous (ChatOverlay)
+	button.custom_minimum_size = Vector2(220, 60)
+	button.pressed.connect(func() -> void:
 		Sfx.play("ui_click")
-		Profile.set_hat(_hat_ids[index])
-		Net.request_look(-1, Profile.hat, Profile.emoji))
-	_face_option = _look_option(column, "Face")
-	for emoji_id: String in Emojis.FACES:
-		_face_option.add_icon_item(Emojis.texture(emoji_id), tr(Emojis.emoji_name(emoji_id)))
-		_face_option.get_popup().set_item_icon_max_width(_face_option.item_count - 1, 30)
-	_face_option.add_theme_constant_override("icon_max_width", 30)
-	# Le theme teinte les icones en encre (pictos au trait) : les visages gardent leurs couleurs.
-	for state: String in ["normal", "hover", "pressed", "hover_pressed", "focus", "disabled"]:
-		_face_option.add_theme_color_override("icon_%s_color" % state, Color.WHITE)
-	_face_option.select(Emojis.FACES.keys().find(Profile.emoji))
-	_face_option.item_selected.connect(func(index: int) -> void:
-		Sfx.play("ui_click")
-		Profile.set_emoji(Emojis.FACES.keys()[index])
-		Net.request_look(-1, Profile.hat, Profile.emoji))
-	return window
-
-
-func _look_option(column: VBoxContainer, text: String) -> OptionButton:
-	var row := Office.hbox(12)
-	var label := Office.label(text, 20, 400, Office.MUTED)
-	label.custom_minimum_size.x = 60
-	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	row.add_child(label)
-	var option := OptionButton.new()
-	option.custom_minimum_size.y = 51
-	option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	option.focus_mode = Control.FOCUS_NONE
-	option.clip_text = true
-	option.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	row.add_child(option)
-	column.add_child(row)
-	return option
-
-
-## Pastille cochee tout de suite (pas d'attente de l'hote) ; la liste des joueurs qui revient
-## la remet en place si l'hote a refuse (un autre l'a prise au meme moment).
-func _on_color_picked(index: int) -> void:
-	Sfx.play("ui_click")
-	Profile.set_color_index(index)
-	_paint_swatches(index)
-	Net.request_look(index, Profile.hat, Profile.emoji)
-
-
-func _show_look() -> void:
-	if not Net.is_active() or not Net.players.has(Net.local_id()):
-		return
-	_paint_swatches(Net.player_color_index(Net.local_id()))
-
-
-func _paint_swatches(selected: int) -> void:
-	var taken: Array[int] = []
-	for id: int in Net.players:
-		if id != Net.local_id():
-			taken.append(Net.player_color_index(id))
-	for i in _swatches.size():
-		var swatch := _swatches[i]
-		var is_taken := i in taken
-		var style := Office.box(Net.PLAYER_COLORS[i], 9, Office.INK if i == selected else Color(0, 0, 0, 0.12), 4 if i == selected else 2)
-		for state in ["normal", "hover", "pressed", "disabled"]:
-			swatch.add_theme_stylebox_override(state, style)
-		swatch.disabled = is_taken
-		swatch.text = "×" if is_taken else ""
-		swatch.add_theme_color_override("font_disabled_color", Color.WHITE)
-		swatch.modulate.a = 0.35 if is_taken else 1.0
-		swatch.tooltip_text = tr("Color taken") if is_taken else ""
-
-
-func _fill_hats() -> void:
-	_hat_ids = [""]
-	_hat_option.clear()
-	_hat_option.add_item(tr("No hat"))
-	# Tous les chapeaux sont listes ; ceux d'un niveau superieur sont grises.
-	for hat_id: String in Cosmetics.HATS:
-		_hat_ids.append(hat_id)
-		var owned := Profile.owns_hat(hat_id)
-		var detail := tr(Cosmetics.RARITY_NAMES[Cosmetics.hat_rarity(hat_id)]) if owned \
-				else tr("locked, level %d") % Cosmetics.hat_level(hat_id)
-		_hat_option.add_item("%s (%s)" % [tr(Cosmetics.hat_name(hat_id)), detail])
-		_hat_option.set_item_disabled(_hat_ids.size() - 1, not owned)
-	_hat_option.select(maxi(_hat_ids.find(Profile.hat), 0))
+		_customise_window.open())
+	return button
 
 
 func _refresh() -> void:

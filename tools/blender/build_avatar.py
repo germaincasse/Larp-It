@@ -14,7 +14,7 @@ Hierarchie (les noms sont lus par scenes/world/avatar.gd, ne pas les renommer) :
         Hats                             cap, propeller(/Blades), cone, tophat, crown, party, pan, headphones,
                                          chef, cowboy, pirate, detective, viking, witch, wizard, halo,
                                          beanie, hardhat, beret, graduate, santa, bunny, jester, captain,
-                                         unicorn, devil, mushroom, duck
+                                         unicorn, devil, mushroom, duck, fez
       LaserPivot (hauteur d'epaule)      tourne avec le regard
         LaserPointer/LaserTip            pointeur qui flotte a droite du corps
       PhonePivot (hauteur de poitrine)   tourne avec le regard (lacet seulement)
@@ -345,11 +345,11 @@ HAT_PITCH = {
 
 
 def build_hats(hats):
-    """Les 28 chapeaux (scripts/cosmetics.gd), un objet par chapeau sous Hats."""
+    """Les 29 chapeaux (scripts/cosmetics.gd), un objet par chapeau sous Hats."""
     for build in (hat_cap, hat_propeller, hat_cone, hat_tophat, hat_crown, hat_party, hat_pan, hat_headphones,
                   hat_chef, hat_cowboy, hat_pirate, hat_detective, hat_viking, hat_witch, hat_wizard, hat_halo,
                   hat_beanie, hat_hardhat, hat_beret, hat_graduate, hat_santa, hat_bunny, hat_jester, hat_captain,
-                  hat_unicorn, hat_devil, hat_mushroom, hat_duck):
+                  hat_unicorn, hat_devil, hat_mushroom, hat_duck, hat_fez):
         build(hats)
     # Rotation portee par l'objet (pas appliquee au maillage) : elle reste lisible et
     # reglable dans le .blend, et l'helice (Blades) tourne autour de l'axe incline.
@@ -1072,6 +1072,46 @@ def hat_duck(hats):
     b.tube([(0, 0.59, -0.12), (0.0, 0.625, -0.11), (0.02, 0.64, -0.085)], [0.016, 0.01, 0.0], (0, 0, 0), lo, hi,
            "Glossy", sides=8)
     b.to_object("duck", hats, scale=S)
+
+
+def hat_fez(hats):
+    """Fez : tronc de cone en feutre bordeaux au dessus plat, bouton, cordon noir qui passe
+    par-dessus le bord et pompon qui pend contre le flanc droit."""
+    b = L.MeshBuilder()
+    lo, hi = (0.3, 0.02, 0.05), (0.56, 0.05, 0.1)
+    black_lo, black_hi = (0.025, 0.025, 0.03), (0.15, 0.15, 0.17)
+    # Le bord du bas (rayon 0.206 a 0.165) reste dans le crane : le fez s'enfonce un peu au
+    # lieu de flotter, et le cone, moins pentu que la sphere, en sort vers 0.178 (41 degres
+    # au-dessus de l'horizontale, loin des yeux) sans que la tete le traverse plus haut.
+    y_b, r_b, y_t, r_t = 0.165, 0.206, 0.47, 0.16
+
+    def r_at(y):
+        return r_b + (r_t - r_b) * (y - y_b) / (y_t - y_b)
+
+    # Penche vers la droite en tournant autour du centre de la tete (comme HAT_PITCH) : le
+    # bord garde son ajustement au crane et le flanc du pompon devient presque vertical.
+    m = L.grot(0, 0, -7)
+    put_m(b, lathe(rounded([(0.0, y_b), (r_b, y_b), (r_t, y_t, 0.024), (0.0, y_t + 0.003)], 0.012, 3), 40), m,
+          lo, hi, "Velvet")
+    put_m(b, L.prim_sphere(0.024, 0.024, 0.011, 14, 6), m @ L.gxform((0, y_t + 0.004, 0)), black_lo, black_hi,
+          "Satin")
+    # Cordon : du bouton au bord, puis colle au flanc (le cone s'evase vers le bas : un cordon
+    # tombe a la verticale entrerait dans le feutre)
+    a = 100
+    cord = [around(a, 0.0, y_t + 0.012), around(a, 0.06, y_t + 0.012), around(a, r_t - 0.022, y_t + 0.01),
+            around(a, r_t - 0.002, y_t + 0.002), around(a, r_t + 0.009, y_t - 0.016)]
+    cord += [around(a, r_at(y) + 0.009, y) for y in (y_t - 0.045, y_t - 0.08, y_t - 0.11)]
+    put_m(b, L.prim_tube([m @ L.g(*p) for p in cord], [0.0075] * len(cord), 6), Matrix.Identity(4), black_lo,
+          black_hi, "Satin")
+    # Pompon : noeud puis fils evases, l'axe le long du flanc, pose contre le feutre
+    wall = tuple((Vector(around(a, r_t, y_t)) - Vector(around(a, r_b, y_b))).normalized())
+    knot_y, length = y_t - 0.125, 0.12
+    put_m(b, L.prim_cylinder(0.014, 0.019, 0.028, 12, 0.004), m @ aligned(around(a, r_at(knot_y) + 0.02, knot_y), wall),
+          black_lo, black_hi, "Satin")
+    mid_y = knot_y - 0.012 - length / 2.0
+    put_m(b, ribs(L.prim_cylinder(0.019, 0.034, length, 16, 0.0), 9, 0.14),
+          m @ aligned(around(a, r_at(mid_y) + 0.036, mid_y), wall), black_lo, black_hi, "Satin")
+    b.to_object("fez", hats, scale=S)
 
 
 def main():

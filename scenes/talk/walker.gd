@@ -25,6 +25,9 @@ extends CharacterBody3D
 ## Rayon (m) de la boule qui garde la camera hors des objets (clear_eyes) : plus grand que ce
 ## que couvre le plan proche de la camera.
 @export var eye_clearance: float = 0.1
+## Une poussee (objet recu, peau de banane, shove) s'use de tant de m/s par seconde : bien moins
+## vite que la marche ne s'arrete, on glisse un peu.
+@export var shove_friction: float = 6.0
 
 ## Vitesse de chute (m/s) a partir de laquelle un atterrissage fait du bruit.
 const LAND_SOUND_SPEED := 2.0
@@ -36,6 +39,8 @@ var yaw := 0.0
 var controls_enabled := true
 
 var _start := Vector3.ZERO
+## Glissade en cours (horizontale), ajoutee a la marche : voir shove().
+var _shove := Vector3.ZERO
 var _eye_ball := SphereShape3D.new()
 
 @onready var _shape: CollisionShape3D = $Shape
@@ -51,6 +56,7 @@ func set_active(active: bool, feet_position: Vector3 = Vector3.ZERO, facing_yaw:
 	set_physics_process(active)
 	_shape.disabled = not active
 	velocity = Vector3.ZERO
+	_shove = Vector3.ZERO
 	if active:
 		global_position = feet_position
 		yaw = facing_yaw
@@ -90,6 +96,14 @@ func clear_eyes(eyes: Vector3) -> Vector3:
 	return from + motion * free[0]
 
 
+## Pousse le corps (m/s) : il glisse dans ce sens, meme sans toucher aux touches, puis s'arrete
+## peu a peu (shove_friction). La partie verticale le soulevera s'il est au sol.
+func shove(push: Vector3) -> void:
+	_shove += Vector3(push.x, 0.0, push.z)
+	if push.y > 0.0 and is_on_floor():
+		velocity.y = maxf(velocity.y, push.y)
+
+
 ## Vitesse au sol rapportee a la vitesse de marche (0 = immobile, 1 = pleine allure).
 func get_walk_amount() -> float:
 	return clampf(Vector2(velocity.x, velocity.z).length() / walk_speed, 0.0, 1.0)
@@ -100,9 +114,11 @@ func _physics_process(delta: float) -> void:
 	if controls_enabled:
 		input = Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
 	var wanted := Basis(Vector3.UP, yaw) * Vector3(input.x, 0.0, input.y) * walk_speed
-	var ground := Vector3(velocity.x, 0.0, velocity.z).move_toward(wanted, acceleration * delta)
-	velocity.x = ground.x
-	velocity.z = ground.z
+	# La marche seule (sans la glissade de l'image precedente) rejoint ce que demandent les touches.
+	var ground := Vector3(velocity.x - _shove.x, 0.0, velocity.z - _shove.z).move_toward(wanted, acceleration * delta)
+	_shove = _shove.move_toward(Vector3.ZERO, shove_friction * delta)
+	velocity.x = ground.x + _shove.x
+	velocity.z = ground.z + _shove.z
 	var was_on_floor := is_on_floor()
 	if was_on_floor:
 		if controls_enabled and Input.is_action_just_pressed(&"jump"):
@@ -112,6 +128,9 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= gravity * delta
 	var fall_speed := -velocity.y
 	move_and_slide()
+	# Contre un mur, la glissade s'arrete dans ce sens.
+	if is_on_wall() and _shove != Vector3.ZERO:
+		_shove = _shove.slide(get_wall_normal())
 	# Atterrissage : plus on tombe vite, plus ca cogne (les petites marches restent muettes).
 	if not was_on_floor and is_on_floor() and fall_speed > LAND_SOUND_SPEED:
 		Sfx.play("thud_soft", clampf(-22.0 + fall_speed * 2.0, -20.0, -4.0), randf_range(0.9, 1.1))
@@ -125,3 +144,4 @@ func _physics_process(delta: float) -> void:
 	if global_position.y < fall_limit:
 		global_position = _start
 		velocity = Vector3.ZERO
+		_shove = Vector3.ZERO

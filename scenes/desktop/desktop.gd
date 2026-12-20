@@ -97,6 +97,8 @@ var _help_window: OsWindow = (preload("res://scenes/desktop/os_window.tscn") as 
 @onready var _start_menu_name: Label = %StartMenuName
 @onready var _start_leave: Button = %StartLeaveButton
 @onready var _start_close: Button = %StartCloseButton
+## Fin de recherche anticipee : quand tous l'ont enfonce, les exposes arrivent (Game.research_ready).
+@onready var _ready_button: Button = %ReadyButton
 
 
 func _ready() -> void:
@@ -120,6 +122,12 @@ func _ready() -> void:
 		PlayerPicture.put(%UserIcon, Net.local_id())
 		_start_menu.visible = not _start_menu.visible)
 	_start_close.pressed.connect(_start_menu.hide)
+	_ready_button.toggled.connect(func(on: bool) -> void:
+		Sfx.play("ui_click")
+		Game.set_research_ready(on))
+	Game.research_ready_changed.connect(_refresh_ready)
+	Game.phase_changed.connect(func(_phase: Game.Phase) -> void: _refresh_ready())
+	_refresh_ready()
 	_start_leave.pressed.connect(func() -> void:
 		_start_menu.hide()
 		ConfirmDialog.ask(self, tr("Leave the game?"), tr("Leave"), Net.leave))
@@ -144,8 +152,12 @@ func _process(delta: float) -> void:
 		var arrow := entry[0] as Control
 		arrow.position = arrow.position.lerp(entry[1] * _screen.size - CURSOR_HOTSPOT, 1.0 - exp(-team_cursor_smoothing * delta))
 	var larper_pc := Game.is_larper and Game.larper_unlocked
-	_icon_hacks.visible = larper_pc
-	_console_desktop.visible = larper_pc
+	var larper_slides := _larper_slides_only()
+	_icon_hacks.visible = larper_pc or larper_slides
+	_console_desktop.visible = larper_pc or larper_slides
+	# Larpeur sans son PC, en mode diapos : seulement Pointless (il ne connait pas son sujet).
+	for icon: Control in [_icon_browser, _icon_notepad, _icon_brief]:
+		icon.visible = not larper_slides
 	if larper_pc and is_visible_in_tree():
 		Game.larper_sat_down()
 	# Larpeur sur son PC : l'horloge montre le temps qu'il lui reste avant de le rendre.
@@ -314,7 +326,8 @@ func start_session() -> void:
 		HiddenBrowser.start()
 	var waiting_larper := Game.is_larper and not Game.larper_unlocked
 	_console.visible = waiting_larper
-	browser.wikipedia_unlocked = Game.is_larper
+	# Wikipedia ouvert a tous (playtest du 2026-12-18 : la recherche est deja assez dure).
+	browser.wikipedia_unlocked = true
 	if waiting_larper:
 		return
 	_brief_window.open()
@@ -364,6 +377,14 @@ func _on_brief_changed() -> void:
 func _show_console(on: bool) -> void:
 	Sfx.play("ui_click")
 	_console.visible = on
+	if not on and _larper_slides_only():
+		_slides_window.open()
+
+
+## (larpeur, mode diapos) Pendant la recherche, sans son PC : il quitte sa console seulement pour
+## finir sa diapositive autour de l'image de son sujet (Pointless), rien d'autre.
+func _larper_slides_only() -> bool:
+	return Game.is_larper and not Game.larper_unlocked and Game.slides_on() and Game.phase == Game.Phase.RESEARCH
 
 
 ## Le larpeur recupere son PC : il decouvre son sujet et Wikipedia s'ouvre.
@@ -522,3 +543,17 @@ func _clear_team_cursors() -> void:
 	_team_cursors.clear()
 	_sent_cursor = Vector2.INF
 	_team_key = []
+
+
+## Bouton Ready : enfonce si le joueur local est pret, et combien le sont deja (seulement en recherche,
+## et pas sur le telephone du larpeur pendant les exposes).
+func _refresh_ready() -> void:
+	var shown := Game.phase == Game.Phase.RESEARCH and not Game.is_spectating()
+	_ready_button.visible = shown
+	_ready_button.get_parent().get_node(^"ReadySeparator").visible = shown
+	if not shown:
+		return
+	_ready_button.set_pressed_no_signal(Net.local_id() in Game.research_ready)
+	var total := Game.active_ids().size()
+	var count := Game.research_ready.size()
+	_ready_button.text = tr("Ready") if count == 0 else "%s %d/%d" % [tr("Ready"), count, total]

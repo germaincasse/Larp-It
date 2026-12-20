@@ -33,7 +33,7 @@ func setup(id: int, start: int, parts: Dictionary) -> void:
 	_landed = 0
 	_swatch.color = Net.player_color(id)
 	PlayerPicture.put(_swatch, id)
-	_emoji.texture = Emojis.texture(Net.player_emoji(id))
+	FaceIcon.put_player(_emoji, id)
 	_name.text = Net.player_name(id)
 	_name.add_theme_color_override("font_color", Net.player_text_color(id))
 	_rank.text = ""

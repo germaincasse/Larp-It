@@ -8,6 +8,8 @@
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/chevron-right.svg" id="6_right"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/lock.svg" id="7_lock"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/ban.svg" id="8_ban"]
+[ext_resource type="Material" path="res://assets/ui/face_icon_material.tres" id="20_face"]
+[ext_resource type="Texture2D" path="res://assets/emojis/faces/grin.png" id="21_face_grin"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 1
@@ -313,21 +315,29 @@ text = "12"
 
 [node name="FaceLeft" type="TextureButton" parent="VBox/Content/Rows/Stage" index="4"]
 unique_name_in_owner = true
+self_modulate = Color(1, 0.3, 0.3, 1)
+material = ExtResource("20_face")
 layout_mode = 0
 offset_right = 84.0
 offset_bottom = 84.0
 mouse_default_cursor_shape = 2
 focus_mode = 0
+texture_filter = 4
+texture_normal = ExtResource("21_face_grin")
 ignore_texture_size = true
 stretch_mode = 5
 
 [node name="FaceRight" type="TextureButton" parent="VBox/Content/Rows/Stage" index="5"]
 unique_name_in_owner = true
+self_modulate = Color(1, 0.3, 0.3, 1)
+material = ExtResource("20_face")
 layout_mode = 0
 offset_right = 84.0
 offset_bottom = 84.0
 mouse_default_cursor_shape = 2
 focus_mode = 0
+texture_filter = 4
+texture_normal = ExtResource("21_face_grin")
 ignore_texture_size = true
 stretch_mode = 5
 

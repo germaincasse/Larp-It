@@ -21,4 +21,4 @@ bbcode_enabled = true
 text = "[table=2][cell bg=#ffffff14 padding=10,5,10,5][b]Label[/b][/cell][cell bg=#ffffff14 padding=10,5,10,5]Value[/cell][cell bg=#ffffff08 padding=10,5,10,5][b]Label[/b][/cell][cell bg=#ffffff08 padding=10,5,10,5]Value[/cell][/table]"
 fit_content = true
 scroll_active = false
-selection_enabled = true
+selection_enabled = false

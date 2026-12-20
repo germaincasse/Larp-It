@@ -25,6 +25,9 @@ const THROWABLE := &"throwable"
 ## (repere de la camera), sans loft.
 const AIM_FOV_SCALE := 0.8
 const AIM_THROW_OFFSET := Vector3(0.0, 0.0, -0.5)
+## Portee du rayon du viseur (aim_point), et distance minimale du point vise, en metres.
+const AIM_FAR := 30.0
+const AIM_MIN_DISTANCE := 3.0
 ## (id du joueur) -> Avatar : l'avatar qui represente ce joueur en ce moment, ou null.
 var avatar_of: Callable
 
@@ -85,10 +88,36 @@ func throw_origin() -> Vector3:
 	return camera.global_transform * (AIM_THROW_OFFSET if aiming else throw_offset)
 
 
-## Direction d'un lancer : droit sur le viseur en visant, un peu relevee de `loft` sinon.
+## Direction d'un lancer : vers ce que montre le viseur (aim_point), un peu relevee de `loft` sans
+## viser. Le lancer part a droite de la camera (throw_offset) : parallele au regard, il passait a
+## droite du viseur (retour du playtest du 2026-12-18).
 func throw_direction(loft_degrees: float) -> Vector3:
 	var aim := camera.global_basis
-	return -aim.z if aiming else (-aim.z).rotated(aim.x, deg_to_rad(loft_degrees))
+	var toward := (aim_point() - throw_origin()).normalized()
+	return toward if aiming else toward.rotated(aim.x, deg_to_rad(loft_degrees))
+
+
+## Ce que montre le centre de l'ecran : le bonhomme ou le decor touche par le rayon du viseur, a
+## AIM_MIN_DISTANCE au moins (tout pres, l'objet part de toute facon dessus), AIM_FAR sinon.
+func aim_point() -> Vector3:
+	var from := camera.global_position
+	var forward := -camera.global_basis.z
+	var to := from + forward * AIM_FAR
+	var distance := AIM_FAR
+	if camera.is_inside_tree():
+		var hit := camera.get_world_3d().direct_space_state.intersect_ray(
+				PhysicsRayQueryParameters3D.create(from, to, 1 | MovableProp.LAYER))
+		if not hit.is_empty():
+			distance = from.distance_to(hit["position"])
+		if avatar_of.is_valid():
+			for id in Net.player_ids():
+				var avatar := avatar_of.call(id) as Avatar
+				if id == Net.local_id() or avatar == null or not avatar.visible:
+					continue
+				var touched := avatar.hit_by(from, to)
+				if not touched.is_empty():
+					distance = minf(distance, from.distance_to(touched["position"]))
+	return from + forward * maxf(distance, AIM_MIN_DISTANCE)
 
 
 ## Ce qu'on tient (THROWABLE, ou &"") se vise : viseur, et action "aim" pour viser.
@@ -124,6 +153,11 @@ func is_cooling_down() -> bool:
 
 func projectile_count() -> int:
 	return _projectiles.size()
+
+
+## Objets poses au sol, entiers (Projectile.is_resting) : les peaux de banane qui attendent un pied.
+func resting_projectiles() -> Array[Projectile]:
+	return _projectiles.filter(func(p: Projectile) -> bool: return is_instance_valid(p) and p.is_resting())
 
 
 ## Vitesse de depart qui fait retomber l'objet sur `target` (cloche basse). Si la cible est

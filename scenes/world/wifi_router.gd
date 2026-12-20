@@ -4,10 +4,10 @@ extends Node3D
 ## temps avant le prochain melange (Game.wifi_shuffle_left). Un appui sur son bouton (cdi_phase.gd)
 ## montre quelques secondes, chez soi seulement, le code du Wi-Fi d'un joueur, dans la couleur de
 ## ce joueur, et son nom au-dessus. Au melange, chaque routeur passe a un autre joueur et l'ecran
-## se cache. Le larpeur y branche sa cle USB pour hacker ce joueur (cdi_phase.gd) : le routeur fait
-## alors des etincelles chez tous (zap).
+## se cache. Quand le larpeur hacke ce joueur depuis sa console, le
+## routeur fait des etincelles chez tous (zap, Game.router_hacked).
 
-## Groupe de tous les routeurs : l'hote y retrouve celui ou le larpeur dit etre (Game._at_router).
+## Groupe de tous les routeurs.
 const GROUP := &"wifi_routers"
 const SPARKS: Array[Color] = [Color(1.0, 1.0, 1.0), Color(1.0, 0.8, 0.1), Color(0.2, 0.75, 1.0)]
 ## Depart des etincelles, devant l'ecran (le routeur regarde vers -Z).
@@ -92,7 +92,7 @@ func is_revealed() -> bool:
 	return _reveal_left > 0.0 and _owner_id != 0
 
 
-## Un hack vient de partir par ce routeur : gerbe d'etincelles, voyants, lumiere et ecran qui
+## Le joueur de ce routeur vient d'etre hacke : gerbe d'etincelles, voyants, lumiere et ecran qui
 ## clignotent, gresillement (entendu seulement dans la salle des serveurs). Peu d'etincelles en Low.
 func zap() -> void:
 	var room := owner as ServerRoom

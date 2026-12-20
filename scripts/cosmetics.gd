@@ -25,26 +25,29 @@ const HATS: Dictionary = {
 	"cowboy": {"name": "Cowboy hat", "rarity": Rarity.UNCOMMON, "level": 13},
 	"duck": {"name": "Rubber duck", "rarity": Rarity.UNCOMMON, "level": 14},
 	"graduate": {"name": "Graduation cap", "rarity": Rarity.UNCOMMON, "level": 15},
-	"captain": {"name": "Captain's cap", "rarity": Rarity.RARE, "level": 16},
-	"pirate": {"name": "Pirate tricorn", "rarity": Rarity.RARE, "level": 17},
-	"detective": {"name": "Detective cap", "rarity": Rarity.RARE, "level": 18},
-	"mushroom": {"name": "Mushroom", "rarity": Rarity.RARE, "level": 19},
-	"viking": {"name": "Viking helmet", "rarity": Rarity.RARE, "level": 20},
-	"jester": {"name": "Jester hat", "rarity": Rarity.RARE, "level": 21},
-	"witch": {"name": "Witch hat", "rarity": Rarity.RARE, "level": 22},
-	"devil": {"name": "Devil horns", "rarity": Rarity.LEGENDARY, "level": 23},
-	"wizard": {"name": "Wizard hat", "rarity": Rarity.LEGENDARY, "level": 24},
-	"unicorn": {"name": "Unicorn horn", "rarity": Rarity.LEGENDARY, "level": 25},
-	"tophat": {"name": "Top hat", "rarity": Rarity.LEGENDARY, "level": 26},
-	"halo": {"name": "Halo", "rarity": Rarity.LEGENDARY, "level": 27},
-	"crown": {"name": "Crown", "rarity": Rarity.LEGENDARY, "level": 28},
+	"fez": {"name": "Fez", "rarity": Rarity.UNCOMMON, "level": 16},
+	"captain": {"name": "Captain's cap", "rarity": Rarity.RARE, "level": 17},
+	"pirate": {"name": "Pirate tricorn", "rarity": Rarity.RARE, "level": 18},
+	"detective": {"name": "Detective cap", "rarity": Rarity.RARE, "level": 19},
+	"mushroom": {"name": "Mushroom", "rarity": Rarity.RARE, "level": 20},
+	"viking": {"name": "Viking helmet", "rarity": Rarity.RARE, "level": 21},
+	"jester": {"name": "Jester hat", "rarity": Rarity.RARE, "level": 22},
+	"witch": {"name": "Witch hat", "rarity": Rarity.RARE, "level": 23},
+	"devil": {"name": "Devil horns", "rarity": Rarity.LEGENDARY, "level": 24},
+	"wizard": {"name": "Wizard hat", "rarity": Rarity.LEGENDARY, "level": 25},
+	"unicorn": {"name": "Unicorn horn", "rarity": Rarity.LEGENDARY, "level": 26},
+	"tophat": {"name": "Top hat", "rarity": Rarity.LEGENDARY, "level": 27},
+	"halo": {"name": "Halo", "rarity": Rarity.LEGENDARY, "level": 28},
+	"crown": {"name": "Crown", "rarity": Rarity.LEGENDARY, "level": 29},
 }
 
 ## XP totale pour atteindre chaque niveau : LEVEL_XP[0] = niveau 1. Une partie rapporte
 ## PLAY_XP plus son score (souvent 500 a 2000 points en 3 manches).
+## Le palier 28000 (niveau 16, le fez) a ete insere entre deux paliers existants au lieu de
+## decaler la courbe : un profil deja au-dela gagne un niveau et ne perd aucun chapeau.
 const LEVEL_XP: PackedInt32Array = [
-	0, 400, 1000, 1800, 2800, 4000, 5400, 7000, 8800, 10800, 13000, 15500, 18500, 22000, 26000, 30500,
-	35500, 41000, 47000, 53500, 60500, 68000, 76000, 84500, 93500, 103000, 113000, 123500,
+	0, 400, 1000, 1800, 2800, 4000, 5400, 7000, 8800, 10800, 13000, 15500, 18500, 22000, 26000, 28000,
+	30500, 35500, 41000, 47000, 53500, 60500, 68000, 76000, 84500, 93500, 103000, 113000, 123500,
 ]
 const PLAY_XP := 100
 

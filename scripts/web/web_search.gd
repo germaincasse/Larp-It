@@ -4,8 +4,7 @@ extends Node
 ##
 ## Deux services :
 ##   - `search` : moteur generaliste, pour les experts.
-##   - `search_wikipedia` / `fetch_wikipedia_article` : API officielle de Wikipedia,
-##     reservee au larpeur.
+##   - `search_wikipedia` / `fetch_wikipedia_article` : API officielle de Wikipedia.
 ##
 ## `search` est un meta-moteur : il interroge plusieurs sources EN MEME TEMPS et melange
 ## leurs resultats, pour qu'il y ait toujours de quoi lire meme quand une source se braque.
@@ -18,6 +17,9 @@ extends Node
 ##   - Les actualites de Bing (flux RSS) : toujours disponible, mais ce sont des articles
 ##     de presse. (La recherche web de Bing, elle, ne garde que le premier mot.)
 ##   - Vikidia, encyclopedie pour les 8-13 ans, par son API : filet de secours.
+##   - Wikipedia, par son API (ouverte a tous depuis le playtest du 2026-12-18) : rapide et sure.
+## On n'attend pas la source la plus lente : passe `early_wait` secondes avec au moins
+## `early_results` resultats (ou `max_wait` dans tous les cas), on montre ce qui est arrive.
 ##
 ## Tous les resultats ont le meme format : { "title", "url", "host", "snippet" }.
 ## Les pages suivantes se demandent avec `page` (0 = premiere page).
@@ -34,6 +36,11 @@ extends Node
 @export var engine_cooldown: float = 60.0
 ## Nombre maximal de resultats affiches sur une page.
 @export var max_results: int = 30
+## Attente des sources (secondes) : au plus max_wait ; des early_wait, si early_results
+## resultats sont deja la, on n'attend plus les retardataires.
+@export var early_wait: float = 1.5
+@export var early_results: int = 8
+@export var max_wait: float = 5.0
 
 ## Message a montrer au joueur avec les derniers resultats (vide si tout va bien).
 var last_notice := ""
@@ -56,17 +63,27 @@ func search(query: String, page: int = 0) -> Array[Dictionary]:
 		var relayed := await _search_relay(query, page)
 		if not relayed.is_empty():
 			return relayed
-	# Toutes les sources partent en meme temps ; on attend la plus lente.
-	var buckets: Array = [[], [], [], []]
+	# Toutes les sources partent en meme temps ; les retardataires sont laissees (voir early_wait).
+	var buckets: Array = [[], [], [], [], []]
 	var pending := [0]
-	_collect(buckets, 0, pending, _search_duckduckgo.bind(query, page))
-	_collect(buckets, 1, pending, _search_brave.bind(query, page))
+	_collect(buckets, 0, pending, _search_mediawiki.bind("https://%s.wikipedia.org" % wiki_lang, query, page))
+	_collect(buckets, 1, pending, _search_duckduckgo.bind(query, page))
+	_collect(buckets, 2, pending, _search_brave.bind(query, page))
 	if page == 0:
-		_collect(buckets, 2, pending, _search_bing_news.bind(query))
-	_collect(buckets, 3, pending, _search_mediawiki.bind("https://%s.vikidia.org" % wiki_lang, query, page))
+		_collect(buckets, 3, pending, _search_bing_news.bind(query))
+	_collect(buckets, 4, pending, _search_mediawiki.bind("https://%s.vikidia.org" % wiki_lang, query, page))
+	var started := Time.get_ticks_msec()
 	while pending[0] > 0:
+		var waited := (Time.get_ticks_msec() - started) / 1000.0
+		var arrived := 0
+		for bucket: Array in buckets:
+			arrived += bucket.size()
+		if waited >= max_wait or (waited >= early_wait and arrived >= early_results):
+			break
 		await get_tree().process_frame
-	var web_count: int = (buckets[0] as Array).size() + (buckets[1] as Array).size()
+	# Copie : une source en retard qui repond apres coup ne touche plus a ce qu'on affiche.
+	buckets = buckets.duplicate(true)
+	var web_count: int = (buckets[1] as Array).size() + (buckets[2] as Array).size()
 	var results := _merge(buckets)
 	last_has_more = last_has_more or web_count >= 8
 	if results.is_empty():

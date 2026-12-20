@@ -46,6 +46,12 @@ enum View { OVERVIEW, PLAY }
 @export var throw_cooldown: float = 5.0
 ## Point de depart d'un lancer par rapport a la camera : a droite, un peu bas, devant.
 @export var throw_offset: Vector3 = Vector3(0.25, -0.2, -0.5)
+## Un objet recu pousse le joueur touche (m/s par m/s de l'objet, a l'horizontale) : pour le fun.
+@export var hit_shove: float = 0.45
+## Peau de banane posee (ThrowableDef.slippery) : on glisse dessus a moins de tant de metres de ses
+## pieds, projete vers l'avant a tant de m/s.
+@export var slip_radius: float = 0.45
+@export var slip_speed: float = 6.0
 
 @export_group("Bruits de pas")
 ## Distance parcourue entre deux bruits de pas du joueur, en metres.
@@ -81,6 +87,9 @@ enum View { OVERVIEW, PLAY }
 @export var extra_cheers: int = 8
 
 @export_group("Logo LARP IT")
+## Fixe (playtest du 2026-12-18) : le public ne le prend plus pour le promener pendant les exposes,
+## ca distrayait tout le monde. Il reste solide : on ne le traverse pas.
+@export var logo_movable: bool = false
 ## Masse du logo : en marchant dedans, on le pousse a peine.
 @export var logo_mass: float = 400.0
 ## Portee pour l'attraper, depuis les yeux, en metres.
@@ -293,7 +302,8 @@ func _ready() -> void:
 	Game.player_returned.connect(_on_player_returned)
 	Game.whiteboard_stroke.connect(_on_stroke_heard)
 	Game.buzzers_changed.connect(func() -> void:
-		Sfx.play("buzzer", -4.0)
+		# Discret : un buzz ne doit pas couvrir l'orateur (retour du playtest 2026-12).
+		Sfx.play("buzzer", -14.0)
 		_refresh_stands())
 	Net.players_changed.connect(_refresh_stands)
 	_build_office()
@@ -577,7 +587,7 @@ func _refresh_avatars() -> void:
 func _dress(avatar: Avatar, id: int) -> void:
 	avatar.player_id = id
 	# VPN ON (roue des evenements) : pas de nom, la couleur d'un autre, pas de chapeau.
-	# Clones : la couleur de l'orateur. Hat Swap : le chapeau d'un autre.
+	# Clones : la couleur de l'orateur.
 	var vpn := TalkEvents.active(TalkEvents.VPN)
 	var color := Net.player_color(id)
 	if vpn:
@@ -586,9 +596,10 @@ func _dress(avatar: Avatar, id: int) -> void:
 		color = Net.player_color(Game.speaker_id)
 	avatar.player_color = color
 	avatar.display_name = "" if vpn else Net.player_name(id)
-	var hat_of: int = TalkEvents.swapped(Net.player_ids(), Game.round_index).get(id, id) if TalkEvents.active(TalkEvents.HAT_SWAP) else id
-	avatar.set_hat(&"" if vpn else StringName(Net.player_hat(hat_of)))
+	avatar.set_hat(&"" if vpn else StringName(Net.player_hat(id)))
 	avatar.emoji = Net.player_emoji(id)
+	# Debat du mode complice : la reponse que chacun defend, au-dessus de son nom.
+	avatar.answer = str(Game.debate_subjects.get(id, "")) if Game.phase == Game.Phase.DEBATE and not vpn else ""
 
 
 ## Spectateurs Twitch : la salle se remplit dans l'ordre d'arrivee (ceux qui ont deja ecrit,
@@ -1136,6 +1147,10 @@ func _aiming_buzzer(stand: BuzzerStand) -> bool:
 ## Le regard a la souris passe avant tout le reste (_input et non _unhandled_input) : aucun
 ## element de l'affichage ne peut avaler le mouvement de la souris.
 func _input(event: InputEvent) -> void:
+	if _phone_exit_pressed(event):
+		_toggle_phone()
+		get_viewport().set_input_as_handled()
+		return
 	var motion := event as InputEventMouseMotion
 	if motion == null or not _playing() or _view != View.PLAY:
 		return
@@ -1146,6 +1161,10 @@ func _input(event: InputEvent) -> void:
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
 	var turn := motion.relative * mouse_sensitivity * Profile.mouse_sensitivity
+	# Upside Down : la vue de l'orateur est retournee, la souris aussi, sinon le viseur part a
+	# l'envers de la main (playtest 2026-12).
+	if Game.is_local_speaker() and TalkEvents.active(TalkEvents.UPSIDE_DOWN):
+		turn = -turn
 	_pitch = clampf(_pitch - turn.y, -deg_to_rad(pitch_limit), deg_to_rad(pitch_limit))
 	if _seated:
 		_yaw = clampf(_yaw - turn.x, -deg_to_rad(seat_yaw_limit), deg_to_rad(seat_yaw_limit))
@@ -1154,16 +1173,28 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+## (larpeur) Ranger le telephone sorti marche toujours, meme quand ses applis ou son PC ont la
+## souris et le clavier (une page, le champ de recherche gardaient le clic droit et la touche) :
+## Echap, clic droit, ou sa touche hors d'un champ de saisie (retour du playtest 2026-12).
+func _phone_exit_pressed(event: InputEvent) -> bool:
+	if not _phone.raised or not _phone.has_apps() or not _playing() or Game.is_spectating() or TextChat.typing:
+		return false
+	if event.is_action_pressed(&"toggle_mouse"):
+		return true
+	var button := event as InputEventMouseButton
+	if button != null and button.pressed and button.button_index == MOUSE_BUTTON_RIGHT:
+		return true
+	if event is InputEventKey and event.is_action_pressed(&"talk_phone"):
+		var focus := get_viewport().gui_get_focus_owner()
+		return not (focus is LineEdit or focus is TextEdit)
+	return false
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not _playing() or Game.is_spectating() or (_death != null and Game.is_local_speaker()):
 		return
 	# Pendant la saisie du chat, un clic ne lance rien.
 	if TextChat.typing and event is InputEventMouseButton:
-		return
-	# Debat du mode complice : pas d'orateur, donc rien a lancer (ni menu des objets).
-	var debating := Game.phase == Game.Phase.DEBATE
-	if debating and (event.is_action(&"radial_menu") or (event.is_action_pressed(&"throw") and not _holding_logo \
-			and not event.is_action(&"talk_phone"))):
 		return
 	if event.is_action_pressed(&"radial_menu") and not Game.is_local_speaker():
 		_fx.radial.open(_radial_entries(), _item)
@@ -1282,6 +1313,7 @@ func _process(delta: float) -> void:
 		var seconds := ceili(Game.time_left)
 		_band_clock.text = "%d:%02d" % [seconds / 60, seconds % 60]
 		OfficeBand.warn(_band_clock, seconds <= 10)
+		OfficeBand.pause(_band_clock, Game.phase == Game.Phase.TALK and Game.asker != 0)
 	if Game.is_buzzed_out():
 		if _death == null and _speaker_avatar != null and _speaker_avatar.visible:
 			_start_death()
@@ -1337,6 +1369,7 @@ func _process(delta: float) -> void:
 		_camera.global_basis *= Basis.from_euler(Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * 0.03 * _shake)
 	_update_remote_avatars(delta)
 	_fx.update(_hand())
+	_check_slips()
 	# Pendant la recharge (anneau sur l'objet de la barre), le point blanc du direct s'efface.
 	_overlay_crosshair.visible = not Game.is_local_speaker() and not _fx.is_cooling_down()
 	_play_steps(delta)
@@ -1501,7 +1534,7 @@ func _launch_own(definition: ThrowableDef, origin: Vector3, velocity: Vector3) -
 
 func _on_item_thrown(player_id: int, item_id: StringName, origin: Vector3, velocity: Vector3) -> void:
 	var definition: ThrowableDef = Game.throwables.find(item_id) if Game.throwables != null else null
-	if definition != null and (Game.phase == Game.Phase.TALK or _pilloried != null):
+	if definition != null and (Game.phase in [Game.Phase.TALK, Game.Phase.DEBATE] or _pilloried != null):
 		_fx.spawn_projectile(player_id, definition, origin, velocity)
 
 
@@ -1523,23 +1556,19 @@ func _on_projectile_landed(projectile: Projectile, avatar: Avatar, on_head: bool
 	# L'orateur touche : quelques figurants du public sautent de joie.
 	if avatar != null and avatar == _speaker_avatar and _crowd != null:
 		_crowd.cheer(extra_cheers)
-	# Qui est touche tombe un moment (chaque machine voit le meme objet le toucher). Une fois
-	# releve, il ne retombe pas avant KO_COOLDOWN s (retour du test : on restait au sol).
-	if avatar != null and not avatar.is_ragdoll() and not (_death != null and avatar == _speaker_avatar) \
-			and Time.get_ticks_msec() >= int(_ko_immune_until.get(avatar, 0)):
-		var knock := (avatar.global_position - projectile.global_position).normalized() * 4.0
-		avatar.set_ragdoll(true, knock)
-		# Renverse, on lache ce qu'on porte : il part dans le sens du coup.
-		if avatar == _avatar_of(Net.local_id()):
-			_drop_logo(knock + Vector3.UP * 2.0)
-		get_tree().create_timer(TalkEvents.RAGDOLL_TIME).timeout.connect(func() -> void:
-			if is_instance_valid(avatar) and not (_death != null and avatar == _speaker_avatar):
-				avatar.set_ragdoll(false)
-				_ko_immune_until[avatar] = Time.get_ticks_msec() + int(KO_COOLDOWN * 1000.0))
+	# Qui est touche tombe un moment (chaque machine voit le meme objet le toucher), et le joueur
+	# local touche est pousse dans le sens de l'objet (playtest du 2026-12-18 : pour le fun).
+	# Un coup sur le haut d'un pupitre compte pour le spectateur juste derriere : le pupitre
+	# arretait presque tous les lancers sur le public (playtest 2026-12).
+	var struck := avatar if avatar != null else _stand_occupant(projectile)
+	if struck != null:
+		_knock_down(struck, (struck.global_position - projectile.global_position).normalized() * 4.0)
+		if struck == _avatar_of(Net.local_id()) and not _seated:
+			_walker.shove(Vector3(projectile.hit_velocity.x, 0.0, projectile.hit_velocity.z) * hit_shove)
 	var definition := projectile.definition
 	if avatar == null or definition.splat == null:
 		return
-	if avatar != _avatar_of(Net.local_id()) or Game.phase != Game.Phase.TALK:
+	if avatar != _avatar_of(Net.local_id()) or Game.phase not in [Game.Phase.TALK, Game.Phase.DEBATE]:
 		return
 	# La tache collee sur son propre bonhomme se verrait de l'interieur : on la cache au
 	# joueur touche (les autres la voient), il a celle de son ecran.
@@ -1549,15 +1578,27 @@ func _on_projectile_landed(projectile: Projectile, avatar: Avatar, on_head: bool
 			definition.face_splat_time * (TalkEvents.STICKY_SCALE if TalkEvents.active(TalkEvents.STICKY) else 1.0))
 
 
-## Une rose ne renverse personne : des coeurs, et des points pour l'orateur a la premiere rose de
-## chaque spectateur pendant l'expose (l'hote les compte, tous voient le meme vol).
+## Spectateur dont le pupitre vient d'etre touche dans sa moitie haute par `projectile` (null sinon).
+func _stand_occupant(projectile: Projectile) -> Avatar:
+	var stand := projectile.hit_collider as BuzzerStand
+	if stand == null or projectile.hit_point.y < stand.global_position.y + BuzzerStand.SIZE.y * 0.5:
+		return null
+	for id: int in _stand_by_id:
+		if _stand_by_id[id] == stand:
+			return _avatar_of(id)
+	return null
+
+
+## Une rose ne renverse personne. Sur l'orateur pendant son expose : des coeurs, et des points a la
+## premiere rose de chaque spectateur (l'hote les compte, tous voient le meme vol). Sur un autre
+## joueur, qui ne peut rien gagner : pas de coeurs (retour du playtest du 2026-12-18).
 func _on_gift(projectile: Projectile, avatar: Avatar) -> void:
+	if avatar != _speaker_avatar or Game.phase != Game.Phase.TALK or _death != null:
+		return
 	var hearts: Array[Color] = [Color("#ff4d6d"), Color("#ff8fa3"), Color("#ff2e63")]
 	var burst := Burst.spawn(_projectile_root, projectile.global_position, hearts, 12, 2.2, 1.2, 0.2, 1.4,
 			preload("res://assets/icons/heart.svg"))
 	burst.spread = 60.0
-	if avatar != _speaker_avatar or Game.phase != Game.Phase.TALK or _death != null:
-		return
 	if _crowd != null:
 		_crowd.cheer(extra_cheers)
 	if projectile.thrower_id == 0 or projectile.thrower_id in _gift_from:
@@ -1581,6 +1622,54 @@ func _on_gift(projectile: Projectile, avatar: Avatar) -> void:
 	var tween := points.create_tween()
 	tween.tween_property(points, "position:y", points.position.y + 0.8, 1.1).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tween.tween_callback(points.queue_free)
+
+
+## Renverse `avatar` un moment (pousse par `push`, m/s). Une fois releve, il ne retombe pas avant
+## KO_COOLDOWN s (retour du test : on restait au sol). Faux s'il ne peut pas tomber maintenant.
+func _knock_down(avatar: Avatar, push: Vector3) -> bool:
+	if avatar.is_ragdoll() or (_death != null and avatar == _speaker_avatar) \
+			or Time.get_ticks_msec() < int(_ko_immune_until.get(avatar, 0)):
+		return false
+	avatar.set_ragdoll(true, push)
+	# Renverse, on lache ce qu'on porte : il part dans le sens du coup.
+	if avatar == _avatar_of(Net.local_id()):
+		_drop_logo(push + Vector3.UP * 2.0)
+	get_tree().create_timer(TalkEvents.RAGDOLL_TIME).timeout.connect(func() -> void:
+		if is_instance_valid(avatar) and not (_death != null and avatar == _speaker_avatar):
+			avatar.set_ragdoll(false)
+			_ko_immune_until[avatar] = Time.get_ticks_msec() + int(KO_COOLDOWN * 1000.0))
+	return true
+
+
+## Peaux de banane posees (ThrowableDef.slippery) : qui marche dessus glisse et tombe. Chaque machine
+## le voit pour tous les bonshommes (memes peaux, memes places a peu pres) ; le joueur local glisse
+## en plus vers l'avant. La peau sert une fois.
+func _check_slips() -> void:
+	for projectile: Projectile in _fx.resting_projectiles():
+		if not projectile.definition.slippery:
+			continue
+		for id in Net.player_ids():
+			var avatar := _avatar_of(id)
+			if avatar == null or not avatar.visible or (id == Net.local_id() and _seated):
+				continue
+			var feet := _walker.global_position if id == Net.local_id() else avatar.global_position
+			var gap := projectile.global_position - feet
+			if Vector2(gap.x, gap.z).length() > slip_radius or absf(gap.y) > 0.5:
+				continue
+			var forward := -avatar.global_basis.z
+			if id == Net.local_id():
+				var moving := Vector3(_walker.velocity.x, 0.0, _walker.velocity.z)
+				if moving.length() > 0.5:
+					forward = moving.normalized()
+			if not _knock_down(avatar, forward * 3.0 + Vector3.UP * 3.0):
+				continue
+			projectile.kick(forward * 2.5)
+			# Glissade discrete (le "boing" faisait trop dessin anime) : un frottement, puis la chute.
+			Sfx.play_at("throw_whoosh", projectile.global_position, -12.0, 0.8)
+			get_tree().create_timer(0.35).timeout.connect(Sfx.play_at.bind("thud_soft", avatar.global_position, -8.0, 0.8))
+			if id == Net.local_id():
+				_walker.shove(forward * slip_speed)
+			break
 
 
 # =============================================================================
@@ -1890,7 +1979,7 @@ func _grab_mode() -> Input.MouseMode:
 
 func _build_item_fx() -> void:
 	_fx = ItemEffects.new()
-	_fx.phases = [Game.Phase.TALK]
+	_fx.phases = [Game.Phase.TALK, Game.Phase.DEBATE]
 	_fx.camera = _camera
 	_fx.world = _projectile_root
 	_fx.projectile_scene = projectile_scene
@@ -1922,6 +2011,10 @@ func _build_office() -> void:
 		ConfirmDialog.ask(self, tr("Leave the game?"), tr("Leave"), Net.leave))
 	ui.add_child(_bar)
 	_band = OfficeBand.new()
+	# Plus de barre LARP_OS en jeu (playtest 2026-12) : on quitte par Echap (PauseMenu). Elle reste
+	# cachee pour ses textes (statut, appli), le bandeau remonte a sa place.
+	_bar.visible = false
+	_band.offset_top = OfficeBand.TOP_WITHOUT_BAR
 	ui.add_child(_band)
 	_build_intro_card()
 	ui.add_child(_intro_card)
@@ -1962,7 +2055,7 @@ func _build_intro_card() -> void:
 	window.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	window.offset_left = -600
 	window.offset_right = 600
-	window.offset_top = 198
+	window.offset_top = 140
 	window.visible = false
 	_intro_card = window
 
@@ -2359,7 +2452,9 @@ func _build_logo() -> void:
 	mesh.get_parent().remove_child(mesh)
 	_logo = MovableProp.make(mesh, box.size, Transform3D.IDENTITY, logo_mass, box.get_center() - Vector3(0.0, box.size.y / 2.0, 0.0))
 	_logo.name = "LarpItLogo"
-	_logo.pickable = true
+	_logo.pickable = logo_movable
+	_logo.anchored = not logo_movable
+	_logo.freeze = not logo_movable
 	_logo.hold_follow = logo_follow
 	_logo.continuous_cd = true
 	_logo.sleeping = true  # il attend a sa place qu'on y touche
@@ -2369,7 +2464,7 @@ func _build_logo() -> void:
 	# Pas de contour GrabOutline sur ce logo (retour du 2026-12-01) : il est assez gros pour
 	# se voir, seule l'aide Grab / Drop signale qu'on peut le prendre.
 	Game.prop_moved.connect(func(index: int, at: Transform3D) -> void:
-		if index == 0 and is_instance_valid(_logo):
+		if index == 0 and is_instance_valid(_logo) and _logo.pickable:
 			_logo.follow(at))
 
 
@@ -2380,7 +2475,7 @@ func _update_logo_aim() -> void:
 
 ## Le joueur vise le logo, a portee de main.
 func _aiming_logo() -> bool:
-	if _logo == null or not _walker.is_active():
+	if _logo == null or not _logo.pickable or not _walker.is_active():
 		return false
 	var from := _camera.global_position
 	var query := PhysicsRayQueryParameters3D.create(from, from - _camera.global_basis.z * logo_reach,

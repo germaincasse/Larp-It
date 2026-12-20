@@ -40,6 +40,14 @@ func test_1khz_passes_at_44100() -> void:
 	ok(loss > -1.0 and loss < 1.0, "1 kHz 44,1k->24k : %.2f dB" % loss)
 
 
+## Micros a d'autres debits (Bluetooth en mode micro a 8 ou 16 kHz, cartes son a 96 kHz) : le
+## micro est lu a son debit (AudioServer.get_input_mix_rate), la voix doit passer pareil.
+func test_1khz_passes_at_other_rates() -> void:
+	for rate in [8000.0, 16000.0, 32000.0, 96000.0]:
+		var loss := _gain_db(1000.0, rate, 24000.0)
+		ok(loss > -1.0 and loss < 1.0, "1 kHz %d->24k : %.2f dB" % [int(rate), loss])
+
+
 func test_voice_band_passes() -> void:
 	for freq in [300.0, 3000.0, 8000.0]:
 		var gain := _gain_db(freq, 48000.0, 24000.0)
@@ -86,7 +94,8 @@ func test_square_wave_with_huge_gain_stays_bounded() -> void:
 
 
 func test_output_sample_count_follows_the_ratio() -> void:
-	for pair in [[48000.0, 24000.0], [44100.0, 24000.0], [48000.0, 16000.0], [24000.0, 24000.0], [16000.0, 24000.0]]:
+	for pair in [[48000.0, 24000.0], [44100.0, 24000.0], [48000.0, 16000.0], [24000.0, 24000.0], [16000.0, 24000.0],
+			[8000.0, 24000.0], [96000.0, 24000.0]]:
 		var dsp = DspScript.new(pair[0], pair[1])
 		var count: int = pair[0] * 2
 		var out: PackedFloat32Array = dsp.process(_sine(440.0, pair[0], 2.0), 1.0)

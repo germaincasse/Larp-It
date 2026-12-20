@@ -88,14 +88,20 @@ var auto_graphics: int = 2
 var field_of_view: float = 70.0
 ## Compteur d'images par seconde en haut a gauche (autoload FpsCounter, F3).
 var show_fps: bool = false
+## Curseur du systeme au lieu des curseurs du jeu : repli si les curseurs du jeu visent mal
+## (Proton, Linux, ecrans a grande echelle). Playtest 2026-12.
+var system_cursor: bool = false
 ## Chat vocal : le micro est ouvert (voir l'autoload Voice).
 var voice_enabled: bool = true
 ## Micro choisi (AudioServer.get_input_device_list), "Default" = celui du systeme.
 var mic_device: String = "Default"
 ## Gain du micro avant envoi : 1 = tel quel.
 var mic_gain: float = 1.0
-## Volume des voix des autres joueurs, de 0 (coupe) a 1.
+## Volume des voix des autres joueurs, de 0 (coupe) a MAX_VOICE_VOLUME (1 = tel quel).
 var voice_volume: float = 1.0
+## Retour du test du 2026-12-18 : certains joueurs s'entendaient trop peu. Jusqu'a 200 % (+6 dB),
+## le limiteur du bus des voix (Voice.VOICES_BUS) evite la saturation.
+const MAX_VOICE_VOLUME := 2.0
 ## Chaine Twitch dont le chat s'affiche en jeu (autoload Twitch), "" = aucune.
 var twitch_channel: String = ""
 ## Mode Twitch : la chaine est lue et partagee (sinon ignoree), et le chat vote (ChatVote).
@@ -269,6 +275,12 @@ func set_show_fps(enabled: bool) -> void:
 	save()
 
 
+## Lu par Main (signal changed, emis par save).
+func set_system_cursor(enabled: bool) -> void:
+	system_cursor = enabled
+	save()
+
+
 func set_voice_enabled(enabled: bool) -> void:
 	voice_enabled = enabled
 	save()
@@ -287,7 +299,7 @@ func set_mic_gain(value: float) -> void:
 
 
 func set_voice_volume(value: float) -> void:
-	voice_volume = clampf(value, 0.0, 1.0)
+	voice_volume = clampf(value, 0.0, MAX_VOICE_VOLUME)
 	save()
 
 
@@ -505,6 +517,26 @@ func _apply_window() -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	elif not fullscreen and is_full:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	if not fullscreen:
+		_fit_window.call_deferred()
+
+
+## Fenetre plus grande que l'ecran (1920x1080 sur un portable 1366x768, Steam Deck) : on la
+## reduit, en gardant ses proportions, et on la centre. Sinon le bas de l'interface sort de
+## l'ecran et ses boutons ne se cliquent plus (playtest 2026-12).
+func _fit_window() -> void:
+	if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_WINDOWED:
+		return
+	var usable := DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())
+	var current := DisplayServer.window_get_size()
+	var frame := (DisplayServer.window_get_size_with_decorations() - current).max(Vector2i.ZERO)
+	var room := usable.size - frame
+	if usable.size == Vector2i.ZERO or (current.x <= room.x and current.y <= room.y):
+		return
+	var factor := minf(float(room.x) / current.x, float(room.y) / current.y)
+	var fitted := Vector2i((Vector2(current) * factor).floor())
+	DisplayServer.window_set_size(fitted)
+	DisplayServer.window_set_position(usable.position + (usable.size - fitted - frame) / 2 + Vector2i(frame.x >> 1, frame.y - (frame.x >> 1)))
 
 
 func _apply_display() -> void:
@@ -560,6 +592,7 @@ func save() -> void:
 	cfg.set_value("settings", "auto_graphics", auto_graphics)
 	cfg.set_value("settings", "field_of_view", field_of_view)
 	cfg.set_value("settings", "show_fps", show_fps)
+	cfg.set_value("settings", "system_cursor", system_cursor)
 	cfg.set_value("settings", "voice_enabled", voice_enabled)
 	cfg.set_value("settings", "mic_device", mic_device)
 	cfg.set_value("settings", "mic_gain", mic_gain)
@@ -611,10 +644,11 @@ func _load() -> void:
 	auto_graphics = clampi(int(cfg.get_value("settings", "auto_graphics", auto_graphics)), 0, 2)
 	field_of_view = clampf(float(cfg.get_value("settings", "field_of_view", field_of_view)), 50.0, 110.0)
 	show_fps = bool(cfg.get_value("settings", "show_fps", show_fps))
+	system_cursor = bool(cfg.get_value("settings", "system_cursor", system_cursor))
 	voice_enabled = bool(cfg.get_value("settings", "voice_enabled", voice_enabled))
 	mic_device = str(cfg.get_value("settings", "mic_device", mic_device))
 	mic_gain = clampf(float(cfg.get_value("settings", "mic_gain", mic_gain)), 0.0, 4.0)
-	voice_volume = clampf(float(cfg.get_value("settings", "voice_volume", voice_volume)), 0.0, 1.0)
+	voice_volume = clampf(float(cfg.get_value("settings", "voice_volume", voice_volume)), 0.0, MAX_VOICE_VOLUME)
 	twitch_channel = str(cfg.get_value("settings", "twitch_channel", ""))
 	# Ancien profil sans ce reglage : mode actif s'il avait deja une chaine.
 	twitch_mode = bool(cfg.get_value("settings", "twitch_mode", not twitch_channel.is_empty()))

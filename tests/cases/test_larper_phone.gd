@@ -64,6 +64,9 @@ func _end() -> void:
 
 func test_swap_exchanges_subjects_but_not_what_was_prepared() -> void:
 	var game := _begin()
+	game._req_swap_subjects(14, 15)
+	eq(game._assignments[14]["name"], "s14", "Swap retire (rules.subject_swap) : refuse")
+	game.rules.subject_swap = true
 	eq(game.swappable_ids(), [14, _me, 15] as Array[int], "ni l'orateur, ni qui a deja parle")
 	game._req_swap_subjects(13, 14)
 	game._req_swap_subjects(12, 14)
@@ -78,6 +81,7 @@ func test_swap_exchanges_subjects_but_not_what_was_prepared() -> void:
 	game._req_swap_subjects(14, 15)
 	eq(game._assignments[14]["name"], "s15", "une seule fois par manche")
 	eq(game.powers_used, [game.POWER_SWAP] as Array[StringName], "le larpeur le sait")
+	game.rules.subject_swap = false
 	_end()
 
 
@@ -96,12 +100,14 @@ func test_swapped_speaker_is_told_on_stage() -> void:
 
 func test_only_the_larper_during_a_talk() -> void:
 	var game := _begin(false)
+	game.rules.subject_swap = true
 	game._req_swap_subjects(14, 15)
 	eq(game._assignments[14]["name"], "s14", "un autre joueur : refuse")
 	game._larper_id = _me
 	game.phase = game.Phase.VOTE
 	game._req_swap_subjects(14, 15)
 	eq(game._assignments[14]["name"], "s14", "hors d'un expose : refuse")
+	game.rules.subject_swap = false
 	_end()
 
 
@@ -127,7 +133,7 @@ func test_pc_turns_the_phone_until_the_battery_is_empty() -> void:
 	phone.sideways_changed.connect(func(on: bool) -> void: turns.append(on))
 	phone.refresh()
 	phone.set_raised(true, false)
-	ok(phone.press_key(1), "touche 2 : PC")
+	ok(phone.press_key(0), "touche 1 : PC (Swap retire)")
 	if ok(phone.sideways and phone._desktop != null and phone._desktop.is_visible_in_tree(), "le telephone tourne : son PC"):
 		ok(not phone._desktop._console.visible and phone._desktop.browser.wikipedia_unlocked, "sans console de hack, Wikipedia ouvert")
 		ok(phone.screen_rect().has_point(phone.clamp_cursor(Vector2(-500, 99999))), "la souris reste dans le telephone tourne")
@@ -148,10 +154,10 @@ func test_pc_turns_the_phone_until_the_battery_is_empty() -> void:
 	phone._process(game.rules.larper_phone_time)
 	ok(not phone.sideways, "vide : le telephone se remet droit")
 	phone._apps._process(0.0)
-	phone.press_key(1)
+	phone.press_key(0)
 	ok(not phone.sideways and phone._apps._dock_buttons[PhoneApps.App.PC].disabled, "plus de batterie : le PC ne s'ouvre plus")
 	phone.set_sideways(true)
-	ok(phone.sideways and not phone._desktop.visible and phone._land_scroll.is_visible_in_tree(), "la touche le tourne encore : ses notes en grand (meme si Swap est ouvert)")
+	ok(phone.sideways and not phone._desktop.visible and phone._land_scroll.is_visible_in_tree(), "la touche le tourne encore : ses notes en grand")
 	phone.set_sideways(false)
 	eq(turns, [true, false, true, false, true, false] as Array[bool], "les autres l'apprennent a chaque fois")
 	game.phone_battery = 1.0
@@ -196,6 +202,7 @@ func test_phone_apps_only_for_the_larper() -> void:
 	ok(phone._apps == null and phone._scroll.visible, "les autres n'ont que leurs notes")
 	game._larper_id = _me
 	game.is_larper = true
+	game.rules.subject_swap = true  # Swap retire par defaut : on le remet pour le tester
 	phone.refresh()
 	var apps := phone._apps
 	if ok(apps != null and apps.visible, "applis du larpeur"):
@@ -221,6 +228,25 @@ func test_phone_apps_only_for_the_larper() -> void:
 	game.is_larper = false
 	phone.refresh()
 	ok(not apps.visible and phone._scroll.visible, "manche suivante, plus larpeur : notes seulement")
+	phone.free()
+	game.rules.subject_swap = false
+	_end()
+
+
+## Swap retire (playtest du 2026-12-18) : le dock n'a que PC et Notes, touches 1 et 2.
+func test_swap_hidden_by_default() -> void:
+	var game := _begin()
+	var phone := (load("res://scenes/talk/phone.tscn") as PackedScene).instantiate() as Phone
+	(Engine.get_main_loop() as SceneTree).root.add_child(phone)
+	phone.refresh()
+	var apps := phone._apps
+	if ok(apps != null, "applis du larpeur"):
+		ok(not apps._dock_buttons[PhoneApps.App.SWAP].get_parent().visible, "pas de Swap dans le dock")
+		eq(apps.app, PhoneApps.App.NOTES, "le telephone s'ouvre sur les notes")
+		phone.set_raised(true, false)
+		ok(phone.press_key(1), "touche 2 : Notes")
+		ok(not phone.sideways and apps.app == PhoneApps.App.NOTES, "les notes, sans tourner")
+		ok(not phone.press_key(2), "touche 3 : rien")
 	phone.free()
 	_end()
 

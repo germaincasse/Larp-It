@@ -46,7 +46,7 @@ text_overrun_behavior = 3
 
 [node name="MinimizeButton" type="Button" parent="VBox/TitleBar/HBox" unique_id=1289148108]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(42, 34)
+custom_minimum_size = Vector2(50, 40)
 layout_mode = 2
 tooltip_text = "Minimize"
 focus_mode = 0
@@ -57,7 +57,7 @@ expand_icon = true
 
 [node name="CloseButton" type="Button" parent="VBox/TitleBar/HBox" unique_id=1495572313]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(42, 34)
+custom_minimum_size = Vector2(50, 40)
 layout_mode = 2
 tooltip_text = "Close"
 focus_mode = 0

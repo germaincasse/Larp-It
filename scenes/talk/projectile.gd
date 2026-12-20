@@ -17,6 +17,8 @@ const GRAVITY: float = 14.0
 
 ## Demi-epaisseur de l'objet pose au sol, en metres.
 @export var rest_height: float = 0.08
+## Demi-hauteur d'une peau de banane posee a plat (ThrowableDef.slippery), en metres.
+@export var peel_rest_height: float = 0.058
 ## Duree maximale d'un vol, en secondes : au-dela, l'objet est sorti du decor.
 @export var max_flight_time: float = 6.0
 ## Duree de la disparition, en secondes.
@@ -74,6 +76,8 @@ var _bounces := 0
 var _spin_axis := Vector3.RIGHT
 var _model: Node3D
 var _rolling := false
+## Pose au sol, entier (pas une tache), jusqu'a sa disparition : voir is_resting().
+var _resting := false
 ## Point d'attache cree pour suivre un os du bonhomme touche, libere avec la tache.
 var _bone_anchor: BoneAttachment3D
 
@@ -151,6 +155,11 @@ func _hit(point: Vector3, normal: Vector3, avatar: Avatar, on_head: bool, collid
 	if on_ground and (_bounces >= 2 or _velocity.length() < 3.0):
 		_flying = false
 		global_position = point + normal * rest_height
+		if definition.slippery and _model != null:
+			# A plat, lanieres etalees, tournee au hasard : elle attend un pied.
+			_model.basis = Basis(Vector3.UP, randf() * TAU)
+			global_position = point + normal * peel_rest_height
+		_resting = true
 		_fade_after(definition.stay_time)
 		return
 	_bounces += 1
@@ -274,6 +283,24 @@ func _free_with_anchor() -> void:
 	if is_instance_valid(_bone_anchor):
 		_bone_anchor.queue_free()
 	queue_free()
+
+
+## Vrai tant que l'objet est pose au sol, entier (une peau de banane qui attend un pied).
+func is_resting() -> bool:
+	return _resting
+
+
+## Un pied l'envoie glisser (peau de banane) : il file un peu au ras du sol, puis disparait.
+func kick(push: Vector3) -> void:
+	if not _resting:
+		return
+	_resting = false
+	var tween := create_tween()
+	tween.tween_property(self, "global_position", global_position + Vector3(push.x, 0.0, push.z) * 0.4, 0.4) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(self, "rotation:y", rotation.y + TAU, 0.4)
+	tween.tween_property(self, "scale", Vector3.ONE * 0.01, fade_time).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	tween.tween_callback(queue_free)
 
 
 func _fade_after(delay: float) -> void:

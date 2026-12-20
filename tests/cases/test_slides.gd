@@ -28,12 +28,15 @@ func test_talk_deck_is_cleaned_and_capped() -> void:
 	for i in SlideDeckScript.MAX_ZONES + 1:
 		crowded.append(text)
 	eq(SlideDeckScript.clean([{"zones": crowded}], true), null, "trop de zones : refuse")
-	var pictures: Array = []
-	for i in SlideDeckScript.MAX_IMAGES + 1:
-		pictures.append({"zones": [image]})
-	pictures.resize(mini(pictures.size(), SlideDeckScript.MAX_SLIDES))
-	pictures[0] = {"zones": [image, image]}
-	eq(SlideDeckScript.clean(pictures, true), null, "trop d'images dans le diaporama : refuse")
+	# Plafond d'images : seulement s'il est plus bas que le nombre de zones possibles (une seule
+	# diapositive de 5 zones depuis le playtest du 2026-12 : les zones plafonnent deja les images).
+	if SlideDeckScript.MAX_IMAGES < SlideDeckScript.MAX_SLIDES * SlideDeckScript.MAX_ZONES:
+		var pictures: Array = []
+		for i in SlideDeckScript.MAX_IMAGES + 1:
+			pictures.append({"zones": [image]})
+		pictures.resize(mini(pictures.size(), SlideDeckScript.MAX_SLIDES))
+		pictures[0] = {"zones": [image, image]}
+		eq(SlideDeckScript.clean(pictures, true), null, "trop d'images dans le diaporama : refuse")
 	var huge := PackedByteArray()
 	huge.resize(SlideDeckScript.MAX_IMAGE_BYTES + 1)
 	eq(SlideDeckScript.clean([{"zones": [{"kind": "image", "rect": Rect2(), "jpg": huge}]}], true), null, "image trop lourde : refuse")

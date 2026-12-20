@@ -195,7 +195,7 @@ func test_emojis() -> void:
 		# Un emoji entier ici dessinerait sa peau et son cercle sur les tetes 3D.
 		var face := Image.load_from_file(ProjectSettings.globalize_path("res://assets/emojis/faces/%s.png" % id))
 		ok(face != null and face.get_pixel(309, 112).a == 0.0, "visage 3D de l'emoji %s manquant ou pas detoure" % id)
-		ok(_ui_keys().has(Emojis.emoji_name(id)), "nom d'emoji \"%s\" absent de ui.csv" % Emojis.emoji_name(id))
+		# Plus de controle du nom dans ui.csv : les noms des visages ne sont plus affiches en jeu.
 	ok(Emojis.random() in Emojis.FACES, "emoji aleatoire valide")
 
 

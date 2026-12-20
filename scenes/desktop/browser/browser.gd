@@ -652,7 +652,7 @@ func show_remote_page(page: Dictionary) -> void:
 
 func _apply_branding() -> void:
 	if wikipedia_unlocked:
-		_page_home.set_branding(GLOUGLOU_LOGO, "", "Search", "Wikipedia unlocked")
+		_page_home.set_branding(GLOUGLOU_LOGO, "", "Search", "")
 		_page_results.set_branding(GLOUGLOU_LOGO)
 	else:
 		_page_home.set_branding(GLOUGLOU_LOGO, "", "Search", "Wikipedia is blocked")

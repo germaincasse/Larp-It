@@ -95,6 +95,7 @@ func _drop(block: Control, delay: float) -> void:
 	var center_y := maxf(_cursor - block.size.y / 2.0, area.position.y + block.size.y / 2.0)
 	_cursor = maxf(_cursor - _step(block) * _squeeze, area.position.y + min_visible_height)
 	block.offset_transform_enabled = true
+	block.offset_transform_visual_only = false  # un bouton tombe se clique la ou il est (UiMotion le met en visuel seulement)
 	_falling.append({
 		"block": block,
 		"delay": _time + delay,

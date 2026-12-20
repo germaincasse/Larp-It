@@ -39,11 +39,6 @@ func set_chat_only(on: bool) -> void:
 			(child as CanvasItem).visible = not on
 
 
-## Debat du mode complice : rien a lancer. Apres set_chat_only, qui rend tout visible.
-func hide_speaker_parts() -> void:
-	($Actions/Throw as CanvasItem).visible = false
-
-
 func _ready() -> void:
 	_chat.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	# Un emplacement par objet du catalogue ; ceux en trop restent caches.

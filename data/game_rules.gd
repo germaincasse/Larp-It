@@ -4,8 +4,9 @@ extends Resource
 ## (res://data/game_rules.tres). Les durees sont en secondes.
 
 @export_group("Partie")
-## Nombre de manches d'une partie.
-@export_range(1, 10) var rounds: int = 3
+## Nombre de manches d'une partie. 2 (au lieu de 3, playtest du 2026-12-18) : 3 manches
+## faisaient trop long, surtout a beaucoup de joueurs.
+@export_range(1, 10) var rounds: int = 2
 ## Nombre minimum de joueurs pour lancer.
 @export_range(2, 8) var min_players: int = 3
 ## Avant chaque manche, chacun ecrit un sujet, donne au hasard a un autre joueur.
@@ -16,6 +17,9 @@ extends Resource
 ## Pendant les exposes, le telephone montre les notes du joueur. Decoche par l'hote : les
 ## orateurs parlent sans notes (le telephone garde l'heure et les defis de la roue).
 @export var phone_notes: bool = true
+## Pouvoir Swap du telephone du larpeur (echanger les sujets de deux joueurs). Retire pour l'instant
+## (playtest du 2026-12-18 : trop chaud) : l'appli est cachee (PhoneApps.shown_apps), l'hote refuse.
+@export var subject_swap: bool = false
 ## Application Pointless : diapositives faites pendant la recherche, montrees sur l'ecran geant
 ## pendant l'expose. Case "Slides" du lobby ; decoche : ni Pointless ni recherche d'images.
 @export var slides: bool = false
@@ -34,19 +38,21 @@ extends Resource
 @export var team_mode: bool = false
 
 @export_group("Durees (secondes)")
-## Temps pour ecrire son sujet (mode player_topics).
-@export var write_time: float = 40.0
+## Temps pour ecrire son sujet (mode player_topics). 55 (au lieu de 40, playtest du 2026-12-18).
+@export var write_time: float = 55.0
 ## Annonce du theme et des roles.
 @export var intro_time: float = 7.5
-## Phase de recherche sur les PC.
-@export var research_time: float = 180.0
+## Phase de recherche sur les PC. 300 (au lieu de 180, playtest du 2026-12-18) ; finie plus
+## tot quand tout le monde a clique Ready (Game.research_ready).
+@export var research_time: float = 300.0
 ## Temps laisse au larpeur sur son PC pendant la recherche, avec tout internet. 0 (par defaut,
 ## retour du test du 2026-12-06) : il ne recupere jamais son PC et improvise sur scene.
 @export var larper_window: float = 0.0
 ## Annonce de l'orateur suivant (et roue des evenements, TalkEvents).
 @export var talk_intro_time: float = 7.0
-## Duree d'un expose. 60 (au lieu de 90) : manches plus courtes, voir le CSV de Game.CATCH_LOG_PATH.
-@export var talk_time: float = 60.0
+## Duree d'un expose. 90 (retour a 90 apres un essai a 60, playtest du 2026-12-18 : trop court
+## pour expliquer et dessiner).
+@export var talk_time: float = 90.0
 ## Temps pour voter.
 @export var vote_time: float = 120.0
 ## (accomplice_mode) Temps pour taper ses reponses a la question (fini plus tot quand tout le
@@ -72,8 +78,8 @@ extends Resource
 ## Buzzers : l'orateur gagne ces points par seconde d'expose jusqu'a ce que tout le public ait
 ## buzze (en plus du vote), quel que soit le nombre de spectateurs. Un buzz seul ne lui retire
 ## rien : sinon chacun aurait interet a buzzer des la premiere seconde pour lui retirer des points.
-## 5 : un expose de 60 s tenu jusqu'au bout rapporte 300, autant qu'une 1re place au vote.
-@export var buzz_points_per_second: float = 5.0
+## 3.3 : un expose de 90 s tenu jusqu'au bout rapporte environ 300, autant qu'une 1re place au vote.
+@export var buzz_points_per_second: float = 3.3
 ## Quand tout le public a buzze : mort de l'orateur (SpeakerDeath) pendant ces secondes, puis
 ## expose suivant.
 @export var buzz_out_delay: float = 4.4
@@ -97,9 +103,9 @@ extends Resource
 
 @export_group("Hacks")
 ## Delai impose au larpeur entre deux hacks, quel que soit le hack.
-## 0 (au lieu de 10) : chaque hack se copie sur une cle USB a son bureau et part du routeur de la
-## cible, dans la salle des serveurs (Game.usb_hack). L'aller-retour sert de recharge.
-@export var hack_global_cooldown: float = 0.0
+## 10 : les hacks repartent de la console du larpeur (playtest du 2026-12-18 : la cle USB a
+## brancher sur le routeur de la cible rendait chaque hack bien trop long a lancer).
+@export var hack_global_cooldown: float = 10.0
 ## Le hack se declenche chez la victime apres un delai tire entre ces bornes (secondes) :
 ## elle ne peut pas relier l'effet a ce que faisait le larpeur a cet instant.
 @export var hack_delay_min: float = 1.0

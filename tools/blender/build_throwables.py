@@ -15,7 +15,8 @@ grossies : ils doivent se lire de loin, en plein vol.
   assets/icons/throw/splat.svg : tache plein ecran du joueur touche en pleine tete
   Rose        0.45 m, tige le long de +Y, fleur en haut, origine a mi-hauteur
   PaperBall   0.16 m, origine au centre
-  Banana      0.28 m, couchee le long de X, origine au centre
+  Banana      peau de banane ouverte, posee a plat (queue vers +Y) : 0.29 x 0.12 x 0.27 m,
+              origine sur l'axe de la base, a mi-hauteur
 """
 
 import math
@@ -428,38 +429,122 @@ def build_paper_ball():
     return obj
 
 
+PEEL_YELLOW = (0.99, 0.84, 0.14)
+PEEL_YELLOW_LO = (0.9, 0.66, 0.07)
+PEEL_CREAM = (1.0, 0.95, 0.76)
+# Sommet de la base, la ou sort la queue
+PEEL_TOP = 0.075
+
+
+def lerp_table(table, t):
+    for (t0, v0), (t1, v1) in zip(table, table[1:]):
+        if t0 <= t <= t1:
+            return v0 + (v1 - v0) * (t - t0) / (t1 - t0)
+    return table[-1][1]
+
+
+def prim_peel_strip(a_deg: float, reach: float, lift: float, nu: int = 26, nv: int = 6) -> bmesh.types.BMesh:
+    """Laniere de peau qui part du haut de la base, retombe en arc jusqu'au sol et releve le
+    bout. Coordonnees Godot converties en Blender ; couche d'entiers "side" par face : 0 =
+    dehors (jaune), 1 = dedans (creme), 2 = tranche."""
+    a = math.radians(a_deg)
+    radial = Vector((math.sin(a), 0.0, -math.cos(a)))
+    across = Vector((math.cos(a), 0.0, math.sin(a)))
+    # Arc de Bezier (distance a l'axe, hauteur) : sort de la base en montant un peu, puis
+    # tombe et s'etale a plat. Le bout se releve : on voit le dedans creme, comme une peau.
+    ctrl = ((0.022, 0.052), (0.072, 0.08), (0.105 * reach, 0.006), (0.155 * reach, 0.006))
+    widths = [(0.0, 0.05), (0.3, 0.068), (0.62, 0.062), (0.9, 0.04)]
+    thick = 0.0055
+
+    def center(u):
+        k = 1.0 - u
+        d = k ** 3 * ctrl[0][0] + 3 * k * k * u * ctrl[1][0] + 3 * k * u * u * ctrl[2][0] + u ** 3 * ctrl[3][0]
+        y = k ** 3 * ctrl[0][1] + 3 * k * k * u * ctrl[1][1] + 3 * k * u * u * ctrl[2][1] + u ** 3 * ctrl[3][1]
+        t = min(max((u - 0.76) / 0.24, 0.0), 1.0)
+        return radial * (d + lift * 0.3 * t * t) + Vector((0.0, y + lift * t * t, 0.0))
+
+    def half_width(u):
+        # Bout arrondi en demi-cercle : un bout carre ou creuse se lit comme une morsure
+        if u <= 0.9:
+            return lerp_table(widths, u) / 2.0
+        e = (u - 0.9) / 0.1
+        return max(widths[-1][1] / 2.0 * math.sqrt(max(1.0 - e * e, 0.0)), 0.0025)
+
+    bm = bmesh.new()
+    side = bm.faces.layers.int.new("side")
+    outer, inner = [], []
+    for i in range(nu + 1):
+        # Pas plus fin vers le bout, pour l'arrondi
+        u = 1.0 - (1.0 - i / nu) ** 1.3
+        c = center(u)
+        tangent = center(min(u + 0.01, 1.0)) - center(max(u - 0.01, 0.0))
+        normal = across.cross(tangent).normalized()
+        half = half_width(u)
+        # Section bombee : les bords se rabattent vers le dedans (morceau du tube du fruit).
+        # Le bout s'aplatit : vu de face, une gouttiere y dessinerait une encoche.
+        flat = min(max((u - 0.78) / 0.22, 0.0), 1.0)
+        cup = 0.011 * (1.0 - 0.45 * u) * (1.0 - flat * flat)
+        row_o, row_i = [], []
+        for j in range(nv + 1):
+            v = -1.0 + 2.0 * j / nv
+            p = c + across * (v * half) - normal * (cup * v * v)
+            q = p - normal * thick
+            row_o.append(bm.verts.new(L.g(p.x, p.y, p.z)))
+            row_i.append(bm.verts.new(L.g(q.x, q.y, q.z)))
+        outer.append(row_o)
+        inner.append(row_i)
+    for i in range(nu):
+        for j in range(nv):
+            bm.faces.new((outer[i][j], outer[i + 1][j], outer[i + 1][j + 1], outer[i][j + 1]))[side] = 0
+            bm.faces.new((inner[i][j + 1], inner[i + 1][j + 1], inner[i + 1][j], inner[i][j]))[side] = 1
+        for j in (0, nv):
+            bm.faces.new((outer[i][j], inner[i][j], inner[i + 1][j], outer[i + 1][j]))[side] = 2
+    for i in (0, nu):
+        for j in range(nv):
+            bm.faces.new((outer[i][j], outer[i][j + 1], inner[i][j + 1], inner[i][j]))[side] = 2
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return bm
+
+
+def strip_side(strip: bmesh.types.BMesh, keep) -> bmesh.types.BMesh:
+    """Copie d'une laniere reduite aux faces dont la couche "side" passe le filtre `keep`."""
+    part = strip.copy()
+    layer = part.faces.layers.int["side"]
+    bmesh.ops.delete(part, geom=[f for f in part.faces if not keep(f[layer])], context="FACES")
+    return part
+
+
 def build_banana():
+    """Peau de banane vide posee a plat : petite base d'ou sort la queue, trois lanieres qui
+    retombent autour. Elle doit se lire d'un coup d'oeil au sol (elle fait glisser)."""
     b = L.MeshBuilder()
-    # Arc de cercle dans le plan XY, bouts releves ; rayon du fruit variable le long de l'arc
-    curve = 0.2
-    span = math.radians(41.0)
-    table = [(-1.0, 0.0), (-0.985, 0.006), (-0.93, 0.011), (-0.8, 0.0165), (-0.5, 0.0195), (0.0, 0.0205),
-             (0.45, 0.0195), (0.72, 0.016), (0.82, 0.01), (0.86, 0.0065), (0.985, 0.006), (1.0, 0.0)]
-
-    def radius_at(t):
-        for (t0, r0), (t1, r1) in zip(table, table[1:]):
-            if t0 <= t <= t1:
-                return r0 + (r1 - r0) * (t - t0) / (t1 - t0)
-        return 0.0
-
-    # Les points du tableau (changements de section) plus des points reguliers (courbe lisse)
-    ts = sorted(set([t for (t, _r) in table] + [round(-0.7 + 0.1 * k, 3) for k in range(14)]))
-    radii = [radius_at(t) for t in ts]
-    points = [(curve * math.sin(span * t), curve * (1.0 - math.cos(span * t)), 0.0) for t in ts]
-    low = min(p[1] - r for p, r in zip(points, radii))
-    high = max(p[1] + r for p, r in zip(points, radii))
-    half = max(abs(p[0]) for p in points)
-    points = [(p[0] * 0.14 / half, p[1] - (low + high) / 2.0, 0.0) for p in points]
-
-    def peel(face):
-        x = face.calc_center_median().x
-        if x < -0.128:
-            return (0.2, 0.13, 0.06)        # bout noirci
-        if x > 0.113:
-            return (0.42, 0.36, 0.12)       # queue
-        return (0.99, 0.84, 0.14) if face.normal.z > -0.2 else (0.93, 0.7, 0.08)
-
-    b.tube(points, radii, (0, 0, 0), (1, 0.85, 0.15), None, "Satin", sides=6, face_colors=peel)
+    # Lanieres d'inegales longueurs, pas tout a fait a 120 degres : une vraie peau jetee
+    strips = [prim_peel_strip(a, reach, lift) for (a, reach, lift) in
+              ((8.0, 1.0, 0.022), (128.0, 0.88, 0.014), (241.0, 1.08, 0.03))]
+    # Base : le bout de la peau reste entier, il se resserre vers la queue
+    base = L.prim_lathe([(0.0, 0.036), (0.02, 0.037), (0.029, 0.044), (0.033, 0.053), (0.031, 0.062),
+                         (0.025, 0.069), (0.016, 0.074), (0.0, PEEL_TOP)], 14)
+    stem = L.prim_tube([L.g(*p) for p in ((0.0, 0.066, 0.0), (0.002, 0.084, 0.0), (0.008, 0.099, 0.0),
+                                          (0.017, 0.11, 0.0))], [0.0105, 0.0095, 0.0085, 0.0085], 8)
+    cut = L.prim_cylinder(0.0075, 0.0085, 0.004, 10, 0.0)
+    # Origine au centre de la boite englobante, sur l'axe de la base : la peau tourne sur
+    # elle-meme en vol comme l'ancienne banane.
+    zs = [v.co.z for part in strips + [base, stem] for v in part.verts]
+    low, high = min(zs), max(zs)
+    drop = Matrix.Translation((0.0, 0.0, -(low + high) / 2.0))
+    # Chaque laniere en deux pieces a degrade (dehors jaune, dedans et tranche creme) plutot
+    # qu'une couleur par face : les sommets restent partages, le .glb reste leger.
+    for strip in strips:
+        b.add(strip_side(strip, lambda side: side == 0), drop, PEEL_YELLOW_LO, PEEL_YELLOW, "Satin")
+        b.add(strip_side(strip, lambda side: side != 0), drop, tuple(c * 0.9 for c in PEEL_CREAM), PEEL_CREAM,
+              "Satin")
+        strip.free()
+    b.add(base, drop, PEEL_YELLOW_LO, PEEL_YELLOW, "Satin")
+    b.add(stem, drop, (0.5, 0.44, 0.15), (0.34, 0.25, 0.09), "Satin")
+    # Bout coupe de la queue, plus sombre
+    tip = Vector((0.017, 0.11, 0.0)) - Vector((0.008, 0.099, 0.0))
+    b.add(cut, drop @ L.gxform((0.017, 0.11, 0.0)) @ Vector((0.0, 0.0, 1.0)).rotation_difference(
+        L.g(*tip).normalized()).to_matrix().to_4x4(), (0.16, 0.1, 0.05), None, "Satin")
     return b.to_object("Banana")
 
 

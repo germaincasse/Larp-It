@@ -2,16 +2,25 @@ extends Node
 ## Chat vocal (autoload Voice) : le micro de chaque joueur part aux autres en passant par
 ## l'hote, comme les positions (Game._relay). Marche en ENet comme en Steam.
 ##
-## Capture : AudioStreamMicrophone sur un bus "Mic" coupe (on ne s'entend pas soi-meme), lu
-## par un AudioEffectCapture. Le son est filtre et ramene a 24 kHz mono (VoiceDsp), puis code
-## en mu-law (8 bits par echantillon, 24 Ko/s), par paquets de 20 ms, seulement quand le
-## joueur parle (seuil de volume, avec un temps de maintien pour ne pas couper les fins de
-## mots, et les PREROLL_FRAMES paquets d'avant pour ne pas couper les debuts).
-## Micro que Godot ne sait pas lire (MicErrorWatch) et aucun autre : Steam enregistre a sa place
-## (SteamService.read_voice), le reste du chemin est le meme.
+## Capture : le tampon du micro est lu directement (AudioServer.get_input_frames), a son propre
+## debit (get_input_mix_rate), seulement en partie et chat vocal actif. Plus
+## d'AudioStreamMicrophone (test du 2026-12-18, gresillement et bouts de voix rejoues chez
+## certains) : sa lecture etait tiree par l'horloge de la sortie son, celle du tampon par
+## l'horloge du micro ; des qu'elles derivent (casque USB ou Bluetooth, micro et sortie sur deux
+## appareils), sa tete de lecture finissait par doubler l'ecriture et relisait de vieux morceaux
+## du tampon circulaire, sans le savoir.
+## Le son est filtre et ramene a 24 kHz mono (VoiceDsp), puis code en mu-law (8 bits par
+## echantillon, 24 Ko/s), par paquets de 20 ms precedes d'un numero de sequence d'un octet,
+## seulement quand le joueur parle (seuil de volume, avec un temps de maintien pour ne pas
+## couper les fins de mots, et les PREROLL_FRAMES paquets d'avant pour ne pas couper les debuts).
+## Micro que Godot ne sait pas lire (MicErrorWatch, ou muet) et aucun autre : Steam enregistre a
+## sa place (SteamService.read_voice), le reste du chemin est le meme.
 ## Lecture : un AudioStreamPlayer par joueur distant, sur son propre bus "Voice <id>" ; le
 ## premier effet de ce bus est un AudioEffectPitchShift, que set_effect regle (voix
-## d'extraterrestre du VPN, roue des evenements), avec un tremolo applique a la lecture.
+## d'extraterrestre du VPN, roue des evenements), avec un tremolo applique a la lecture. Chaque
+## voix passe par un tampon de gigue (voice_jitter.gd), puis par le bus VOICES_BUS, dont le
+## limiteur tient le volume des voix au-dessus de 100 %.
+## Chat vocal desactive dans les Parametres : ni micro ouvert, ni envoi, ni lecture.
 ## Les bots et les instances sans fenetre n'ecoutent ni ne parlent.
 
 ## Un paquet de voix a recu de quelqu'un (pour un indicateur "il parle").
@@ -20,31 +29,44 @@ signal speaking(player_id: int)
 ## d'un autre joueur (etat relaye par l'hote). Les icones micro barre (MicOffBadge) suivent.
 signal mute_changed
 
+const JitterScript := preload("res://scripts/audio/voice_jitter.gd")
+
 ## Action qui coupe et rallume le micro en partie (M par defaut, project.godot).
 const TOGGLE_MUTE_ACTION := &"toggle_mute"
 
 ## 24 kHz : la voix garde ses consonnes (jusqu'a 10 kHz) ; 16 kHz faisait telephone.
 const RATE := 24000
 const FRAME := 480  ## 20 ms a 24 kHz
+## Paquet sur le reseau : numero de sequence (un octet), puis FRAME echantillons mu-law.
+const PACKET_SIZE := FRAME + 1
 ## Paquets gardes pendant le silence et envoyes quand la parole commence : le premier
 ## paquet assez fort arrive deja en plein mot.
 const PREROLL_FRAMES := 2
-## Tampon du micro, en secondes : une image lente (chargement, fenetre redimensionnee)
-## ne doit pas faire perdre de son (0.1 s par defaut dans AudioEffectCapture).
-const CAPTURE_BUFFER := 0.5
-const MIC_BUS := &"Mic"
+## Son du micro garde au plus apres une image lente (chargement), en secondes : au-dela, il
+## deborderait le tampon de lecture des autres, et l'hote le prendrait pour du flood.
+const MAX_BACKLOG := 0.5
+## Secondes sans le moindre son d'un micro ouvert (le pilote rend du silence, pas rien, quand on
+## se tait) : Godot ne le lit pas, ou il a ete debranche. On passe au suivant (celui du
+## systeme, puis Steam). Large : un casque Bluetooth met un moment a basculer en mode micro.
+const MIC_DEAD_AFTER := 5.0
 ## Volume (RMS, de 0 a 1) a partir duquel on considere que le joueur parle.
 const VAD_THRESHOLD := 0.012
 ## Temps pendant lequel on continue d'envoyer apres la derniere syllabe, en secondes.
 const VAD_HANG := 0.35
-## Retard de lecture absorbant les a-coups du reseau, en secondes.
+## Matelas de lecture (secondes) remis quand le tampon d'une voix est a sec : il absorbe les
+## a-coups du reseau.
 const PLAYBACK_BUFFER := 0.4
-## Taille du tampon de lecture d'une voix, et retard au-dela duquel on jette les paquets
-## recus (secondes) : le tampon ne peut pas etre vide pendant la lecture (clear_buffer echoue),
-## et le retard se resorbe au silence suivant.
-const GENERATOR_LENGTH := 1.0
+## Retard (secondes) au-dela duquel les paquets calmes (fins de phrase) sont jetes, et retard
+## maximal, au-dela duquel tout paquet l'est : le retard d'une rafale se resorbe tout seul.
+const TRIM_LATENCY := 0.5
 const MAX_LATENCY := 0.8
+## Taille du tampon de lecture d'une voix (secondes) : il ne peut pas etre vide pendant la
+## lecture (clear_buffer echoue), d'ou les bornes ci-dessus.
+const GENERATOR_LENGTH := 1.0
 const VOICE_CHANNEL := 4
+## Bus commun des voix (default_bus_layout.tres), avec un AudioEffectHardLimiter : au-dessus de
+## 100 % (Profile.voice_volume), plusieurs voix fortes ne saturent pas.
+const VOICES_BUS := &"Voices"
 ## Tremolo des voix filtrees : battements par seconde, et part du volume qui ondule.
 const TREMOLO_RATE := 9.0
 const TREMOLO_DEPTH := 0.7
@@ -67,7 +89,7 @@ class MicErrorWatch extends Logger:
 	var tripped := false
 
 	# Appele depuis le thread audio, qui tient son verrou : ecrire les erreurs suivantes gelerait
-	# le jeu plusieurs secondes. On les fait taire tout de suite, _on_mic_unreadable les retablit.
+	# le jeu plusieurs secondes. On les fait taire tout de suite, _drop_mic les retablit.
 	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String,
 			_editor_notify: bool, _error_type: int, _backtraces: Array[ScriptBacktrace]) -> void:
 		if not tripped and (code + rationale).contains("unsupported channel count in microphone"):
@@ -76,24 +98,35 @@ class MicErrorWatch extends Logger:
 			on_error.call_deferred()
 
 
-var _capture: AudioEffectCapture
-var _mic: AudioStreamPlayer
 var _mic_errors: MicErrorWatch
+## Instance avec une fenetre (ni bot ni headless) : elle ecoute, parle et annonce son micro.
+var _local_audio := false
+## Pilote audio capable d'enregistrer (pas le pilote factice des fenetres de test).
+var _can_capture := false
+## Micro ouvert par AudioServer.set_input_device_active (par nous).
+var _mic_active := false
+## Secondes depuis le dernier son rendu par le micro ouvert (voir MIC_DEAD_AFTER).
+var _mic_silent := 0.0
 ## Micro demande a AudioServer (AudioServer.input_device ne suit qu'un instant plus tard).
 var _mic_device := "Default"
-## Micros que Godot ne sait pas lire (MicErrorWatch), par nom d'appareil -> true.
+## Micros que Godot ne sait pas lire (MicErrorWatch, muets), par nom d'appareil -> true.
 var _unreadable_mics: Dictionary = {}
 ## Aucun micro lisible par Godot : c'est Steam qui enregistre, ou personne si Steam est absent.
 var _steam_mic := false
 var _no_mic := false
 ## Temps ecoule (s) depuis le dernier son rendu par Steam, qui se tait avec le joueur.
 var _steam_idle := 0.0
+## Filtres du micro, refaits quand le debit d'arrivee change (_send_frames) ; null : a refaire.
 var _dsp: VoiceDsp
+var _dsp_rate := 0.0
 var _pending := PackedFloat32Array()
 ## Derniers paquets codes pendant le silence (PREROLL_FRAMES), du plus ancien au plus recent.
 var _preroll: Array[PackedByteArray] = []
 var _hang := 0.0
-## id du joueur distant -> { "player": AudioStreamPlayer, "playback", "capacity", "bus": StringName }
+## Numero du prochain paquet envoye (un octet, qui boucle).
+var _seq := 0
+## id du joueur distant -> { "player": AudioStreamPlayer, "playback", "capacity", "bus": StringName,
+## "jitter" (voice_jitter.gd), "tremolo", "last", "level_times", "level_values" }
 var _remote: Dictionary = {}
 var _enabled := false
 ## Volume du dernier paquet capture chez soi (0..1, voir _normalized_level).
@@ -114,6 +147,8 @@ var _muted_players: Dictionary = {}
 var _shown_mic_off := false
 var _sent_mic_off := -1
 
+static var _decode_table := PackedFloat32Array()
+
 
 func _ready() -> void:
 	_fake = Args.has("fake-voice")
@@ -127,26 +162,18 @@ func _ready() -> void:
 	if Args.has("bot") or DisplayServer.get_name() == "headless":
 		set_process(false)
 		return
-	_dsp = VoiceDsp.new(AudioServer.get_mix_rate(), RATE)
-	var bus := AudioServer.get_bus_index(MIC_BUS)
-	if bus < 0:
-		AudioServer.add_bus()
-		bus = AudioServer.bus_count - 1
-		AudioServer.set_bus_name(bus, MIC_BUS)
-		var capture := AudioEffectCapture.new()
-		capture.buffer_length = CAPTURE_BUFFER
-		AudioServer.add_bus_effect(bus, capture)
-	AudioServer.set_bus_mute(bus, true)
-	_capture = AudioServer.get_bus_effect(bus, 0) as AudioEffectCapture
-	_mic = AudioStreamPlayer.new()
-	_mic.stream = AudioStreamMicrophone.new()
-	_mic.bus = MIC_BUS
-	add_child(_mic)
+	_local_audio = true
+	_can_capture = AudioServer.get_driver_name() != "Dummy"
 	_mic_errors = MicErrorWatch.new()
 	_mic_errors.on_error = _on_mic_unreadable
 	OS.add_logger(_mic_errors)
 	Net.players_changed.connect(_sync_players)
-	Net.session_ended.connect(func(_reason: String) -> void: _sync_players())
+	# Le micro ne s'ouvre qu'en partie : au menu, Windows ne le montre plus comme ecoute, et un
+	# casque Bluetooth garde sa bonne qualite de son.
+	Net.session_started.connect(_apply_enabled)
+	Net.session_ended.connect(func(_reason: String) -> void:
+		_sync_players()
+		_apply_enabled())
 	Profile.changed.connect(_apply_enabled)
 	_apply_enabled()
 
@@ -154,30 +181,39 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if _mic_errors != null:
 		OS.remove_logger(_mic_errors)
+	if _mic_active:
+		AudioServer.set_input_device_active(false)
 
 
-## Reglages de voix des Parametres : micro (actif, appareil) et volume des voix recues.
-## Le gain est lu a chaque paquet (_process).
+## Reglages de voix des Parametres (chat vocal actif, micro, volume des voix recues) et etat de
+## la session. Rappele a chaque Profile.changed et a chaque debut ou fin de session : c'est lui
+## seul qui ouvre le micro, toujours d'apres Profile.voice_enabled. Le gain est lu a chaque paquet.
 func _apply_enabled() -> void:
+	if not _local_audio:
+		return
 	var device := _usable_mic()
 	if device != "" and _mic_device != device:
 		_mic_device = device
 		AudioServer.input_device = device
 	for entry: Dictionary in _remote.values():
-		(entry["player"] as AudioStreamPlayer).volume_db = _voice_db()
+		(entry["player"] as AudioStreamPlayer).volume_db = volume_db(Profile.voice_volume)
 	var steam_mic: bool = device == "" and SteamService.available
 	if steam_mic != _steam_mic:
 		_steam_mic = steam_mic
-		_dsp = VoiceDsp.new(RATE if steam_mic else AudioServer.get_mix_rate(), RATE)
+		_reset_capture()
 		if not steam_mic:
 			SteamService.set_voice_recording(false)
 	_no_mic = device == "" and not steam_mic
 	_enabled = Profile.voice_enabled and not _no_mic
-	if _enabled and device != "" and not _mic.playing:
-		AudioServer.set_input_device_active(true)
-		_mic.play()
-	elif not _enabled and _mic.playing:
+	var open := _enabled and device != "" and _can_capture and Net.is_active()
+	if open and not _mic_active:
+		_open_mic()
+	elif not open and _mic_active:
 		_close_mic()
+	if not Profile.voice_enabled:
+		# Plus rien a entendre non plus : ce qui restait dans les tampons se tait tout de suite.
+		for entry: Dictionary in _remote.values():
+			(entry["player"] as AudioStreamPlayer).stop()
 	_on_mic_off_changed()
 
 
@@ -200,21 +236,47 @@ func is_mic_usable(device: String) -> bool:
 	return is_mic_readable(device) or (device == "Default" and SteamService.available)
 
 
+func _open_mic() -> void:
+	var err := AudioServer.set_input_device_active(true)
+	if err != OK:
+		_drop_mic("impossible a ouvrir (%s)" % error_string(err))
+		return
+	_mic_active = true
+	_mic_silent = 0.0
+	_reset_capture()
+
+
+## Ferme l'appareil (Godot 4.7 et suivants : c'est AudioServer qui le tient ouvert).
+func _close_mic() -> void:
+	if _mic_active:
+		AudioServer.set_input_device_active(false)
+	_mic_active = false
+	_reset_capture()
+
+
 func _on_mic_unreadable() -> void:
+	_drop_mic("illisible par Godot")
+
+
+## Ecarte le micro en cours jusqu'a la fin du jeu, le ferme, et essaie le suivant (celui du
+## systeme, puis Steam) apres MIC_RETRY_DELAY.
+func _drop_mic(reason: String) -> void:
 	_unreadable_mics[_mic_device] = true
 	_close_mic()
-	print("[voice] micro illisible par Godot, ignore : %s" % _mic_device)
+	print("[voice] micro %s, ignore : %s" % [reason, _mic_device])
 	await get_tree().create_timer(MIC_RETRY_DELAY).timeout
 	Engine.print_error_messages = true
 	_mic_errors.tripped = false
 	_apply_enabled()
 
 
-## Arreter le lecteur ne ferme pas l'appareil (Godot 4.7) : il faut le demander a AudioServer.
-func _close_mic() -> void:
-	_mic.stop()
-	AudioServer.set_input_device_active(false)
-	_capture.clear_buffer()
+## Repart de zero : phrase en cours, paquets d'avance et filtres (refaits au prochain son).
+func _reset_capture() -> void:
+	_hang = 0.0
+	_level = 0.0
+	_pending.clear()
+	_preroll.clear()
+	_dsp = null
 
 
 ## Filtre la voix d'un joueur : hauteur (1 = normale), tremolo, coupee. set_effect(id) la
@@ -234,13 +296,17 @@ func set_effect(player_id: int, pitch: float = 1.0, tremolo: bool = false, muted
 
 func _process(delta: float) -> void:
 	var open := _enabled and not muted and Net.is_active()
-	var frames: PackedVector2Array
+	var frames := PackedVector2Array()
+	var rate := float(RATE)
 	if _steam_mic:
 		SteamService.set_voice_recording(open)
 		# Lu meme ferme : Steam enregistre encore un instant, ce reste ne doit pas partir plus tard.
 		frames = SteamService.read_voice(RATE)
+	elif _mic_active:
+		# Lu meme micro coupe (touche M) : le tampon se vide, rien de vieux ne part a la reprise.
+		frames = _read_mic(delta)
+		rate = AudioServer.get_input_mix_rate()
 	if not open:
-		_capture.clear_buffer()
 		return
 	if _steam_mic:
 		_steam_idle = 0.0 if not frames.is_empty() else _steam_idle + delta
@@ -249,10 +315,37 @@ func _process(delta: float) -> void:
 			_hang = 0.0
 			_pending.clear()
 			_preroll.clear()
-	else:
-		frames = _capture.get_buffer(_capture.get_frames_available())
 	if frames.is_empty():
 		return
+	_send_frames(frames, rate)
+
+
+## Tout ce que le micro a enregistre depuis la derniere image, a AudioServer.get_input_mix_rate.
+func _read_mic(delta: float) -> PackedVector2Array:
+	var available := AudioServer.get_input_frames_available()
+	if available <= 0:
+		_mic_silent += delta
+		if _mic_silent >= MIC_DEAD_AFTER:
+			_drop_mic("muet")
+		return PackedVector2Array()
+	_mic_silent = 0.0
+	var frames := AudioServer.get_input_frames(available)
+	var keep := int(AudioServer.get_input_mix_rate() * MAX_BACKLOG)
+	if frames.size() > keep:
+		# Image tres lente : on repart du son le plus recent, filtres remis a zero.
+		frames = frames.slice(frames.size() - keep)
+		_reset_capture()
+	return frames
+
+
+## Son du micro (stereo, a `rate` Hz) -> paquets de 20 ms envoyes a l'hote quand on parle.
+func _send_frames(frames: PackedVector2Array, rate: float) -> void:
+	if _dsp == null or not is_equal_approx(rate, _dsp_rate):
+		# Debit d'un autre micro, ou change en route (casque Bluetooth) : sinon la voix partirait
+		# trop lente ou trop rapide, et le tampon des autres se viderait ou deborderait.
+		_reset_capture()
+		_dsp = VoiceDsp.new(rate, RATE)
+		_dsp_rate = rate
 	_pending.append_array(_dsp.process(frames, Profile.mic_gain))
 	while _pending.size() >= FRAME:
 		var chunk := _pending.slice(0, FRAME)
@@ -264,17 +357,29 @@ func _process(delta: float) -> void:
 			_hang = VAD_HANG
 		elif _hang > 0.0:
 			_hang -= float(FRAME) / RATE
-		var packet := encode(chunk)
+		var coded := encode(chunk)
 		if _hang <= 0.0:
-			_preroll.append(packet)
+			_preroll.append(coded)
 			if _preroll.size() > PREROLL_FRAMES:
 				_preroll.pop_front()
 			continue
 		if not was_talking:
 			for early in _preroll:
-				_req_voice.rpc_id(1, early)
+				_send(early)
 			_preroll.clear()
-		_req_voice.rpc_id(1, packet)
+		_send(coded)
+
+
+## Numerote le paquet au moment de l'envoi : les paquets d'avance (PREROLL_FRAMES) se suivent.
+func _send(coded: PackedByteArray) -> void:
+	_req_voice.rpc_id(1, make_packet(_seq, coded))
+	_seq = (_seq + 1) & JitterScript.SEQ_MASK
+
+
+static func make_packet(seq: int, coded: PackedByteArray) -> PackedByteArray:
+	var packet := PackedByteArray([seq & JitterScript.SEQ_MASK])
+	packet.append_array(coded)
+	return packet
 
 
 ## Vrai si ce joueur parle en ce moment (indicateur a cote de son nom).
@@ -289,8 +394,8 @@ func is_speaking(player_id: int) -> bool:
 
 
 ## Volume de la voix de ce joueur (0 = seuil de parole, 1 = fort), pour animer l'indicateur
-## au-dessus de sa tete. Celui d'un joueur distant est pris PLAYBACK_BUFFER plus tot, pour
-## tomber avec le son qu'on entend (la lecture garde ce retard sur la reception).
+## au-dessus de sa tete. Celui d'un joueur distant suit le son qu'on entend : chaque volume est
+## date du moment ou son paquet sort de la lecture (retard du tampon compris).
 func speaking_level(player_id: int) -> float:
 	if not Net.is_active():
 		return 0.0
@@ -301,12 +406,12 @@ func speaking_level(player_id: int) -> float:
 	var entry: Dictionary = _remote.get(player_id, {})
 	if entry.is_empty() or not entry.has("level_times"):
 		return 0.0
-	var heard := Time.get_ticks_msec() - int(PLAYBACK_BUFFER * 1000.0)
+	var now := Time.get_ticks_msec()
 	var times: PackedInt64Array = entry["level_times"]
 	var values: PackedFloat32Array = entry["level_values"]
 	var level := 0.0
 	for i in times.size():
-		if times[i] > heard:
+		if times[i] > now:
 			break
 		level = values[i]
 	return level
@@ -326,8 +431,10 @@ func _fake_level(player_id: int) -> float:
 	return clampf(0.55 + 0.45 * sin(t * 11.0) * sin(t * 3.3 + 1.0), 0.0, 1.0)
 
 
-func _voice_db() -> float:
-	return linear_to_db(maxf(Profile.voice_volume, 0.001))
+## Gain d'une voix recue pour Profile.voice_volume (1 = 100 %, jusqu'a Profile.MAX_VOICE_VOLUME) :
+## au-dessus de 0 dB, c'est le limiteur de VOICES_BUS qui evite la saturation.
+static func volume_db(volume: float) -> float:
+	return linear_to_db(maxf(volume, 0.0001))
 
 
 # --- Micro coupe -----------------------------------------------------------------
@@ -341,7 +448,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Coupe ou rallume le micro tout de suite. Voix desactivee dans les Parametres : la touche la
-## reactive, sinon elle ne ferait rien (le micro resterait coupe sous l'icone).
+## reactive, sinon elle ne ferait rien (le micro resterait coupe sous l'icone). Le reglage est
+## alors enregistre, et l'interrupteur des Parametres suit (SettingsWindow).
 func toggle_mute() -> void:
 	if not Profile.voice_enabled:
 		muted = false
@@ -357,12 +465,7 @@ func set_muted(value: bool) -> void:
 	muted = value
 	if muted:
 		# Coupe net : la fin de phrase en cours (VAD_HANG) et les paquets d'avance sont jetes.
-		_hang = 0.0
-		_level = 0.0
-		_pending.clear()
-		_preroll.clear()
-		if _capture != null:
-			_capture.clear_buffer()
+		_reset_capture()
 	_on_mic_off_changed()
 
 
@@ -388,9 +491,9 @@ func _on_mic_off_changed() -> void:
 
 
 ## Annonce a l'hote l'etat du micro local, s'il a change depuis le dernier envoi de la session.
-## Les bots et les instances sans fenetre n'ont pas de micro (_mic) : ils n'annoncent rien.
+## Les bots et les instances sans fenetre n'ont pas de micro : ils n'annoncent rien.
 func _send_mic_off() -> void:
-	if _mic == null or not Net.is_active():
+	if not _local_audio or not Net.is_active():
 		return
 	var off := 1 if is_mic_off() else 0
 	if off == _sent_mic_off:
@@ -426,84 +529,106 @@ func _broadcast_muted() -> void:
 func _sync_players() -> void:
 	for id: int in _remote.keys():
 		if not Net.players.has(id) or not Net.is_active():
-			var entry: Dictionary = _remote[id]
-			(entry["player"] as Node).queue_free()
-			AudioServer.remove_bus(AudioServer.get_bus_index(entry["bus"]))
-			_remote.erase(id)
+			_remove_remote(id)
 	if not Net.is_active():
 		return
 	for id: int in Net.players:
 		if id == Net.local_id() or _remote.has(id) or bool(Net.players[id].get("bot", false)):
 			continue
-		var bus_name := StringName("Voice %d" % id)
-		AudioServer.add_bus()
-		var bus := AudioServer.bus_count - 1
-		AudioServer.set_bus_name(bus, bus_name)
-		AudioServer.set_bus_send(bus, &"Master")
-		var pitch := AudioEffectPitchShift.new()
-		pitch.pitch_scale = 1.0
-		AudioServer.add_bus_effect(bus, pitch)
-		AudioServer.set_bus_effect_enabled(bus, 0, false)  # voir set_effect
-		var generator := AudioStreamGenerator.new()
-		generator.mix_rate = RATE
-		generator.buffer_length = GENERATOR_LENGTH
-		var player := AudioStreamPlayer.new()
-		player.stream = generator
-		player.bus = bus_name
-		player.volume_db = _voice_db()
-		add_child(player)
-		player.play()
-		var playback := player.get_stream_playback() as AudioStreamGeneratorPlayback
-		# Godot arrondit le tampon a la puissance de 2 superieure : sa vraie taille se lit a vide.
-		_remote[id] = {"player": player, "playback": playback, "capacity": playback.get_frames_available(), "bus": bus_name}
+		_add_remote(id)
+
+
+func _add_remote(id: int) -> void:
+	var bus_name := StringName("Voice %d" % id)
+	AudioServer.add_bus()
+	var bus := AudioServer.bus_count - 1
+	AudioServer.set_bus_name(bus, bus_name)
+	AudioServer.set_bus_send(bus, VOICES_BUS if AudioServer.get_bus_index(VOICES_BUS) >= 0 else &"Master")
+	var pitch := AudioEffectPitchShift.new()
+	pitch.pitch_scale = 1.0
+	AudioServer.add_bus_effect(bus, pitch)
+	AudioServer.set_bus_effect_enabled(bus, 0, false)  # voir set_effect
+	var generator := AudioStreamGenerator.new()
+	generator.mix_rate = RATE
+	generator.buffer_length = GENERATOR_LENGTH
+	var player := AudioStreamPlayer.new()
+	player.stream = generator
+	player.bus = bus_name
+	player.volume_db = volume_db(Profile.voice_volume)
+	add_child(player)
+	var jitter: RefCounted = JitterScript.new(FRAME, int(RATE * PLAYBACK_BUFFER), int(RATE * TRIM_LATENCY),
+			int(RATE * MAX_LATENCY), VAD_THRESHOLD)
+	# La lecture demarre au premier paquet (_play) : rien ne tourne pour un chat vocal coupe.
+	_remote[id] = {"player": player, "bus": bus_name, "jitter": jitter}
+
+
+func _remove_remote(id: int) -> void:
+	var entry: Dictionary = _remote[id]
+	(entry["player"] as Node).queue_free()
+	AudioServer.remove_bus(AudioServer.get_bus_index(entry["bus"]))
+	_remote.erase(id)
+
+
+## (Re)lance la lecture d'une voix, sur un tampon neuf et vide.
+static func _start_playback(entry: Dictionary) -> void:
+	var player := entry["player"] as AudioStreamPlayer
+	player.play()
+	var playback := player.get_stream_playback() as AudioStreamGeneratorPlayback
+	entry["playback"] = playback
+	# Godot arrondit le tampon a la puissance de 2 superieure : sa vraie taille se lit a vide.
+	entry["capacity"] = playback.get_frames_available()
 
 
 func _play(player_id: int, data: PackedByteArray) -> void:
+	# Chat vocal desactive dans les Parametres : on n'entend plus personne non plus.
+	if not Profile.voice_enabled:
+		return
 	var entry: Dictionary = _remote.get(player_id, {})
 	if entry.is_empty():
 		return
-	var playback := entry["playback"] as AudioStreamGeneratorPlayback
-	var samples := decode(data)
+	var jitter: RefCounted = entry["jitter"]
 	var now := Time.get_ticks_msec()
-	_remember_level(entry, now, samples)
+	var seq := int(data[0])
+	if not jitter.is_new(seq, now):
+		return
+	if not (entry["player"] as AudioStreamPlayer).playing:
+		_start_playback(entry)
+	var playback := entry["playback"] as AudioStreamGeneratorPlayback
+	var samples := decode(data.slice(1))
+	var rms := _rms(samples)
+	var queued: int = int(entry["capacity"]) - playback.get_frames_available()
+	var out: PackedFloat32Array = jitter.take(seq, samples, rms, queued, now)
 	entry["last"] = now
 	speaking.emit(player_id)
-	var queued: int = int(entry["capacity"]) - playback.get_frames_available()
-	# Paquets arrives en paquet apres un a-coup du reseau : le retard ne doit pas s'accumuler.
-	if queued > int(RATE * MAX_LATENCY):
-		return
-	# Tampon a sec (silence, ou a-coup plus long que le matelas) : on refait le matelas, sinon
-	# chaque paquet jouerait des son arrivee, avec un trou (gresillement) entre deux.
-	if queued <= 0:
-		var silence := PackedVector2Array()
-		silence.resize(int(RATE * PLAYBACK_BUFFER))
-		playback.push_buffer(silence)
+	if out.size() >= samples.size():
+		# Moment ou ce paquet sortira : apres ce qui attend deja, et le silence mis devant lui.
+		_remember_level(entry, now + int(1000.0 * (queued + out.size() - samples.size()) / RATE), rms)
 	# Tremolo : le volume ondule (voix d'extraterrestre).
 	if entry.get("tremolo", false):
 		var t: float = entry.get("tremolo_t", 0.0)
-		for i in samples.size():
-			samples[i] *= 1.0 - TREMOLO_DEPTH * 0.5 * (1.0 + sin(TAU * TREMOLO_RATE * t))
+		for i in out.size():
+			out[i] *= 1.0 - TREMOLO_DEPTH * 0.5 * (1.0 + sin(TAU * TREMOLO_RATE * t))
 			t += 1.0 / RATE
 		entry["tremolo_t"] = fmod(t, 1.0 / TREMOLO_RATE)
 	var frames := PackedVector2Array()
-	frames.resize(samples.size())
-	for i in samples.size():
-		frames[i] = Vector2(samples[i], samples[i])
+	frames.resize(out.size())
+	for i in out.size():
+		frames[i] = Vector2(out[i], out[i])
 	playback.push_buffer(frames)
 
 
-## Garde le volume de chaque paquet recu pendant LEVEL_HISTORY_MS (speaking_level le relit
-## avec le retard de la lecture).
-func _remember_level(entry: Dictionary, now: int, samples: PackedFloat32Array) -> void:
+## Garde le volume de chaque paquet recu pendant LEVEL_HISTORY_MS, date du moment ou il sera
+## entendu (speaking_level le relit).
+func _remember_level(entry: Dictionary, heard_at: int, rms: float) -> void:
 	var times: PackedInt64Array = entry.get("level_times", PackedInt64Array())
 	var values: PackedFloat32Array = entry.get("level_values", PackedFloat32Array())
 	var old := 0
-	while old < times.size() and now - times[old] > LEVEL_HISTORY_MS:
+	while old < times.size() and heard_at - times[old] > LEVEL_HISTORY_MS:
 		old += 1
 	times = times.slice(old)
 	values = values.slice(old)
-	times.append(now)
-	values.append(_normalized_level(_rms(samples)))
+	times.append(heard_at)
+	values.append(_normalized_level(rms))
 	entry["level_times"] = times
 	entry["level_values"] = values
 
@@ -521,13 +646,13 @@ static func _rms(samples: PackedFloat32Array) -> float:
 
 @rpc("any_peer", "call_local", "unreliable_ordered", VOICE_CHANNEL)
 func _req_voice(data: PackedByteArray) -> void:
-	if not multiplayer.is_server() or data.size() != FRAME:
+	if not multiplayer.is_server() or data.size() != PACKET_SIZE:
 		return
 	var sender := multiplayer.get_remote_sender_id()
 	if sender == 0:
 		sender = multiplayer.get_unique_id()
 	# 50 paquets par seconde en temps normal (plus PREROLL_FRAMES d'un coup au debut d'une
-	# phrase) : au-dela du double, c'est du flood.
+	# phrase, ou MAX_BACKLOG apres une image lente) : au-dela du double, c'est du flood.
 	if not Net.players.has(sender) or Game.is_flooding(sender, &"voice", 100):
 		return
 	Game.add_stat(sender, "voice")  # paquets de 20 ms : Chatterbox (BonusStars)
@@ -542,7 +667,7 @@ func _req_voice(data: PackedByteArray) -> void:
 
 @rpc("authority", "call_remote", "unreliable_ordered", VOICE_CHANNEL)
 func _rpc_voice(player_id: int, data: PackedByteArray) -> void:
-	if data.size() == FRAME:  # l'hote aussi peut etre un inconnu (matchmaking)
+	if data.size() == PACKET_SIZE:  # l'hote aussi peut etre un inconnu (matchmaking)
 		_play(player_id, data)
 
 
@@ -591,10 +716,18 @@ static func encode(samples: PackedFloat32Array) -> PackedByteArray:
 	return out
 
 
+## Les 256 valeurs sont calculees une fois : un pow par echantillon, pour chaque voix recue,
+## pesait sur l'image (et une image lente fait arriver les paquets par rafales).
 static func decode(data: PackedByteArray) -> PackedFloat32Array:
+	if _decode_table.is_empty():
+		var table := PackedFloat32Array()
+		table.resize(256)
+		for i in 256:
+			var m := float(i) / 127.5 - 1.0
+			table[i] = signf(m) * (pow(1.0 + _MU, absf(m)) - 1.0) / _MU
+		_decode_table = table
 	var out := PackedFloat32Array()
 	out.resize(data.size())
 	for i in data.size():
-		var m := float(data[i]) / 127.5 - 1.0
-		out[i] = signf(m) * (pow(1.0 + _MU, absf(m)) - 1.0) / _MU
+		out[i] = _decode_table[data[i]]
 	return out

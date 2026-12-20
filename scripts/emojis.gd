@@ -20,6 +20,19 @@ const FACES: Dictionary = {
 	"cold": {"name": "Cold", "code": "1F976", "skin": Color("92d3f5")},
 	"sick": {"name": "Sick", "code": "1F922", "skin": Color("b1cc33")},
 	"clown": {"name": "Clown", "code": "1F921", "skin": Color("ffffff")},
+	# Choisis pour rester lisibles sans le disque jaune : rien ne tient a la couleur du visage.
+	"joy": {"name": "Tears of joy", "code": "1F602", "skin": Color("fcea2b")},
+	"hearts": {"name": "Heart eyes", "code": "1F60D", "skin": Color("fcea2b")},
+	"tongue": {"name": "Tongue out", "code": "1F61D", "skin": Color("fcea2b")},
+	"sob": {"name": "Sob", "code": "1F62D", "skin": Color("fcea2b")},
+	"dizzy": {"name": "Dizzy", "code": "1F635-200D-1F4AB", "skin": Color("fcea2b")},
+	"zipped": {"name": "Zipped", "code": "1F910", "skin": Color("fcea2b")},
+	"money": {"name": "Money", "code": "1F911", "skin": Color("fcea2b")},
+	"cursing": {"name": "Cursing", "code": "1F92C", "skin": Color("ea5a47")},
+	"woozy": {"name": "Woozy", "code": "1F974", "skin": Color("fcea2b")},
+	"disguise": {"name": "Disguise", "code": "1F978", "skin": Color("fcea2b")},
+	"pleading": {"name": "Pleading", "code": "1F97A", "skin": Color("fcea2b")},
+	"monocle": {"name": "Monocle", "code": "1F9D0", "skin": Color("fcea2b")},
 }
 
 

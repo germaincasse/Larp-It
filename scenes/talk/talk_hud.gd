@@ -55,16 +55,21 @@ var _can_buzz := false
 var _logo_aimed := false
 var _logo_held := false
 ## En haut de l'ecran, pour tous : pastille de verre (HudPill, comme les rappels de touches)
-## avec la main, qui pose une question et son temps restant.
-var _question_banner: Control
-var _question_text: Label
-var _question_clock: Label
+## avec la main qui s'agite, le visage de qui pose une question, et son temps restant.
+@onready var _question_banner: Control = %QuestionBanner
+@onready var _question_hand: Control = %QuestionBanner.get_node("Pill/HBox/Hand")
+@onready var _question_face: TextureRect = %QuestionBanner.get_node("Pill/HBox/Face")
+@onready var _question_text: Label = %QuestionBanner.get_node("Pill/HBox/Text")
+@onready var _question_clock: Label = %QuestionBanner.get_node("Pill/HBox/Clock")
+## Joueur montre dans le bandeau (0 : bandeau cache) et main qui s'agite. Le bandeau saute
+## tout seul en apparaissant (UiMotion, panneau de verre HudPill).
+var _banner_asker := 0
+var _wave_tween: Tween
 ## Orateur avec des diapositives (application Pointless) : touches precedente et suivante, "Slide 2/5".
 var _slides_pill: Control
 
 
 func _ready() -> void:
-	_build_question_banner()
 	_build_slides_pill()
 	Game.phase_changed.connect(func(_phase: Game.Phase) -> void: _refresh())
 	var discs := _markers.get_children()
@@ -132,8 +137,6 @@ func _refresh() -> void:
 	_speaker_hud.visible = speaking
 	# L'orateur garde le chat du direct (et celui de Twitch) pour reagir a la salle.
 	_overlay.set_chat_only(speaking)
-	if Game.phase == Game.Phase.DEBATE:
-		_overlay.hide_speaker_parts()
 	_last_beep_second = -1
 	_face_splat.visible = false
 	set_marker_color(0)
@@ -229,41 +232,6 @@ func _update_hint() -> void:
 	_buzz_pill.visible = _can_buzz and not _logo_aimed and not _logo_held
 
 
-func _build_question_banner() -> void:
-	# Bande pleine largeur en haut : la pastille y reste centree quelle que soit sa largeur.
-	_question_banner = CenterContainer.new()
-	_question_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_question_banner.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	_question_banner.offset_top = 110.0
-	_question_banner.offset_bottom = 170.0
-	_question_banner.hide()
-	add_child(_question_banner)
-	var pill := PanelContainer.new()
-	pill.theme_type_variation = &"HudPill"  # verre (Glass) et rebond a l'apparition (UiMotion)
-	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_question_banner.add_child(pill)
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override("separation", 12)
-	pill.add_child(row)
-	var icon := TextureRect.new()
-	icon.texture = HAND_ICON
-	icon.custom_minimum_size = Vector2(34, 34)
-	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	icon.modulate = QUESTION_COLOR
-	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(icon)
-	_question_text = Label.new()
-	_question_text.theme_type_variation = &"HudLabel"
-	row.add_child(_question_text)
-	_question_clock = Label.new()
-	_question_clock.theme_type_variation = &"HudLabel"
-	_question_clock.add_theme_color_override("font_color", QUESTION_COLOR)
-	row.add_child(_question_clock)
-
-
 ## Question (Game.asker) : bandeau pour tous ; rappel de la touche pour le public a qui il
 ## reste du temps, quand personne d'autre n'a la main levee.
 func _update_question() -> void:
@@ -271,13 +239,40 @@ func _update_question() -> void:
 	var me := Net.local_id()
 	var left := ceili(Game.question_time_left(Game.asker if Game.asker != 0 else me))
 	var clock := "%d:%02d" % [left / 60, left % 60]
-	_question_banner.visible = talking and Game.asker != 0
-	if _question_banner.visible:
-		_question_text.text = tr("%s has a question") % Net.player_name(Game.asker)
+	_show_banner(Game.asker if talking else 0)
+	if _banner_asker != 0:
 		_question_clock.text = clock
 	_question_pill.visible = talking and not Game.is_local_speaker() and left > 0 \
 		and (Game.asker == 0 or Game.asker == me)
-	_question_action.text = (tr("Lower hand") if Game.asker == me else tr("Ask the speaker")) + " (" + clock + ")"
+	if Game.asker == me:
+		_question_action.text = tr("Lower hand") + " (" + clock + ")"
+		_question_pill.modulate.a = 1.0
+	else:
+		# Main tout juste baissee : un temps avant de la relever (Game.QUESTION_COOLDOWN).
+		var wait := ceili(Game.question_cooldown_left(me))
+		_question_action.text = tr("Raise hand") + " (" + (str(wait) if wait > 0 else clock) + ")"
+		_question_pill.modulate.a = 0.5 if wait > 0 else 1.0
+
+
+## Bandeau du haut pour `asker` (0 : cache). La main s'agite tant que la question dure : on
+## voit tout de suite qui leve la main (retour du playtest 2026-12).
+func _show_banner(asker: int) -> void:
+	if asker == _banner_asker:
+		return
+	_banner_asker = asker
+	_question_banner.visible = asker != 0
+	if _wave_tween != null:
+		_wave_tween.kill()
+		_wave_tween = null
+	_question_hand.rotation = 0.0
+	if asker == 0:
+		return
+	_question_text.text = tr("%s has a question") % Net.player_name(asker)
+	_question_text.add_theme_color_override("font_color", Net.player_text_color(asker))
+	FaceIcon.put_player(_question_face, asker)
+	_wave_tween = create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_wave_tween.tween_property(_question_hand, "rotation", 0.32, 0.22)
+	_wave_tween.tween_property(_question_hand, "rotation", -0.32, 0.22)
 
 
 ## Texte centre, contour noir : lisible sur n'importe quel fond (aussi sur l'ecran geant).

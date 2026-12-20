@@ -21,6 +21,7 @@
 [ext_resource type="Texture2D" uid="uid://cg184eq58tr5c" path="res://assets/icons/lucide/circle-user.svg" id="20_icon_user"]
 [ext_resource type="Texture2D" uid="uid://dnqfibvq07t24" path="res://assets/icons/apps/hack.svg" id="22_icon_hack"]
 [ext_resource type="PackedScene" uid="uid://bfdx6vo45n11q" path="res://scenes/chat/mic_off_badge.tscn" id="23_mic_off"]
+[ext_resource type="Texture2D" path="res://assets/icons/lucide/circle-check.svg" id="24_icon_ready"]
 
 [sub_resource type="ShaderMaterial" id="mat_wallpaper"]
 shader = ExtResource("3_wallpaper")
@@ -321,6 +322,25 @@ layout_mode = 2
 theme_type_variation = &"OsTrayLabel"
 text = "3:00"
 horizontal_alignment = 2
+
+[node name="ReadySeparator" type="ColorRect" parent="Screen/Taskbar/HBox"]
+custom_minimum_size = Vector2(2, 38)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.106, 0.118, 0.141, 0.16)
+
+[node name="ReadyButton" type="Button" parent="Screen/Taskbar/HBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+tooltip_text = "Everyone ready: the talks begin"
+focus_mode = 0
+theme_type_variation = &"OsTaskButton"
+toggle_mode = true
+text = "Ready"
+icon = ExtResource("24_icon_ready")
+expand_icon = false
 
 [node name="StartMenu" type="PanelContainer" parent="Screen" unique_id=1550017514]
 unique_name_in_owner = true

@@ -14,8 +14,9 @@ static func skip_phase() -> void:
 
 
 ## Renvoie "" quand la partie est arrivee a `target`, sinon pourquoi elle n'y est pas.
-## `speaker` ne compte que pour TALK_INTRO et TALK.
-static func start(target: Game.Phase, speaker: Speaker, bots: int, role: Game.TestRole) -> String:
+## `speaker` ne compte que pour TALK_INTRO et TALK. `port` : un autre que celui du jeu si une
+## partie tourne deja sur ce PC.
+static func start(target: Game.Phase, speaker: Speaker, bots: int, role: Game.TestRole, port := Net.DEFAULT_PORT) -> String:
 	var tree := Engine.get_main_loop() as SceneTree
 	if Net.is_active():
 		Net.leave()  # les bots de la partie precedente se ferment seuls
@@ -25,10 +26,10 @@ static func start(target: Game.Phase, speaker: Speaker, bots: int, role: Game.Te
 		tree.change_scene_to_file(main_scene)
 		await tree.process_frame
 		await tree.process_frame
-	if Net.host_enet() != OK:
-		return "port %d already in use" % Net.DEFAULT_PORT
+	if Net.host_enet(port) != OK:
+		return "port %d already in use" % port
 	bots = maxi(bots, Game.rules.min_players - 1)
-	BotLauncher.spawn(bots)
+	BotLauncher.spawn(bots, port)
 	var deadline := Time.get_ticks_msec() + 60_000
 	while Net.players.size() < bots + 1:
 		if Time.get_ticks_msec() > deadline or not Net.is_active():

@@ -27,4 +27,4 @@ bbcode_enabled = true
 text = "A list item."
 fit_content = true
 scroll_active = false
-selection_enabled = true
+selection_enabled = false

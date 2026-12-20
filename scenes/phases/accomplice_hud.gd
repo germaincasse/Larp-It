@@ -54,6 +54,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_band = OfficeBand.new()
+	_band.offset_top = OfficeBand.TOP_WITHOUT_BAR  # pas de barre LARP_OS sur la scene
 	add_child(_band)
 	_build_write()
 	_build_answers()
@@ -150,7 +151,9 @@ func _build_write() -> void:
 	to_row.add_child(why)
 	_question_input = _field("Favorite Pokémon?", 78, 33)
 	_question_input.text_submitted.connect(func(_text: String) -> void: _send_question())
-	_question_input.text_changed.connect(func(text: String) -> void: _refresh_write_count(text))
+	_question_input.text_changed.connect(func(text: String) -> void:
+		_refresh_write_count(text)
+		Game.send_draft(text))  # pas besoin d'Entree : l'hote la prend a la fin du chrono
 	_mail_row(rows, "Question", _question_input, 114, true)
 	_from = from
 
@@ -191,6 +194,10 @@ func _build_answers() -> void:
 	column.add_child(_answer_row)
 	_answer_input = _field("Type an answer, then Enter", 72, 27)
 	_answer_input.text_submitted.connect(_add_answer)
+	# Entree ajoute la reponse et laisse le curseur dans le champ pour la suivante (playtest du 2026-12-18).
+	_answer_input.keep_editing_on_text_submit = true
+	# La reponse en cours, pas encore ajoutee, compte a la fin du chrono.
+	_answer_input.text_changed.connect(func(text: String) -> void: Game.send_draft(text))
 	_answer_row.add_child(_answer_input)
 	var add := Office.button("Add", "Primary")
 	add.custom_minimum_size = Vector2(120, 72)
@@ -462,6 +469,8 @@ func _fill_answers() -> void:
 func _add_answer(text: String) -> void:
 	var answer := text.strip_edges()
 	_answer_input.clear()
+	Game.send_draft("")
+	_answer_input.grab_focus.call_deferred()
 	if answer.is_empty() or Game.answers_sent or answer in Game.my_answers or Game.my_answers.size() >= Game.MAX_ANSWERS:
 		return
 	var answers := Game.my_answers.duplicate()

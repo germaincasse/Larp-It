@@ -20,7 +20,7 @@ corner_radius_bottom_left = 40
 anti_aliasing_size = 1.2
 
 [node name="ColorSwatch" type="Button" unique_id=2090980100]
-custom_minimum_size = Vector2(34, 34)
+custom_minimum_size = Vector2(40, 40)
 focus_mode = 0
 theme_type_variation = &"GhostButton"
 theme_override_styles/pressed = SubResource("empty")
@@ -54,14 +54,15 @@ theme_override_styles/panel = SubResource("ring")
 
 [node name="Taken" type="TextureRect" parent="." unique_id=846101582]
 visible = false
+modulate = Color(0.105882, 0.117647, 0.141176, 1)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = 10.0
-offset_right = -10.0
-offset_bottom = -10.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = -6.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2

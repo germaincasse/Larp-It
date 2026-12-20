@@ -306,7 +306,7 @@ func _stepper(text: String, value: float, default: float, minimum: float, on_cha
 
 func _step_button(text: String) -> Button:
 	var button := Office.button(text)
-	button.custom_minimum_size = Vector2(39, 39)
+	button.custom_minimum_size = Vector2(44, 44)
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	button.add_theme_font_size_override("font_size", 22)
 	button.add_theme_font_override("font", Office.font(700))

@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/lobby/color_swatch.tscn" id="2_swatch"]
 
 [node name="ColorGrid" type="GridContainer" unique_id=1268101827]
-offset_right = 300.0
+offset_right = 348.0
 offset_bottom = 110.0
 theme_override_constants/h_separation = 4
 theme_override_constants/v_separation = 4

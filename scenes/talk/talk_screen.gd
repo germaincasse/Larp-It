@@ -63,6 +63,9 @@ func _process(_delta: float) -> void:
 		var seconds := ceili(Game.time_left)
 		_timer.text = "%d:%02d" % [seconds / 60, seconds % 60]
 		_timer.modulate = Color(1.0, 0.3, 0.25) if seconds <= 10 else Color.WHITE
+		if Game.asker != 0:
+			# Main levee : le chrono attend, ambre et clignotant (comme OfficeBand.pause).
+			_timer.modulate = Color(Office.AMBER, 0.65 + 0.35 * cos(Time.get_ticks_msec() * 0.006))
 
 
 func _on_phase_changed(phase: Game.Phase) -> void:
@@ -145,7 +148,8 @@ func _buzz_card(id: int, hidden: bool, color: Color) -> Control:
 	face.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	face.texture = null if hidden else Emojis.texture(Net.player_emoji(id))
+	if not hidden:
+		FaceIcon.put(face, Net.player_emoji(id), color)
 	face.self_modulate.a = 0.45 if buzzed else 1.0
 	card.add_child(face)
 	if hidden:

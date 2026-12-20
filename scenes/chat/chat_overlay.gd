@@ -21,7 +21,7 @@ const SHOWN_PHASES: Array[Game.Phase] = [Game.Phase.LOBBY, Game.Phase.VOTE]
 @onready var _hint_key: Label = %ChatHintKey
 @onready var _column: Control = $Root/Column
 @onready var _mic_off: MicOffBadge = $Root/Column/MicOff
-## Lobby : ligne sous la fenetre "Your look" (LobbyUI, bas a 93 px du bord) pour les pastilles.
+## Lobby : ligne sous le bouton Customise (LobbyUI, bas a 93 px du bord) pour les pastilles.
 var _lobby_row := HBoxContainer.new()
 
 
@@ -52,6 +52,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(TextChat.OPEN_ACTION) and not event.is_echo():
 		get_viewport().set_input_as_handled()
+		# Le champ est dans le panneau, cache tant qu'il n'y a pas de message (lobby) : visible
+		# d'abord, sinon il ne prend pas le clavier et le chat ne sert a rien (playtest 2026-12).
+		_panel.visible = true
 		_input.open()
 		_refresh()
 
@@ -62,11 +65,12 @@ func _refresh() -> void:
 		_input.close()
 	# Vide et sans saisie : seulement le rappel de la touche (une colonne vide ne sert a rien).
 	_panel.visible = _input.is_open() or _messages.get_child_count() > 0
-	# Lobby : la fenetre "Your look" tient le coin en bas a gauche ; les messages passent a sa
-	# droite, les pastilles (chat, micro coupe) en ligne juste en dessous.
+	# Lobby : le bouton Customise tient le coin en bas a gauche ; les messages passent au-dessus,
+	# les pastilles (chat, micro coupe) en ligne juste en dessous.
 	var lobby := Game.phase == Game.Phase.LOBBY
 	_hint.visible = not _input.is_open()
-	_column.offset_left = 530.0 if lobby else 20.0
+	_column.offset_left = 20.0
+	_column.offset_bottom = -170.0 if lobby else -30.0
 	_column.offset_right = _column.offset_left + 256.0
 	for badge: Control in [_hint, _mic_off]:
 		if badge.get_parent() != (_lobby_row if lobby else _column):

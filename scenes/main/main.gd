@@ -79,8 +79,14 @@ func _exit_tree() -> void:
 
 
 ## La couleur portee dans la partie, sinon celle choisie dans le profil, sinon le bleu des SVG.
+## Reglage "System cursor" (Profile.system_cursor) : le curseur du systeme, sans theme.
 func _update_cursors() -> void:
 	if cursor_theme == null:
+		return
+	if Profile.system_cursor:
+		if _cursor_color != Color.TRANSPARENT:
+			_cursor_color = Color.TRANSPARENT
+			cursor_theme.clear()
 		return
 	var color := CursorTheme.BLUE
 	if Net.players.has(Net.local_id()):

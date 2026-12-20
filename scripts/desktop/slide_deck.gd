@@ -14,8 +14,10 @@ extends RefCounted
 ## sur l'ecran geant. En mode equipes, les coequipiers se partagent le meme diaporama (adresses seulement).
 ## Tout ce qui arrive du reseau repasse par clean : rien n'est cru tel quel.
 
-const MAX_SLIDES := 8
-const MAX_ZONES := 8
+## Une seule diapositive de 5 elements au plus, preparee pendant la recherche (retour du playtest
+## 2026-12 : un diaporama entier prenait tout le temps de recherche).
+const MAX_SLIDES := 1
+const MAX_ZONES := 5
 const MAX_TEXT := 300
 ## Images dans tout le diaporama, chacune MAX_IMAGE_BYTES au plus : 8 x 45 Ko, le diaporama
 ## d'expose tient dans un seul message (moins de 512 Ko, limite des messages Steam).

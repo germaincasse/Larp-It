@@ -2,7 +2,8 @@ class_name MenuGlitches
 extends Control
 ## Petits hacks du menu principal, de temps en temps, repris des hacks du jeu. Chacun
 ## s'annonce par un glitch (l'image se dechire un instant), ne dure que quelques secondes et
-## disparait au premier clic dessus. Seul son : le "popup" des fenetres qui s'ouvrent.
+## disparait au premier clic dessus. Aucun son, sauf au clic du joueur (fenetre fermee, chat
+## eclate) : le jeu laisse en fond ne fait pas de bruit.
 ##   TEAR      l'image se dechire, seule ;
 ##   CATS      chats qui tournent et rebondissent (Maxwell), qui se dedoublent ;
 ##   ADS       fausses pubs (Popups) ;
@@ -102,7 +103,7 @@ const POPUP_STORM := preload("res://scenes/hacks/popup_storm/popup_storm.tscn")
 ## Annonce de chaque effet : sursauts de la dechirure, et delai avant l'effet (s).
 const ANNOUNCE_BURSTS := Vector2i(1, 2)
 const ANNOUNCE_DELAY := 0.12
-## Delai entre deux fenetres d'une meme rafale (s) : chacune a son "popup".
+## Delai entre deux fenetres d'une meme rafale (s).
 const WINDOW_STAGGER := 0.14
 
 var _next := 0.0
@@ -172,11 +173,13 @@ func _input(event: InputEvent) -> void:
 	var at := click.position
 	for i in range(_windows.size() - 1, -1, -1):
 		if _windows[i].get_global_rect().has_point(at):
+			Sfx.play("window_close", -6.0)  # les effets du menu sont muets : seul le clic du joueur sonne
 			_dismiss_window(_windows[i])
 			get_viewport().set_input_as_handled()
 			return
 	for i in range(_cats.size() - 1, -1, -1):
 		if _cat_center(_cats[i]).distance_to(at) < _cat_reach(_cats[i]) * 0.8:
+			Sfx.play("clicker_pop", -6.0)
 			_pop_cat(i)
 			get_viewport().set_input_as_handled()
 			return
@@ -290,7 +293,6 @@ func _open_window(scene: PackedScene, place := Vector2.INF) -> OsWindow:
 	var tween := window.create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(window, "scale", Vector2.ONE * fit, 0.15)
 	tween.tween_property(window, "modulate:a", 1.0, 0.1)
-	Sfx.play("popup", -4.0, randf_range(0.9, 1.15))
 	var id := window.get_instance_id()
 	get_tree().create_timer(window_time).timeout.connect(func() -> void: _dismiss_window(instance_from_id(id)))
 	return window

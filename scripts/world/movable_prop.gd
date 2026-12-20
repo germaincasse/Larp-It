@@ -33,6 +33,9 @@ const REST_SENDS := 3
 var index := -1
 ## Petit objet qu'on peut prendre en main et lancer.
 var pickable := false
+## Fixe a sa place : solide, mais ni pousse, ni pris, ni deplace par le reseau (logo de la
+## scene depuis le playtest 2026-12). Il reste gele (freeze) sans suivre de position.
+var anchored := false
 ## Tenu en main par le joueur local : il rejoint `_target` par sa vitesse (voir _steer_to_target).
 var held := false
 ## Vivacite avec laquelle il suit la main quand on le tient (bas = lourd, il traine).
@@ -86,7 +89,7 @@ func _ready() -> void:
 
 ## Le joueur local pousse le meuble (impulsion au point de contact) : il en devient le meneur.
 func push(impulse: Vector3, at: Vector3) -> void:
-	if held:
+	if held or anchored:
 		return
 	freeze = false
 	_take_lead()
@@ -165,7 +168,7 @@ func release(velocity: Vector3) -> void:
 
 ## Position recue du meneur (un autre joueur).
 func follow(place: Transform3D) -> void:
-	if held or Time.get_ticks_msec() - _pushed_at < PUSH_HOLD:
+	if held or anchored or Time.get_ticks_msec() - _pushed_at < PUSH_HOLD:
 		return
 	_leading = false
 	_heard_at = Time.get_ticks_msec()
@@ -180,6 +183,8 @@ func _take_lead() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if anchored:
+		return
 	if held:
 		_steer_to_target()
 	elif freeze:
