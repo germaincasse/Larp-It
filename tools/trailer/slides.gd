@@ -40,7 +40,6 @@ func mark(title: String) -> void:
 
 ## Le bureau en recherche, Pointless ouvert sur `slide` ({} : neuve).
 func at_slides(subject: String, slide := {}) -> void:
-	Game.rules.slides = true
 	if desk == null:
 		desk = await at_desk()
 		app = desk.slides
@@ -411,7 +410,6 @@ func shot_panic() -> void:
 
 ## Le resultat, sur l'ecran geant : la diapositive arrive en tournant, puis l'image tombe dessus.
 func shot_slide_stage() -> void:
-	Game.rules.slides = true
 	await on_stage(false, 3, SPEAKER, false)
 	names(false)
 	var blobfish := image("blobfish", Rect2(0.36, 0.24, 0.6, 0.72), 1, 6)

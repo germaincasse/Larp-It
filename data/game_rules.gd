@@ -20,9 +20,6 @@ extends Resource
 ## Pouvoir Swap du telephone du larpeur (echanger les sujets de deux joueurs). Retire pour l'instant
 ## (playtest du 2026-12-18 : trop chaud) : l'appli est cachee (PhoneApps.shown_apps), l'hote refuse.
 @export var subject_swap: bool = false
-## Application Pointless : diapositives faites pendant la recherche, montrees sur l'ecran geant
-## pendant l'expose. Case "Slides" du lobby ; decoche : ni Pointless ni recherche d'images.
-@export var slides: bool = false
 ## Mode "Larper + Accomplice", choisi dans le lobby, tout sur la scene TEDx, sans PC ni
 ## exposes : chacun ecrit une question ("Pokemon prefere ?"), une est
 ## tiree (jamais celle du larpeur, qui ne la voit pas). Tous sauf le larpeur y tapent des reponses

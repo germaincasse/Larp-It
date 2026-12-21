@@ -118,24 +118,6 @@ func test_bing_image_results_are_parsed() -> void:
 	eq(found[1]["thumb"], "", "vignette bizarre ignoree")
 
 
-func test_talk_slides_only_when_the_host_turned_them_on() -> void:
-	var game := autoload("Game")
-	var saved := [game.rules.slides, game.phase, game.speaker_id, game.talk_slides]
-	game.rules.slides = false
-	game.phase = game.Phase.TALK
-	game.speaker_id = game.multiplayer.get_unique_id()
-	game.talk_slides = []
-	ok(not game.slides_on(), "case Slides decochee : pas de Pointless")
-	game._req_talk_slides([{"zones": [{"kind": "text", "rect": Rect2(0, 0, 0.5, 0.5), "text": "x"}]}])
-	ok(game.talk_slides.is_empty(), "case Slides decochee : diaporama refuse par l'hote")
-	game.rules.slides = true
-	ok(game.slides_on(), "case Slides cochee : Pointless disponible")
-	game.rules.slides = saved[0]
-	game.phase = saved[1]
-	game.speaker_id = saved[2]
-	game.talk_slides = saved[3]
-
-
 func test_layout_carries_the_slides_window() -> void:
 	var windows: Array[Dictionary] = []
 	for i in ScreenStateScript.WINDOW_COUNT:

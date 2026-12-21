@@ -156,9 +156,6 @@ func _process(delta: float) -> void:
 		arrow.position = arrow.position.lerp(entry[1] * _screen.size - CURSOR_HOTSPOT, 1.0 - exp(-team_cursor_smoothing * delta))
 	_icon_hacks.visible = Game.is_larper and Game.phase == Game.Phase.RESEARCH
 	_icon_browser.visible = not _browser_locked
-	# Relu ici : ce bureau existe des le salon, avant que l'hote coche Slides. La fenetre, elle,
-	# existe toujours : ScreenState compte quatre fenetres.
-	_icon_slides.visible = Game.slides_on()
 	if Game.is_larper and Game.larper_unlocked and is_visible_in_tree():
 		Game.larper_sat_down()
 	# Larpeur avec le navigateur : l'horloge montre le temps qu'il lui reste avant de le rendre.

@@ -384,7 +384,6 @@ var _default_cooldowns: Dictionary = {}  ## id du hack -> recharge d'origine (ha
 var _host_profanity_filter := true  ## (client) rules.profanity_filter de l'hote, recu par _rpc_config
 var _host_lobby_public := false  ## (client) salon ouvert au matchmaking, recu par _rpc_config
 var _host_mode := Mode.CLASSIC  ## (client) mode de jeu de l'hote, recu par _rpc_config
-var _host_slides := false  ## (client) rules.slides de l'hote, recu par _rpc_config
 var _host_phone_notes := true  ## (client) rules.phone_notes de l'hote, recu avec la phase INTRO
 ## (hote) identifiant de la partie en cours, tire au lancement et envoye avec FINAL.
 var _game_id := 0
@@ -420,8 +419,6 @@ func _ready() -> void:
 	if Args.has("accomplice") or Args.has("teams") or Args.has("classic"):
 		rules.accomplice_mode = Args.has("accomplice")
 		rules.team_mode = Args.has("teams") and not rules.accomplice_mode
-	if Args.has("slides"):  # tests : application Pointless
-		rules.slides = true
 	if Args.has("wifi-drops"):  # tests : chaque hack fait perdre le Wi-Fi
 		rules.wifi_drop_chance_per_hack = 1.0
 		rules.wifi_drop_chance_max = 1.0
@@ -685,7 +682,7 @@ func host_continue() -> void:
 ## (hote) regle le nombre de manches depuis le lobby.
 func set_rounds(count: int) -> void:
 	if Net.is_host() and phase == Phase.LOBBY:
-		_rpc_config.rpc(clampi(count, 1, 10), rules.profanity_filter, is_lobby_public(), game_mode(), rules.slides)
+		_rpc_config.rpc(clampi(count, 1, 10), rules.profanity_filter, is_lobby_public(), game_mode())
 
 
 ## (hote) mode de jeu choisi dans le lobby : classique, "Larper + Accomplice" ou "Teams".
@@ -694,7 +691,7 @@ func set_game_mode(mode: Mode) -> void:
 		rules.accomplice_mode = mode == Mode.ACCOMPLICE
 		rules.team_mode = mode == Mode.TEAMS
 		_save_settings()
-		_rpc_config.rpc(rounds_total, rules.profanity_filter, is_lobby_public(), mode, rules.slides)
+		_rpc_config.rpc(rounds_total, rules.profanity_filter, is_lobby_public(), mode)
 
 
 ## Le mode de jeu du salon, tel que l'hote l'a choisi (les invites l'apprennent par _rpc_config).
@@ -706,19 +703,6 @@ func game_mode() -> Mode:
 
 func accomplice_mode_on() -> bool:
 	return game_mode() == Mode.ACCOMPLICE
-
-
-## (hote) case "Slides" du lobby : application Pointless et diapositives des exposes.
-func set_slides(enabled: bool) -> void:
-	if Net.is_host() and phase == Phase.LOBBY:
-		rules.slides = enabled
-		_save_settings()
-		_rpc_config.rpc(rounds_total, rules.profanity_filter, is_lobby_public(), game_mode(), rules.slides)
-
-
-## Application Pointless dans cette partie (rules.slides de l'hote).
-func slides_on() -> bool:
-	return rules.slides if not Net.is_active() or Net.is_host() else _host_slides
 
 
 ## (hote) choisit son role pour les prochaines manches, pour tester avec des bots.
@@ -947,7 +931,7 @@ func is_lobby_public() -> bool:
 func set_lobby_public(public: bool) -> void:
 	SteamService.set_lobby_public(public)
 	if Net.is_host():
-		_rpc_config.rpc(rounds_total, rules.profanity_filter, public, game_mode(), rules.slides)
+		_rpc_config.rpc(rounds_total, rules.profanity_filter, public, game_mode())
 
 
 ## (dev, hote) Scene de test des buzzers : seul l'orateur local peut finir l'expose avant
@@ -1073,7 +1057,7 @@ func post_chat(author: String, text: String, color: Color = Color.WHITE) -> void
 # =============================================================================
 
 func on_player_joined(id: int) -> void:
-	_rpc_config.rpc_id(id, rounds_total, rules.profanity_filter, is_lobby_public(), game_mode(), rules.slides)
+	_rpc_config.rpc_id(id, rounds_total, rules.profanity_filter, is_lobby_public(), game_mode())
 
 
 ## `spectator` : il ne jouait pas la manche (elimine, ou revenu trop tard), il n'y a pas de place a garder.
@@ -1392,7 +1376,7 @@ func set_profanity_filter(enabled: bool, save: bool = true) -> void:
 	else:
 		config_changed.emit()
 	if Net.is_host():
-		_rpc_config.rpc(rounds_total, enabled, is_lobby_public(), game_mode(), rules.slides)
+		_rpc_config.rpc(rounds_total, enabled, is_lobby_public(), game_mode())
 
 
 ## Notes sur le telephone pendant les exposes. Les invites l'apprennent avec la phase
@@ -1439,7 +1423,6 @@ func _save_settings() -> void:
 	cfg.set_value("topics", "expert_mode", not rules.player_topics)
 	cfg.set_value("chat", "profanity_filter", rules.profanity_filter)
 	cfg.set_value("talk", "phone_notes", rules.phone_notes)
-	cfg.set_value("talk", "slides", rules.slides)
 	cfg.set_value("topics", "accomplice_mode", rules.accomplice_mode)
 	cfg.set_value("topics", "team_mode", rules.team_mode)
 	cfg.save(SETTINGS_PATH)
@@ -1465,7 +1448,6 @@ func _load_settings() -> void:
 	rules.player_topics = not bool(cfg.get_value("topics", "expert_mode", not rules.player_topics))
 	rules.profanity_filter = bool(cfg.get_value("chat", "profanity_filter", rules.profanity_filter))
 	rules.phone_notes = bool(cfg.get_value("talk", "phone_notes", rules.phone_notes))
-	rules.slides = bool(cfg.get_value("talk", "slides", rules.slides))
 	rules.accomplice_mode = bool(cfg.get_value("topics", "accomplice_mode", rules.accomplice_mode))
 	rules.team_mode = bool(cfg.get_value("topics", "team_mode", rules.team_mode)) and not rules.accomplice_mode
 
@@ -1772,7 +1754,7 @@ func _fetch_images() -> void:
 		for id: int in _assignments:
 			if _assignments[id]["name"] == assignment["name"]:
 				_images[id] = bytes
-				if id == _larper_id and slides_on() and not accomplice_round:
+				if id == _larper_id and not accomplice_round:
 					_send_larper_slide_image(bytes)
 
 
@@ -2249,13 +2231,12 @@ func _relay(except_id: int, method: StringName, args: Array) -> void:
 # =============================================================================
 
 @rpc("authority", "call_local", "reliable")
-func _rpc_config(new_rounds: int, profanity_filter: bool, lobby_public: bool, mode: int, slides_enabled: bool) -> void:
+func _rpc_config(new_rounds: int, profanity_filter: bool, lobby_public: bool, mode: int) -> void:
 	rounds_total = new_rounds
 	rules.rounds = new_rounds
 	_host_profanity_filter = profanity_filter
 	_host_lobby_public = lobby_public
 	_host_mode = clampi(mode, 0, Mode.size() - 1) as Mode
-	_host_slides = slides_enabled
 	config_changed.emit()
 
 
@@ -3055,7 +3036,7 @@ func _req_stroke(points: PackedVector2Array, color_index: int, width: float, beg
 
 @rpc("any_peer", "call_local", "reliable", 5)
 func _req_talk_slides(deck: Array) -> void:
-	if not multiplayer.is_server() or not rules.slides or _sender() != speaker_id or phase not in [Phase.TALK_INTRO, Phase.TALK] \
+	if not multiplayer.is_server() or _sender() != speaker_id or phase not in [Phase.TALK_INTRO, Phase.TALK] \
 			or is_flooding(speaker_id, &"talk_slides", 2):
 		return
 	var clean: Variant = SlideDeckScript.clean(deck, true)

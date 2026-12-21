@@ -61,17 +61,9 @@ func _ready() -> void:
 	scroll.add_child(_steps)
 	page.add_child(scroll)
 	add_child(page)
-	_fill_list()
-	Game.config_changed.connect(_fill_list)  # l'hote coche Slides dans le salon, ou ce bureau existe deja
-
-
-func _fill_list() -> void:
-	_list.clear()
 	for topic: Dictionary in TOPICS:
-		if topic["title"] == "Pointless" and not Game.slides_on():
-			continue  # dernier de TOPICS : les index de la liste restent ceux de TOPICS
 		_list.add_item(topic["title"], load(topic["icon"]) as Texture2D)
-	_show(mini(_topic, _list.item_count - 1))
+	_show(_topic)
 
 
 func _notification(what: int) -> void:

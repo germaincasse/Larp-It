@@ -522,9 +522,9 @@ Once the subjects are handed out, a wheel picks the round's twist out of 48: ali
 [center][img width=860]res://assets/images/tutorial/research.jpg[/img][/center]
 Use the browser on your PC to learn about your subject, on Glouglou or Wikipedia. Write what you find in the notepad: you can reread it on your phone during your talk. Done early? Click Ready on the taskbar: once everyone is ready, the talks begin.
 
-[img width=44 height=44]res://assets/icons/apps/slides.svg[/img]  [b]Slides (optional)[/b]
+[img width=44 height=44]res://assets/icons/apps/slides.svg[/img]  [b]Slides[/b]
 [center][img width=860]res://assets/images/tutorial/slides.jpg[/img][/center]
-If the host turns on Slides in the lobby, your PC also has Pointless: one slide to make for your talk during the research. Text, pictures from Glouglou, colors, and far too many effects. It goes up on the big screen during your talk: press X to show the next element. The larper makes one too, around a picture of a subject they don't know yet.
+Your PC also has Pointless: one slide to make for your talk during the research. Text, pictures from Glouglou, colors, and far too many effects. It goes up on the big screen during your talk: press X to show the next element. The larper makes one too, around a picture of a subject they don't know yet.
 
 [img width=44 height=44]res://assets/icons/apps/hack.svg[/img]  [b]4. The larper[/b]
 [center][img width=860]res://assets/images/tutorial/larper.jpg[/img][/center]

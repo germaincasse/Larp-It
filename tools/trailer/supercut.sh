@@ -1,5 +1,5 @@
 #!/bin/bash
-# Monte le supercut des diapositives a partir des plans de slides.gd (SCENE=slides EXTRA=--slides film.sh) :
+# Monte le supercut des diapositives a partir des plans de slides.gd (SCENE=slides film.sh) :
 #   tools/trailer/supercut.sh PLANS SORTIE.mp4     ecrit aussi SORTIE_no_music.mp4 (les bruits du jeu seuls)
 # Tout est en temps de "Hard Boiled" (126 a la minute), comme edit.py : il se glisse dans le trailer sur un temps.
 # Une ligne par plan : plan, repere (MARK dans son journal), decalage en s, duree en temps, coup de zoom a la coupe.

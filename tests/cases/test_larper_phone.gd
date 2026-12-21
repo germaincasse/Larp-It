@@ -351,18 +351,11 @@ func test_larper_research_pc() -> void:
 	_end()
 
 
-## Le bureau existe des le salon : Slides coche ensuite par l'hote doit y mettre Pointless, chez le
-## larpeur comme chez les autres.
-func test_slides_turned_on_in_the_lobby_reach_the_larper_pc() -> void:
+## Pointless est toujours la, chez le larpeur comme chez les autres.
+func test_pointless_is_on_the_larper_pc() -> void:
 	var game := _begin()
-	var had_slides: bool = game.rules.slides
-	game.rules.slides = false
 	var desktop: Control = (load("res://scenes/desktop/desktop.tscn") as PackedScene).instantiate()
 	(Engine.get_main_loop() as SceneTree).root.add_child(desktop)
-	desktop._process(0.0)
-	ok(not desktop._icon_slides.visible, "Slides decoche : pas de Pointless")
-	game.rules.slides = true
-	game.config_changed.emit()
 	game.phase = game.Phase.RESEARCH
 	desktop.start_session()
 	desktop._process(0.0)
@@ -372,5 +365,4 @@ func test_slides_turned_on_in_the_lobby_reach_the_larper_pc() -> void:
 	eq(desktop.help._list.item_count, desktop.help.TOPICS.size(), "l'aide explique Pointless")
 	ok(desktop.browser._page_home._images_button.visible, "Glouglou cherche des images")
 	desktop.free()
-	game.rules.slides = had_slides
 	_end()
