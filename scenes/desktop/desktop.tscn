@@ -331,6 +331,7 @@ layout_mode = 2
 tooltip_text = "Everyone ready: the talks begin"
 focus_mode = 0
 theme_type_variation = &"OsTaskButton"
+theme_override_constants/icon_max_width = 30
 toggle_mode = true
 text = "Ready"
 icon = ExtResource("24_icon_ready")
