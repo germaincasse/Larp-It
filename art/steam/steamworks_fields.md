@@ -137,6 +137,9 @@ yet: the page still shows the previous set, with the old dark interface.
 
 - The text was rewritten in all 10 languages on 2026-12-12 and is not on Steam yet: 3 to 8
   players, 49 twists, the Larper + Accomplice mode, a ninth banner (`banner_twitch`).
+- 2026-12-21: the text was rewritten in all 10 languages in a playful tone with the current
+  rules (5 min research, larper phone, Wi-Fi drops, Pointless slide, 2 rounds, 48 twists,
+  29 hats). Teams mode and solo with bots are left out on purpose.
 - The new Steam editor references images as `[img src="{STEAM_APP_IMAGE}/extras/<name>"][/img]`
   (no extension, `banner_wing` and `banner_spin` for the two files ending in `_it`, which
   Steam reads as the Italian language suffix).

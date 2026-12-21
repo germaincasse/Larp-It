@@ -16,55 +16,62 @@ players look.
 
 ## Short description (300 characters max)
 
-Give a talk on a subject you learned about three minutes ago, while your friends throw tomatoes at you. One of you is the larper: no research, just a hack console and a lot of confidence. An improv social deduction game for 3 to 8 players.
+Everyone is an expert. One of them is lying. Research a subject your friends wrote, then defend it on stage under a hail of tomatoes. The larper skips the homework, hacks your PC instead, and gives a talk with the confidence of someone who read half a headline. Find them.
 
 ## About This Game (Steam BBCode)
 
 ```
 [img]{STEAM_APP_IMAGE}/extras/banner_intro.gif[/img]
-[h2]Everyone gives a talk. One of you did zero research.[/h2]
-Larp It is an improv social deduction game for 3 to 8 players. You write a subject for a colleague: Mothman, the Emu War, why your boss is always "in a meeting". Someone else writes yours. You get three minutes to research it on an office PC where Wikipedia is blocked, then you walk on stage and present it like it's your life's work.
+[h2]Everyone gives a talk. One of you is making it up.[/h2]
+Larp It is an improv social deduction game for 3 to 8 people who are about to become experts. You write a subject for someone else: Mothman, the Great Emu War, why your boss is always "in a meeting". Someone else writes yours, and they did not pick it to be nice.
 
-[b]One of you is the larper.[/b] They get a subject too, but no PC to look it up. They spend those three minutes sabotaging everyone else, then go on stage and have to sound like they did the reading.
+You get five minutes on an office PC to learn everything about it. Then you take the mic and present it like it's your life's work. Your friends are in the audience. They brought tomatoes.
+
+[b]One of you is the larper.[/b] They don't get a subject. They get a hacking app, a view of everyone's screen and five minutes of free time. They only find out what they're an "expert" in when the talks begin. Your job: figure out who. Their job: sound like they've been studying emus since 2009.
 
 [img]{STEAM_APP_IMAGE}/extras/banner_suspect.gif[/img]
-Voice chat is always on, so start asking questions. Why was that talk so vague? Why did it have three jokes and no facts? Raise your hand and the clock stops while you grill the speaker. Just remember that bad research looks a lot like no research, and the larper is accusing people too.
+Voice chat is always on, so the accusations start early. Why was that talk so vague? Why did it have three jokes and zero facts? Why is Kevin so calm? Raise your hand and the speaker's clock stops while you grill them in front of everyone.
+
+Small problem: an honest player who did bad research looks exactly like a larper who did none. And the larper is accusing people too. Loudly.
 
 [img]{STEAM_APP_IMAGE}/extras/banner_sabotage.gif[/img]
-While everyone else studies, the larper watches their screens and makes things worse. 14 hacks to send: pop-up avalanches, captchas, a 56K modem, a page whose text falls on the floor, a spinning cat. Each one lands a few seconds late, so nobody can tell who pressed the button.
+While everyone studies, the larper watches their screens and picks a victim. 14 hacks to choose from: an avalanche of pop-ups, a captcha you have to pass twice, a 20-character license key to retype, a pâté to click 40 times, a page whose text falls on the floor, and a cat that spins. Just spins. Every hack lands a few seconds late, so "I saw you click something" proves nothing.
+
+Get hacked enough and your Wi-Fi gives up. Run to the server room, mash routers until one shows a code in your color, and type it in before time runs out. Yes, this is a party game. Yes, you are now doing IT.
 
 [img]{STEAM_APP_IMAGE}/extras/banner_wing_it.gif[/img]
-Then it's the larper's turn on stage. A subject they never got to look up, 90 seconds on the clock, and a room full of people looking for a fraud. Too vague and you're suspicious. Too precise and someone will check.
+When the talks begin, the larper finally learns their subject. During the other talks they can turn their phone sideways to look it up, with 60 seconds of battery for the whole round. Everyone can see them do it. But anyone can turn their phone sideways to bluff, so that proves nothing either.
+
+Then it's their turn: 90 seconds, a crowd hunting for a fraud, and a subject they met a minute ago. Too vague is suspicious. Too precise and someone will fact-check.
 
 [img]{STEAM_APP_IMAGE}/extras/banner_spin_it.gif[/img]
-Before the talks, the wheel picks a twist for the round. There are 49 of them. The lights go out. Everyone sounds like they swallowed helium. The speaker's notes are backwards. The speaker can't hear a thing. Six are improv challenges: plug a sponsor, avoid a forbidden word, survive a plot twist, put on an accent. The audience votes on whether you pulled it off, and points are on the line.
+Before the talks, a wheel picks the round's twist out of 48. Everyone sounds like they inhaled helium. The speaker is deaf. The notes are written backwards. The speaker's mic is cut, so it's a mime show now. A tomato to the head knocks the speaker over. Some twists are improv challenges that land mid-talk: plug a sponsor, dodge a banned word like "basically", survive a plot twist, take a hostile question, do an accent, explain it like the audience is five. The crowd votes on whether you pulled it off, with 100 points on the line. On Larper's Choice, the larper picks the twist. They will pick a mean one.
 
 [img]{STEAM_APP_IMAGE}/extras/banner_present.gif[/img]
-You have a microphone, a phone with your notes, and a giant screen to draw on. The audience has tomatoes, roses, bananas, paper balls and a buzzer each. You earn points for every second a listener doesn't buzz. When they all have, your talk is over.
+You get a microphone, your notes on your phone, a giant screen to draw on, and one slide made in Pointless, the office's presentation software with far too many effects. The audience gets tomatoes, roses, banana peels, paper balls and a buzzer each. You earn points every second until the last buzzer goes off. Then your talk is over, and so are you: trapdoor, cannon, UFO, pigeon, recycle bin. There are 22 ways to leave the stage. None of them are dignified.
 
 [img]{STEAM_APP_IMAGE}/extras/banner_vote.gif[/img]
-Rank the best talks, then name the larper. You score for good talks and for catching the fraud. The larper scores for everyone they fooled, with a bonus if most of the room got it wrong. Three rounds, highest score wins, and bonus stars at the end for the Sherlock, the Tomato Magnet, the innocent everyone kept accusing, and more.
+Rank the best talks, then point at the larper. Catch them and you score big. The larper scores for every player they fooled, with a bonus if most of the room got it wrong. Highest score after two rounds wins, and three bonus awards go out at the end for things you did, like Sherlock, Tomato Magnet, Punching Bag or Wrong Tree.
 
 [img]{STEAM_APP_IMAGE}/extras/banner_level_up.gif[/img]
-Every game earns XP, and every level unlocks a hat. There are 28, from a traffic cone to a crown. None of them will make you more credible.
+Every game earns XP, and every level unlocks a hat. There are 29, from a traffic cone to a crown, by way of a saucepan and a rubber duck. None of them will make you more credible.
 
 [img]{STEAM_APP_IMAGE}/extras/banner_twitch.gif[/img]
-Add your channel name and your chat takes the empty seats. Their messages pop up over the crowd, emotes included. They can throw things at the speaker by typing "tomato", and they get their own vote on who the larper is.
+Streaming? Add your channel and your chat takes the empty seats. Their messages pop up over the crowd, emotes included. They throw tomatoes at you by typing "tomato", and they get their own vote on who the larper is. They will be wrong, in all caps.
 
-[h2]Second mode: Larper + Accomplice[/h2]
-No PCs, no research. Everyone secretly answers the same question, except the larper, who never sees it. The larper gets someone else's answer, and that person becomes their accomplice: they know who the larper is and have to cover for them. Then you debate in a circle, vote someone out, and start again until the larper is caught or only two players are left.
+[h2]One more way to lie to your friends[/h2]
+[b]Larper + Accomplice:[/b] No PCs, no talks. Everyone secretly answers the same question, except the larper, who never sees it. The larper is handed someone else's answer, and that person becomes their accomplice: they know who the larper is and have to cover for them. Debate in a circle, vote someone out, repeat until the larper is caught or only two players are left.
 
 [h2]Features[/h2]
 [list]
-[*]3 to 8 players online: find a public match, host your own, or join a friend on Steam
+[*]3 to 8 players online: join a public match, host your own, or invite friends on Steam
 [*]Two modes: Classic, and Larper + Accomplice
-[*]Subjects written by your friends, or drawn from themed lists in Expert Mode
-[*]49 twists, 14 hacks, 28 hats
-[*]Built-in voice chat
+[*]Subjects written by your friends (dangerous) or drawn from themed lists in Expert Mode (slightly less dangerous)
+[*]48 twists, 14 hacks, 29 hats, 22 ways to get thrown off the stage
+[*]Built-in voice chat, because typing accusations is too slow
 [*]Twitch mode, where your chat is the audience
 [*]Custom games: change the timers, the hack cooldowns and the themes
 [*]Optional profanity filter for names, subjects, notes and chat
-[*]Solo mode with bots, to learn the ropes
 [*]In 10 languages, subjects included: English, French, German, Spanish, Brazilian Portuguese, Polish, Russian, Japanese, Korean and Simplified Chinese
 [/list]
 ```

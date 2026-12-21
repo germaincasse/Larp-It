@@ -4,55 +4,62 @@ Steamworks language: Polish. Same layout as `store_page.md`, with this language'
 
 ## Short description (300 characters max)
 
-Wygłoś wystąpienie na temat, który znasz od trzech minut, podczas gdy znajomi rzucają w ciebie pomidorami. Jedno z was jest larperem: zero przygotowania, tylko konsola do hakowania i mnóstwo pewności siebie. Gra improwizacji i dedukcji społecznej dla 3–8 graczy.
+Każdy jest ekspertem. Jeden kłamie. Zbadaj hasło wymyślone przez znajomych, a potem broń je na scenie pod gradem pomidorów. Larper olewa pracę domową, zamiast tego hakuje twój PC i występuje z pewnością siebie kogoś, kto przeczytał pół nagłówka. Znajdź go.
 
 ## About This Game (Steam BBCode)
 
 ```
 [img]{STEAM_APP_IMAGE}/extras/banner_intro.pl.gif[/img]
-[h2]Każdy wygłasza wystąpienie. Jedno z was nic nie sprawdziło.[/h2]
-Larp It to gra improwizacji i dedukcji społecznej dla 3–8 graczy. Wpisujesz hasło dla kogoś z biura: Człowiek-ćma, wojna z emu, dlaczego szef jest zawsze „na spotkaniu”. Ktoś inny wpisuje twoje. Masz trzy minuty, żeby poszukać informacji na biurowym PC, na którym Wikipedia jest zablokowana, a potem wychodzisz na scenę i mówisz o tym tak, jakby to było dzieło twojego życia.
+[h2]Każdy wygłasza wystąpienie. Jedno z was wszystko zmyśla.[/h2]
+Larp It to improwizowana gra z dedukcją społeczną dla 3–8 osób, które zaraz zostaną ekspertami. Piszesz hasło dla kogoś innego: Mothman, Wielka Wojna z Emu, dlaczego twój szef zawsze jest „na spotkaniu”. Ktoś inny pisze twoje i wcale nie wybiera go po to, żeby było miło.
 
-[b]Jedno z was jest larperem.[/b] Też dostaje hasło, ale nie ma PC, żeby cokolwiek sprawdzić. Przez te trzy minuty sabotuje wszystkich innych, a potem wychodzi na scenę i musi brzmieć jak ktoś przygotowany.
+Masz pięć minut przy biurowym PC, żeby nauczyć się wszystkiego. Potem bierzesz mikrofon i prezentujesz to jak dzieło swojego życia. Twoi znajomi siedzą na widowni. Przynieśli pomidory.
+
+[b]Jedno z was jest larperem.[/b] Nie dostaje hasła. Dostaje aplikację do hakowania, podgląd ekranów wszystkich i pięć minut wolnego. Dopiero gdy zaczynają się wystąpienia, dowiaduje się, w czym jest „ekspertem”. Twoje zadanie: odkryć, kto to. Jego zadanie: brzmieć, jakby badał emu od 2009 roku.
 
 [img]{STEAM_APP_IMAGE}/extras/banner_suspect.pl.gif[/img]
-Czat głosowy działa cały czas, więc zadawaj pytania. Dlaczego to wystąpienie było takie mgliste? Dlaczego były w nim trzy żarty i ani jednego faktu? Podnieś rękę, a zegar stanie, gdy będziesz przepytywać mówcę. Pamiętaj tylko, że słabe przygotowanie wygląda bardzo podobnie do żadnego, a larper też rzuca oskarżenia.
+Czat głosowy jest zawsze włączony, więc oskarżenia zaczynają się wcześnie. Czemu to wystąpienie było takie mgliste? Czemu miało trzy żarty i zero faktów? Czemu Kevin jest taki spokojny? Podnieś rękę, a zegar mówcy stanie, gdy będziesz go maglować przy wszystkich.
+
+Mały problem: uczciwy gracz, który słabo poszukał, wygląda dokładnie jak larper, który nie szukał wcale. A larper też oskarża. Głośno.
 
 [img]{STEAM_APP_IMAGE}/extras/banner_sabotage.pl.gif[/img]
-Gdy wszyscy się uczą, larper ogląda ich ekrany i wszystko pogarsza. Ma do wysłania 14 hacków: lawinę wyskakujących okienek, captche, modem 56K, stronę, z której tekst spada na podłogę, wirującego kota. Każdy dociera z kilkusekundowym opóźnieniem, żeby nikt nie wiedział, kto wcisnął przycisk.
+Gdy wszyscy się uczą, larper podgląda ich ekrany i wybiera ofiarę. Do wyboru 14 hacków: lawina wyskakujących okienek, captcha do przejścia dwa razy, 20-znakowy klucz licencyjny do przepisania, pasztet do kliknięcia 40 razy, strona, z której tekst spada na podłogę, i kot, który się kręci. Po prostu się kręci. Każdy hack dociera z kilkusekundowym opóźnieniem, więc „widziałem, jak coś klikasz” niczego nie dowodzi.
+
+Zhakowano cię za dużo razy? Wi-Fi się poddaje. Biegnij do serwerowni, wciskaj routery, aż któryś pokaże kod w twoim kolorze, i wpisz go, zanim skończy się czas. Tak, to gra imprezowa. Tak, właśnie robisz za informatyka.
 
 [img]{STEAM_APP_IMAGE}/extras/banner_wing_it.pl.gif[/img]
-Potem larper wychodzi na scenę. Hasło, którego nie dało się sprawdzić, 90 sekund na zegarze i sala pełna ludzi szukających oszusta. Mówisz zbyt ogólnie? To podejrzane. Zbyt dokładnie? Ktoś to sprawdzi.
+Gdy zaczynają się wystąpienia, larper wreszcie poznaje swoje hasło. W trakcie wystąpień innych może obrócić telefon poziomo, żeby je sprawdzić, a na całą rundę ma 60 sekund baterii. Wszyscy to widzą. Ale każdy może obrócić telefon, żeby blefować, więc to też niczego nie dowodzi.
+
+Potem jego kolej: 90 sekund, sala polująca na oszusta i hasło poznane minutę temu. Za ogólnikowo – podejrzane. Za dokładnie – ktoś to sprawdzi.
 
 [img]{STEAM_APP_IMAGE}/extras/banner_spin_it.pl.gif[/img]
-Przed wystąpieniami koło losuje zwrot akcji na tę rundę. Jest ich 49. Gasną światła. Wszyscy brzmią jak po helu. Notatki mówcy są zapisane wspak. Mówca nic nie słyszy. Sześć to wyzwania improwizacyjne: wpleć sponsora, unikaj zakazanego słowa, przetrwaj zwrot akcji, mów z akcentem. Publiczność głosuje, czy się udało, a stawką są punkty.
+Przed wystąpieniami koło losuje zwrot akcji na tę rundę, jeden z 48. Wszyscy brzmią jak po wdechu helu. Mówca jest głuchy. Notatki są zapisane wspak. Mikrofon mówcy jest wyłączony, więc teraz to pantomima. Pomidor w głowę przewraca mówcę. Niektóre zwroty akcji to wyzwania improwizacyjne w trakcie wystąpienia: wcisnąć reklamę sponsora, unikać zakazanego słowa, na przykład „w sumie”, przetrwać zwrot fabuły, odpowiedzieć na wrogie pytanie, mówić z akcentem, wytłumaczyć wszystko jak pięciolatkom. Publiczność głosuje, czy ci się udało, a w grze jest 100 punktów. Przy „Wyborze larpera” to larper wybiera zwrot akcji. Wybierze coś wrednego.
 
 [img]{STEAM_APP_IMAGE}/extras/banner_present.pl.gif[/img]
-Masz mikrofon, telefon z notatkami i wielki ekran do rysowania. Publiczność ma pomidory, róże, banany, papierowe kulki i po jednym buzzerze na osobę. Dostajesz punkty za każdą sekundę, w której słuchacz nie wciska buzzera. Gdy wcisną go wszyscy, twoje wystąpienie się kończy.
+Masz mikrofon, notatki w telefonie, wielki ekran do rysowania i jeden slajd zrobiony w Pointless, biurowym programie do prezentacji ze zdecydowanie zbyt wieloma efektami. Publiczność ma pomidory, róże, skórki od banana, papierowe kulki i po jednym buzzerze na osobę. Zdobywasz punkty co sekundę, aż zabrzmi ostatni buzzer. Wtedy twoje wystąpienie się kończy, a ty razem z nim: zapadnia, armata, UFO, gołąb, kosz. Są 22 sposoby zejścia ze sceny. Żaden nie jest godny.
 
 [img]{STEAM_APP_IMAGE}/extras/banner_vote.pl.gif[/img]
-Wybierz najlepsze wystąpienia, a potem wskaż larpera. Punkty są za dobre wystąpienia i za złapanie oszusta. Larper dostaje punkty za każdą oszukaną osobę i premię, jeśli większość sali się pomyliła. Trzy rundy, wygrywa najwyższy wynik, a na koniec są gwiazdki premiowe: dla Sherlocka, dla Magnesu na pomidory, dla niewinnej osoby, którą wszyscy oskarżali, i nie tylko.
+Uszereguj najlepsze wystąpienia, a potem wskaż larpera. Złap go, a zgarniesz dużo punktów. Larper dostaje punkty za każdego gracza, którego oszukał, i premię, jeśli większość sali się pomyliła. Po dwóch rundach wygrywa najwyższy wynik, a na koniec rozdawane są trzy nagrody bonusowe za twoje wyczyny, na przykład Sherlock, Magnes na pomidory, Worek treningowy czy Fałszywy trop.
 
 [img]{STEAM_APP_IMAGE}/extras/banner_level_up.pl.gif[/img]
-Każda gra daje XP, a każdy poziom odblokowuje kapelusz. Jest ich 28, od pachołka drogowego po koronę. Żaden nie doda ci wiarygodności.
+Każda partia daje XP, a każdy poziom odblokowuje kapelusz. Jest ich 29, od pachołka po koronę, przez garnek i gumową kaczuszkę. Żaden nie doda ci wiarygodności.
 
 [img]{STEAM_APP_IMAGE}/extras/banner_twitch.pl.gif[/img]
-Wpisz nazwę swojego kanału, a czat zajmie wolne miejsca. Jego wiadomości pojawiają się nad publicznością, razem z emotkami. Widzowie mogą rzucać w mówcę, wpisując „tomato”, i sami głosują, kto jest larperem.
+Streamujesz? Dodaj swój kanał, a twój czat zajmie puste miejsca. Wiadomości pojawiają się nad publicznością, razem z emotkami. Widzowie rzucają w ciebie pomidorami, pisząc „tomato”, i mają własne głosowanie na larpera. Pomylą się, wielkimi literami.
 
-[h2]Drugi tryb: Larper + wspólnik[/h2]
-Bez PC i bez szukania. Wszyscy potajemnie odpowiadają na to samo pytanie, oprócz larpera, który nigdy go nie widzi. Larper dostaje czyjąś odpowiedź, a jej autor zostaje jego wspólnikiem: wie, kto jest larperem, i musi go kryć. Potem dyskutujecie w kręgu, wyrzucacie kogoś głosowaniem i zaczynacie od nowa, aż larper wpadnie albo zostanie tylko dwoje graczy.
+[h2]Jeszcze jeden sposób, by okłamać znajomych[/h2]
+[b]Larper + wspólnik:[/b] bez PC, bez wystąpień. Wszyscy w tajemnicy odpowiadają na to samo pytanie, oprócz larpera, który nigdy go nie widzi. Larper dostaje odpowiedź kogoś innego, a ta osoba zostaje jego wspólnikiem: wie, kto jest larperem, i musi go kryć. Dyskutujcie w kręgu, wyrzućcie kogoś w głosowaniu i powtarzajcie, aż larper wpadnie albo zostanie tylko dwóch graczy.
 
 [h2]Funkcje[/h2]
 [list]
-[*]3–8 graczy online: znajdź publiczną grę, załóż własną albo dołącz do znajomego na Steam
+[*]3–8 graczy online: dołącz do publicznej gry, załóż własną albo zaproś znajomych na Steam
 [*]Dwa tryby: Klasyczny oraz Larper + wspólnik
-[*]Hasła wpisane przez znajomych albo losowane z list tematycznych w trybie eksperta
-[*]49 zwrotów akcji, 14 hacków, 28 kapeluszy
-[*]Wbudowany czat głosowy
+[*]Hasła wpisane przez znajomych (niebezpieczne) albo losowane z list tematycznych w trybie eksperta (trochę mniej niebezpieczne)
+[*]48 zwrotów akcji, 14 hacków, 29 kapeluszy, 22 sposoby, by wylecieć ze sceny
+[*]Wbudowany czat głosowy, bo pisanie oskarżeń trwa za długo
 [*]Tryb Twitch, w którym twój czat jest publicznością
 [*]Własne gry: zmień czasy, odnowienie hacków i tematy
 [*]Opcjonalny filtr wulgaryzmów dla nazw, haseł, notatek i czatu
-[*]Tryb solo z botami, żeby poznać grę
 [*]W 10 językach, łącznie z hasłami: angielskim, francuskim, niemieckim, hiszpańskim, portugalskim (Brazylia), polskim, rosyjskim, japońskim, koreańskim i chińskim uproszczonym
 [/list]
 ```
