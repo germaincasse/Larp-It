@@ -70,6 +70,8 @@ var _departed: Dictionary = {}
 ## (partie rapide) on retente le salon d'une partie perdue en route : s'il n'existe plus, on
 ## cherche un salon comme d'habitude (_on_steam_lobby_failed).
 var _retrying_lost_lobby := false
+## Recherche par code en cours : sans resultat, on s'arrete au lieu d'ouvrir un salon.
+var _joining_by_code := false
 
 ## Caracteres invisibles ou qui retournent le texte (U+202E...) : un nom pourrait imiter un autre.
 const _NAME_JUNK := "[\\p{Cc}\\x{200B}-\\x{200F}\\x{202A}-\\x{202E}\\x{2060}-\\x{2069}\\x{FEFF}]"
@@ -263,6 +265,17 @@ func join_steam(lobby_id: int) -> void:
 	SteamService.join_lobby(lobby_id)
 
 
+## Rejoint le salon qui porte ce code (SteamService.clean_code), sans etre ami avec l'hote.
+func join_code(code: String) -> void:
+	leave()
+	SteamService.lost_lobby_id = 0
+	transport = Transport.STEAM
+	connecting = true
+	_joining_by_code = true
+	_connect_time_left = CONNECT_TIMEOUT
+	SteamService.find_lobby_by_code(code)
+
+
 func leave() -> void:
 	if transport == Transport.NONE:
 		return
@@ -293,6 +306,7 @@ func _end_session(reason: String) -> void:
 	# Invite coupe de l'hote en pleine partie (sa connexion, ou l'hote parti : on ne sait pas
 	# lequel) : la partie rapide retentera ce salon (find_match).
 	_retrying_lost_lobby = false
+	_joining_by_code = false
 	if transport == Transport.STEAM and not connecting and not multiplayer.is_server() \
 			and Game.phase != Game.Phase.LOBBY and reason == "The host left the game":
 		SteamService.lost_lobby_id = SteamService.lobby_id
@@ -341,6 +355,9 @@ func _on_steam_lobby_search_done(found_lobby_id: int) -> void:
 		return
 	if found_lobby_id != 0:
 		SteamService.join_lobby(found_lobby_id)
+		return
+	if _joining_by_code:
+		_end_session("No open lobby with this code")
 		return
 	# Personne n'attend : on ouvre un salon public dans notre langue d'hote, filtre de gros mots
 	# actif (sans l'enregistrer).

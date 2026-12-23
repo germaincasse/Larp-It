@@ -11,6 +11,7 @@ extends Node
 ##   liste  : request_lobby_list(langues) -> signal lobby_list_received (fenetre LobbyBrowser)
 ##   partie rapide : find_public_lobby(langues) -> signal lobby_search_done -> Net rejoint ce
 ##            salon, ou en cree un public dans la langue d'hote du profil s'il n'y en a aucun
+##   code   : find_lobby_by_code(code) -> signal lobby_search_done -> Net rejoint ce salon
 ##
 ## --fake-steam (version de dev seulement) : amis, avatars et salons inventes (FakeSteam),
 ## pour voir les listes sans Steam (captures, tests).
@@ -21,7 +22,7 @@ signal lobby_failed(reason: String)
 ## Le joueur a accepte une invitation ou clique "Rejoindre la partie" dans Steam.
 signal join_requested(lobby_id: int)
 signal lobby_members_changed
-## Recherche de salon public finie (find_public_lobby) : `found_lobby_id` vaut 0 si aucun.
+## Recherche de salon finie (find_public_lobby, find_lobby_by_code) : `found_lobby_id` vaut 0 si aucun.
 signal lobby_search_done(found_lobby_id: int)
 ## Avatar Steam d'un joueur recu (reponse a request_avatar).
 signal avatar_loaded(user_id: int, texture: Texture2D)
@@ -35,7 +36,7 @@ const GAME_TAG := "larp_it"
 const MAX_MEMBERS := 8
 ## Version du protocole reseau : le matchmaking ne melange pas deux versions du jeu.
 ## A augmenter quand les RPC changent.
-const NET_VERSION := "9"
+const NET_VERSION := "10"
 ## Liste des succes (scripts/achievements.gd). Charge par son chemin : un autoload ne doit
 ## pas dependre du cache des class_name.
 const AchievementsScript := preload("res://scripts/achievements.gd")
@@ -44,7 +45,10 @@ const LOBBY_LIST_MAX := 50
 ## Secondes avant de reessayer de publier notre position reseau (ping), pas encore mesuree.
 const PING_LOCATION_RETRY := 5.0
 
-const _LOBBY_TYPE_FRIENDS_ONLY := 1
+## Code de salon : sans I, L, O, 0 ni 1, qui se confondent a l'oral et a l'ecran.
+const CODE_CHARS := "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+const CODE_LENGTH := 6
+
 const _LOBBY_TYPE_PUBLIC := 2
 const _LOBBY_COMPARISON_EQUAL := 0
 const _LOBBY_DISTANCE_WORLDWIDE := 3
@@ -64,7 +68,7 @@ var text_filter_ready := false
 var steam_id := 0
 var persona_name := ""
 var lobby_id := 0
-## Le salon est public (ouvert au matchmaking), sinon reserve aux amis.
+## Le salon est public (ouvert au matchmaking), sinon reserve aux amis et a ceux qui ont le code.
 var lobby_public := false
 ## Langue du salon (donnee "lang" du lobby, filtre de la liste) : reglage de l'hote (Net.lobby_lang).
 var lobby_lang := ""
@@ -83,6 +87,8 @@ var keyboard_open := false
 var _achieved: Dictionary = {}
 ## Recherche en cours : partie rapide (lobby_search_done) ou liste (lobby_list_received).
 var _quick_search := false
+## Code cherche par la recherche en cours ("" = pas une recherche par code).
+var _search_code := ""
 ## Langues voulues par la recherche en cours (vide = toutes).
 var _search_langs: PackedStringArray = []
 ## Avatars deja recus : compte Steam -> Texture2D (les listes d'amis se rouvrent souvent).
@@ -224,7 +230,9 @@ static func pcm16_to_frames(data: PackedByteArray, size: int) -> PackedVector2Ar
 
 # --- Lobby ------------------------------------------------------------------
 
-## `public` : ouvert au matchmaking, sinon reserve aux amis (et aux invites).
+## `public` : ouvert au matchmaking, sinon reserve aux amis, aux invites et a ceux qui ont le code.
+## Pour Steam, le salon est toujours public : la recherche par code ne trouve pas les autres
+## types. C'est la donnee "open" qui le montre, ou non, au matchmaking (_request_lobbies).
 ## `lang` : langue du salon (Profile.LANGUAGES), celle d'hote du profil par defaut.
 func create_lobby(public: bool = false, lang: String = "") -> void:
 	if not available:
@@ -232,14 +240,14 @@ func create_lobby(public: bool = false, lang: String = "") -> void:
 		return
 	lobby_public = public
 	lobby_lang = lang if lang in Profile.LANGUAGES else Profile.host_language()
-	_steam.createLobby(_LOBBY_TYPE_PUBLIC if public else _LOBBY_TYPE_FRIENDS_ONLY, MAX_MEMBERS)
+	_steam.createLobby(_LOBBY_TYPE_PUBLIC, MAX_MEMBERS)
 
 
-## (hote) ouvre le salon au matchmaking, ou le reserve de nouveau aux amis.
+## (hote) ouvre le salon au matchmaking, ou l'en retire.
 func set_lobby_public(public: bool) -> void:
 	lobby_public = public
 	if available and lobby_id != 0:
-		_steam.setLobbyType(lobby_id, _LOBBY_TYPE_PUBLIC if public else _LOBBY_TYPE_FRIENDS_ONLY)
+		_steam.setLobbyData(lobby_id, "open", "1" if public else "0")
 
 
 ## (hote) change la langue du salon, celle que montre la liste des salons.
@@ -249,6 +257,46 @@ func set_lobby_lang(code: String) -> void:
 	lobby_lang = code
 	if available and lobby_id != 0:
 		_steam.setLobbyData(lobby_id, "lang", code)
+
+
+static func make_code() -> String:
+	var code := ""
+	for i in CODE_LENGTH:
+		code += CODE_CHARS[randi() % CODE_CHARS.length()]
+	return code
+
+
+## Code tape par un joueur : minuscules, espaces et tirets acceptes. "" s'il ne peut pas exister.
+static func clean_code(text: String) -> String:
+	var code := text.to_upper().replace(" ", "").replace("-", "").strip_edges()
+	if code.length() != CODE_LENGTH:
+		return ""
+	for letter in code:
+		if letter not in CODE_CHARS:
+			return ""
+	return code
+
+
+## Code de notre salon, a donner a qui veut le rejoindre ("" hors d'un salon Steam).
+func lobby_code() -> String:
+	if _fake:
+		return "K7M2QX"
+	return str(_steam.getLobbyData(lobby_id, "code")) if available and lobby_id != 0 else ""
+
+
+## Cherche le salon qui porte ce code, public ou non, meme en pleine partie (un joueur coupe
+## peut y revenir). Reponse : lobby_search_done.
+func find_lobby_by_code(code: String) -> void:
+	if not available:
+		lobby_failed.emit("Steam unavailable")
+		return
+	_quick_search = false
+	_search_code = code
+	_steam.addRequestLobbyListStringFilter("game", GAME_TAG, _LOBBY_COMPARISON_EQUAL)
+	_steam.addRequestLobbyListStringFilter("version", NET_VERSION, _LOBBY_COMPARISON_EQUAL)
+	_steam.addRequestLobbyListStringFilter("code", code, _LOBBY_COMPARISON_EQUAL)
+	_steam.addRequestLobbyListDistanceFilter(_LOBBY_DISTANCE_WORLDWIDE)
+	_steam.requestLobbyList()
 
 
 ## Vrai si les listes (amis, salons) peuvent se remplir : Steam, ou les donnees de dev.
@@ -281,13 +329,15 @@ func request_lobby_list(langs: PackedStringArray) -> void:
 	_request_lobbies(langs)
 
 
-## Salons du jeu, de la meme version, avec une place libre, pas en pleine partie (donnee
+## Salons publics du jeu, de la meme version, avec une place libre, pas en pleine partie (donnee
 ## "playing", voir set_lobby_playing). Steam ne sait filtrer qu'une valeur par cle : avec
 ## plusieurs langues, le tri se fait a la reception (_filter_langs).
 func _request_lobbies(langs: PackedStringArray) -> void:
 	_search_langs = langs
+	_search_code = ""
 	_steam.addRequestLobbyListStringFilter("game", GAME_TAG, _LOBBY_COMPARISON_EQUAL)
 	_steam.addRequestLobbyListStringFilter("version", NET_VERSION, _LOBBY_COMPARISON_EQUAL)
+	_steam.addRequestLobbyListStringFilter("open", "1", _LOBBY_COMPARISON_EQUAL)
 	_steam.addRequestLobbyListStringFilter("playing", "0", _LOBBY_COMPARISON_EQUAL)
 	if langs.size() == 1:
 		_steam.addRequestLobbyListStringFilter("lang", langs[0], _LOBBY_COMPARISON_EQUAL)
@@ -300,6 +350,15 @@ func _request_lobbies(langs: PackedStringArray) -> void:
 ## Steam trie les salons du plus proche au plus loin. Partie rapide : le premier de la bonne
 ## langue qui ne nous a pas renvoye. Liste : tous ceux de la bonne langue.
 func _on_lobby_match_list(lobbies: Array) -> void:
+	if not _search_code.is_empty():
+		var code := _search_code
+		_search_code = ""
+		for found: Variant in lobbies:
+			if str(_steam.getLobbyData(int(found), "code")) == code:
+				lobby_search_done.emit(int(found))
+				return
+		lobby_search_done.emit(0)
+		return
 	var entries: Array[Dictionary] = []
 	for found: Variant in lobbies:
 		entries.append(_lobby_entry(int(found)))
@@ -414,6 +473,8 @@ func _on_lobby_created(connect_result: int, new_lobby_id: int) -> void:
 	_steam.setLobbyJoinable(lobby_id, true)
 	_steam.setLobbyData(lobby_id, "game", GAME_TAG)
 	_steam.setLobbyData(lobby_id, "version", NET_VERSION)
+	_steam.setLobbyData(lobby_id, "code", make_code())
+	_steam.setLobbyData(lobby_id, "open", "1" if lobby_public else "0")
 	_steam.setLobbyData(lobby_id, "playing", "0")
 	_steam.setLobbyData(lobby_id, "lang", lobby_lang)
 	_steam.setLobbyData(lobby_id, "name", "%s's game" % persona_name)

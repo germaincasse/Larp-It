@@ -1,7 +1,7 @@
 extends Control
 ## Menu principal, maquette B-Menu : barre du haut (bienvenue, etat Steam, horloge), logo et
 ## accroche, carte profil (niveau, XP, prochain chapeau) et carte Twitch a gauche, fenetre "Play" a
-## droite (trouver une partie, heberger, rejoindre un ami, solo, reseau local replie), dock en
+## droite (trouver une partie, heberger, rejoindre un ami ou un code, solo, reseau local replie), dock en
 ## bas (parametres, regles, personnalisation, credits, quitter). Tout est construit en code (kit Office) ;
 ## la scene garde le decor 3D et les fenetres (amis, salons, regles, credits, chapeaux, parametres).
 
@@ -37,6 +37,7 @@ var _twitch_card: Control
 var _matchmaking: Button
 var _host_steam: Button
 var _join_friend: Button
+var _code_edit: LineEdit
 var _solo: Button
 var _lan_box: Control
 var _lan_row: Control
@@ -270,6 +271,20 @@ func _build_play_window(online: bool) -> Control:
 	pair.add_child(_join_friend)
 	column.add_child(pair)
 
+	var code_row := Office.hbox(12)
+	_code_edit = LineEdit.new()
+	_code_edit.placeholder_text = "Lobby code"
+	_code_edit.custom_minimum_size.y = 60
+	_code_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_code_edit.editable = online
+	_code_edit.text_submitted.connect(func(_text: String) -> void: _on_join_code())
+	code_row.add_child(_code_edit)
+	var join_code := _big_button("Join", 60, 21)
+	join_code.disabled = not online
+	join_code.pressed.connect(_on_join_code)
+	code_row.add_child(join_code)
+	column.add_child(code_row)
+
 	if not online:
 		var note := Office.label("Steam isn't running, so online play is off. Start Steam, or play solo below.", 20, 400, Color("6B4500"))
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -456,6 +471,16 @@ func _on_host_steam() -> void:
 	Sfx.play("ui_click")
 	_set_status(tr("Creating lobby..."))
 	Net.host_steam()
+
+
+func _on_join_code() -> void:
+	Sfx.play("ui_click")
+	var code := SteamService.clean_code(_code_edit.text)
+	if code.is_empty():
+		_set_status(tr("This code is not valid."))
+		return
+	_set_status(tr("Connecting..."))
+	Net.join_code(code)
 
 
 func _on_host_local() -> void:

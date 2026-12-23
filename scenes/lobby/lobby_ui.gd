@@ -20,6 +20,10 @@ var _band: OfficeBand
 var _mode: Button
 var _rounds: Button
 var _lang: Button
+var _code_row: Control
+var _code: Button
+var _code_eye: Button
+var _copied: Label
 var _ready_count: Label
 var _menus := {}  ## bouton du bandeau -> PopupMenu
 var _toasts: OfficeToasts
@@ -156,6 +160,30 @@ func _build_meeting() -> Control:
 		_role_buttons.append(button)
 	column.add_child(_role_row)
 
+	# Code du salon (Steam), pour tout le monde : cache par defaut (streamers), l'oeil le montre ;
+	# un clic le copie, meme cache.
+	_code_row = Office.hbox(12)
+	_code = Office.button("", "", load(_ICONS % "copy"))
+	_code.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_code.tooltip_text = tr("Click to copy")
+	_code.custom_minimum_size.y = 54
+	_code.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_code.add_theme_font_size_override("font_size", 22)
+	_code.add_theme_constant_override("icon_max_width", 24)
+	_code.pressed.connect(func() -> void:
+		Sfx.play("ui_click")
+		DisplayServer.clipboard_set(SteamService.lobby_code())
+		_show_copied())
+	_code_row.add_child(_code)
+	_code_eye = _square_button("eye", "Show or hide the lobby code")
+	_code_eye.custom_minimum_size = Vector2(54, 54)
+	_code_eye.toggle_mode = true
+	_code_eye.toggled.connect(func(_shown: bool) -> void:
+		Sfx.play("ui_click")
+		_refresh())
+	_code_row.add_child(_code_eye)
+	column.add_child(_code_row)
+
 	# Hote : reglages de partie (+ invitations Steam) et lancement.
 	_host_row = Office.hbox(12)
 	_settings_button = _square_button("settings", "Game settings")
@@ -196,6 +224,23 @@ func _build_meeting() -> Control:
 	_wait.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_wait)
 	return _meeting
+
+
+## Petite bulle verte a cote du curseur, qui monte et s'efface seule.
+func _show_copied() -> void:
+	if is_instance_valid(_copied):
+		_copied.queue_free()  # clics rapproches : une seule bulle
+	_copied = Office.label("Code copied!", 18, 700, Office.GREEN_INK)
+	_copied.theme = Office.theme()
+	_copied.add_theme_stylebox_override("normal", Office.box(Office.GREEN, 9, Color.TRANSPARENT, 0, Vector2(12, 6)))
+	_copied.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_copied)
+	var bubble := _copied.get_combined_minimum_size()
+	_copied.position = (get_local_mouse_position() + Vector2(18, -bubble.y - 6)).clamp(Vector2.ZERO, size - bubble)
+	var tween := _copied.create_tween()
+	tween.tween_property(_copied, "position:y", _copied.position.y - 12.0, 0.15).set_ease(Tween.EASE_OUT)
+	tween.tween_property(_copied, "modulate:a", 0.0, 0.25).set_delay(1.0)
+	tween.tween_callback(_copied.queue_free)
 
 
 func _square_button(glyph: String, tooltip: String) -> Button:
@@ -361,6 +406,9 @@ func _refresh() -> void:
 	OfficeBand.button_value(_lang).text = str(SettingsWindow.LANGUAGE_NAMES.get(Net.lobby_lang, Net.lobby_lang))
 	for cell: Button in [_mode, _rounds, _lang]:
 		OfficeBand.set_editable(cell, is_host)
+	var code := SteamService.lobby_code()
+	_code_row.visible = not code.is_empty()
+	_code.text = "%s  %s" % [tr("Lobby code"), code if _code_eye.button_pressed else "•".repeat(code.length())]
 	_notify_settings()
 
 	var counting := Game.start_countdown > 0.0

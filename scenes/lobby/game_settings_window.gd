@@ -68,7 +68,7 @@ func _ready() -> void:
 	_profanity_filter = _switch_card(switches, "Profanity filter", "Hides swear words and slurs in player names, topics, notes and chat.",
 		func(on: bool) -> void: Game.set_profanity_filter(on))
 	# Un salon public est ouvert a des inconnus : le filtre s'active avec (decochable ensuite).
-	_public_lobby = _switch_card(switches, "Public lobby", "Players looking for a match can join. Otherwise only your Steam friends can.",
+	_public_lobby = _switch_card(switches, "Public lobby", "Players looking for a match can join. Otherwise only your Steam friends and players with the lobby code can.",
 		func(on: bool) -> void:
 			Game.set_lobby_public(on)
 			if on and not _profanity_filter.button_pressed:

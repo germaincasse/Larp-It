@@ -37,6 +37,7 @@ fait foi, pas le code de sortie du processus si le resume est absent.
 | `test_rejoin` | retour d'un joueur deconnecte : role, tour de parole, votes, points |
 | `test_breakout` | hack casse-briques : 6 a 12 briques, places au hasard, les memes avec la meme graine |
 | `test_larper_phone` | telephone du larpeur : echange de sujets, PC du telephone tourne (batterie, Close, touche R), bluff des notes tournees pour tous |
+| `test_lobby_code` | code de salon : forme, saisie toleree, recherche du code exact |
 | `test_router` | perte du Wi-Fi : risque selon les hacks recus, un code par joueur, melange et affichage des routeurs (code et nom), larpeur jamais coupe ; cle USB du larpeur : copiee assis, lancee devant le routeur de la cible, une fois par copie, qui fait des etincelles (gresillement entendu dans la salle des serveurs seulement) ; pastille de la cle (larpeur debout en recherche) |
 | `test_teams` | mode equipes : paires (trio si impair), salles vocales privees, ecran partage relu, adresses partagees sans reseau local |
 | `test_slides` | application Pointless : diaporama relu (expose, coequipiers), zones dans la diapositive, texte jamais lu comme du BBCode, resultats Bing Images, disposition a quatre fenetres |
