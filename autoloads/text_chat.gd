@@ -73,6 +73,9 @@ func key_label(action: StringName) -> String:
 	if pad != "":
 		return pad
 	for event in InputMap.action_get_events(action):
+		var button := event as InputEventMouseButton
+		if button != null:  # numerotes comme TalkHud.code_name
+			return "M%d" % (button.button_index if button.button_index <= MOUSE_BUTTON_MIDDLE else button.button_index - 4)
 		var key := event as InputEventKey
 		if key == null:
 			continue

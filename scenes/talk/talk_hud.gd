@@ -47,7 +47,6 @@ const SLIDES_ICON := preload("res://assets/icons/lucide/presentation.svg")
 ## Crayons teintes de la couleur du feutre choisi (set_marker_color).
 @onready var _pencils: Array[CanvasItem] = [%DrawCursor.get_node("Icon"), _draw_tool.get_node("HBox/Pencil")]
 
-var _last_beep_second := -1
 var _splat_tween: Tween
 var _can_buzz := false
 var _logo_aimed := false
@@ -124,12 +123,6 @@ static func key_name(physical: Key) -> String:
 
 func _process(_delta: float) -> void:
 	_update_question()
-	if Game.phase != Game.Phase.TALK:
-		return
-	var seconds := ceili(Game.time_left)
-	if seconds <= 5 and seconds > 0 and seconds != _last_beep_second:
-		_last_beep_second = seconds
-		Sfx.play("countdown_final", -10.0)
 
 
 func _refresh() -> void:
@@ -137,7 +130,6 @@ func _refresh() -> void:
 	_speaker_hud.visible = speaking
 	# L'orateur garde le chat du direct (et celui de Twitch) pour reagir a la salle.
 	_overlay.set_chat_only(speaking)
-	_last_beep_second = -1
 	_face_splat.visible = false
 	set_marker_color(0)
 	set_draw_aim(false)

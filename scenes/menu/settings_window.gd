@@ -26,6 +26,7 @@ const KEYS := [
 	[&"aim", "Aim"], [&"talk_sit", "Sit down"], [&"radial_menu", "Item wheel"], [&"talk_phone", "Phone"],
 	[&"talk_phone_turn", "Turn phone"], [&"talk_question", "Raise hand"], [&"talk_clear", "Clear board"], [&"talk_prev_slide", "Previous slide"],
 	[&"talk_next_slide", "Next slide"], [&"leaderboard", "Leaderboard"],
+	[&"push_to_talk", "Push to talk"], [&"toggle_mute", "Mute microphone"], [&"chat_open", "Open chat"],
 ]
 
 ## Onglets : nom et couleur de la pastille.
@@ -42,6 +43,9 @@ var _twitch_row: Control
 var _twitch: LineEdit
 var _show_fps: CheckButton
 var _voice: CheckButton
+var _mic_test: Button
+var _mic_level: ProgressBar
+var _mic_colors: Array[StyleBoxFlat] = []  ## barre du test : trop faible, entendu
 var _key_buttons := {}  ## action -> Button
 var _key_message: Label
 var _reset_keys: Button
@@ -141,8 +145,20 @@ func close() -> void:
 	if not visible:
 		return
 	_stop_listening()
+	_mic_test.button_pressed = false
 	visible = false
 	closed.emit()
+
+
+func _exit_tree() -> void:
+	if _mic_test != null and _mic_test.button_pressed:
+		Voice.set_mic_test(false)
+
+
+func _process(_delta: float) -> void:
+	if _mic_test.button_pressed:
+		_mic_level.value = Voice.mic_test_level
+		_mic_level.add_theme_stylebox_override("fill", _mic_colors[int(Voice.mic_test_heard)])
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -154,6 +170,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Montre une page (0 General, 1 Audio, 2 Controls, 3 Twitch).
 func show_page(index: int) -> void:
 	_stop_listening()
+	_mic_test.button_pressed = false
 	for i in _pages.size():
 		_pages[i].visible = i == index
 		_tabs[i].set_pressed_no_signal(i == index)
@@ -199,6 +216,12 @@ func _build_general(page: VBoxContainer) -> void:
 	language.item_selected.connect(_on_language_selected)
 	rows.add_child(Office.setting_row("Language", language))
 	rows.add_child(Office.setting_row("Dark mode", _switch(Profile.dark_mode, Profile.set_dark_mode)))
+	var text_size := _select(330)
+	for size in Profile.TEXT_SIZES:
+		text_size.add_item("%d%%" % roundi(size * 100.0))
+	text_size.select(maxi(Profile.TEXT_SIZES.find(Profile.text_size), 0))
+	text_size.item_selected.connect(func(index: int) -> void: Profile.set_text_size(Profile.TEXT_SIZES[index]))
+	rows.add_child(Office.setting_row("Text size", text_size))
 	rows.add_child(Office.setting_row("Fullscreen", _switch(Profile.fullscreen, Profile.set_fullscreen)))
 	var graphics := _select(330)
 	for quality in ["Auto", "Low", "Medium", "High"]:  # ordre de Profile.graphics, a partir de -1
@@ -256,11 +279,17 @@ func _build_audio(page: VBoxContainer) -> void:
 		Profile.set_mic_device(devices[index])
 		Voice.retry_mics())
 	var mic_row := Office.setting_row("Microphone", mic)
-	var gain_row := Office.setting_row("Mic gain", _slider(Profile.MIN_MIC_GAIN, Profile.MAX_MIC_GAIN, 0.05, Profile.mic_gain, Profile.set_mic_gain, "%.1f×", 1.0), "", true)
+	var gain_row := Office.setting_row("Mic gain", _slider(Profile.MIN_MIC_GAIN, Profile.MAX_MIC_GAIN, 0.05, Profile.mic_gain, Profile.set_mic_gain, "%.1f×", 1.0))
+	var talk_key := Office.setting_row("Push to talk", _switch(Profile.push_to_talk, Profile.set_push_to_talk),
+		"Others only hear you while you hold the key (see Controls).")
+	var test_row := Office.setting_row("Microphone test", _build_mic_test(), "You hear yourself. The bar turns green when others would hear you.", true)
 	# Sans chat vocal, le micro, son gain et le volume des voix (plus rien n'est joue) sont grises.
 	var dim_voice := func(enabled: bool) -> void:
-		for row: Control in [mic_row, gain_row, voice_volume_row]:
+		for row: Control in [mic_row, gain_row, voice_volume_row, talk_key, test_row]:
 			row.modulate.a = 1.0 if enabled else 0.4
+		_mic_test.disabled = not enabled
+		if not enabled:
+			_mic_test.button_pressed = false
 	_voice = _switch(Profile.voice_enabled, func(enabled: bool) -> void:
 		Profile.set_voice_enabled(enabled)
 		dim_voice.call(enabled))
@@ -275,7 +304,31 @@ func _build_audio(page: VBoxContainer) -> void:
 			dim_voice.call(Profile.voice_enabled))
 	voice_rows.add_child(Office.setting_row("Voice chat", _voice))
 	voice_rows.add_child(mic_row)
+	voice_rows.add_child(talk_key)
 	voice_rows.add_child(gain_row)
+	voice_rows.add_child(test_row)
+
+
+## Niveau du micro et bouton qui lance ou arrete l'essai (Voice.set_mic_test).
+func _build_mic_test() -> Control:
+	var line := Office.hbox(18)
+	_mic_level = ProgressBar.new()
+	_mic_level.show_percentage = false
+	_mic_level.max_value = 1.0
+	_mic_level.step = 0.01
+	_mic_level.custom_minimum_size = Vector2(240, 15)
+	_mic_level.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_mic_colors = [Office.box(Office.AMBER, 9), Office.box(Office.GREEN, 9)]
+	line.add_child(_mic_level)
+	_mic_test = Office.button("Test")
+	_mic_test.toggle_mode = true
+	_mic_test.custom_minimum_size = Vector2(120, 54)
+	_mic_test.toggled.connect(func(on: bool) -> void:
+		Voice.set_mic_test(on)
+		_mic_test.text = "Stop" if on else "Test"
+		_mic_level.value = 0.0)
+	line.add_child(_mic_test)
+	return line
 
 
 func _build_controls(page: VBoxContainer) -> void:
@@ -475,7 +528,9 @@ func _refresh_keys() -> void:
 		var icon: Texture2D = null if waiting else TalkHud.mouse_icon(code)
 		button.set_pressed_no_signal(waiting)
 		button.icon = icon
-		button.text = "..." if waiting else ("" if icon != null else TalkHud.code_name(code))
+		# chat_open et toggle_mute sont liees a la lettre, pas a la position : key_label sait la lire.
+		var shown := TalkHud.code_name(code) if code < 0 or Profile.key_bindings.has(action) else TalkHud.key_label(action)
+		button.text = "..." if waiting else ("" if icon != null else shown)
 	_reset_keys.disabled = Profile.key_bindings.is_empty()
 	_update_key_message()
 

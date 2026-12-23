@@ -33,6 +33,12 @@ var _cursor_hidden := false  ## la manette a son propre curseur
 var _current_scene: PackedScene
 var _switching := false
 var _music := ""  ## piste en cours, "" si aucune
+var _last_tick := 0  ## derniere seconde sonnee (TICK_FROM)
+
+## Phases dont les dernieres secondes sonnent, et a partir de combien (au plus le tiers de la phase).
+const TICK_PHASES: Array[Game.Phase] = [Game.Phase.WRITE, Game.Phase.ANSWERS, Game.Phase.RESEARCH,
+	Game.Phase.TALK, Game.Phase.JUDGE, Game.Phase.DEBATE, Game.Phase.VOTE]
+const TICK_FROM := 10
 
 @onready var _screen: Node = %Screen
 @onready var _fade: ColorRect = %Fade
@@ -54,6 +60,18 @@ func _ready() -> void:
 	_show(menu_scene, false)
 	_update_music()
 	_preload()
+
+
+## Dernieres secondes de chaque phase, quel que soit l'ecran affiche. Plus bas quand on se parle.
+## Chrono arrete (question, buzzers) : la seconde ne change pas, rien ne sonne.
+func _process(_delta: float) -> void:
+	var second := ceili(Game.time_left)
+	if not Net.is_active() or Game.phase not in TICK_PHASES or second > mini(TICK_FROM, int(Game.phase_duration / 3.0)):
+		_last_tick = 0
+		return
+	if second > 0 and second != _last_tick:
+		_last_tick = second
+		Sfx.play("countdown_final", -16.0 if Game.phase in [Game.Phase.TALK, Game.Phase.DEBATE] else -8.0)
 
 
 ## Ecran de chargement au lancement : les spectateurs (Avatar assis fige, atlas des emojis)

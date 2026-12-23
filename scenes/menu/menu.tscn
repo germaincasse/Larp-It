@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scenes/lobby/friend_list.gd" id="25_friend_list"]
 [ext_resource type="Texture2D" path="res://assets/icons/lucide/user.svg" id="26_user"]
 [ext_resource type="PackedScene" path="res://scenes/menu/menu_glitches.tscn" id="27_glitches"]
+[ext_resource type="PackedScene" path="res://scenes/menu/tutorial_window.tscn" id="28_tutorial"]
 
 [node name="Menu" type="Control"]
 layout_mode = 3
@@ -91,54 +92,13 @@ offset_right = 1530.0
 offset_bottom = 930.0
 resizable = false
 
-[node name="TutorialWindow" parent="." instance=ExtResource("3_window")]
+[node name="TutorialWindow" parent="." instance=ExtResource("28_tutorial")]
 unique_name_in_owner = true
 layout_mode = 0
 offset_left = 480.0
 offset_top = 60.0
 offset_right = 1440.0
 offset_bottom = 1020.0
-title = "How to play"
-icon = ExtResource("17_info")
-resizable = false
-
-[node name="VBox" type="VBoxContainer" parent="TutorialWindow/VBox/Content" index="0"]
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="TutorialText" type="RichTextLabel" parent="TutorialWindow/VBox/Content/VBox"]
-unique_name_in_owner = true
-auto_translate_mode = 2
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/line_separation = 6
-theme_override_font_sizes/normal_font_size = 23
-theme_override_font_sizes/bold_font_size = 24
-bbcode_enabled = true
-
-[node name="Nav" type="HBoxContainer" parent="TutorialWindow/VBox/Content/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="TutorialPrev" type="Button" parent="TutorialWindow/VBox/Content/VBox/Nav"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 52)
-layout_mode = 2
-text = "Back"
-
-[node name="TutorialDots" type="HBoxContainer" parent="TutorialWindow/VBox/Content/VBox/Nav"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 8
-alignment = 1
-
-[node name="TutorialNext" type="Button" parent="TutorialWindow/VBox/Content/VBox/Nav"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 52)
-layout_mode = 2
-theme_type_variation = &"PrimaryButton"
-text = "Next"
 
 [node name="CreditsWindow" parent="." instance=ExtResource("3_window")]
 unique_name_in_owner = true
@@ -177,5 +137,4 @@ unique_name_in_owner = true
 layout_mode = 1
 
 [editable path="FriendsWindow"]
-[editable path="TutorialWindow"]
 [editable path="CreditsWindow"]

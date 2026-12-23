@@ -29,9 +29,9 @@ signal avatar_loaded(user_id: int, texture: Texture2D)
 ## Liste des salons publics recue (request_lobby_list) : voir _lobby_entry pour les champs.
 signal lobby_list_received(lobbies: Array[Dictionary])
 
-## 480 = Spacewar, l'appli de test de Valve. A remplacer par l'App ID du jeu
-## quand la page Steam existe (et dans steam_appid.txt pour les builds).
-const APP_ID := 480
+## App ID de Larp It sur Steam. Le compte doit posseder le jeu ; 480 (Spacewar, l'appli de test
+## de Valve) permet de tester sans, mais ces versions ne se voient pas entre elles.
+const APP_ID := 5779910
 const GAME_TAG := "larp_it"
 const MAX_MEMBERS := 8
 ## Version du protocole reseau : le matchmaking ne melange pas deux versions du jeu.
@@ -477,13 +477,30 @@ func _on_lobby_created(connect_result: int, new_lobby_id: int) -> void:
 	_steam.setLobbyData(lobby_id, "open", "1" if lobby_public else "0")
 	_steam.setLobbyData(lobby_id, "playing", "0")
 	_steam.setLobbyData(lobby_id, "lang", lobby_lang)
+	_publish_host()
+	_steam.setRichPresence("connect", "+connect_lobby %d" % lobby_id)
+	lobby_created.emit(lobby_id)
+
+
+## Compte Steam du proprietaire du salon, 0 hors d'un salon.
+func lobby_owner() -> int:
+	return int(_steam.getLobbyOwner(lobby_id)) if available and lobby_id != 0 else 0
+
+
+## L'hote est parti et Steam nous a donne son salon (Net._become_host) : code, langue et "playing"
+## y sont toujours, seul ce qui decrit l'hote change.
+func take_over_lobby(public: bool, lang: String) -> void:
+	lobby_public = public
+	lobby_lang = lang
+	_publish_host()
+
+
+func _publish_host() -> void:
 	_steam.setLobbyData(lobby_id, "name", "%s's game" % persona_name)
 	_steam.setLobbyData(lobby_id, "host", persona_name)
 	# Region : le pays de notre connexion (Steam le deduit de l'IP, qui n'est jamais publiee).
 	_steam.setLobbyData(lobby_id, "region", str(_steam.getIPCountry()))
 	_publish_ping_location(lobby_id)
-	_steam.setRichPresence("connect", "+connect_lobby %d" % lobby_id)
-	lobby_created.emit(lobby_id)
 
 
 ## Position reseau de l'hote, pour que la liste estime le ping. Les relais peuvent ne pas

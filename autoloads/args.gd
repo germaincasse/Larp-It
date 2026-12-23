@@ -21,6 +21,8 @@ extends Node
 ##   --lang=fr         force la langue (en par defaut)
 ##   --quit-after=N    quitte apres N secondes (tests automatiques)
 ##   --no-music        l'enceinte ne lance pas de musique (tests automatiques)
+##   --keep-match      partie locale : si l'hote s'en va, la partie continue chez l'invite au plus petit
+##                     id, comme par Steam (tests)
 ##   --bot-hack=ID     avec --bot : le bot larpeur envoie toujours ce hack, des le debut
 ##   --wifi-drops      (hote) chaque hack fait perdre le Wi-Fi a sa cible (tests du routeur)
 ##   --bot-topic=TEXTE avec --bot : le sujet que le bot ecrit (test du filtre de gros mots)

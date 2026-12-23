@@ -39,7 +39,7 @@ static func start(target: Game.Phase, speaker: Speaker, bots: int, role: Game.Te
 		return ""
 	Game.set_test_role(role)
 	if target == Game.Phase.FINAL:
-		Game.set_rounds(1)  # une seule manche a traverser
+		Game.set_rounds(1, false)  # une seule manche a traverser
 	Game.start_game()
 	while not _reached(target, speaker):
 		# L'ordre des phases depend du mode (WRITE, JUDGE, ANSWERS, DEBATE) : on avance jusqu'a la

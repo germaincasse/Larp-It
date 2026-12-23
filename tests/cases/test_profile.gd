@@ -147,3 +147,47 @@ func test_settings_window_leaves_no_listener() -> void:
 	ok(profile.changed.get_connections().size() > before, "la fenetre ecoute le profil")
 	window.free()
 	eq(profile.changed.get_connections().size(), before, "plus rien apres sa liberation")
+
+
+## Volume d'un joueur precis : borne, et oublie quand il revient a 100 %.
+func test_player_volume() -> void:
+	var p := _fresh()
+	near(p.player_volume("steam:1"), 1.0, 0.001, "sans reglage : 100 %")
+	p.set_player_volume("steam:1", 0.0)
+	near(p.player_volume("steam:1"), 0.0, 0.001, "coupe")
+	p.set_player_volume("steam:1", 99.0)
+	near(p.player_volume("steam:1"), p.MAX_VOICE_VOLUME, 0.001, "borne")
+	p.set_player_volume("steam:1", 1.0)
+	ok(p.player_volumes.is_empty(), "100 % : rien a garder")
+	p.free()
+
+
+## Taille des textes : appliquee une seule fois par texte, et rendue a l'identique a 100 %.
+func test_text_size_scales_once_and_comes_back() -> void:
+	var profile := autoload("Profile")
+	var text_size := autoload("TextSize")
+	var before: float = profile.text_size
+	var theme_before: int = Office.theme().default_font_size
+	profile.text_size = 1.0
+	text_size._apply()
+	var base: int = Office.theme().default_font_size
+	var label := Office.label("x", 20)
+	profile.get_tree().root.add_child(label)
+	profile.text_size = 1.3
+	text_size._apply()
+	eq(label.get_theme_font_size("font_size"), 26, "texte deja la")
+	label.get_parent().remove_child(label)
+	profile.get_tree().root.add_child(label)
+	eq(label.get_theme_font_size("font_size"), 26, "remis dans l'arbre : pas agrandi deux fois")
+	label.add_theme_font_size_override("font_size", 10)
+	text_size.scale_control(label)
+	eq(label.get_theme_font_size("font_size"), 13, "nouvelle taille posee par le jeu")
+	eq(Office.theme().default_font_size, roundi(base * 1.3), "theme")
+	profile.text_size = 1.0
+	text_size._apply()
+	eq(label.get_theme_font_size("font_size"), 10, "retour a 100 %")
+	eq(Office.theme().default_font_size, base, "theme rendu")
+	label.free()
+	profile.text_size = before
+	text_size._apply()
+	eq(Office.theme().default_font_size, theme_before, "theme comme avant le test")

@@ -164,7 +164,8 @@ func _process(delta: float) -> void:
 	_clock.text = "%d:%02d" % [seconds / 60, seconds % 60]
 	var panic := Game.phase == Game.Phase.RESEARCH and seconds <= panic_seconds
 	Office.tint(_clock, Office.RED_TEXT if panic else Office.INK)
-	if panic and seconds != _last_beep_second and seconds > 0:
+	# Le chrono de la phase sonne dans main.gd ; ici, seulement celui du PC rendu au larpeur.
+	if panic and left != Game.time_left and seconds != _last_beep_second and seconds > 0:
 		_last_beep_second = seconds
 		Sfx.play("countdown_final", -8.0)
 

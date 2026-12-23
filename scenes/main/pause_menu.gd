@@ -5,9 +5,11 @@ extends CanvasLayer
 ## Place avant Screen dans main.tscn : il recoit Echap apres les ecrans (console de hack,
 ## liberation de la souris), qui passent donc en premier.
 
+const ROW_SCENE := preload("res://scenes/lobby/player_row.tscn")
 const _ICONS := "res://assets/icons/lucide/%s.svg"
 
 @onready var _settings_window: SettingsWindow = %SettingsWindow
+@onready var _tutorial_window: TutorialWindow = %TutorialWindow
 @onready var _root: Control = $Root
 
 var _avatar: Panel
@@ -19,6 +21,9 @@ var _confirm_text: Label
 var _confirm_button: Button
 var _back: Button
 var _asking := ""
+var _players_panel: PanelContainer
+var _player_list: VBoxContainer
+var _shown_ids: Array = []  ## joueurs de la liste : refaite seulement s'ils changent (curseur en main)
 
 
 func _ready() -> void:
@@ -74,6 +79,9 @@ func _ready() -> void:
 		Sfx.play("ui_click")
 		_ask("")
 		_settings_window.open()))
+	list.add_child(_item("How to play", Office.BLUE, "circle-help", "", func() -> void:
+		_ask("")
+		_tutorial_window.show_rules()))
 	_items["leave"] = _item("Leave the lobby", Office.AMBER, "log-out", "", _ask.bind("leave"))
 	list.add_child(_items["leave"])
 	_items["quit"] = _item("Quit the game", Office.RED, "power", "", _ask.bind("quit"))
@@ -105,8 +113,48 @@ func _ready() -> void:
 	confirm_pad.visible = false
 	_confirm.set_meta("pad", confirm_pad)
 
+	_build_players()
 	_root.move_child(_settings_window, -1)
+	_root.move_child(_tutorial_window, -1)
+	Net.players_changed.connect(func() -> void:
+		if visible and _others() != _shown_ids:
+			_fill_players())
+	_settings_window.opened.connect(_tutorial_window.close)
+	_tutorial_window.opened.connect(_settings_window.close)
 	Net.session_ended.connect(func(_reason: String) -> void: _close())
+
+
+## A droite du menu : le volume de chaque joueur, et de quoi exclure ou bannir pour l'hote.
+func _build_players() -> void:
+	_players_panel = Office.panel(Office.floating())
+	_players_panel.position = Vector2(540, 66)
+	_players_panel.custom_minimum_size.x = 720
+	_root.add_child(_players_panel)
+	var pad := Office.margin(24, 21)
+	_players_panel.add_child(pad)
+	var column := Office.vbox(12)
+	pad.add_child(column)
+	column.add_child(Office.label("Players", 24, 700))
+	_player_list = Office.vbox(9)
+	column.add_child(_player_list)
+
+
+func _others() -> Array:
+	return Net.player_ids().filter(func(id: int) -> bool: return id != Net.local_id())
+
+
+func _fill_players() -> void:
+	for row in _player_list.get_children():
+		_player_list.remove_child(row)
+		row.queue_free()
+	_shown_ids = _others()
+	_players_panel.visible = not _shown_ids.is_empty()
+	for id: int in _shown_ids:
+		var row := ROW_SCENE.instantiate() as PlayerRow
+		_player_list.add_child(row)
+		row.set_player(id)
+		row.set_volume()
+		row.set_moderation(Net.is_host())
 
 
 ## Ligne du menu : pastille d'icone, libelle, touche en option.
@@ -173,6 +221,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_close()
 	else:
 		_refresh_player()
+		_fill_players()
 		_ask("")
 		visible = true
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -188,4 +237,5 @@ func _process(_delta: float) -> void:
 
 func _close() -> void:
 	_settings_window.close()
+	_tutorial_window.close()
 	visible = false

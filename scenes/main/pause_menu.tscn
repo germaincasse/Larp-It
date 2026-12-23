@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://c1p0jnvermmme" path="res://scenes/main/pause_menu.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/menu/settings_window.tscn" id="2_settings_window"]
+[ext_resource type="PackedScene" path="res://scenes/menu/tutorial_window.tscn" id="3_tutorial"]
 
 [node name="PauseMenu" type="CanvasLayer" unique_id=981678781]
 layer = 40
@@ -18,3 +19,11 @@ grow_vertical = 2
 [node name="SettingsWindow" parent="Root" unique_id=830164670 instance=ExtResource("2_settings_window")]
 unique_name_in_owner = true
 layout_mode = 1
+
+[node name="TutorialWindow" parent="Root" instance=ExtResource("3_tutorial")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 480.0
+offset_top = 60.0
+offset_right = 1440.0
+offset_bottom = 1020.0

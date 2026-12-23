@@ -17,7 +17,9 @@ var _player_id := 0
 var _kick: Button
 var _ban: Button
 
-const _KICK_ICON := preload("res://assets/icons/lucide/log-out.svg")
+const _SOUND_ICON := preload("res://assets/icons/lucide/volume-2.svg")
+const _MUTED_ICON := preload("res://assets/icons/lucide/mic-off.svg")
+const _KICK_ICON := preload("res://assets/icons/lucide/user-x.svg")
 const _BAN_ICON := preload("res://assets/icons/lucide/ban.svg")
 ## Secondes pour confirmer un ban (deuxieme clic) : il est garde d'une partie a l'autre.
 const BAN_CONFIRM_TIME := 3.0
@@ -27,6 +29,7 @@ const BAN_CONFIRM_TIME := 3.0
 func set_moderation(enabled: bool) -> void:
 	if enabled and _kick == null:
 		_kick = _icon_button(_KICK_ICON, "Kick")
+		paint_kick(_kick)
 		_kick.pressed.connect(func() -> void:
 			Sfx.play("ui_click")
 			Net.kick(_player_id))
@@ -35,6 +38,49 @@ func set_moderation(enabled: bool) -> void:
 	if _kick != null:
 		_kick.visible = enabled
 		_ban.visible = enabled and not bool(Net.players.get(_player_id, {}).get("bot", false))
+
+
+## (menu pause) volume de la voix de ce joueur et bouton pour la couper, gardes dans le profil.
+func set_volume() -> void:
+	_name.custom_minimum_size.x = 210
+	_name.clip_text = true
+	_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var key := Net.voice_key(_player_id)
+	var slider := HSlider.new()
+	slider.max_value = Profile.MAX_VOICE_VOLUME
+	slider.step = 0.05
+	slider.value = Profile.player_volume(key)
+	slider.custom_minimum_size = Vector2(180, 36)
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.focus_mode = Control.FOCUS_NONE
+	slider.scrollable = false
+	slider.tooltip_text = "Volume"
+	var mute := _icon_button(_SOUND_ICON, "Mute")
+	add_child(slider)
+	var show_state := func() -> void:
+		var muted := slider.value <= 0.0
+		mute.icon = _MUTED_ICON if muted else _SOUND_ICON
+		mute.tooltip_text = "Unmute" if muted else "Mute"
+	show_state.call()
+	slider.value_changed.connect(func(value: float) -> void:
+		Profile.set_player_volume(key, value)
+		show_state.call())
+	mute.pressed.connect(func() -> void:
+		Sfx.play("ui_click")
+		slider.value = 1.0 if slider.value <= 0.0 else 0.0)
+
+
+## Bouton d'exclusion : fond rouge, icone blanche. Le meme dans le lobby, le classement et le menu pause.
+static func paint_kick(button: Button) -> void:
+	for state in ["normal", "hover", "pressed"]:
+		var style: StyleBoxFlat = Office.theme().get_stylebox(state, &"Danger").duplicate()
+		style.set_corner_radius_all(9)
+		style.content_margin_left = 6
+		style.content_margin_right = 6
+		button.add_theme_stylebox_override(state, style)
+	for state in ["icon_normal_color", "icon_hover_color", "icon_pressed_color"]:
+		button.add_theme_color_override(state, Office.ON_COLOR)
 
 
 func _icon_button(icon: Texture2D, tooltip: String) -> Button:

@@ -157,6 +157,9 @@ const QUESTION_COOLDOWN := 3.0
 ## Secondes pendant lesquelles un joueur deconnecte compte encore dans la manche du mode complice :
 ## sans lui (le larpeur surtout), elle finirait au vote et dirait a tous qui il etait.
 const RETURN_GRACE := 90.0
+## Secondes laissees aux joueurs pour rejoindre le nouvel hote avant que la manche reparte. Qui
+## arrive plus tard joue la manche suivante.
+const RESUME_WAIT := 20.0
 ## Perte du Wi-Fi d'un joueur (panneau scenes/hacks/wifi_drop). Pas dans le catalogue : le
 ## larpeur ne la lance pas, l'hote la tire au sort apres chaque hack recu (_roll_wifi_drop).
 const WIFI_DROP := &"wifi_drop"
@@ -251,6 +254,17 @@ var larper_history: Array = []
 var last_reward: Dictionary = {}
 ## Secondes avant le lancement de la partie (l'hote a appuye sur Lancer), 0 : pas de compte a rebours.
 var start_countdown := 0.0
+## (hote) Compte a rebours lance sans attendre que tout le monde soit pret ("Start anyway").
+var _start_forced := false
+## Au lobby, chez un nouvel hote : la partie reprend des que les joueurs sont revenus.
+var resuming := false
+## (nouvel hote) partie a reprendre (match_snapshot), et secondes d'attente restantes.
+var _resume: Dictionary = {}
+var _resume_left := 0.0
+## (invite) reglages de partie de l'hote (_rpc_host_rules), pour reprendre la partie s'il s'en va.
+var _host_rules: Dictionary = {}
+## (nouvel hote) nos reglages sont ceux de l'hote parti, jusqu'a la fin de la partie.
+var _borrowed_rules := false
 
 # --- Etat prive du joueur local ---
 var is_larper := false
@@ -406,12 +420,25 @@ var _srv_relay_counts: Dictionary = {}  ## (hote) "id:action" -> [debut de la se
 
 
 func _ready() -> void:
-	rules = (load(RULES_PATH) as GameRules).duplicate()
 	catalog = load(CATALOG_PATH) as HackCatalog if ResourceLoader.exists(CATALOG_PATH) else HackCatalog.new()
 	throwables = load(THROWABLES_PATH) as ThrowableCatalog if ResourceLoader.exists(THROWABLES_PATH) else ThrowableCatalog.new()
 	for hack in catalog.hacks:
 		if hack != null:
 			_default_cooldowns[hack.id] = hack.cooldown
+	_load_rules()
+	content_lang = Profile.language
+	add_child(_image_fetcher)
+	Net.session_ended.connect(func(_reason: String) -> void: _reset_to_lobby())
+
+
+## Reglages de ce joueur : ceux du jeu, puis les siens (SETTINGS_PATH), puis la ligne de commande.
+## Relus a chaque fin de session : en partie, l'hote en change chez les invites.
+func _load_rules() -> void:
+	rules = (load(RULES_PATH) as GameRules).duplicate()
+	for hack in catalog.hacks:
+		if hack != null:
+			hack.cooldown = float(_default_cooldowns.get(hack.id, hack.cooldown))
+	_disabled_topics.clear()
 	_load_settings()
 	if Args.has("fast"):
 		_apply_fast_rules()
@@ -425,9 +452,6 @@ func _ready() -> void:
 	if Args.has("rounds"):
 		rules.rounds = clampi(Args.get_int("rounds", rules.rounds), 1, 10)
 	rounds_total = rules.rounds
-	content_lang = Profile.language
-	add_child(_image_fetcher)
-	Net.session_ended.connect(func(_reason: String) -> void: _reset_to_lobby())
 
 
 func _process(delta: float) -> void:
@@ -444,10 +468,15 @@ func _process(delta: float) -> void:
 	if start_countdown > 0.0:
 		start_countdown = maxf(start_countdown - delta, 0.0)
 		if Net.is_host():
-			if not can_start():
+			if not can_start() or not (_start_forced or all_ready()):
 				_rpc_countdown.rpc(0.0)  # quelqu'un n'est plus pret, est parti ou arrive
 			elif start_countdown <= 0.0:
 				start_game()
+	if not _resume.is_empty():
+		_resume_left -= delta
+		if _resume_left <= 0.0 or not Net.awaits_players():
+			_finish_resume()
+		return
 	if phase == Phase.LOBBY or time_left <= 0.0:
 		return
 	# Buzze : le chrono de l'expose s'arrete (talk_time reste juste), l'hote enchaine apres le delai.
@@ -507,7 +536,7 @@ func _apply_fast_rules() -> void:
 # =============================================================================
 
 func accepts_new_players() -> bool:
-	return phase == Phase.LOBBY
+	return phase == Phase.LOBBY and _resume.is_empty()
 
 
 ## Joueur revenu en pleine manche sans pouvoir la reprendre (can_resume), ou elimine du mode
@@ -590,9 +619,9 @@ func larper_sat_down() -> void:
 		_req_larper_seated.rpc_id(1)
 
 
+## L'hote peut lancer la partie, meme si un joueur absent n'est pas pret (all_ready).
 func can_start() -> bool:
-	return Net.is_host() and phase == Phase.LOBBY and Net.players.size() >= rules.min_players \
-		and all_ready()
+	return Net.is_host() and phase == Phase.LOBBY and not resuming and Net.players.size() >= rules.min_players
 
 
 ## Tout le monde est pret dans le lobby (l'hote compte comme pret : c'est lui qui lance).
@@ -656,6 +685,7 @@ func start_game() -> void:
 	_game_id = randi_range(1, 0x7FFFFFFF)
 	Net.forget_departed()
 	SteamService.set_lobby_playing(true)
+	_rpc_host_rules.rpc(_match_rules())
 	_begin_round(0)
 
 
@@ -666,6 +696,7 @@ func toggle_start_countdown() -> void:
 	if start_countdown > 0.0:
 		_rpc_countdown.rpc(0.0)
 	elif can_start():
+		_start_forced = not all_ready()
 		_rpc_countdown.rpc(START_COUNTDOWN)
 
 
@@ -679,10 +710,12 @@ func host_continue() -> void:
 		_return_to_lobby()
 
 
-## (hote) regle le nombre de manches depuis le lobby.
-func set_rounds(count: int) -> void:
+## (hote) regle le nombre de manches depuis le lobby, garde pour les prochaines parties.
+func set_rounds(count: int, save: bool = true) -> void:
 	if Net.is_host() and phase == Phase.LOBBY:
 		_rpc_config.rpc(clampi(count, 1, 10), rules.profanity_filter, is_lobby_public(), game_mode())
+		if save:
+			_save_settings()
 
 
 ## (hote) mode de jeu choisi dans le lobby : classique, "Larper + Accomplice" ou "Teams".
@@ -1058,6 +1091,10 @@ func post_chat(author: String, text: String, color: Color = Color.WHITE) -> void
 
 func on_player_joined(id: int) -> void:
 	_rpc_config.rpc_id(id, rounds_total, rules.profanity_filter, is_lobby_public(), game_mode())
+	if resuming:
+		_rpc_resuming.rpc_id(id, true)
+	elif phase != Phase.LOBBY:
+		_rpc_host_rules.rpc_id(id, _match_rules())
 
 
 ## `spectator` : il ne jouait pas la manche (elimine, ou revenu trop tard), il n'y a pas de place a garder.
@@ -1102,10 +1139,96 @@ func on_player_left(id: int, spectator: bool = false) -> void:
 			_check_all_answered()
 
 
+# --- L'hote est parti : la partie continue chez un autre (Net._migrate) -------------
+
+## Reglages de l'hote dont depend la suite de la partie. Rien de secret : ni role, ni sujet.
+func _match_rules() -> Dictionary:
+	var timers := {}
+	for rule in TIMER_RULES:
+		timers[rule] = rules.get(rule)
+	var cooldowns := {}
+	for hack in catalog.hacks:
+		if hack != null:
+			cooldowns[String(hack.id)] = hack.cooldown
+	return {"timers": timers, "cooldowns": cooldowns, "disabled": _disabled_topics.keys(),
+		"player_topics": rules.player_topics, "phone_notes": rules.phone_notes}
+
+
+## (invite) Ce qu'il faut pour reprendre la partie. Les roles et les sujets de la manche en cours
+## ne sont connus que de l'hote parti (les envoyer trahirait le larpeur) : la manche repart au debut.
+func match_snapshot() -> Dictionary:
+	var done := phase == Phase.RESULTS
+	return {
+		"round": round_index + (1 if done else 0), "rounds": rounds_total, "mode": _host_mode,
+		# Premiere manche : les points encore affiches sont ceux de la partie d'avant.
+		"scores": scores.duplicate() if round_index > 0 or done else {},
+		"parts": _game_parts.duplicate(true), "larpers": _larper_history.duplicate(true),
+		"filter": _host_profanity_filter, "public": _host_lobby_public, "rules": _host_rules.duplicate(true),
+	}
+
+
+## (nouvel hote) Avant d'ouvrir la session : la partie de `saved`, et ses reglages le temps de la
+## finir (les notres reviennent avec _load_rules). `my_old_id` : notre id chez l'hote parti.
+func prepare_resume(saved: Dictionary, my_old_id: int) -> void:
+	_resume = saved
+	_resume_left = RESUME_WAIT
+	resuming = true
+	_borrowed_rules = true
+	var from: Dictionary = saved.get("rules", {})
+	for rule: String in from.get("timers", {}):
+		if rule in TIMER_RULES:
+			rules.set(rule, maxf(float(from["timers"][rule]), rule_minimum(rule)))
+	for hack in catalog.hacks:
+		if hack != null:
+			hack.cooldown = maxf(float((from.get("cooldowns", {}) as Dictionary).get(String(hack.id), hack.cooldown)), 0.0)
+	_disabled_topics.clear()
+	for key: Variant in from.get("disabled", []):
+		_disabled_topics[str(key)] = true
+	rules.player_topics = bool(from.get("player_topics", rules.player_topics))
+	rules.phone_notes = bool(from.get("phone_notes", rules.phone_notes))
+	rules.accomplice_mode = saved["mode"] == Mode.ACCOMPLICE
+	rules.team_mode = saved["mode"] == Mode.TEAMS
+	rules.profanity_filter = saved["filter"]
+	_host_lobby_public = saved["public"]
+	rules.rounds = clampi(int(saved["rounds"]), 1, 10)
+	rounds_total = rules.rounds
+	scores = saved["scores"]
+	_game_parts = saved["parts"]
+	_larper_history = saved["larpers"]
+	# shortcut: les statistiques des etoiles bonus et les themes deja joues restent chez l'hote
+	# parti ; a envoyer aux invites si leur absence se remarque.
+	_stats = {}
+	_talk_stats = {}
+	_achievements_sent = {}
+	_used_themes.clear()
+	transfer_player(1, Net.OLD_HOST_ID)
+	transfer_player(my_old_id, 1)
+
+
+## (nouvel hote) Tout le monde est revenu, ou l'attente est finie : la manche repart. Seul, on
+## reste au lobby.
+func _finish_resume() -> void:
+	var next := int(_resume["round"])
+	_resume = {}
+	if Net.players.size() < 2:
+		_rpc_resuming.rpc(false)
+		_return_to_lobby()
+		return
+	_game_id = randi_range(1, 0x7FFFFFFF)
+	_load_topics()
+	_rpc_host_rules.rpc(_match_rules())
+	print("[game] partie reprise, manche %d" % next)
+	if next < rules.rounds:
+		_begin_round(next)
+	else:
+		round_index = rules.rounds - 1
+		_after_results()
+
+
 ## (hote) Ce joueur, parti sous cet id, reprend la manche en cours s'il revient maintenant. En
 ## WRITE la manche n'a pas commence : tout le monde peut la jouer.
 func can_resume(old_id: int) -> bool:
-	return phase == Phase.WRITE or _seats.has(old_id)
+	return phase == Phase.WRITE or resuming or _seats.has(old_id)
 
 
 ## (hote) Joueurs partis depuis moins de RETURN_GRACE secondes et attendus dans la manche.
@@ -1425,6 +1548,7 @@ func _save_settings() -> void:
 	cfg.set_value("talk", "phone_notes", rules.phone_notes)
 	cfg.set_value("topics", "accomplice_mode", rules.accomplice_mode)
 	cfg.set_value("topics", "team_mode", rules.team_mode)
+	cfg.set_value("game", "rounds", rules.rounds)
 	cfg.save(SETTINGS_PATH)
 	config_changed.emit()
 
@@ -1450,6 +1574,7 @@ func _load_settings() -> void:
 	rules.phone_notes = bool(cfg.get_value("talk", "phone_notes", rules.phone_notes))
 	rules.accomplice_mode = bool(cfg.get_value("topics", "accomplice_mode", rules.accomplice_mode))
 	rules.team_mode = bool(cfg.get_value("topics", "team_mode", rules.team_mode)) and not rules.accomplice_mode
+	rules.rounds = clampi(int(cfg.get_value("game", "rounds", rules.rounds)), 1, 10)
 
 
 ## Liste de themes ecrite a la main (voir l'en-tete de topics_custom.txt) :
@@ -2189,6 +2314,10 @@ func _return_to_lobby() -> void:
 	_seats.clear()
 	Net.end_spectating()
 	Net.forget_departed()  # au lobby, tout le monde peut entrer : plus de retour a reconnaitre
+	if _borrowed_rules:
+		_load_rules()
+		_borrowed_rules = false
+		_rpc_config.rpc(rounds_total, rules.profanity_filter, is_lobby_public(), game_mode())
 	_set_phase(Phase.LOBBY, 0.0)
 	Net.reset_ready()
 
@@ -2237,6 +2366,18 @@ func _rpc_config(new_rounds: int, profanity_filter: bool, lobby_public: bool, mo
 	_host_profanity_filter = profanity_filter
 	_host_lobby_public = lobby_public
 	_host_mode = clampi(mode, 0, Mode.size() - 1) as Mode
+	config_changed.emit()
+
+
+@rpc("authority", "call_remote", "reliable")
+func _rpc_host_rules(host_rules: Dictionary) -> void:
+	_host_rules = host_rules
+
+
+## Au lobby chez un nouvel hote : la partie va reprendre (ou non, s'il est reste seul).
+@rpc("authority", "call_local", "reliable")
+func _rpc_resuming(on: bool) -> void:
+	resuming = on
 	config_changed.emit()
 
 
@@ -2315,6 +2456,10 @@ func _rpc_larper_pc_end(end: float) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
+	resuming = false
+	if not Net.is_host() and int(data.get("round", -1)) == 0:
+		_game_parts = {}  # nouvelle partie : l'hote, lui, l'a fait dans start_game
+		_larper_history = []
 	match new_phase:
 		Phase.WRITE:
 			round_index = int(data["round"])
@@ -2386,6 +2531,13 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 				for id: Variant in subjects:
 					subjects[id] = clean_text(str(subjects[id]))
 			scores = data["scores"]
+			if not Net.is_host():  # tenu aussi chez les invites, pour l'ecran final si l'hote s'en va
+				for id: Variant in results.get("parts", {}):
+					_add_game_parts(int(id), results["parts"][id])
+				if results.has("suspect_votes"):
+					_larper_history.append({"larper": int(results.get("larper", 0)),
+						"subject": str((results.get("subjects", {}) as Dictionary).get(int(results.get("larper", 0)), "")),
+						"suspect_votes": results["suspect_votes"].duplicate()})
 		Phase.FINAL:
 			scores = data["scores"]
 			bonuses = data.get("bonuses", [])
@@ -2422,7 +2574,7 @@ func _rpc_phase(new_phase: Phase, duration: float, data: Dictionary) -> void:
 @rpc("authority", "call_local", "reliable")
 func _rpc_player_returned(old_id: int, new_id: int, talk_list: Array) -> void:
 	if not Net.is_host():  # l'hote a deja tout renomme (transfer_player)
-		_rename_public(old_id, new_id)
+		transfer_player(old_id, new_id)
 		talks = talk_list
 		for talk: Variant in talks:
 			if talk is Dictionary:
@@ -3429,6 +3581,10 @@ func _reward_local_player(game_id: int) -> void:
 func _reset_to_lobby() -> void:
 	_lost_notes = {"subject": subject, "notes": notes}  # s'il revient dans la manche (_restore_private)
 	_reset_round_state()
+	_load_rules()
+	_borrowed_rules = false
+	_resume = {}
+	resuming = false
 	scores = {}
 	phase = Phase.LOBBY
 	time_left = 0.0

@@ -1,22 +1,22 @@
 extends "res://tests/test_case.gd"
-## Tutoriel du menu (scenes/menu/menu.gd) : meme nombre de pages dans les 10 langues, et le
+## Tutoriel (scenes/menu/tutorial_window.gd) : meme nombre de pages dans les 10 langues, et le
 ## formatage avec les regles par defaut ne plante pas.
 
 const Helpers := preload("res://tests/helpers.gd")
-const MENU := "res://scenes/menu/menu.gd"
+const MENU := "res://scenes/menu/tutorial_window.gd"
 
 
 func _menu_script() -> GDScript:
 	return load(MENU) as GDScript
 
 
-## Le nombre de pages que le jeu exige (assert de _open_tutorial), lu dans menu.gd.
+## Le nombre de pages que le jeu exige (assert de show_rules), lu dans tutorial_window.gd.
 func _expected_pages() -> int:
 	var found := RegEx.create_from_string(r"_tutorial_pages\.size\(\) == (\d+)").search(Helpers.source_of(MENU))
 	return int(found.get_string(1)) if found != null else -1
 
 
-## Memes arguments que _open_tutorial, avec les valeurs de data/game_rules.tres (pas les
+## Memes arguments que show_rules, avec les valeurs de data/game_rules.tres (pas les
 ## reglages de l'utilisateur).
 func _format_args() -> Array:
 	var r := load("res://data/game_rules.tres") as GameRules
@@ -30,20 +30,20 @@ func _format_args() -> Array:
 func test_source_text_is_a_translation_key() -> void:
 	var tutorial: String = _menu_script().get_script_constant_map()["TUTORIAL"]
 	var index: Dictionary = Helpers.index_by_key(Helpers.read_csv(Helpers.UI_CSV))
-	ok(index.has(tutorial), "le texte TUTORIAL de menu.gd n'est pas une cle de ui.csv (traduction perdue)")
+	ok(index.has(tutorial), "le texte TUTORIAL de tutorial_window.gd n'est pas une cle de ui.csv (traduction perdue)")
 
 
 func test_format_args_match_the_source_text() -> void:
 	var tutorial: String = _menu_script().get_script_constant_map()["TUTORIAL"]
 	eq(Helpers.format_specifiers(tutorial).size(), _format_args().size(),
-		"specificateurs du TUTORIAL anglais vs arguments de _open_tutorial (le test recopie leur liste)")
+		"specificateurs du TUTORIAL anglais vs arguments de show_rules (le test recopie leur liste)")
 
 
 func test_page_count_in_every_language() -> void:
 	var script := _menu_script()
 	var tutorial: String = script.get_script_constant_map()["TUTORIAL"]
 	var expected := _expected_pages()
-	ok(expected > 0, "assert du nombre de pages introuvable dans menu.gd")
+	ok(expected > 0, "assert du nombre de pages introuvable dans tutorial_window.gd")
 	var previous := TranslationServer.get_locale()
 	for lang in autoload("Profile").LANGUAGES:
 		TranslationServer.set_locale(lang)

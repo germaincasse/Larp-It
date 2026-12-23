@@ -25,6 +25,15 @@ const LOBBY_LIST_DELAY := 2.0
 const REFUSE_LINGER_MS := 1000
 ## Comptes Steam bannis par l'hote, gardes d'une partie a l'autre.
 const BANS_PATH := "user://bans.cfg"
+const HOST_LEFT_REASON := "The host left the game"
+## Hote parti en pleine partie : secondes pour retrouver la partie chez le nouvel hote. Longues,
+## car Steam met du temps a donner le salon a un autre quand l'hote plante.
+const MIGRATION_TIME := 60.0
+## Secondes laissees a un essai de connexion au nouvel hote, et attente avant le suivant.
+const MIGRATION_ATTEMPT := 8.0
+const MIGRATION_RETRY := 1.5
+## (nouvel hote) id sous lequel on garde les points de l'ancien hote : l'id 1 est maintenant le notre.
+const OLD_HOST_ID := -1
 const KICKED_REASON := "You were kicked by the host"
 const BANNED_REASON := "You are banned from this game"
 
@@ -72,6 +81,11 @@ var _departed: Dictionary = {}
 var _retrying_lost_lobby := false
 ## Recherche par code en cours : sans resultat, on s'arrete au lieu d'ouvrir un salon.
 var _joining_by_code := false
+## Partie a reprendre apres le depart de l'hote (_migrate) : { "game" (Game.match_snapshot),
+## "players", "id" (notre ancien id), "lang", "until", "attempt_until", "next_try" (ms),
+## "target" (_next_host) }. Vide le reste du temps.
+var _migration: Dictionary = {}
+var _enet_port := DEFAULT_PORT
 
 ## Caracteres invisibles ou qui retournent le texte (U+202E...) : un nom pourrait imiter un autre.
 const _NAME_JUNK := "[\\p{Cc}\\x{200B}-\\x{200F}\\x{202A}-\\x{202E}\\x{2060}-\\x{2069}\\x{FEFF}]"
@@ -102,6 +116,9 @@ func _process(delta: float) -> void:
 				_kick_at.erase(id)
 				if id in multiplayer.get_peers():
 					multiplayer.multiplayer_peer.disconnect_peer(id)
+	if is_migrating():
+		_process_migration()
+		return
 	if not connecting:
 		return
 	_connect_time_left -= delta
@@ -117,6 +134,11 @@ func is_active() -> bool:
 
 func is_host() -> bool:
 	return is_active() and multiplayer.is_server()
+
+
+## L'hote est parti : on cherche la partie chez le nouvel hote (ou on le devient).
+func is_migrating() -> bool:
+	return not _migration.is_empty()
 
 
 func local_id() -> int:
@@ -214,6 +236,7 @@ func host_enet(port: int = DEFAULT_PORT) -> Error:
 	if err != OK:
 		return err
 	transport = Transport.ENET
+	_enet_port = port
 	_start_as_host(peer)
 	return OK
 
@@ -225,6 +248,7 @@ func join_enet(address: String, port: int = DEFAULT_PORT) -> Error:
 	if err != OK:
 		return err
 	transport = Transport.ENET
+	_enet_port = port
 	_start_connecting(peer)
 	return OK
 
@@ -282,12 +306,15 @@ func leave() -> void:
 	_end_session("")
 
 
-func _start_as_host(peer: MultiplayerPeer) -> void:
+## `lang` et `back` (_restore_returning) : reprise d'une partie dont l'hote est parti.
+func _start_as_host(peer: MultiplayerPeer, lang: String = "", back: Dictionary = {}) -> void:
 	multiplayer.multiplayer_peer = peer
 	connecting = false
-	lobby_lang = Profile.host_language()
+	lobby_lang = lang if lang in Profile.LANGUAGES else Profile.host_language()
 	SteamService.set_lobby_lang(lobby_lang)
 	players = {1: _sanitize(_local_info(), 1)}
+	if not back.is_empty():
+		_restore_returning(1, back)
 	session_started.emit()
 	players_changed.emit()
 
@@ -298,7 +325,8 @@ func _start_connecting(peer: MultiplayerPeer) -> void:
 	_connect_time_left = CONNECT_TIMEOUT
 
 
-func _end_session(reason: String) -> void:
+## `keep_lobby` : on reste dans le salon Steam, pour y retrouver le nouvel hote (_migrate).
+func _end_session(reason: String, keep_lobby: bool = false) -> void:
 	var was_active := transport != Transport.NONE
 	if was_active:
 		# Trace dans le journal (user://logs) : un joueur sorti de la partie dit pourquoi.
@@ -307,11 +335,13 @@ func _end_session(reason: String) -> void:
 	# lequel) : la partie rapide retentera ce salon (find_match).
 	_retrying_lost_lobby = false
 	_joining_by_code = false
-	if transport == Transport.STEAM and not connecting and not multiplayer.is_server() \
-			and Game.phase != Game.Phase.LOBBY and reason == "The host left the game":
+	var cut := not connecting and not multiplayer.is_server() and Game.phase != Game.Phase.LOBBY
+	if transport == Transport.STEAM and (cut or is_migrating()) and reason == HOST_LEFT_REASON:
 		SteamService.lost_lobby_id = SteamService.lobby_id
-	if transport == Transport.STEAM:
-		SteamService.leave_lobby()
+	if not keep_lobby:
+		_migration = {}
+		if transport == Transport.STEAM:
+			SteamService.leave_lobby()
 	transport = Transport.NONE
 	connecting = false
 	players = {}
@@ -325,6 +355,112 @@ func _end_session(reason: String) -> void:
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	if was_active:
 		session_ended.emit(reason)
+
+
+# --- L'hote est parti ---------------------------------------------------------------
+
+## Vrai si la partie peut continuer sans l'hote : en pleine manche, avec au moins deux joueurs.
+## shortcut: une partie locale (ENet) s'arrete toujours, faute de salon pour designer le nouvel
+## hote ; --keep-match (tests) prend le plus petit id, ce qui suffit sur une seule machine.
+func _can_migrate() -> bool:
+	return is_active() and players.has(local_id()) and players.size() >= 3 \
+		and Game.phase not in [Game.Phase.LOBBY, Game.Phase.FINAL] \
+		and (transport == Transport.STEAM or Args.has("keep-match"))
+
+
+## Hote parti, ou notre connexion coupee (on ne sait pas lequel) : la session se ferme, sans
+## quitter le salon Steam, puis _process_migration retrouve la partie.
+func _migrate() -> void:
+	var was := transport
+	var now := Time.get_ticks_msec()
+	_migration = {"game": Game.match_snapshot(), "players": players.duplicate(true), "id": local_id(),
+		"lang": lobby_lang, "until": now + int(MIGRATION_TIME * 1000.0), "attempt_until": 0, "next_try": now, "target": 0}
+	print("[net] hote parti (phase %s) : on cherche le nouvel hote" % Game.Phase.keys()[Game.phase])
+	_end_session("", true)
+	transport = was
+	connecting = true
+
+
+## Compte Steam (ou id en partie locale) de celui qui doit heberger la suite. Steam donne le
+## salon a un autre membre des que l'hote le quitte ; s'il est toujours la, c'est encore lui.
+func _next_host() -> int:
+	if transport == Transport.STEAM:
+		return SteamService.lobby_owner()
+	return int((_migration["players"] as Dictionary).keys().filter(func(id: int) -> bool: return id != 1).min())
+
+
+func _process_migration() -> void:
+	var now := Time.get_ticks_msec()
+	if now >= int(_migration["until"]):
+		_end_session(HOST_LEFT_REASON)
+		return
+	var target := _next_host()
+	var trying := int(_migration["attempt_until"]) > 0
+	if trying and (now >= int(_migration["attempt_until"]) or target != int(_migration["target"])):
+		_retry_migration()
+		return
+	if trying or now < int(_migration["next_try"]) or target == 0:
+		return
+	_migration["target"] = target
+	var steam := transport == Transport.STEAM
+	if target == (SteamService.steam_id if steam else int(_migration["id"])):
+		_become_host()
+		return
+	var peer: MultiplayerPeer = null
+	if steam:
+		peer = SteamService.create_client_peer(target)
+	else:
+		var enet := ENetMultiplayerPeer.new()
+		if enet.create_client("127.0.0.1", _enet_port) == OK:
+			peer = enet
+	if peer == null:
+		_retry_migration()
+		return
+	_migration["attempt_until"] = now + int(MIGRATION_ATTEMPT * 1000.0)
+	multiplayer.multiplayer_peer = peer
+
+
+func _retry_migration() -> void:
+	if multiplayer.multiplayer_peer != null:
+		multiplayer.multiplayer_peer.close()
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	_migration["attempt_until"] = 0
+	_migration["next_try"] = Time.get_ticks_msec() + int(MIGRATION_RETRY * 1000.0)
+
+
+## On est le nouvel hote : tous les autres joueurs de la partie sont attendus (_departed), et
+## Game reprend la manche quand ils sont la.
+func _become_host() -> void:
+	var peer: MultiplayerPeer = null
+	if transport == Transport.STEAM:
+		peer = SteamService.create_host_peer()
+	else:
+		var enet := ENetMultiplayerPeer.new()
+		if enet.create_server(_enet_port, MAX_PLAYERS - 1) == OK:
+			peer = enet
+	if peer == null:
+		_retry_migration()
+		return
+	var saved := _migration
+	_migration = {}
+	var me: Dictionary = {}
+	for id: int in saved["players"]:
+		var info: Dictionary = saved["players"][id]
+		var place := {"id": OLD_HOST_ID if id == 1 else id, "color_index": int(info.get("color_index", 0)), "slot": int(info.get("slot", 0))}
+		if id == int(saved["id"]):
+			me = place
+		else:
+			_departed[_return_key(info)] = place
+	print("[net] nouvel hote de la partie")
+	Game.prepare_resume(saved["game"], int(saved["id"]))
+	if transport == Transport.STEAM:
+		SteamService.take_over_lobby(Game.is_lobby_public(), str(saved["lang"]))
+	_start_as_host(peer, str(saved["lang"]), me)
+
+
+## (nouvel hote) Il manque encore des joueurs de la partie, sans compter l'ancien hote.
+func awaits_players() -> bool:
+	return _departed.values().any(func(place: Dictionary) -> bool: return int(place["id"]) != OLD_HOST_ID)
 
 
 # --- Steam ----------------------------------------------------------------------
@@ -381,11 +517,19 @@ func _on_connected_to_server() -> void:
 
 
 func _on_connection_failed() -> void:
+	if is_migrating():
+		_retry_migration()
+		return
 	_end_session("Connection failed")
 
 
 func _on_server_disconnected() -> void:
-	_end_session("The host left the game")
+	if is_migrating():
+		_retry_migration()
+	elif _can_migrate():
+		_migrate()
+	else:
+		_end_session(HOST_LEFT_REASON)
 
 
 ## (hote) un pair qui ne s'annonce pas (_register) a temps est deconnecte.
@@ -399,7 +543,7 @@ func _on_peer_disconnected(id: int) -> void:
 	if not multiplayer.is_server() or not players.has(id):
 		return
 	print("[net] joueur deconnecte (phase %s) : %s" % [Game.Phase.keys()[Game.phase], players[id].get("name", id)])
-	if Game.phase != Game.Phase.LOBBY:
+	if not Game.accepts_new_players():
 		_departed[_return_key(players[id])] = {"id": id, "color_index": player_color_index(id), "slot": player_slot(id)}
 	var spectator := Game.is_spectator(id)
 	players.erase(id)
@@ -478,6 +622,11 @@ func _return_key(info: Dictionary) -> String:
 	if transport == Transport.STEAM and steam_id > 0:
 		return "steam:%d" % steam_id
 	return "name:%s" % clean_name(str(info.get("name", "")))
+
+
+## Cle d'un joueur dans Profile.player_volumes : la meme d'une partie a l'autre.
+func voice_key(id: int) -> String:
+	return _return_key(players.get(id, {}))
 
 
 ## (hote) Joueur deja present sous la meme identite, sans doute une connexion morte que
@@ -698,6 +847,7 @@ func reset_ready() -> void:
 func _sync_players(new_players: Dictionary) -> void:
 	players = new_players
 	if connecting:
+		_migration = {}  # de retour dans la partie, chez le nouvel hote
 		connecting = false
 		session_started.emit()
 	players_changed.emit()

@@ -34,6 +34,11 @@ const JitterScript := preload("res://scripts/audio/voice_jitter.gd")
 ## Action qui coupe et rallume le micro en partie (M par defaut, project.godot).
 const TOGGLE_MUTE_ACTION := &"toggle_mute"
 
+## Action a tenir pour parler, avec le reglage "Push to talk" (V par defaut).
+const PUSH_TO_TALK_ACTION := &"push_to_talk"
+## Secondes d'envoi en plus apres avoir lache la touche : on la lache souvent sur la derniere syllabe.
+const PUSH_TO_TALK_TAIL := 0.2
+
 ## 24 kHz : la voix garde ses consonnes (jusqu'a 10 kHz) ; 16 kHz faisait telephone.
 const RATE := 24000
 const FRAME := 480  ## 20 ms a 24 kHz
@@ -149,6 +154,16 @@ var _muted_players: Dictionary = {}
 var _shown_mic_off := false
 var _sent_mic_off := -1
 
+## Touche push_to_talk tenue, et temps d'envoi restant (PUSH_TO_TALK_TAIL compris).
+var _talk_held := false
+var _talk_left := 0.0
+## Essai du micro (Parametres) : on s'entend soi-meme, au menu comme en partie, et rien ne part.
+var mic_test := false
+## Volume du micro pendant l'essai, de 0 (-60 dB) a 1 (0 dB), et s'il passe le seuil de parole.
+var mic_test_level := 0.0
+var mic_test_heard := false
+var _test_player: AudioStreamPlayer
+
 static var _decode_table := PackedFloat32Array()
 
 
@@ -200,8 +215,8 @@ func _apply_enabled() -> void:
 		_close_mic()
 		_mic_device = device
 		AudioServer.input_device = device
-	for entry: Dictionary in _remote.values():
-		(entry["player"] as AudioStreamPlayer).volume_db = volume_db(Profile.voice_volume)
+	for id: int in _remote:
+		(_remote[id]["player"] as AudioStreamPlayer).volume_db = player_volume_db(id)
 	var steam_mic: bool = device == "" and SteamService.available
 	if steam_mic != _steam_mic:
 		_steam_mic = steam_mic
@@ -210,7 +225,7 @@ func _apply_enabled() -> void:
 			SteamService.set_voice_recording(false)
 	_no_mic = device == "" and not steam_mic
 	_enabled = Profile.voice_enabled and not _no_mic
-	var open := _enabled and device != "" and _can_capture and Net.is_active()
+	var open := _enabled and device != "" and _can_capture and (Net.is_active() or mic_test)
 	if open and not _mic_active:
 		_open_mic()
 	elif not open and _mic_active:
@@ -310,17 +325,22 @@ func set_effect(player_id: int, pitch: float = 1.0, tremolo: bool = false, muted
 
 
 func _process(delta: float) -> void:
-	var open := _enabled and not muted and Net.is_active()
+	var open := _enabled and not muted and Net.is_active() and not mic_test and _may_talk(delta)
+	if not open and _hang > 0.0 and not mic_test:
+		_reset_capture()  # touche lachee : la phrase en cours est finie
 	var frames := PackedVector2Array()
 	var rate := float(RATE)
 	if _steam_mic:
-		SteamService.set_voice_recording(open)
+		SteamService.set_voice_recording(open or (mic_test and _enabled))
 		# Lu meme ferme : Steam enregistre encore un instant, ce reste ne doit pas partir plus tard.
 		frames = SteamService.read_voice(RATE)
 	elif _mic_active:
 		# Lu meme micro coupe (touche M) : le tampon se vide, rien de vieux ne part a la reprise.
 		frames = _read_mic(delta)
 		rate = AudioServer.get_input_mix_rate()
+	if mic_test:
+		_play_mic_test(frames, rate)
+		return
 	if not open:
 		return
 	if _steam_mic:
@@ -353,8 +373,56 @@ func _read_mic(delta: float) -> PackedVector2Array:
 	return frames
 
 
-## Son du micro (stereo, a `rate` Hz) -> paquets de 20 ms envoyes a l'hote quand on parle.
-func _send_frames(frames: PackedVector2Array, rate: float) -> void:
+## Vrai si le reglage "Push to talk" laisse passer la voix en ce moment.
+func _may_talk(delta: float) -> bool:
+	if not Profile.push_to_talk:
+		return true
+	# Relue ici : fenetre quittee touche enfoncee, le relachement n'arrive jamais.
+	_talk_held = _talk_held and Input.is_action_pressed(PUSH_TO_TALK_ACTION)
+	_talk_left = PUSH_TO_TALK_TAIL if _talk_held else _talk_left - delta
+	return _talk_left > 0.0
+
+
+## Essai du micro : ouvre le micro choisi et le rejoue. Sans effet si le chat vocal est desactive.
+func set_mic_test(on: bool) -> void:
+	if on == mic_test or (on and not (_local_audio and Profile.voice_enabled)):
+		return
+	mic_test = on
+	mic_test_level = 0.0
+	mic_test_heard = false
+	_reset_capture()
+	if on:
+		var generator := AudioStreamGenerator.new()
+		generator.mix_rate = RATE
+		generator.buffer_length = 0.2
+		_test_player = AudioStreamPlayer.new()
+		_test_player.stream = generator
+		_test_player.bus = VOICES_BUS
+		add_child(_test_player)
+		_test_player.play()
+		retry_mics()
+	else:
+		_test_player.queue_free()
+		_test_player = null
+		_apply_enabled()
+
+
+func _play_mic_test(frames: PackedVector2Array, rate: float) -> void:
+	for chunk in _to_chunks(frames, rate):
+		var rms := _rms(chunk)
+		mic_test_level = clampf(inverse_lerp(-60.0, 0.0, linear_to_db(maxf(rms, 0.0001))), 0.0, 1.0)
+		mic_test_heard = rms >= VAD_THRESHOLD
+		var playback := _test_player.get_stream_playback() as AudioStreamGeneratorPlayback
+		if playback != null and playback.can_push_buffer(FRAME):
+			var heard := PackedVector2Array()
+			heard.resize(FRAME)
+			for i in FRAME:
+				heard[i] = Vector2(chunk[i], chunk[i])
+			playback.push_buffer(heard)
+
+
+## Son du micro (stereo, a `rate` Hz) -> morceaux de 20 ms filtres, a RATE.
+func _to_chunks(frames: PackedVector2Array, rate: float) -> Array[PackedFloat32Array]:
 	if _dsp == null or not is_equal_approx(rate, _dsp_rate):
 		# Debit d'un autre micro, ou change en route (casque Bluetooth) : sinon la voix partirait
 		# trop lente ou trop rapide, et le tampon des autres se viderait ou deborderait.
@@ -362,9 +430,16 @@ func _send_frames(frames: PackedVector2Array, rate: float) -> void:
 		_dsp = VoiceDsp.new(rate, RATE)
 		_dsp_rate = rate
 	_pending.append_array(_dsp.process(frames, Profile.mic_gain))
+	var chunks: Array[PackedFloat32Array] = []
 	while _pending.size() >= FRAME:
-		var chunk := _pending.slice(0, FRAME)
+		chunks.append(_pending.slice(0, FRAME))
 		_pending = _pending.slice(FRAME)
+	return chunks
+
+
+## Son du micro -> paquets de 20 ms envoyes a l'hote quand on parle.
+func _send_frames(frames: PackedVector2Array, rate: float) -> void:
+	for chunk in _to_chunks(frames, rate):
 		var rms := _rms(chunk)
 		_level = _normalized_level(rms)
 		var was_talking := _hang > 0.0
@@ -452,14 +527,27 @@ static func volume_db(volume: float) -> float:
 	return linear_to_db(maxf(volume, 0.0001))
 
 
+## Volume de la voix d'un joueur : reglage general, et celui choisi pour lui (menu pause).
+func player_volume_db(id: int) -> float:
+	return volume_db(Profile.voice_volume * Profile.player_volume(Net.voice_key(id)))
+
+
 # --- Micro coupe -----------------------------------------------------------------
 
 ## Touche toggle_mute, partout en partie (lobby, recherche, exposes, vote). En _unhandled_input :
 ## un champ de texte qui a le clavier (chat, bloc-notes, recherche) garde sa lettre M.
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(PUSH_TO_TALK_ACTION):
+		_talk_held = true
 	if Net.is_active() and event.is_action_pressed(TOGGLE_MUTE_ACTION) and not event.is_echo():
 		toggle_mute()
 		get_viewport().set_input_as_handled()
+
+
+## Un bouton de souris parle meme au-dessus de l'interface, qui garderait le clic pour elle.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.is_action_pressed(PUSH_TO_TALK_ACTION):
+		_talk_held = true
 
 
 ## Coupe ou rallume le micro tout de suite. Voix desactivee dans les Parametres : la touche la
@@ -569,7 +657,7 @@ func _add_remote(id: int) -> void:
 	var player := AudioStreamPlayer.new()
 	player.stream = generator
 	player.bus = bus_name
-	player.volume_db = volume_db(Profile.voice_volume)
+	player.volume_db = player_volume_db(id)
 	add_child(player)
 	var jitter: RefCounted = JitterScript.new(FRAME, int(RATE * PLAYBACK_BUFFER), int(RATE * TRIM_LATENCY),
 			int(RATE * MAX_LATENCY), VAD_THRESHOLD)

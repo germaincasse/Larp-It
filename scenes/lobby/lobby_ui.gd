@@ -287,7 +287,8 @@ func _build_seat() -> Control:
 	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(status)
-	var kick := _seat_button("log-out", "Kick")
+	var kick := _seat_button("user-x", "Kick")
+	PlayerRow.paint_kick(kick)
 	row.add_child(kick)
 	var ban := _seat_button("ban", "Ban")
 	row.add_child(ban)
@@ -405,18 +406,18 @@ func _refresh() -> void:
 	OfficeBand.button_value(_rounds).text = str(Game.rounds_total)
 	OfficeBand.button_value(_lang).text = str(SettingsWindow.LANGUAGE_NAMES.get(Net.lobby_lang, Net.lobby_lang))
 	for cell: Button in [_mode, _rounds, _lang]:
-		OfficeBand.set_editable(cell, is_host)
+		OfficeBand.set_editable(cell, is_host and not Game.resuming)
 	var code := SteamService.lobby_code()
 	_code_row.visible = not code.is_empty()
 	_code.text = "%s  %s" % [tr("Lobby code"), code if _code_eye.button_pressed else "•".repeat(code.length())]
 	_notify_settings()
 
 	var counting := Game.start_countdown > 0.0
-	_host_row.visible = is_host
+	_host_row.visible = is_host and not Game.resuming
 	_start.disabled = not counting and not Game.can_start()
-	_start.text = tr("Cancel") if counting else tr("Start game")
+	_start.text = tr("Cancel") if counting else tr("Start game") if Game.all_ready() or _start.disabled else tr("Start anyway")
 	_invite_button.visible = Net.transport == Net.Transport.STEAM
-	_ready_button.visible = not is_host
+	_ready_button.visible = not is_host and not Game.resuming
 	var me_ready := Net.is_ready(me)
 	_ready_button.set_pressed_no_signal(me_ready)
 	_ready_button.text = tr("Ready! (click to undo)") if me_ready else tr("I'm ready")
@@ -426,7 +427,9 @@ func _refresh() -> void:
 		_role_buttons[role].set_pressed_no_signal(role == Game.test_role)
 
 	var missing := Game.rules.min_players - ids.size()
-	if missing > 0:
+	if Game.resuming:
+		_wait.text = tr("The host left. The match continues as soon as everyone is back.")
+	elif missing > 0:
 		_wait.text = tr("1 more player needed") if missing == 1 else tr("%d more players needed") % missing
 	elif counting:
 		_wait.text = tr("Starting in %d...") % ceili(Game.start_countdown)

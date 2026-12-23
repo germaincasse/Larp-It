@@ -72,7 +72,7 @@ func _auto_connect() -> void:
 
 func _on_session_ended(_reason: String) -> void:
 	# Un bot n'a rien a faire dans le menu : il s'arrete quand la partie disparait.
-	if Args.has("bot"):
+	if Args.has("bot") and not Net.is_migrating():
 		get_tree().quit()
 
 
@@ -86,7 +86,7 @@ func _on_players_changed() -> void:
 	if wanted > 0 and Net.is_host() and Game.phase == Game.Phase.LOBBY and Net.players.size() >= wanted:
 		# Laisse le temps au lobby de s'afficher (et a la capture d'etre prise).
 		await get_tree().create_timer(2.0).timeout
-		if Game.can_start():
+		if Game.can_start() and Game.all_ready():
 			Game.start_game()
 
 

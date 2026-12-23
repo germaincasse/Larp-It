@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/desktop/os_window.tscn" id="1_window"]
+[ext_resource type="Script" path="res://scenes/menu/tutorial_window.gd" id="2_script"]
+[ext_resource type="Texture2D" path="res://assets/icons/apps/info.svg" id="3_info"]
+[ext_resource type="Theme" path="res://assets/ui/os_theme.tres" id="4_theme"]
+
+[node name="TutorialWindow" instance=ExtResource("1_window")]
+offset_right = 960.0
+offset_bottom = 960.0
+theme = ExtResource("4_theme")
+script = ExtResource("2_script")
+title = "How to play"
+icon = ExtResource("3_info")
+resizable = false
+
+[node name="VBox" type="VBoxContainer" parent="VBox/Content" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TutorialText" type="RichTextLabel" parent="VBox/Content/VBox"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/line_separation = 6
+theme_override_font_sizes/normal_font_size = 23
+theme_override_font_sizes/bold_font_size = 24
+bbcode_enabled = true
+
+[node name="Nav" type="HBoxContainer" parent="VBox/Content/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TutorialPrev" type="Button" parent="VBox/Content/VBox/Nav"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 52)
+layout_mode = 2
+text = "Back"
+
+[node name="TutorialDots" type="HBoxContainer" parent="VBox/Content/VBox/Nav"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="TutorialNext" type="Button" parent="VBox/Content/VBox/Nav"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 52)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "Next"

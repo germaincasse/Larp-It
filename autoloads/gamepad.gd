@@ -33,7 +33,7 @@ const ACTIONS := {
 	JOY_BUTTON_START: [&"toggle_mouse"],
 	JOY_BUTTON_BACK: [&"leaderboard"],
 	JOY_BUTTON_DPAD_UP: [&"chat_open"],
-	JOY_BUTTON_DPAD_DOWN: [&"toggle_mute"],
+	JOY_BUTTON_DPAD_DOWN: [&"toggle_mute", &"push_to_talk"],  # l'un ou l'autre, selon Profile.push_to_talk
 }
 ## Boutons -> bouton de souris : toujours, puis seulement quand le curseur est libre.
 const CLICKS := {JOY_BUTTON_DPAD_LEFT: MOUSE_BUTTON_WHEEL_UP, JOY_BUTTON_DPAD_RIGHT: MOUSE_BUTTON_WHEEL_DOWN}
@@ -195,7 +195,8 @@ func _events(id: int, free: bool) -> Array[InputEvent]:
 		return [escape]
 	var events: Array[InputEvent] = []
 	for action: StringName in ACTIONS[id]:
-		events.append(_action(action))
+		if action != (&"toggle_mute" if Profile.push_to_talk else &"push_to_talk"):
+			events.append(_action(action))
 	return events
 
 

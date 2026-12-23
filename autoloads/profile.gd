@@ -20,7 +20,7 @@ const SAVE_PATH := "user://profile.cfg"
 const REBINDABLE_ACTIONS: Array[StringName] = [
 	&"move_forward", &"move_back", &"move_left", &"move_right", &"jump", &"grab", &"throw",
 	&"aim", &"talk_sit", &"radial_menu", &"talk_phone", &"talk_phone_turn", &"talk_question", &"talk_clear",
-	&"talk_prev_slide", &"talk_next_slide", &"leaderboard",
+	&"talk_prev_slide", &"talk_next_slide", &"leaderboard", &"push_to_talk", &"toggle_mute", &"chat_open",
 ]
 ## Actions qui ne servent jamais en meme temps : elles peuvent partager une touche (C pour
 ## s'asseoir dans la salle, C pour effacer le tableau sur scene). Absente = sert partout.
@@ -106,6 +106,13 @@ var voice_volume: float = 1.0
 ## Retour du test du 2026-12-18 : certains joueurs s'entendaient trop peu. Jusqu'a 200 % (+6 dB),
 ## le limiteur du bus des voix (Voice.VOICES_BUS) evite la saturation.
 const MAX_VOICE_VOLUME := 2.0
+## Le micro n'envoie que tant que la touche push_to_talk est tenue (Voice).
+var push_to_talk: bool = false
+## Volume choisi pour un joueur precis (Net.voice_key -> 0 a MAX_VOICE_VOLUME) ; absent = 1.
+var player_volumes: Dictionary = {}
+## Taille des textes de l'interface (autoload TextSize), une de TEXT_SIZES.
+const TEXT_SIZES: PackedFloat32Array = [1.0, 1.15, 1.3]
+var text_size: float = 1.0
 ## Chaine Twitch dont le chat s'affiche en jeu (autoload Twitch), "" = aucune.
 var twitch_channel: String = ""
 ## Mode Twitch : la chaine est lue et partagee (sinon ignoree), et le chat vote (ChatVote).
@@ -310,6 +317,30 @@ func set_mic_gain(value: float) -> void:
 
 func set_voice_volume(value: float) -> void:
 	voice_volume = clampf(value, 0.0, MAX_VOICE_VOLUME)
+	save()
+
+
+func set_push_to_talk(enabled: bool) -> void:
+	push_to_talk = enabled
+	save()
+
+
+func player_volume(key: String) -> float:
+	return player_volumes.get(key, 1.0)
+
+
+## Garde d'une partie a l'autre ; a 100 %, le joueur sort de la liste.
+func set_player_volume(key: String, value: float) -> void:
+	if is_equal_approx(value, 1.0):
+		player_volumes.erase(key)
+	else:
+		player_volumes[key] = clampf(value, 0.0, MAX_VOICE_VOLUME)
+	save()
+
+
+## Applique par TextSize (signal changed, emis par save).
+func set_text_size(value: float) -> void:
+	text_size = clampf(value, TEXT_SIZES[0], TEXT_SIZES[-1])
 	save()
 
 
@@ -608,6 +639,9 @@ func save() -> void:
 	cfg.set_value("settings", "mic_device", mic_device)
 	cfg.set_value("settings", "mic_gain", mic_gain)
 	cfg.set_value("settings", "voice_volume", voice_volume)
+	cfg.set_value("settings", "push_to_talk", push_to_talk)
+	cfg.set_value("settings", "player_volumes", player_volumes)
+	cfg.set_value("settings", "text_size", text_size)
 	cfg.set_value("settings", "twitch_channel", twitch_channel)
 	cfg.set_value("settings", "twitch_mode", twitch_mode)
 	cfg.set_value("settings", "show_chat", show_chat)
@@ -664,6 +698,13 @@ func _load() -> void:
 	# 2026-12). Ces micros etaient muets : ils reprennent le gain normal.
 	mic_gain = minf(saved_gain, MAX_MIC_GAIN) if saved_gain >= MIN_MIC_GAIN else 1.0
 	voice_volume = clampf(float(cfg.get_value("settings", "voice_volume", voice_volume)), 0.0, MAX_VOICE_VOLUME)
+	push_to_talk = bool(cfg.get_value("settings", "push_to_talk", push_to_talk))
+	var saved_volumes: Variant = cfg.get_value("settings", "player_volumes", {})
+	player_volumes = {}
+	if saved_volumes is Dictionary:
+		for key: Variant in saved_volumes:
+			player_volumes[str(key)] = clampf(float(saved_volumes[key]), 0.0, MAX_VOICE_VOLUME)
+	text_size = clampf(float(cfg.get_value("settings", "text_size", text_size)), TEXT_SIZES[0], TEXT_SIZES[-1])
 	twitch_channel = str(cfg.get_value("settings", "twitch_channel", ""))
 	# Ancien profil sans ce reglage : mode actif s'il avait deja une chaine.
 	twitch_mode = bool(cfg.get_value("settings", "twitch_mode", not twitch_channel.is_empty()))
