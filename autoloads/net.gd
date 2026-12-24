@@ -66,6 +66,7 @@ var connecting := false
 ## les autres en arrivant. Les sujets et la recherche de la partie sont dans cette langue (Game).
 var lobby_lang := ""
 
+var _own_id := 0  ## (invite) notre id dans la partie, pour quand la connexion est deja fermee (local_id)
 var _connect_time_left := 0.0
 ## (hote) pairs connectes mais pas (ou plus) admis -> instant (ms) ou on les deconnecte.
 var _kick_at: Dictionary = {}
@@ -141,8 +142,14 @@ func is_migrating() -> bool:
 	return not _migration.is_empty()
 
 
+## Hote parti : la connexion est deja fermee quand server_disconnected arrive, et ne connait plus
+## notre id. Sans _own_id, _can_migrate refusait toujours de continuer la partie.
 func local_id() -> int:
-	return multiplayer.get_unique_id() if is_active() else 0
+	if not is_active():
+		return 0
+	if multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED:
+		return _own_id
+	return multiplayer.get_unique_id()
 
 
 ## Vrai si au moins un joueur automatique (bot) est dans la partie.
@@ -335,7 +342,7 @@ func _end_session(reason: String, keep_lobby: bool = false) -> void:
 	# lequel) : la partie rapide retentera ce salon (find_match).
 	_retrying_lost_lobby = false
 	_joining_by_code = false
-	var cut := not connecting and not multiplayer.is_server() and Game.phase != Game.Phase.LOBBY
+	var cut := not connecting and local_id() != 1 and Game.phase != Game.Phase.LOBBY
 	if transport == Transport.STEAM and (cut or is_migrating()) and reason == HOST_LEFT_REASON:
 		SteamService.lost_lobby_id = SteamService.lobby_id
 	if not keep_lobby:
@@ -849,6 +856,7 @@ func _sync_players(new_players: Dictionary) -> void:
 	if connecting:
 		_migration = {}  # de retour dans la partie, chez le nouvel hote
 		connecting = false
+		_own_id = multiplayer.get_unique_id()
 		session_started.emit()
 	players_changed.emit()
 

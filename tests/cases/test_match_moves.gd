@@ -100,3 +100,24 @@ func test_own_rules_come_back() -> void:
 	eq(game.rules.rounds, rounds, "manches")
 	eq(game.rounds_total, rounds, "manches affichees")
 	_end()
+
+
+## server_disconnected arrive connexion deja fermee : l'invite doit encore savoir qui il est, sinon
+## la partie s'arrete pour tous au lieu de continuer chez un autre joueur.
+func test_guest_knows_its_id_once_the_connection_is_closed() -> void:
+	var net := autoload("Net")
+	var api: MultiplayerAPI = net.multiplayer
+	var saved := [api.multiplayer_peer, net.transport, net.players, net._own_id]
+	var peer := ENetMultiplayerPeer.new()
+	if ok(peer.create_client("127.0.0.1", 1) == OK, "client de test"):
+		api.multiplayer_peer = peer
+		net.transport = net.Transport.ENET
+		var id := peer.get_unique_id()
+		eq(net.local_id(), id, "connexion ouverte")
+		net._own_id = id
+		peer.close()
+		eq(net.local_id(), id, "connexion fermee")
+	api.multiplayer_peer = saved[0]
+	net.transport = saved[1]
+	net.players = saved[2]
+	net._own_id = saved[3]
