@@ -33,7 +33,7 @@ extends Node
 ##                     tetes) sans micro ni son
 ##
 ## Version exportee (release, Steam) : seules les options des bots sont lues (RELEASE_KEYS),
-## pour que "Solo with bots" (menu, Ctrl+P) marche encore. Les autres sont ignorees.
+## pour lancer des bots a la main ("Solo with bots" n'est que dans l'editeur). Les autres sont ignorees.
 
 ## Options gardees hors build de debug : ce que BotLauncher passe a ses bots.
 const RELEASE_KEYS: PackedStringArray = ["join", "port", "bot", "no-steam", "name"]

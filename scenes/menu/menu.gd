@@ -65,7 +65,7 @@ func _ready() -> void:
 	_tutorial_window.opened.connect(_settings_window.close)
 	%FriendsJoinButton.pressed.connect(_on_friends_join)
 	%FriendsRefreshButton.pressed.connect(_fill_friends)
-	# Partie locale et bots : visibles en debug ; en release, Ctrl+P (raccourci cache) les montre.
+	# Partie locale : visible en debug ; en release, Ctrl+P (raccourci cache) la montre.
 	_show_local_play(OS.is_debug_build())
 	_set_status("")
 	# Jeu lance depuis une invitation Steam : on rejoint tout de suite.
@@ -293,7 +293,8 @@ func _build_play_window(online: bool) -> Control:
 	column.add_child(code_row)
 
 	if not online:
-		var note := Office.label("Steam isn't running, so online play is off. Start Steam, or play solo below.", 20, 400, Color("6B4500"))
+		var note := Office.label("Steam isn't running, so online play is off. Start Steam, or play solo below."
+				if OS.has_feature("editor") else "Steam isn't running, so online play is off.", 20, 400, Color("6B4500"))
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		note.add_theme_stylebox_override("normal", Office.box(Office.AMBER_SOFT, 12, Office.AMBER_LINE, 2, Vector2(18, 12)))
 		column.add_child(note)
@@ -403,7 +404,7 @@ func _set_status(text: String) -> void:
 	_status.visible = not text.is_empty()
 
 
-## Ctrl+P (cache, aussi en release) : montre ou cache la partie locale et les bots, pour
+## Ctrl+P (cache, aussi en release) : montre ou cache la partie locale, pour
 ## tester une version Steam sans deuxieme compte. Ctrl+H (cache, hors release) : un des
 ## petits hacks du menu tout de suite (MenuGlitches.play_next).
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -411,7 +412,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if key == null or not key.pressed or key.echo or not key.is_command_or_control_pressed():
 		return
 	if key.keycode == KEY_P:
-		_show_local_play(not _solo.visible)
+		_show_local_play(not _lan_box.visible)
 		Sfx.play("ui_click")
 		get_viewport().set_input_as_handled()
 	elif key.keycode == KEY_H and OS.is_debug_build():
@@ -420,7 +421,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _show_local_play(shown: bool) -> void:
-	_solo.visible = shown
+	_solo.visible = shown and OS.has_feature("editor")  # jamais de solo avec bots dans un export
 	_lan_box.visible = shown
 
 

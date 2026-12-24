@@ -5,9 +5,11 @@ extends Node
 ##   TALK_INTRO ... FINAL           -> la scene de conference
 ## Les ecrans sont des scenes completes, remplacees avec un fondu.
 
-@export var menu_scene: PackedScene
-@export var cdi_scene: PackedScene
-@export var stage_scene: PackedScene
+## Ecrans du jeu : des chemins et pas des PackedScene, sinon ils se chargeraient avec cette scene,
+## avant que l'ecran de chargement puisse s'afficher (_preload).
+@export_file("*.tscn") var menu_scene: String
+@export_file("*.tscn") var cdi_scene: String
+@export_file("*.tscn") var stage_scene: String
 ## Curseurs du jeu (fleche, main, redimensionnement...), a la couleur du joueur.
 @export var cursor_theme: CursorTheme
 ## Duree du fondu au noir entre deux ecrans, en secondes.
@@ -30,7 +32,8 @@ const LARPER_MUSIC: PackedStringArray = ["larper_music_1", "larper_music_2", "la
 
 var _cursor_color := Color.TRANSPARENT  ## couleur des curseurs en place
 var _cursor_hidden := false  ## la manette a son propre curseur
-var _current_scene: PackedScene
+var _screens: Dictionary[String, PackedScene] = {}  ## ecrans deja charges, par chemin
+var _current_scene := ""
 var _switching := false
 var _music := ""  ## piste en cours, "" si aucune
 var _last_tick := 0  ## derniere seconde sonnee (TICK_FROM)
@@ -57,7 +60,6 @@ func _ready() -> void:
 	Net.session_started.connect(_refresh_screen)
 	Net.session_ended.connect(_on_session_ended)
 	Game.phase_changed.connect(func(_phase: Game.Phase) -> void: _refresh_screen())
-	_show(menu_scene, false)
 	_update_music()
 	_preload()
 
@@ -74,10 +76,17 @@ func _process(_delta: float) -> void:
 		Sfx.play("countdown_final", -16.0 if Game.phase in [Game.Phase.TALK, Game.Phase.DEBATE] else -8.0)
 
 
-## Ecran de chargement au lancement : les spectateurs (Avatar assis fige, atlas des emojis)
+## Ecran de chargement au lancement : les ecrans du jeu se chargent en arriere-plan, l'un apres
+## l'autre, puis celui du moment s'affiche dessous. Les spectateurs (Avatar assis fige, atlas des emojis)
 ## et les emotes globales se preparent ici plutot qu'au premier passage dans la salle.
 func _preload() -> void:
 	var start := Time.get_ticks_msec()
+	for path: String in [menu_scene, cdi_scene, stage_scene]:
+		ResourceLoader.load_threaded_request(path)
+		while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			await get_tree().process_frame
+		_screens[path] = ResourceLoader.load_threaded_get(path)
+	_show(_wanted_scene(), false)  # deja en partie si on a rejoint pendant le chargement (--join)
 	Twitch.preload_emotes()  # pas attendu : les images continuent d'arriver apres l'ecran
 	var crowd := ChatterCrowd.new()
 	add_child(crowd)
@@ -127,7 +136,7 @@ func _update_cursors() -> void:
 		cursor_theme.apply(color)
 
 
-func _wanted_scene() -> PackedScene:
+func _wanted_scene() -> String:
 	if not Net.is_active():
 		return menu_scene
 	# Mode complice : toute la manche sur la scene TEDx, en cercle (jamais la salle des PC).
@@ -143,7 +152,7 @@ func _wanted_scene() -> PackedScene:
 func _refresh_screen() -> void:
 	_update_music()
 	var wanted := _wanted_scene()
-	if wanted != _current_scene:
+	if wanted != _current_scene and not _current_scene.is_empty():  # vide : _preload affichera le bon
 		_show(wanted, true)
 
 
@@ -174,7 +183,7 @@ func _on_session_ended(reason: String) -> void:
 		show_toast(reason)
 
 
-func _show(scene: PackedScene, with_fade: bool) -> void:
+func _show(scene: String, with_fade: bool) -> void:
 	_current_scene = scene
 	if _switching:
 		return  # le fondu en cours chargera la scene la plus recente
@@ -183,13 +192,13 @@ func _show(scene: PackedScene, with_fade: bool) -> void:
 		Sfx.play("phase_whoosh", -8.0)
 		await create_tween().tween_property(_fade, "color:a", 1.0, fade_time).finished
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	var loaded: PackedScene = null
+	var loaded := ""
 	while loaded != _current_scene:
 		loaded = _current_scene
 		for child in _screen.get_children():
 			_screen.remove_child(child)
 			child.queue_free()
-		_screen.add_child(loaded.instantiate())
+		_screen.add_child(_screens[loaded].instantiate())
 		await get_tree().process_frame
 	if with_fade:
 		await create_tween().tween_property(_fade, "color:a", 0.0, fade_time).finished

@@ -9,8 +9,7 @@ Lines marked TO CONFIRM need a decision before the page is submitted.
 The app exists in Steamworks: **Larp It, AppID 5779910**. The name can no longer be changed
 once the page has been reviewed.
 
-Still to do in the game: replace the test AppID 480 in `autoloads/steam_service.gd`
-(`APP_ID`) and in `steam_appid.txt` for builds.
+The game uses this AppID (`APP_ID` in `autoloads/steam_service.gd`).
 
 ## Status in Steamworks (2026-11-30)
 

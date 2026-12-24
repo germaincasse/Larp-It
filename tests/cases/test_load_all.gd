@@ -42,6 +42,19 @@ func test_main_scene_and_autoloads_exist() -> void:
 			ok(ResourceLoader.exists(path), "autoload %s : %s introuvable" % [name.get_slice("/", 1), path])
 
 
+## L'ecran de chargement est dans main.tscn : si elle depend d'un ecran du jeu, il se charge avant
+## et la fenetre reste vide pendant ce temps.
+func test_main_scene_does_not_wait_for_the_screens() -> void:
+	var path := "res://scenes/main/main.tscn"
+	var main := (load(path) as PackedScene).instantiate()
+	for property: String in ["menu_scene", "cdi_scene", "stage_scene"]:
+		var screen: String = main.get(property)
+		ok(ResourceLoader.exists(screen, "PackedScene"), "%s : %s introuvable" % [property, screen])
+		for dependency in ResourceLoader.get_dependencies(path):
+			ok(not dependency.ends_with(screen), "main.tscn charge %s avant l'ecran de chargement" % screen)
+	main.free()
+
+
 ## Godot 4.8 reenregistre tout le projet a la mise a jour : un noeud ajoute a l'interieur d'une
 ## instance sans [editable path] y est supprime sans un mot (le menu ne s'ouvrait plus).
 func test_scenes_survive_an_editor_save() -> void:

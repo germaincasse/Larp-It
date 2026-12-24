@@ -38,7 +38,7 @@ func test_parsing_of_real_command_line() -> void:
 
 
 ## Version exportee : seules ces options sont lues. BotLauncher les passe aux bots ; si une
-## manque, "Solo with bots" ne marche plus en release.
+## manque, un bot lance a la main ne marche plus en release.
 func test_bot_launcher_options_survive_release_filter() -> void:
 	var source := FileAccess.get_file_as_string("res://scripts/dev/bot_launcher.gd")
 	var start := source.find('"--",')

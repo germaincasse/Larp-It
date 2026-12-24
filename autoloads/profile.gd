@@ -74,7 +74,8 @@ var music_volume: float = 0.8
 var sfx_volume: float = 1.0
 ## Vitesse du regard a la souris : 1 = normale, 2 = deux fois plus vive.
 var mouse_sensitivity: float = 1.0
-var fullscreen: bool = false
+## Plein ecran sans bordure (WINDOW_MODE_FULLSCREEN, pas exclusif) : Alt+Tab reste immediat.
+var fullscreen: bool = true
 ## Synchro verticale (sans elle, plus d'images par seconde mais des dechirures possibles).
 var vsync: bool = false
 ## Limite d'images par seconde, 0 = aucune (Engine.max_fps).
